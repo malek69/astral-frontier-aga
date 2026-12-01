@@ -238,15 +238,23 @@ transform_and_project_verts:
     move.l  (sp)+,d4
 .cam_done:
 
-    cmp.w   #12,d2
+    cmp.w   #24,d2
     bge.s   .z_clip_ok
-    move.w  #12,d2
+    ; Wierzcholek za lub zbyt blisko kamery -> zapisz znacznik $ffff (odrzucany w draw_mesh_v2!)
+    clr.l   (a1)+                   ; sx = 0, sy = 0
+    move.w  #$ffff,(a1)+            ; sz = -1 (znacznik Z-near cull)
+    dbf     d7,.tp_lp
+    bra.w   .tp_done
+
 .z_clip_ok:
+    cmp.w   #8190,d2
+    ble.s   .z_max_ok
+    move.w  #8190,d2
+.z_max_ok:
     move.w  d2,-(sp)                ; zapisz sz (glebokosc Z do Z-Buffera)
     cmp.w   #2048,d2
-    ble.s   .pz_ok
-    move.w  #2048,d2
-.pz_ok:
+    bgt.s   .pz_far
+
     move.l  a0,-(sp)
     lea     recip_table_32(pc),a0
     move.l  (a0,d2.w*4),d2          ; d2 = 1/Z w formacie 16.16 (zero divs.l!)
@@ -257,6 +265,18 @@ transform_and_project_verts:
     muls.l  d2,d1
     asr.l   #8,d3
     asr.l   #8,d1
+    bra.s   .pz_scr
+
+.pz_far:
+    ; Dokladna perspektywa dla dalekich obiektow (2049..8190) bez splaszczania na 2048!
+    ext.l   d3
+    asl.l   #8,d3
+    divs.w  d2,d3
+    ext.l   d1
+    asl.l   #8,d1
+    divs.w  d2,d1
+
+.pz_scr:
     ifd FULL_RES
     add.w   #160,d3
     add.w   #128,d1
@@ -268,8 +288,8 @@ transform_and_project_verts:
     move.w  d3,(a1)+                ; sx
     move.w  d1,(a1)+                ; sy
     move.w  (sp)+,d0
-    lsl.w   #4,d0
-    move.w  d0,(a1)+                ; sz (16x precyzja Z-Buffera)
+    lsl.w   #2,d0                   ; 4x precyzja Z-Buffera (zakres 0..32760 bez przepelnienia!)
+    move.w  d0,(a1)+                ; sz
 
     dbf     d7,.tp_lp
 .tp_done:
@@ -309,6 +329,29 @@ draw_mesh_v2:
     lea     (a1,d0.w),a3            ; v0 (sx, sy, sz)
     lea     (a1,d1.w),a4            ; v1
     lea     (a1,d2.w),a5            ; v2
+
+    ; Z-near guard: jesli ktorykolwiek wierzcholek jest za kamera ($ffff), pomin trojkat!
+    move.w  4(a3),d0
+    or.w    4(a4),d0
+    or.w    4(a5),d0
+    bmi.w   .dm_skip_tri
+
+    ; Guard-band screen cull: odrzuc trojkaty wychodzace daleko poza ekran (zero przepelnien rasteryzera!)
+    move.w  (a3),d0
+    cmp.w   #-480,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #800,d0
+    bgt.w   .dm_skip_tri
+    move.w  (a4),d0
+    cmp.w   #-480,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #800,d0
+    bgt.w   .dm_skip_tri
+    move.w  (a5),d0
+    cmp.w   #-480,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #800,d0
+    bgt.w   .dm_skip_tri
 
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
     move.w  (a4),d0
