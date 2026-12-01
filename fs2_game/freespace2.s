@@ -1,0 +1,550 @@
+BPL_SIZE equ 40*256
+    machine 68020
+    section code,code
+
+start:
+    movem.l d0-a6,-(sp)
+    jsr     sys_takeover
+    tst.l   d0
+    beq.w   exit_program
+
+    move.l  #0,vbl_tick
+    jsr     hud_fps_init
+    jsr     thea1200_init_hw
+    jsr     fs2_audio_init
+    jsr     pt_init
+    jsr     fs2_build_ship_textures
+
+    lea     aga_pal256,a0
+    jsr     load_aga_256_palette
+
+    move.b  #1,in_space_mode
+    move.b  #1,cam_3d_active
+
+    bsr.w   fs2_show_title_screen
+    clr.w   user_yaw
+    clr.w   user_pitch
+    clr.l   cam_x
+    clr.l   cam_y
+    clr.l   cam_z
+    clr.b   cine_active
+    jsr     fs2_play_voice_engage
+
+mainloop:
+    jsr     wait_vbl
+    jsr     input_update_controls
+    jsr     thea1200_read_peripherals
+    btst    #6,CIAAPRA
+    seq     fire_held
+
+    jsr     fs2_flight_update_360
+    jsr     fs2_update_camera_matrix
+    jsr     fs2_render_space_skybox
+    jsr     fs2_update_and_draw_world
+    ;jsr     vec3d_update_particles
+    jsr     fs2_draw_cockpit_hud
+    jsr     pt_music
+    jsr     fs2_audio_tick
+    bsr.w   fs2_check_victory
+    bsr.w   fs2_check_defeat
+
+    jsr     c2p_160x128_to_aga
+    jsr     hud_fps_tick
+    ;jsr     hud_draw_overlay
+
+    move.b  kbd_held_raw(pc),d0
+    cmp.b   #$45,d0
+    beq.w   shutdown
+    bra.w   mainloop
+
+
+; ============================================================================
+; DEDYKOWANY EKRAN TYTULOWY FREESPACE 2 AGA / THEA1200 (ZAMIAST STAREGO DEMA)
+; ============================================================================
+fs2_show_title_screen:
+        movem.l d0-d7/a0-a3,-(sp)
+.tl_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+
+        ; Wyczysc ekran na gleboka czern kosmosu
+        lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.cl_t:  move.l  d1,(a0)+
+        dbf     d0,.cl_t
+
+        ; Rysuj gwiazdy w tle
+        jsr     fs2_render_space_skybox
+
+        ; Ramka odprawy GTVA (X=24..296, Y=48..196)
+        lea     chunky_buf+48*320+24,a0
+        move.w  #271,d0
+.bx_h:  move.b  #158,(a0,d0.w)
+        move.b  #158,148*320(a0,d0.w)
+        move.b  #148,28*320(a0,d0.w)
+        dbf     d0,.bx_h
+        move.w  #148,d1
+.bx_v:  move.b  #158,(a0)
+        move.b  #158,271(a0)
+        adda.w  #320,a0
+        dbf     d1,.bx_v
+
+        ; Teksty ekranu tytulowego (czcionka 5x5)
+        lea     fs2_ttl_1(pc),a2
+        lea     chunky_buf+58*320+74,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_ttl_2(pc),a2
+        lea     chunky_buf+88*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_ttl_3(pc),a2
+        lea     chunky_buf+104*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_ttl_4(pc),a2
+        lea     chunky_buf+120*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_ttl_5(pc),a2
+        lea     chunky_buf+168*320+66,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+
+        ; Start misji po kliknieciu LPM lub nacisnieciu Spacji ($40) / Enter ($44)
+        btst    #6,CIAAPRA
+        beq.s   .tl_go
+        cmp.b   #$40,kbd_held_raw
+        beq.s   .tl_go
+        cmp.b   #$44,kbd_held_raw
+        bne.w   .tl_lp
+
+.tl_go: move.b  #$ff,kbd_held_raw
+        ; Poczekaj az gracz pusci LPM, zeby nie wystrzelil w 1. klatce misji
+.rel_m: btst    #6,CIAAPRA
+        beq.s   .rel_m
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
+
+fs2_ttl_1:      dc.b "FREESPACE DWA EDYCJA AGA",0
+fs2_ttl_2:      dc.b "SEKTOR CAPELLA  OBRONA GTVA",0
+fs2_ttl_3:      dc.b "UZBROJENIE  DZIALKA SUBACH HL",0
+fs2_ttl_4:      dc.b "RAKIETY  GLOWICE MX PIECDZIESIAT",0
+fs2_ttl_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY START",0
+        even
+
+
+; ============================================================================
+; EKRAN ZWYCIESTWA / PODSUMOWANIA MISJI GTVA (PO ZNISZCZENIU ESKADRY SHIVAN)
+; ============================================================================
+fs2_check_victory:
+        cmp.w   #2,fs2_stage
+        bne.w   .cv_dn
+        movem.l d0-d7/a0-a3,-(sp)
+        jsr     fs2_play_voice_kill
+
+.vc_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+        jsr     fs2_audio_tick
+
+        lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.cl_v:  move.l  d1,(a0)+
+        dbf     d0,.cl_v
+
+        jsr     fs2_render_space_skybox
+
+        ; Ramka podsumowania misji GTVA (X=24..296, Y=48..196)
+        lea     chunky_buf+48*320+24,a0
+        move.w  #271,d0
+.vh_lp: move.b  #158,(a0,d0.w)
+        move.b  #158,148*320(a0,d0.w)
+        move.b  #148,28*320(a0,d0.w)
+        dbf     d0,.vh_lp
+        move.w  #148,d1
+.vv_lp: move.b  #158,(a0)
+        move.b  #158,271(a0)
+        adda.w  #320,a0
+        dbf     d1,.vv_lp
+
+        lea     fs2_vic_1(pc),a2
+        lea     chunky_buf+58*320+68,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_2(pc),a2
+        lea     chunky_buf+88*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_3(pc),a2
+        lea     chunky_buf+106*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_4(pc),a2
+        lea     chunky_buf+124*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        move.w  fs2_kills,d0
+        lea     fs2_num_buf,a2
+        jsr     fs2_u16_to_3dec
+        lea     fs2_num_buf,a2
+        lea     chunky_buf+124*320+194,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_5(pc),a2
+        lea     chunky_buf+168*320+60,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+
+        btst    #6,CIAAPRA
+        beq.s   .vc_rst
+        cmp.b   #$40,kbd_held_raw
+        beq.s   .vc_rst
+        cmp.b   #$45,kbd_held_raw
+        beq.s   .vc_rst
+        bra.w   .vc_lp
+
+.vc_rst:clr.w   fs2_kills
+        clr.w   fs2_stage
+        lea     fs2_ships,a0
+        move.w  #90,24(a0)
+        move.w  #600,1*32+24(a0)
+        move.w  #90,2*32+24(a0)
+        clr.w   4*32+24(a0)
+        move.w  #100,player_shield
+        move.w  #1,fs2_msg_id
+        move.w  #180,fs2_msg_timer
+        move.b  #$ff,kbd_held_raw
+.rel_v: btst    #6,CIAAPRA
+        beq.s   .rel_v
+        movem.l (sp)+,d0-d7/a0-a3
+.cv_dn: rts
+
+fs2_vic_1:      dc.b "MISJA GTVA ZAKONCZONA SUKCESEM",0
+fs2_vic_2:      dc.b "SEKTOR CAPELLA ZABEZPIECZONY",0
+fs2_vic_3:      dc.b "FLOTA SHIVAN LUCIFER ODPERA",0
+fs2_vic_4:      dc.b "POTWIERDZONE ZESTRZELENIA",0
+fs2_vic_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY GRAC",0
+        even
+
+
+; ============================================================================
+; EKRAN PORAZKI / KATAPULTOWANIA GTVA (GDY TARCZE GRACZA SPADNA DO ZERA)
+; ============================================================================
+fs2_check_defeat:
+        tst.w   player_shield
+        bgt.w   .cd_dn
+        movem.l d0-d7/a0-a3,-(sp)
+        jsr     fs2_play_boom_sfx
+
+.df_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+        jsr     fs2_audio_tick
+
+        lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.cl_d:  move.l  d1,(a0)+
+        dbf     d0,.cl_d
+
+        jsr     fs2_render_space_skybox
+
+        ; Czerwono-pomaranczowa ramka alarmowa (X=24..296, Y=48..196)
+        lea     chunky_buf+48*320+24,a0
+        move.w  #271,d0
+.dh_lp: move.b  #190,(a0,d0.w)
+        move.b  #190,148*320(a0,d0.w)
+        move.b  #186,28*320(a0,d0.w)
+        dbf     d0,.dh_lp
+        move.w  #148,d1
+.dv_lp: move.b  #190,(a0)
+        move.b  #190,271(a0)
+        adda.w  #320,a0
+        dbf     d1,.dv_lp
+
+        lea     fs2_def_1(pc),a2
+        lea     chunky_buf+58*320+68,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_def_2(pc),a2
+        lea     chunky_buf+88*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_def_3(pc),a2
+        lea     chunky_buf+106*320+40,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_def_4(pc),a2
+        lea     chunky_buf+168*320+56,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+
+        btst    #6,CIAAPRA
+        beq.s   .df_rst
+        cmp.b   #$40,kbd_held_raw
+        beq.s   .df_rst
+        cmp.b   #$45,kbd_held_raw
+        beq.s   .df_rst
+        bra.w   .df_lp
+
+.df_rst:clr.w   fs2_kills
+        clr.w   fs2_stage
+        move.w  #100,player_shield
+        move.w  #1,fs2_msg_id
+        move.w  #180,fs2_msg_timer
+        lea     fs2_ships,a0
+        move.w  #90,24(a0)
+        move.w  #600,1*32+24(a0)
+        move.w  #90,2*32+24(a0)
+        clr.w   4*32+24(a0)
+        move.b  #$ff,kbd_held_raw
+.rel_d: btst    #6,CIAAPRA
+        beq.s   .rel_d
+        movem.l (sp)+,d0-d7/a0-a3
+.cd_dn: rts
+
+fs2_def_1:      dc.b "KADLUB PRZEBITY  KATAPULTOWANIE",0
+fs2_def_2:      dc.b "MYSLIWIEC GTF HERCULES ZNISZCZONY",0
+fs2_def_3:      dc.b "SEKTOR CAPELLA UTRACONY",0
+fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
+        even
+
+shutdown:
+    jsr     sys_restore
+exit_program:
+    movem.l (sp)+,d0-a6
+    moveq   #0,d0
+    rts
+
+fs2_update_camera_matrix:
+    movem.l d0-d7/a0-a1,-(sp)
+    move.b  #1,cam_3d_active
+    lea     sin_tab_1024,a0
+
+    move.w  cam_yaw_10,d0
+    and.w   #$3ff,d0
+    move.w  (a0,d0.w*2),d3          ; sy = sin(yaw)
+    add.w   #256,d0
+    and.w   #$3ff,d0
+    move.w  (a0,d0.w*2),d4          ; cy = cos(yaw)
+
+    move.w  cam_pitch_10,d1
+    and.w   #$3ff,d1
+    move.w  (a0,d1.w*2),d5          ; sx = sin(pitch)
+    add.w   #256,d1
+    and.w   #$3ff,d1
+    move.w  (a0,d1.w*2),d6          ; cx = cos(pitch)
+
+    move.w  ship_bank,d2
+    and.w   #$3ff,d2
+    move.w  (a0,d2.w*2),d7          ; sz = sin(roll)
+    add.w   #256,d2
+    and.w   #$3ff,d2
+    move.w  (a0,d2.w*2),d2          ; cz = cos(roll)
+
+    lea     cam_m00(pc),a1
+    ; m00 = cy*cz + sy*sx*sz
+    move.w  d4,d0
+    muls.w  d2,d0
+    asr.l   #8,d0
+    move.w  d3,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d7,d1
+    asr.l   #8,d1
+    add.w   d1,d0
+    move.w  d0,(a1)
+
+    ; m10 = -cy*sz + sy*sx*cz
+    move.w  d4,d0
+    neg.w   d0
+    muls.w  d7,d0
+    asr.l   #8,d0
+    move.w  d3,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d2,d1
+    asr.l   #8,d1
+    add.w   d1,d0
+    move.w  d0,6(a1)
+
+    ; m20 = sy*cx
+    move.w  d3,d0
+    muls.w  d6,d0
+    asr.l   #8,d0
+    move.w  d0,12(a1)
+
+    ; m01 = cx*sz
+    move.w  d6,d0
+    muls.w  d7,d0
+    asr.l   #8,d0
+    move.w  d0,2(a1)
+
+    ; m11 = cx*cz
+    move.w  d6,d0
+    muls.w  d2,d0
+    asr.l   #8,d0
+    move.w  d0,8(a1)
+
+    ; m21 = -sx
+    move.w  d5,d0
+    neg.w   d0
+    move.w  d0,14(a1)
+
+    ; m02 = -sy*cz + cy*sx*sz
+    move.w  d3,d0
+    neg.w   d0
+    muls.w  d2,d0
+    asr.l   #8,d0
+    move.w  d4,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d7,d1
+    asr.l   #8,d1
+    add.w   d1,d0
+    move.w  d0,4(a1)
+
+    ; m12 = sy*sz + cy*sx*cz
+    move.w  d3,d0
+    muls.w  d7,d0
+    asr.l   #8,d0
+    move.w  d4,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d2,d1
+    asr.l   #8,d1
+    add.w   d1,d0
+    move.w  d0,10(a1)
+
+    ; m22 = cy*cx
+    move.w  d4,d0
+    muls.w  d6,d0
+    asr.l   #8,d0
+    move.w  d0,16(a1)
+
+    movem.l (sp)+,d0-d7/a0-a1
+    rts
+
+    include "gfx_engine.i"
+    include "vec3d_engine.i"
+    include "scene_player.i"
+    include "fs2_ptplayer.i"
+    include "demo_gfx.i"
+    include "engine3d_core.i"
+    include "c2p_chunky.i"
+    include "aura3d_v2.i"
+    include "particle_trail.i"
+    include "copper_sky.i"
+    include "fs2_input.i"
+    include "thea1200_hw.i"
+    include "hud_fps.i"
+    include "fs2_defs.i"
+    include "fs2_tables.i"
+    include "fs2_flight.i"
+    include "fs2_world.i"
+    include "fs2_hud.i"
+    include "vec_cutscene_module.i"
+
+    even
+disp_bpl1:      dc.l 0
+draw_bpl1:      dc.l 0
+disp_bpl2:      dc.l 0
+draw_bpl2:      dc.l 0
+disp_bpl3:      dc.l 0
+draw_bpl3:      dc.l 0
+disp_bpl4:      dc.l 0
+draw_bpl4:      dc.l 0
+disp_bpl5:      dc.l 0
+draw_bpl5:      dc.l 0
+disp_bpl6:      dc.l 0
+draw_bpl6:      dc.l 0
+disp_bpl7:      dc.l 0
+draw_bpl7:      dc.l 0
+disp_bpl8:      dc.l 0
+draw_bpl8:      dc.l 0
+cop_bpl1_ptr:   dc.l 0
+cop_bpl2_ptr:   dc.l 0
+cop_bpl3_ptr:   dc.l 0
+cop_bpl4_ptr:   dc.l 0
+cop_bpl5_ptr:   dc.l 0
+cop_bpl6_ptr:   dc.l 0
+cop_bpl7_ptr:   dc.l 0
+cop_bpl8_ptr:   dc.l 0
+copper_ptr:     dc.l 0
+
+    section rom_p,data_p
+    even
+uv_tex_bank:    incbin "../demo_v1/uv_textures.bin"
+    even
+aga_pal256:     incbin "../demo_v1/pal256.bin"
+    even
+    include "fs2_models.i"
+    include "fs2_sintab10.i"
+    include "fs2_audio.i"
+    include "fs2_texgen.i"
+
+    section sintab_p,data_p
+    even
+sin_tab:
+    dc.w 0,6,13,19,25,31,38,44,50,56,62,68,74,80,86,92
+    dc.w 98,104,109,115,121,126,132,137,142,147,152,157,162,167,172,177
+    dc.w 181,185,190,194,198,202,206,209,213,216,220,223,226,229,231,234
+    dc.w 237,239,241,243,245,247,248,250,251,252,253,254,255,255,256,256
+    dc.w 256,256,256,255,255,254,253,252,251,250,248,247,245,243,241,239
+    dc.w 237,234,231,229,226,223,220,216,213,209,206,202,198,194,190,185
+    dc.w 181,177,172,167,162,157,152,147,142,137,132,126,121,115,109,104
+    dc.w 98,92,86,80,74,68,62,56,50,44,38,31,25,19,13,6
+    dc.w 0,-6,-13,-19,-25,-31,-38,-44,-50,-56,-62,-68,-74,-80,-86,-92
+    dc.w -98,-104,-109,-115,-121,-126,-132,-137,-142,-147,-152,-157,-162,-167,-172,-177
+    dc.w -181,-185,-190,-194,-198,-202,-206,-209,-213,-216,-220,-223,-226,-229,-231,-234
+    dc.w -237,-239,-241,-243,-245,-247,-248,-250,-251,-252,-253,-254,-255,-255,-256,-256
+    dc.w -256,-256,-256,-255,-255,-254,-253,-252,-251,-250,-248,-247,-245,-243,-241,-239
+    dc.w -237,-234,-231,-229,-226,-223,-220,-216,-213,-209,-206,-202,-198,-194,-190,-185
+    dc.w -181,-177,-172,-167,-162,-157,-152,-147,-142,-137,-132,-126,-121,-115,-109,-104
+    dc.w -98,-92,-86,-80,-74,-68,-62,-56,-50,-44,-38,-31,-25,-19,-13,-6
+    dc.w 0,6,13,19,25,31,38,44,50,56,62,68,74,80,86,92
+    dc.w 98,104,109,115,121,126,132,137,142,147,152,157,162,167,172,177
+    dc.w 181,185,190,194,198,202,206,209,213,216,220,223,226,229,231,234
+    dc.w 237,239,241,243,245,247,248,250,251,252,253,254,255,255,256,256
+
+    section ipc_p,data_p
+    even
+fs2_briefing_ipc:
+    dc.l    IPC_MAGIC_ID
+    dc.w    IPC_MODE_COLOR
+    dc.w    IPC_F_KEEP_AUDIO+IPC_F_ALLOW_SKIP
+    dc.l    fluke_frame_table
+    dc.w    150
+    dc.l    fluke_pal256
+    dc.l    0
+    dc.w    1
+    dc.l    cue_table
+    dc.l    cue_texts
+    dc.l    1200
+    dc.l    0
+    ds.b    24
+    include "cutscene_export.i"
+
+    section chip_mod,data_c
+    even
+mod_data:       incbin "../demo_v1/demo_tune.mod"
+
+    section fastram_bss,bss_p
+    even
+    ifd FULL_RES
+chunky_buf:     ds.b 320*256
+    else
+chunky_buf:     ds.b 320*128
+    endif
+edge_buf:       ds.b 256*8
+scroll_font:    ds.b 1024
+ptrail_pool:    ds.b 1024

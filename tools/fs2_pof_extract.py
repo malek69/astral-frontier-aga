@@ -1,0 +1,173 @@
+import os, struct
+
+VP_PATH = "/home/malek69/Games/Heroic/Freespace 2/sparky_fs2.vp"
+
+def list_vp_pofs(vp_path):
+    names = list()
+    with open(vp_path, "rb") as f:
+        _, _, diroff, num = struct.unpack("<4sIII", f.read(16))
+        f.seek(diroff)
+        for _ in range(num):
+            _, _, nb, _ = struct.unpack("<II32sI", f.read(44))
+            n = next(iter(nb.split(b"\x00"))).decode("ascii", "ignore")
+            if n.lower().endswith(".pof"):
+                names.append(n)
+    return names
+
+def read_vp_file(vp_path, target_name):
+    with open(vp_path, "rb") as f:
+        _, _, diroff, num = struct.unpack("<4sIII", f.read(16))
+        f.seek(diroff)
+        for _ in range(num):
+            off, sz, name_b, _ = struct.unpack("<II32sI", f.read(44))
+            name = next(iter(name_b.split(b"\x00"))).decode("ascii", "ignore")
+            if name.lower() == target_name.lower():
+                f.seek(off)
+                return f.read(sz)
+    raise FileNotFoundError(target_name)
+
+def parse_pof_full(data, target_radius=560.0, max_tris=220, faction="gtva_f"):
+    pos = 8
+    all_verts, all_tris = list(), list()
+
+    while pos + 8 <= len(data):
+        cid = data[pos:pos+4]
+        clen, = struct.unpack("<I", data[pos+4:pos+8])
+        cdata = data[pos+8:pos+8+clen]
+        pos += 8 + clen
+        if cid == b"OBJ2" and len(cdata) > 64:
+            sub_id, rad, parent = struct.unpack("<iii", cdata[:12])
+            ox, oy, oz = struct.unpack("<fff", cdata[12:24])
+            o = 60
+            nlen, = struct.unpack("<I", cdata[o:o+4])
+            sname = next(iter(cdata[o+4:o+4+nlen].split(b"\x00"))).decode("ascii", "ignore").lower()
+            o += 4 + nlen
+            plen, = struct.unpack("<I", cdata[o:o+4]); o += 4 + plen
+            o += 12
+            bsp_sz, = struct.unpack("<I", cdata[o:o+4]); o += 4
+            bsp = cdata[o:o+bsp_sz]
+
+            if any(k in sname for k in ("debris", "detail1", "detail2", "detail3")):
+                continue
+
+            visited = set()
+            v_base = len(all_verts)
+            s_verts, s_tris = list(), list()
+
+            def walk_bsp(bp):
+                while 0 <= bp <= len(bsp) - 8 and bp not in visited:
+                    visited.add(bp)
+                    btype, bsz = struct.unpack("<II", bsp[bp:bp+8])
+                    if btype == 0 or bsz == 0:
+                        break
+                    bblk = bsp[bp+8:bp+bsz]
+                    if btype == 1 and len(bblk) >= 12:
+                        n_verts, _, v_off = struct.unpack("<III", bblk[:12])
+                        ncounts = bblk[12:12+n_verts]
+                        vp = v_off - 8
+                        for i in range(n_verts):
+                            if vp + 12 > len(bblk): break
+                            x, y, z = struct.unpack("<fff", bblk[vp:vp+12])
+                            s_verts.append((x + ox, -(y + oy), z + oz))
+                            nb = ncounts[i] if i < len(ncounts) else 0
+                            vp += 12 + nb * 12
+                    elif btype in (2, 3) and len(bblk) >= 36:
+                        nv, = struct.unpack("<I", bblk[28:32])
+                        stride = 4 if btype == 2 else 12
+                        p_off = 36
+                        poly_idx = list()
+                        for _ in range(nv):
+                            if p_off + 2 > len(bblk): break
+                            vi, = struct.unpack("<H", bblk[p_off:p_off+2])
+                            poly_idx.append(vi)
+                            p_off += stride
+                        for k in range(1, len(poly_idx) - 1):
+                            s_tris.append((next(iter(poly_idx)), poly_idx[k], poly_idx[k+1]))
+                    elif btype == 4 and len(bblk) >= 48:
+                        front, back, pre, post, online = struct.unpack("<iiiii", bblk[28:48])
+                        for rel in (front, back, pre, post, online):
+                            if rel > 0:
+                                walk_bsp(bp + rel)
+                    elif btype == 5:
+                        walk_bsp(bp + bsz)
+                        break
+                    bp += bsz
+
+            walk_bsp(0)
+            s_tris = [(a + v_base, b + v_base, c + v_base) for (a, b, c) in s_tris if a < len(s_verts) and b < len(s_verts) and c < len(s_verts)]
+            if len(s_verts) >= 4 and len(s_tris) >= 4:
+                all_verts.extend(s_verts)
+                all_tris.extend(s_tris)
+                if len(all_tris) >= max_tris * 2:
+                    break
+
+    cx = sum(x for x, y, z in all_verts) / len(all_verts)
+    cy = sum(y for x, y, z in all_verts) / len(all_verts)
+    cz = sum(z for x, y, z in all_verts) / len(all_verts)
+    c_verts = [(x - cx, y - cy, z - cz) for x, y, z in all_verts]
+    max_r = max((x*x + y*y + z*z)**0.5 for x, y, z in c_verts) or 1.0
+    scale = target_radius / max_r
+    s_verts = [(int(round(x*scale)), int(round(y*scale)), int(round(z*scale))) for x, y, z in c_verts]
+
+    def tri_area(t):
+        i0, i1, i2 = t
+        x0, y0, z0 = s_verts[i0]
+        x1, y1, z1 = s_verts[i1]
+        x2, y2, z2 = s_verts[i2]
+        ux, uy, uz = x1 - x0, y1 - y0, z1 - z0
+        vx, vy, vz = x2 - x0, y2 - y0, z2 - z0
+        nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
+        return nx*nx + ny*ny + nz*nz
+
+    all_tris.sort(key=tri_area, reverse=True)
+    all_tris = all_tris[:max_tris]
+
+    styled_tris = list()
+    for i0, i1, i2 in all_tris:
+        x0, y0, z0 = s_verts[i0]
+        x1, y1, z1 = s_verts[i1]
+        x2, y2, z2 = s_verts[i2]
+        ux, uy, uz = x1 - x0, y1 - y0, z1 - z0
+        vx, vy, vz = x2 - x0, y2 - y0, z2 - z0
+        nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
+        ln = (nx*nx + ny*ny + nz*nz)**0.5 or 1.0
+        dot = (-0.3*nx - 0.8*ny + 0.5*nz) / ln
+        shade = max(3, min(15, int(round(8 + dot * 6))))
+        tex_id = {"gtva_f": 1, "shivan_f": 2, "gtva_c": 0, "shivan_c": 3}.get(faction, 1)
+        styled_tris.append((i0, i1, i2, tex_id, shade))
+
+    return s_verts, styled_tris
+
+def export_models():
+    pofs = list_vp_pofs(VP_PATH)
+    cap_candidates = [n for n in pofs if any(k in n.lower() for k in ("superd", "capital2", "cruiser2", "corvette2", "destroyer"))]
+    cap_pof = next(iter(cap_candidates), "cruiser01.POF")
+
+    specs = [
+        ("fighter06.POF", "fs2_hercules", 580.0, 210, "gtva_c"),
+        ("fighter2s-01.POF", "fs2_mara", 560.0, 210, "shivan_f"),
+        ("cruiser01.POF", "fs2_fenris", 980.0, 240, "gtva"),
+        (cap_pof, "fs2_capital", 1350.0, 260, "shivan_c"),
+    ]
+    out = [
+        "; ORYGINALNE MODELE 3D FREESPACE 2 (KOLORY FRAKCJI GTVA / SHIVAN + CIENIOWANIE)",
+        "        section fs2_meshes,data_p",
+        "        even",
+    ]
+    for pof_name, label, rad, mtris, fac in specs:
+        raw = read_vp_file(VP_PATH, pof_name)
+        verts, tris = parse_pof_full(raw, rad, mtris, fac)
+        print(f"OK: {pof_name} -> {label} ({len(verts)} verts, {len(tris)} tris, {fac})")
+        out.append(f"{label}_vert_count equ {len(verts)}")
+        out.append(f"{label}_verts:")
+        for x, y, z in verts:
+            out.append(f"        dc.w    {x},{y},{z}")
+        out.append(f"{label}_mesh:")
+        out.append(f"        dc.w    {len(tris)}")
+        for i0, i1, i2, tex_id, shade in tris:
+            out.append(f"        dc.w    {i0},{i1},{i2},$0404,$3c04,$203c,{tex_id},{shade}")
+    with open("fs2_game/fs2_models.i", "w") as f:
+        f.write("\n".join(out) + "\n")
+
+if __name__ == "__main__":
+    export_models()

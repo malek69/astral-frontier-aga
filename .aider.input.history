@@ -1,0 +1,55 @@
+
+# 2026-11-25 00:21:02.188246
++y
+
+# 2026-11-25 00:21:16.099386
++n
+
+# 2026-11-25 00:22:12.635977
++Przeanalizuj główną pętlę w demo_v1/main.s, konwersję C2P w engine/c2p_chunky.i oraz obsługę ekranu w engine/gfx_engine.i. Zoptymalizuj pętlę C2P i obsługę buforów pod kątem maksymalnego FPS na M68020/060 (zapisy .l do Chip RAM, wyrównanie pętli CNOP 0,4 / 0,16, brak zbędnego czekania na VBL). Następnie uruchom kompilację: python3 tools/build_demo.py --profile all
++
+
+# 2026-11-25 00:22:28.323880
++y
+
+# 2026-11-25 00:26:28.250705
++/run python3 tools/build_demo.py --profile all
+
+# 2026-11-25 00:26:28.250771
++/run python3 tools/build_demo.py --profile all
+
+# 2026-11-25 00:26:32.469865
++y
+
+# 2026-11-25 00:27:07.535177
++end
+
+# 2026-11-25 00:31:32.411044
++Odpowiadaj wyłącznie po polsku. Przeanalizuj główną pętlę renderującą w demo_v1/main.s, konwersję C2P w engine/c2p_chunky.i oraz obsługę ekranu i buforów w engine/gfx_engine.i. Zoptymalizuj pętlę C2P i zarządzanie pamięcią pod kątem maksymalnego FPS na procesorach M68020/060 (zapisy .l do Chip RAM, wszystkie bufory pośrednie i tablice w Fast RAM, wyrównanie pętli CNOP 0,4 / 0,16, brak zbędnego czekania na VBL). Następnie uruchom kompilację: python3 tools/build_demo.py --profile all i upewnij się, że nie ma błędów.
++
+
+# 2026-11-25 00:38:39.789672
++/exit
+
+# 2026-11-25 00:39:56.975285
++/tokens
+
+# 2026-11-25 00:40:19.751466
++/exit
+
+# 2026-11-25 00:41:24.727852
++/exit
++/exit
+
+# 2026-11-25 00:41:47.136105
++/tokens
+
+# 2026-11-25 00:43:01.728129
++Przeanalizuj dokładnie załadowane pliki demo_v1/main.s oraz engine/c2p_chunky.i i zoptymalizuj je pod kątem maksymalnego FPS na procesorach Motorola 68020 i 68060 (Amiga 1200 AGA):
++1. W engine/c2p_chunky.i wyeliminuj zbędne operacje na pamięci (tylko zapisy .l do Chip RAM, brak odczytów z Chip RAM, maksymalne wykorzystanie rejestrów D0-D7/A0-A6 bez odkładania na stos, wyrównanie pętli CNOP 0,4 / CNOP 0,16 pod cache instrukcji).
++2. W demo_v1/main.s usuń wszelkie zbędne lub podwójne czekanie na VBL/Blitter oraz upewnij się, że wszystkie bufory robocze i tablice siedzą w Fast RAM.
++3. Wprowadź poprawki bezpośrednio do plików, nie dodawaj żadnych nowych plików do kontekstu i podsumuj po polsku, co dokładnie zostało przyspieszone.
++
+
+# 2026-11-25 00:55:39.614617
++/tokens

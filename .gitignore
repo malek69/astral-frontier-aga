@@ -1,0 +1,9 @@
+fs2_game/fs2_models.i
+fs2_game/fs2_tables.i
+fs2_game/fs2_mission_data.i
+fs2_game/fs2_audio.i
+fs2_game/sfx_*.pcm
+releases/
+*.zip
+*.lha
+__pycache__/
