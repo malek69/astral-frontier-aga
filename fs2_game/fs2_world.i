@@ -18,7 +18,7 @@ fs2_render_space_skybox:
         asl.w   #2,d4
         move.w  cam_pitch,d5
         asl.w   #2,d5
-        moveq   #95,d7
+        moveq   #127,d7
 .st_lp: move.w  (a0)+,d0
         move.w  (a0)+,d1
         move.b  (a0)+,d2
@@ -33,11 +33,14 @@ fs2_render_space_skybox:
         lsr.w   d3,d6
         sub.w   d6,d1
         and.w   #255,d1
-        cmp.w   #194,d1
+        cmp.w   #244,d1
         bge.s   .st_nx
         mulu.w  #320,d1
         add.w   d0,d1
         move.b  d2,(a1,d1.l)
+        tst.b   d3
+        bne.s   .st_nx
+        move.b  #156,1(a1,d1.l)
 .st_nx: dbf     d7,.st_lp
         movem.l (sp)+,d0-d7/a0-a1
         rts
@@ -335,9 +338,38 @@ fs2_target_nearest_enemy:
         rts
 
 fs2_update_shivan_ai:
+        ; Ustaw dziob statku (18(a4) = YAW 0..255) zgodnie z wektorem lotu (vx=12(a4), vz=16(a4))!
+        move.w  12(a4),d0               ; vx
+        move.w  16(a4),d1               ; vz
+        moveq   #0,d2                   ; bazowy kat
+        tst.w   d1
+        bge.s   .z_pos
+        move.w  #128,d2                 ; lot w strone -Z (180 st.)
+        neg.w   d1
+        neg.w   d0
+.z_pos: cmp.w   #4,d1
+        bge.s   .z_ok
+        moveq   #4,d1
+.z_ok:  ext.l   d0
+        asl.l   #5,d0                   ; vx * 32
+        divs.w  d1,d0                   ; przyblizony kat (-64..+64)
+        cmp.w   #64,d0
+        ble.s   .y_hi
+        moveq   #64,d0
+.y_hi:  cmp.w   #-64,d0
+        bge.s   .y_lo
+        moveq   #-64,d0
+.y_lo:  add.w   d2,d0
+        and.w   #255,d0
+        move.w  d0,18(a4)               ; dziob skierowany w kierunku lotu!
+
+        ; Lekki przechył skrzydel (ROLL 22(a4)) proporcjonalny do predkosci bocznej vx
+        move.w  12(a4),d0
+        neg.w   d0
+        asr.w   #1,d0
+        and.w   #255,d0
+        move.w  d0,22(a4)
         move.w  30(a4),d0
-        addq.w  #2,18(a4)
-        and.w   #255,18(a4)
 
         ; Wektor od statku do gracza (w jednostkach >>14)
         move.l  cam_x,d1
@@ -1268,10 +1300,266 @@ fs2_ships:
         dc.w    0
         dcb.b   3*FS2_SHIP_SIZE,0
 
-fs2_star_seed:  dc.l $13579bdf
+fs2_star_seed:
+        dc.w    374,84
+        dc.b    255,0
+        dc.w    340,196
+        dc.b    158,1
+        dc.w    368,157
+        dc.b    146,2
+        dc.w    400,104
+        dc.b    255,0
+        dc.w    373,55
+        dc.b    158,1
+        dc.w    435,204
+        dc.b    146,2
+        dc.w    66,178
+        dc.b    255,0
+        dc.w    413,206
+        dc.b    158,1
+        dc.w    318,9
+        dc.b    146,2
+        dc.w    361,60
+        dc.b    255,0
+        dc.w    471,126
+        dc.b    158,1
+        dc.w    175,160
+        dc.b    146,2
+        dc.w    468,135
+        dc.b    255,0
+        dc.w    205,34
+        dc.b    158,1
+        dc.w    44,36
+        dc.b    146,2
+        dc.w    417,27
+        dc.b    255,0
+        dc.w    17,100
+        dc.b    158,1
+        dc.w    201,53
+        dc.b    146,2
+        dc.w    291,100
+        dc.b    255,0
+        dc.w    463,160
+        dc.b    158,1
+        dc.w    12,170
+        dc.b    146,2
+        dc.w    442,117
+        dc.b    255,0
+        dc.w    46,157
+        dc.b    158,1
+        dc.w    218,92
+        dc.b    146,2
+        dc.w    189,25
+        dc.b    255,0
+        dc.w    506,233
+        dc.b    158,1
+        dc.w    25,249
+        dc.b    146,2
+        dc.w    361,131
+        dc.b    255,0
+        dc.w    268,34
+        dc.b    158,1
+        dc.w    133,30
+        dc.b    146,2
+        dc.w    174,161
+        dc.b    255,0
+        dc.w    80,98
+        dc.b    158,1
+        dc.w    450,129
+        dc.b    146,2
+        dc.w    54,76
+        dc.b    255,0
+        dc.w    437,178
+        dc.b    158,1
+        dc.w    43,220
+        dc.b    146,2
+        dc.w    294,79
+        dc.b    255,0
+        dc.w    57,236
+        dc.b    158,1
+        dc.w    355,194
+        dc.b    146,2
+        dc.w    70,106
+        dc.b    255,0
+        dc.w    360,134
+        dc.b    158,1
+        dc.w    218,98
+        dc.b    146,2
+        dc.w    139,247
+        dc.b    255,0
+        dc.w    401,219
+        dc.b    158,1
+        dc.w    258,81
+        dc.b    146,2
+        dc.w    226,170
+        dc.b    255,0
+        dc.w    402,99
+        dc.b    158,1
+        dc.w    427,81
+        dc.b    146,2
+        dc.w    480,164
+        dc.b    255,0
+        dc.w    40,15
+        dc.b    158,1
+        dc.w    196,223
+        dc.b    146,2
+        dc.w    314,161
+        dc.b    255,0
+        dc.w    412,183
+        dc.b    158,1
+        dc.w    230,156
+        dc.b    146,2
+        dc.w    450,194
+        dc.b    255,0
+        dc.w    389,73
+        dc.b    158,1
+        dc.w    282,121
+        dc.b    146,2
+        dc.w    394,43
+        dc.b    255,0
+        dc.w    471,1
+        dc.b    158,1
+        dc.w    350,43
+        dc.b    146,2
+        dc.w    281,251
+        dc.b    255,0
+        dc.w    398,71
+        dc.b    158,1
+        dc.w    38,193
+        dc.b    146,2
+        dc.w    200,227
+        dc.b    255,0
+        dc.w    116,124
+        dc.b    158,1
+        dc.w    308,26
+        dc.b    146,2
+        dc.w    503,108
+        dc.b    255,0
+        dc.w    364,168
+        dc.b    158,1
+        dc.w    283,52
+        dc.b    146,2
+        dc.w    156,22
+        dc.b    255,0
+        dc.w    508,151
+        dc.b    158,1
+        dc.w    16,76
+        dc.b    146,2
+        dc.w    151,238
+        dc.b    255,0
+        dc.w    82,250
+        dc.b    158,1
+        dc.w    468,10
+        dc.b    146,2
+        dc.w    179,98
+        dc.b    255,0
+        dc.w    166,121
+        dc.b    158,1
+        dc.w    228,21
+        dc.b    146,2
+        dc.w    451,236
+        dc.b    255,0
+        dc.w    415,157
+        dc.b    158,1
+        dc.w    320,12
+        dc.b    146,2
+        dc.w    436,180
+        dc.b    255,0
+        dc.w    104,86
+        dc.b    158,1
+        dc.w    83,7
+        dc.b    146,2
+        dc.w    306,99
+        dc.b    255,0
+        dc.w    160,100
+        dc.b    158,1
+        dc.w    109,40
+        dc.b    146,2
+        dc.w    163,207
+        dc.b    255,0
+        dc.w    251,30
+        dc.b    158,1
+        dc.w    440,116
+        dc.b    146,2
+        dc.w    425,168
+        dc.b    255,0
+        dc.w    472,242
+        dc.b    158,1
+        dc.w    198,37
+        dc.b    146,2
+        dc.w    75,34
+        dc.b    255,0
+        dc.w    139,184
+        dc.b    158,1
+        dc.w    279,193
+        dc.b    146,2
+        dc.w    28,0
+        dc.b    255,0
+        dc.w    250,30
+        dc.b    158,1
+        dc.w    117,203
+        dc.b    146,2
+        dc.w    285,146
+        dc.b    255,0
+        dc.w    159,3
+        dc.b    158,1
+        dc.w    424,153
+        dc.b    146,2
+        dc.w    497,190
+        dc.b    255,0
+        dc.w    39,165
+        dc.b    158,1
+        dc.w    13,28
+        dc.b    146,2
+        dc.w    91,27
+        dc.b    255,0
+        dc.w    383,223
+        dc.b    158,1
+        dc.w    431,203
+        dc.b    146,2
+        dc.w    484,88
+        dc.b    255,0
+        dc.w    12,254
+        dc.b    158,1
+        dc.w    188,97
+        dc.b    146,2
+        dc.w    75,217
+        dc.b    255,0
+        dc.w    193,45
+        dc.b    158,1
+        dc.w    161,213
+        dc.b    146,2
+        dc.w    227,41
+        dc.b    255,0
+        dc.w    228,95
+        dc.b    158,1
+        dc.w    447,10
+        dc.b    146,2
+        dc.w    435,156
+        dc.b    255,0
+        dc.w    106,164
+        dc.b    158,1
+        dc.w    288,26
+        dc.b    146,2
+        dc.w    502,187
+        dc.b    255,0
+        dc.w    333,12
+        dc.b    158,1
+        dc.w    369,169
+        dc.b    146,2
+        dc.w    221,52
+        dc.b    255,0
+        dc.w    27,31
+        dc.b    158,1
+        dc.w    411,203
+        dc.b    146,2
+        dc.w    39,204
+        dc.b    255,0
+        dc.w    0,20
+        dc.b    158,1
         section fs2_bss,bss_p
         even
-fs2_proj_verts: ds.w 1024
+fs2_proj_verts: ds.w 2048
         section fs2_data,data_p
         even
 fs2_bolts:      ds.b FS2_MAX_BOLTS*FS2_BOLT_SIZE

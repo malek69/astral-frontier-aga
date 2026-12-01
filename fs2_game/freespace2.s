@@ -21,7 +21,7 @@ start:
     move.b  #1,in_space_mode
     move.b  #1,cam_3d_active
 
-    bsr.w   fs2_show_title_screen
+    jsr     fs2_run_full_prologue
     clr.w   user_yaw
     clr.w   user_pitch
     clr.l   cam_x
@@ -317,6 +317,8 @@ fs2_def_2:      dc.b "MYSLIWIEC GTF HERCULES ZNISZCZONY",0
 fs2_def_3:      dc.b "SEKTOR CAPELLA UTRACONY",0
 fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
         even
+    include "fs2_prologue.i"
+    include "fs2_story_data.i"
 
 shutdown:
     jsr     sys_restore

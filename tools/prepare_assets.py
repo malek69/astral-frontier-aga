@@ -248,8 +248,8 @@ def main():
 
     vp_files = glob.glob(os.path.join(args.fs2_dir, "*.vp")) if (not args.force_fallback and os.path.isdir(args.fs2_dir)) else list()
     if vp_files:
-        print(f"TRYB ORYGINALNY: Wykryto {len(vp_files)} archiwow .vp w '{args.fs2_dir}' -> ekstrahuje zasoby...")
-        for sc in ("tools/fs2_pof_extract.py", "tools/fs2_tbl_extract.py", "tools/fs2_dpcm_pack.py", "tools/fs2_mission_gen.py"):
+        print(f"TRYB ORYGINALNY: Wykryto {len(vp_files)} archiwow .vp w {args.fs2_dir!r} -> ekstrahuje zasoby...")
+        for sc in ("tools/fs2_pof_extract.py", "tools/fs2_tbl_extract.py", "tools/fs2_dpcm_pack.py", "tools/fs2_mission_gen.py", "tools/fs2_story_extract.py"):
             subprocess.run([sys.executable, sc], check=True)
     else:
         print("TRYB CLEAN-ROOM FALLBACK: Brak plikow .vp -> generuje autorskie zamienniki 3D, audio i tabele...")
@@ -257,6 +257,8 @@ def main():
         generate_fallback_tables()
         generate_fallback_audio()
         generate_fallback_mission()
+        from fs2_story_extract import build_story_assets
+        build_story_assets(force_fallback=True)
         print("GOTOWE: Zamienniki proceduralne wygenerowane.")
 
 if __name__ == "__main__":

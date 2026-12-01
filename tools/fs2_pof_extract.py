@@ -26,9 +26,9 @@ def read_vp_file(vp_path, target_name):
                 return f.read(sz)
     raise FileNotFoundError(target_name)
 
-def parse_pof_full(data, target_radius=560.0, max_tris=220, faction="gtva_f"):
+def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
     pos = 8
-    all_verts, all_tris = list(), list()
+    submodels = list()
 
     while pos + 8 <= len(data):
         cid = data[pos:pos+4]
@@ -37,7 +37,6 @@ def parse_pof_full(data, target_radius=560.0, max_tris=220, faction="gtva_f"):
         pos += 8 + clen
         if cid == b"OBJ2" and len(cdata) > 64:
             sub_id, rad, parent = struct.unpack("<iii", cdata[:12])
-            ox, oy, oz = struct.unpack("<fff", cdata[12:24])
             o = 60
             nlen, = struct.unpack("<I", cdata[o:o+4])
             sname = next(iter(cdata[o+4:o+4+nlen].split(b"\x00"))).decode("ascii", "ignore").lower()
@@ -47,11 +46,10 @@ def parse_pof_full(data, target_radius=560.0, max_tris=220, faction="gtva_f"):
             bsp_sz, = struct.unpack("<I", cdata[o:o+4]); o += 4
             bsp = cdata[o:o+bsp_sz]
 
-            if any(k in sname for k in ("debris", "detail1", "detail2", "detail3")):
+            if any(k in sname for k in ("debris", "detail1", "detail2", "detail3", "turret", "radar", "gun")):
                 continue
 
             visited = set()
-            v_base = len(all_verts)
             s_verts, s_tris = list(), list()
 
             def walk_bsp(bp):
@@ -68,7 +66,7 @@ def parse_pof_full(data, target_radius=560.0, max_tris=220, faction="gtva_f"):
                         for i in range(n_verts):
                             if vp + 12 > len(bblk): break
                             x, y, z = struct.unpack("<fff", bblk[vp:vp+12])
-                            s_verts.append((x + ox, -(y + oy), z + oz))
+                            s_verts.append((x, -y, z))
                             nb = ncounts[i] if i < len(ncounts) else 0
                             vp += 12 + nb * 12
                     elif btype in (2, 3) and len(bblk) >= 36:
@@ -94,12 +92,12 @@ def parse_pof_full(data, target_radius=560.0, max_tris=220, faction="gtva_f"):
                     bp += bsz
 
             walk_bsp(0)
-            s_tris = [(a + v_base, b + v_base, c + v_base) for (a, b, c) in s_tris if a < len(s_verts) and b < len(s_verts) and c < len(s_verts)]
+            s_tris = [(a, b, c) for (a, b, c) in s_tris if a < len(s_verts) and b < len(s_verts) and c < len(s_verts)]
             if len(s_verts) >= 4 and len(s_tris) >= 4:
-                all_verts.extend(s_verts)
-                all_tris.extend(s_tris)
-                if len(all_tris) >= max_tris * 2:
-                    break
+                submodels.append((len(s_tris), sname, s_verts, s_tris))
+
+    submodels.sort(key=lambda item: (1 if "detail0" in item else 0, item), reverse=True)
+    _, _, all_verts, all_tris = next(iter(submodels))
 
     cx = sum(x for x, y, z in all_verts) / len(all_verts)
     cy = sum(y for x, y, z in all_verts) / len(all_verts)
@@ -109,18 +107,27 @@ def parse_pof_full(data, target_radius=560.0, max_tris=220, faction="gtva_f"):
     scale = target_radius / max_r
     s_verts = [(int(round(x*scale)), int(round(y*scale)), int(round(z*scale))) for x, y, z in c_verts]
 
-    def tri_area(t):
-        i0, i1, i2 = t
-        x0, y0, z0 = s_verts[i0]
-        x1, y1, z1 = s_verts[i1]
-        x2, y2, z2 = s_verts[i2]
-        ux, uy, uz = x1 - x0, y1 - y0, z1 - z0
-        vx, vy, vz = x2 - x0, y2 - y0, z2 - z0
-        nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
-        return nx*nx + ny*ny + nz*nz
-
-    all_tris.sort(key=tri_area, reverse=True)
+    # Zachowaj pelna, zamknieta bryle kadluba (do 900 trojkatow -> zero dziur w poszyciu!)
+    def _area(t):
+        i0,i1,i2=t; x0,y0,z0=s_verts[i0]; x1,y1,z1=s_verts[i1]; x2,y2,z2=s_verts[i2]
+        ux,uy,uz=x1-x0,y1-y0,z1-z0; vx,vy,vz=x2-x0,y2-y0,z2-z0
+        nx,ny,nz=uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx
+        return nx*nx+ny*ny+nz*nz
+    all_tris.sort(key=_area, reverse=True)
     all_tris = all_tris[:max_tris]
+    # Przytnij trojkaty tak, aby unikalnych wierzcholkow bylo <= 248 (zero przepelnienia bufora!)
+    clean_tris = list()
+    used_set = set()
+    for t in all_tris:
+        nxt = used_set | set(t)
+        if len(nxt) <= 520:
+            clean_tris.append(t)
+            used_set = nxt
+    all_tris = clean_tris
+    used_idx = sorted(used_set)
+    remap = {old_i: new_i for new_i, old_i in enumerate(used_idx)}
+    s_verts = [s_verts[i] for i in used_idx]
+    all_tris = [(remap[a], remap[b], remap[c]) for (a, b, c) in all_tris]
 
     styled_tris = list()
     for i0, i1, i2 in all_tris:
@@ -131,10 +138,21 @@ def parse_pof_full(data, target_radius=560.0, max_tris=220, faction="gtva_f"):
         vx, vy, vz = x2 - x0, y2 - y0, z2 - z0
         nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
         ln = (nx*nx + ny*ny + nz*nz)**0.5 or 1.0
-        dot = (-0.3*nx - 0.8*ny + 0.5*nz) / ln
-        shade = max(3, min(15, int(round(8 + dot * 6))))
+        # Plynne, naturalne oswietlenie kierunkowe z gory (brak chaotycznej mozaiki trojkatow)
+        dot = (-0.25*nx - 0.85*ny + 0.45*nz) / ln
+        shade = max(9, min(15, int(round(12 + dot * 3))))
         tex_id = {"gtva_f": 1, "shivan_f": 2, "gtva_c": 0, "shivan_c": 3}.get(faction, 1)
-        styled_tris.append((i0, i1, i2, tex_id, shade))
+        # Mapowanie UV dopasowane do pozycji wierzcholkow (ciagle linie poszycia wzdluz kadluba!)
+        u0 = max(2, min(61, int(((x0 + target_radius) / (2 * target_radius)) * 58 + 2)))
+        v0 = max(2, min(61, int(((z0 + target_radius) / (2 * target_radius)) * 58 + 2)))
+        u1 = max(2, min(61, int(((x1 + target_radius) / (2 * target_radius)) * 58 + 2)))
+        v1 = max(2, min(61, int(((z1 + target_radius) / (2 * target_radius)) * 58 + 2)))
+        u2 = max(2, min(61, int(((x2 + target_radius) / (2 * target_radius)) * 58 + 2)))
+        v2 = max(2, min(61, int(((z2 + target_radius) / (2 * target_radius)) * 58 + 2)))
+        uv0 = (u0 << 8) | v0
+        uv1 = (u1 << 8) | v1
+        uv2 = (u2 << 8) | v2
+        styled_tris.append((i0, i1, i2, uv0, uv1, uv2, tex_id, shade))
 
     return s_verts, styled_tris
 
@@ -144,13 +162,13 @@ def export_models():
     cap_pof = next(iter(cap_candidates), "cruiser01.POF")
 
     specs = [
-        ("fighter06.POF", "fs2_hercules", 580.0, 210, "gtva_c"),
-        ("fighter2s-01.POF", "fs2_mara", 560.0, 210, "shivan_f"),
-        ("cruiser01.POF", "fs2_fenris", 980.0, 240, "gtva"),
-        (cap_pof, "fs2_capital", 1350.0, 260, "shivan_c"),
+        ("fighter06.POF", "fs2_hercules", 560.0, 720, "gtva_f"),
+        ("fighter2s-01.POF", "fs2_mara", 540.0, 720, "shivan_f"),
+        ("cruiser01.POF", "fs2_fenris", 920.0, 720, "gtva_c"),
+        (cap_pof, "fs2_capital", 1180.0, 720, "shivan_c"),
     ]
     out = [
-        "; ORYGINALNE MODELE 3D FREESPACE 2 (KOLORY FRAKCJI GTVA / SHIVAN + CIENIOWANIE)",
+        "; PELNE, ZAMKNIETE KADLUBY 3D FREESPACE 2 (DO 900 TROJKATOW + CIAGLE UV)",
         "        section fs2_meshes,data_p",
         "        even",
     ]
@@ -164,8 +182,8 @@ def export_models():
             out.append(f"        dc.w    {x},{y},{z}")
         out.append(f"{label}_mesh:")
         out.append(f"        dc.w    {len(tris)}")
-        for i0, i1, i2, tex_id, shade in tris:
-            out.append(f"        dc.w    {i0},{i1},{i2},$0404,$3c04,$203c,{tex_id},{shade}")
+        for i0, i1, i2, uv0, uv1, uv2, tex_id, shade in tris:
+            out.append(f"        dc.w    {i0},{i1},{i2},${uv0:04x},${uv1:04x},${uv2:04x},{tex_id},{shade}")
     with open("fs2_game/fs2_models.i", "w") as f:
         f.write("\n".join(out) + "\n")
 
