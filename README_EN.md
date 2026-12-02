@@ -80,3 +80,11 @@ If you own a legal copy of **FreeSpace 2** (GOG / Steam / CD), you can build a p
 ```
 
 The script automatically extracts assets from your `.vp` archives and generates `releases/FreeSpace2_AGA_THEA1200.lha` and `releases/FreeSpace2_AGA_THEA1200_FSUAE.zip`.
+
+## Screenshots (Clean-room Edition — Astral Frontier AGA)
+
+| 3D Intro & Nebula | Solaris Main Hall |
+| :---: | :---: |
+| ![3D Intro](docs/screen_1.png) | ![Main Hall](docs/screen_2.png) |
+| **3D Tactical Briefing** | **3D Space Combat & HUD** |
+| ![Briefing 3D](docs/screen_3.png) | ![Combat 3D](docs/screen_4.png) |

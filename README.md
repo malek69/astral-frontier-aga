@@ -78,3 +78,11 @@ Jesli posiadasz legalna kopie gry **FreeSpace 2** (GOG / Steam / CD), mozesz zbu
 ```
 
 Skrypt automatycznie wyekstrahuje zasoby z archiwow `.vp` i utworzy gotowe paczki `releases/FreeSpace2_AGA_THEA1200.lha` oraz `releases/FreeSpace2_AGA_THEA1200_FSUAE.zip`.
+
+## Zrzuty ekranu (wersja Clean-room — Astral Frontier AGA)
+
+| Intro i przestrzen 3D | Hala Glowna Solaris |
+| :---: | :---: |
+| ![Intro 3D](docs/screen_1.png) | ![Hala Glowna](docs/screen_2.png) |
+| **Odprawa Taktyczna 3D** | **Walka 3D i kokpit AGA** |
+| ![Odprawa 3D](docs/screen_3.png) | ![Walka 3D](docs/screen_4.png) |
