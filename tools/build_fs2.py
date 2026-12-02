@@ -30,6 +30,9 @@ def build_fs2(root, profile="thea1200"):
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-kick1hunks", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", exe], cwd=gd, check=True)
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
     os.chmod(exe, 0o755)
+    data_src = os.path.join(gd, "data")
+    if os.path.isdir(data_src):
+        shutil.copytree(data_src, os.path.join(pkg, "data"), dirs_exist_ok=True)
 
     tt = (f"SLAVE={pkg_name}.slave", "NoMMU")
     write_whdload_info(os.path.join(pkg, f"{pkg_name}.info"), tt)

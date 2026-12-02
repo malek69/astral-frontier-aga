@@ -198,10 +198,13 @@ def extract_ui_screens(vp_dir=VP_DIR, force_fallback=False):
     gtva_lut = build_rgb_lut(aga_pal, list(range(128, 160)) + [255])
     shiv_lut = build_rgb_lut(aga_pal, list(range(167, 192)) + [255])
 
+    os.makedirs("fs2_game/data", exist_ok=True)
     targets = [
-        ("fs2_game/fs2_bg_hall.bin", ("loadfighter06.pcx", "intel_shivans.pcx", "briefwin.pcx"), 0),
-        ("fs2_game/fs2_bg_cmd.bin", ("commandbrief.pcx", "commandbrief-m.pcx"), 1),
-        ("fs2_game/fs2_bg_brief.bin", ("brief.pcx", "brief-m.pcx"), 2),
+        ("fs2_game/data/bg_hall.raw", ("loadfighter06.pcx", "intel_shivans.pcx"), 0),
+        ("fs2_game/data/bg_cmd.raw", ("commandbrief.pcx", "commandbrief-m.pcx"), 1),
+        ("fs2_game/data/bg_brief.raw", ("brief.pcx", "brief-m.pcx"), 2),
+        ("fs2_game/data/bg_win.raw", ("briefwin.pcx", "debrief-m.pcx", "loadfighter06.pcx"), 0),
+        ("fs2_game/data/bg_intel.raw", ("intel_shivans.pcx", "loadfighter2s-02.pcx", "commandbrief.pcx"), 1),
     ]
     for out_path, candidates, var_id in targets:
         converted = None
