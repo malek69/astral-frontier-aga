@@ -142,13 +142,13 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
         dot = (-0.25*nx - 0.85*ny + 0.45*nz) / ln
         shade = max(9, min(15, int(round(12 + dot * 3))))
         tex_id = {"gtva_f": 1, "shivan_f": 2, "gtva_c": 0, "shivan_c": 3}.get(faction, 1)
-        # Mapowanie UV dopasowane do pozycji wierzcholkow (ciagle linie poszycia wzdluz kadluba!)
-        u0 = max(2, min(61, int(((x0 + target_radius) / (2 * target_radius)) * 58 + 2)))
-        v0 = max(2, min(61, int(((z0 + target_radius) / (2 * target_radius)) * 58 + 2)))
-        u1 = max(2, min(61, int(((x1 + target_radius) / (2 * target_radius)) * 58 + 2)))
-        v1 = max(2, min(61, int(((z1 + target_radius) / (2 * target_radius)) * 58 + 2)))
-        u2 = max(2, min(61, int(((x2 + target_radius) / (2 * target_radius)) * 58 + 2)))
-        v2 = max(2, min(61, int(((z2 + target_radius) / (2 * target_radius)) * 58 + 2)))
+        # Geste 4-krotne kafelkowanie UV wzdluz kadluba (ostre plyty pancerza, nity i okna!)
+        u0 = int(((x0 + target_radius) / (2 * target_radius)) * 255) & 63
+        v0 = int(((z0 + target_radius) / (2 * target_radius)) * 255) & 63
+        u1 = int(((x1 + target_radius) / (2 * target_radius)) * 255) & 63
+        v1 = int(((z1 + target_radius) / (2 * target_radius)) * 255) & 63
+        u2 = int(((x2 + target_radius) / (2 * target_radius)) * 255) & 63
+        v2 = int(((z2 + target_radius) / (2 * target_radius)) * 255) & 63
         uv0 = (u0 << 8) | v0
         uv1 = (u1 << 8) | v1
         uv2 = (u2 << 8) | v2
