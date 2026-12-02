@@ -31,6 +31,8 @@ def generate_fallback_models():
         ("fs2_mara",     make_wedge(390, 95,  500, 2, 9)),
         ("fs2_fenris",   make_wedge(420, 240, 960, 0, 9)),
         ("fs2_capital",  make_wedge(560, 310, 1320, 3, 8)),
+        ("fs2_nephilim", make_wedge(460, 150, 620, 2, 9)),
+        ("fs2_deimos",   make_wedge(490, 270, 1080, 0, 9)),
     ]
     out = [
         "; PROCEDURALNE MODELE ZASTEPCZE (CLEAN-ROOM FALLBACK)",

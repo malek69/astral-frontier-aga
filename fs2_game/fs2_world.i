@@ -182,6 +182,10 @@ fs2_update_and_draw_world:
         asr.l   #6,d6
 
         move.b  28(a4),d0
+        cmp.b   #5,d0
+        beq.s   .m_dei
+        cmp.b   #4,d0
+        beq.s   .m_nep
         cmp.b   #3,d0
         beq.s   .m_cap
         cmp.b   #2,d0
@@ -203,6 +207,14 @@ fs2_update_and_draw_world:
 .m_cap: lea     fs2_capital_verts,a0
         move.w  #fs2_capital_vert_count,d0
         lea     fs2_capital_mesh,a3
+        bra.s   .m_go
+.m_nep: lea     fs2_nephilim_verts,a0
+        move.w  #fs2_nephilim_vert_count,d0
+        lea     fs2_nephilim_mesh,a3
+        bra.s   .m_go
+.m_dei: lea     fs2_deimos_verts,a0
+        move.w  #fs2_deimos_vert_count,d0
+        lea     fs2_deimos_mesh,a3
 
 .m_go:  movem.l d0-d3/a2,-(sp)
         move.l  (a4),d0
@@ -2021,15 +2033,15 @@ fs2_init_campaign_mission:
         move.b  #1,28(a1)
         move.b  #0,29(a1)
 
-        ; Slot 7: Trzeci mysliwiec Shivan po prawej-gorze (zero nakladania ze slotem 2)
+        ; Slot 7: Ciezki bombowiec Shivan SB Nephilim (type_id=4) po prawej-gorze
         lea     7*FS2_SHIP_SIZE(a0),a1
         move.l  #920<<16,(a1)
         move.l  #-220<<16,4(a1)
         move.l  #1650<<16,8(a1)
         move.w  #104,18(a1)
-        move.w  #115,24(a1)
-        move.w  #115,26(a1)
-        move.b  #0,28(a1)
+        move.w  #140,24(a1)
+        move.w  #140,26(a1)
+        move.b  #4,28(a1)
         move.b  #1,29(a1)
 
         ; Slot 4 & 5: Dwa krazowniki szturmowe Shivan w Etapie 2
@@ -2086,15 +2098,15 @@ fs2_init_campaign_mission:
         move.b  #1,28(a1)
         move.b  #0,29(a1)
 
-        ; Slot 6: Drugi skrzydlowy GTVA (Alpha 3)
+        ; Slot 6: Korweta uderzeniowa GTVA GTCv Deimos (type_id=5) wspierajaca Fenrisa
         lea     6*FS2_SHIP_SIZE(a0),a1
-        move.l  #280<<16,(a1)
-        move.l  #110<<16,4(a1)
-        move.l  #580<<16,8(a1)
+        move.l  #1580<<16,(a1)
+        move.l  #-360<<16,4(a1)
+        move.l  #3100<<16,8(a1)
         move.w  #240,18(a1)
-        move.w  #190,24(a1)
-        move.w  #190,26(a1)
-        move.b  #1,28(a1)
+        move.w  #520,24(a1)
+        move.w  #520,26(a1)
+        move.b  #5,28(a1)
         move.b  #0,29(a1)
 
         ; Slot 7: Trzeci mysliwiec eskorty Shivan

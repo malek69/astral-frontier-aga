@@ -659,8 +659,16 @@ fs2_draw_hud_labels:
         lea     fs2_lbl_fenr(pc),a2
         bra.s   .t_drw
 .t_cap: cmp.b   #3,d0
-        bne.s   .t_drw
+        bne.s   .t_nep
         lea     fs2_lbl_cap(pc),a2
+        bra.s   .t_drw
+.t_nep: cmp.b   #4,d0
+        bne.s   .t_dei
+        lea     fs2_lbl_neph(pc),a2
+        bra.s   .t_drw
+.t_dei: cmp.b   #5,d0
+        bne.s   .t_drw
+        lea     fs2_lbl_deim(pc),a2
 .t_drw: lea     chunky_buf+230*320+224,a3
         bsr.w   fs2_draw_mini_text
         lea     fs2_lbl_msl_rdy(pc),a2
@@ -762,6 +770,8 @@ fs2_lbl_mara:   dc.b "SF MARA",0
 fs2_lbl_herc:   dc.b "HERCULES",0
 fs2_lbl_fenr:   dc.b "FENRIS",0
 fs2_lbl_cap:    dc.b "LUCIFER",0
+fs2_lbl_neph:   dc.b "NEPHILIM",0
+fs2_lbl_deim:   dc.b "DEIMOS",0
 fs2_lbl_msl_rdy:dc.b "RAK GOT",0
 fs2_lbl_msl_fir:dc.b "RAK LOT",0
         even

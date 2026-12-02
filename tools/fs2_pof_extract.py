@@ -166,6 +166,8 @@ def export_models():
         ("fighter2s-01.POF", "fs2_mara", 540.0, 720, "shivan_f"),
         ("cruiser01.POF", "fs2_fenris", 920.0, 720, "gtva_c"),
         (cap_pof, "fs2_capital", 1180.0, 720, "shivan_c"),
+        ("bomber2s-01.POF", "fs2_nephilim", 650.0, 720, "shivan_f"),
+        ("corvette2t-01.POF", "fs2_deimos", 1080.0, 720, "gtva_c"),
     ]
     out = [
         "; PELNE, ZAMKNIETE KADLUBY 3D FREESPACE 2 (DO 900 TROJKATOW + CIAGLE UV)",
