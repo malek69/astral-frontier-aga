@@ -38,9 +38,15 @@ fs2_flight_update_360:
         move.b  #75,ship_throttle
         bra.w   .kbd_done
 .k_shq: cmp.b   #$13,d0                 ; R = Equalize Shields (wyrownanie 4 kwadrantow tarczy)
-        bne.s   .k_ctr
+        bne.s   .k_sub
         move.b  #$ff,kbd_held_raw
         bsr.w   fs2_equalize_shields
+        bra.w   .kbd_done
+.k_sub: cmp.b   #$21,d0                 ; S = Subsystem Targeting (Kadlub -> Silniki -> Wiezyczki -> Gen Tarcz)
+        bne.s   .k_ctr
+        move.b  #$ff,kbd_held_raw
+        addq.b  #1,fs2_tgt_subsys
+        and.b   #3,fs2_tgt_subsys
         bra.w   .kbd_done
 .k_ctr: cmp.b   #$33,d0                 ; C = centrowanie drazka
         bne.s   .k_ets1
@@ -321,4 +327,5 @@ fs2_shd_q0:     dc.b 25                 ; Przod (0..25)
 fs2_shd_q1:     dc.b 25                 ; Tyl (0..25)
 fs2_shd_q2:     dc.b 25                 ; Lewa (0..25)
 fs2_shd_q3:     dc.b 25                 ; Prawa (0..25)
+fs2_tgt_subsys: dc.b 0                  ; 0=Kadlub, 1=Silniki, 2=Wiezyczki, 3=Gen Tarcz
         even
