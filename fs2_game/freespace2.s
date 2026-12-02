@@ -4,6 +4,7 @@ BPL_SIZE equ 40*256
 
 start:
     movem.l d0-a6,-(sp)
+    bsr.w   fs2_load_savegame
     jsr     sys_takeover
     tst.l   d0
     beq.w   exit_program
@@ -336,11 +337,100 @@ fs2_def_2:      dc.b "MYSLIWIEC GTF HERCULES ZNISZCZONY",0
 fs2_def_3:      dc.b "SEKTOR CAPELLA UTRACONY",0
 fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
         even
+
+; ============================================================================
+; TRWALY ZAPIS I ODCZYT STANU KAMPANII NA DYSK (fs2_save.dat via dos.library)
+; ============================================================================
+fs2_load_savegame:
+        movem.l d0-d7/a0-a6,-(sp)
+        move.l  4.w,a6
+        lea     fs2_dos_name(pc),a1
+        moveq   #0,d0
+        jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
+        tst.l   d0
+        beq.s   .ls_dn
+        move.l  d0,a6                   ; a6 = DOSBase
+        move.l  #fs2_save_name,d1
+        move.l  #1005,d2                ; MODE_OLDFILE
+        jsr     -30(a6)                 ; Open()
+        move.l  d0,d4                   ; file handle
+        beq.s   .ls_cls_lib
+        move.l  d4,d1
+        move.l  #fs2_save_buf,d2
+        moveq   #16,d3
+        jsr     -42(a6)                 ; Read(fh, buf, 16)
+        cmp.l   #16,d0
+        bne.s   .ls_cls_f
+        lea     fs2_save_buf(pc),a0
+        cmp.l   #"FS2S",(a0)
+        bne.s   .ls_cls_f
+        move.w  4(a0),d0
+        cmp.w   #10,d0
+        bge.s   .ls_k
+        move.w  d0,fs2_campaign_mission
+.ls_k:  move.w  6(a0),fs2_total_kills
+        move.w  8(a0),d0
+        and.w   #1,d0
+        move.w  d0,fs2_wpn_primary
+        move.w  10(a0),d0
+        and.w   #1,d0
+        move.w  d0,fs2_wpn_secondary
+.ls_cls_f:
+        move.l  d4,d1
+        jsr     -36(a6)                 ; Close()
+.ls_cls_lib:
+        move.l  a6,a1
+        move.l  4.w,a6
+        jsr     -414(a6)                ; CloseLibrary()
+.ls_dn: movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+fs2_write_savegame:
+        movem.l d0-d7/a0-a6,-(sp)
+        lea     fs2_save_buf(pc),a0
+        move.l  #"FS2S",(a0)
+        move.w  fs2_campaign_mission,4(a0)
+        move.w  fs2_total_kills,6(a0)
+        move.w  fs2_wpn_primary,8(a0)
+        move.w  fs2_wpn_secondary,10(a0)
+        clr.l   12(a0)
+
+        move.l  4.w,a6
+        lea     fs2_dos_name(pc),a1
+        moveq   #0,d0
+        jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
+        tst.l   d0
+        beq.s   .ws_dn
+        move.l  d0,a6
+        move.l  #fs2_save_name,d1
+        move.l  #1006,d2                ; MODE_NEWFILE
+        jsr     -30(a6)                 ; Open()
+        move.l  d0,d4
+        beq.s   .ws_cls_lib
+        move.l  d4,d1
+        move.l  #fs2_save_buf,d2
+        moveq   #16,d3
+        jsr     -48(a6)                 ; Write(fh, buf, 16)
+        move.l  d4,d1
+        jsr     -36(a6)                 ; Close()
+.ws_cls_lib:
+        move.l  a6,a1
+        move.l  4.w,a6
+        jsr     -414(a6)                ; CloseLibrary()
+.ws_dn: movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+fs2_dos_name:   dc.b "dos.library",0
+fs2_save_name:  dc.b "fs2_save.dat",0
+        even
+fs2_save_buf:   ds.b 16
+
     include "fs2_prologue.i"
     include "fs2_story_data.i"
 
 shutdown:
     jsr     sys_restore
+    bsr.w   fs2_write_savegame
 exit_program:
     movem.l (sp)+,d0-a6
     moveq   #0,d0
