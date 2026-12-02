@@ -40,8 +40,13 @@ fs2_render_space_skybox:
         move.b  d2,(a1,d1.l)
         tst.b   boost_held
         beq.s   .st_nb
-        move.b  #158,1(a1,d1.l)
-        move.b  #156,2(a1,d1.l)
+        move.b  #255,1(a1,d1.l)
+        move.b  #159,2(a1,d1.l)
+        move.b  #158,3(a1,d1.l)
+        move.b  #156,4(a1,d1.l)
+        move.b  #152,5(a1,d1.l)
+        move.b  #146,6(a1,d1.l)
+        move.b  #140,7(a1,d1.l)
         bra.s   .st_nx
 .st_nb: tst.b   d3
         bne.s   .st_nx
@@ -128,6 +133,14 @@ fs2_update_and_draw_world:
         clr.w   cam_ox
         clr.w   cam_oy
         clr.w   cam_oz
+        tst.b   boost_held
+        beq.s   .no_shk
+        move.w  vbl_tick+2,d0
+        and.w   #3,d0
+        subq.w  #1,d0
+        move.w  d0,cam_ox
+        move.w  d0,cam_oy
+.no_shk:
 
         lea     fs2_ships,a4
         moveq   #FS2_MAX_SHIPS-1,d7
@@ -423,48 +436,71 @@ fs2_update_shivan_ai:
         neg.w   d0
 .az:    add.w   d0,d6                   ; dist3d
 
-        ; Skladowa boczna (kazdy mysliwiec ma wlasny kierunek orbity wg slotu d7!)
+        ; Autentyczne AI walki mysliwskiej FreeSpace 2 (Attack Run -> Break-off -> Re-engage):
+        ; Utrzymuje mysliwce w strefie bojowej przed graczem (780..1550) bez karuzeli wokol kabiny!
+        move.w  30(a4),d0
+        lsr.w   #6,d0                   ; faza manewru zmieniajaca sie plynnie co ~1.3 sekundy
+        add.w   d7,d0
+        and.w   #3,d0
+
+        ; Bazowy wektor bocznego uniku (d4, d5) o umiarkowanej predkosci
         move.w  d3,d4
-        asr.w   #3,d4
+        asr.w   #5,d4
         move.w  d1,d5
         neg.w   d5
-        asr.w   #3,d5
+        asr.w   #5,d5
         btst    #1,d7
-        beq.s   .orb_ok
+        beq.s   .ai_p0
         neg.w   d4
         neg.w   d5
-        add.w   #180,d2                 ; drugi mysliwiec trzyma inny pulap Y
-.orb_ok:
 
-        ; Strefa bezpieczna < 650: natychmiastowe odepchniecie od kabiny!
-        cmp.w   #650,d6
-        bge.s   .dist_ok
+.ai_p0: ; Zbyt blisko (< 780): wykonaj klasyczny odskok (Break-Off) od dziobu gracza
+        cmp.w   #780,d6
+        bge.s   .ai_mid
         neg.w   d1
         neg.w   d2
         neg.w   d3
-        asr.w   #2,d1
-        asr.w   #2,d2
-        asr.w   #2,d3
-        add.w   d4,d1
-        add.w   d5,d3
-        bra.s   .clamp_v
-
-.dist_ok:
-        ; Strefa optymalna 650..1050: tylko plynny lot po orbicie (brak szarzowania na szybe!)
-        cmp.w   #1050,d6
-        bgt.s   .too_far
-        move.w  d4,d1
-        asr.w   #3,d2
-        move.w  d5,d3
-        bra.s   .clamp_v
-
-.too_far:
-        ; Daleko > 1050: spokojne zblizanie do strefy walki
         asr.w   #4,d1
         asr.w   #4,d2
-        asr.w   #6,d3
+        asr.w   #4,d3
         add.w   d4,d1
         add.w   d5,d3
+        bra.s   .ai_cap
+
+.ai_mid:; Strefa walki (780..1450): stabilny lot manewrowy z lekkim wirażem (latwy do poscigu!)
+        cmp.w   #1450,d6
+        bgt.s   .ai_far
+        move.w  d4,d1
+        asr.w   #1,d1
+        move.w  d5,d3
+        asr.w   #1,d3
+        ; Lagodna zmiana wysokosci Y w zaleznosci od fazy
+        moveq   #2,d2
+        btst    #0,d0
+        beq.s   .ai_cap
+        neg.w   d2
+        bra.s   .ai_cap
+
+.ai_far:; Daleko (> 1450): nawrot i podejscie do ataku (Attack Run)
+        asr.w   #5,d1
+        asr.w   #5,d2
+        asr.w   #5,d3
+        add.w   d4,d1
+        add.w   d5,d3
+
+.ai_cap:; Ogranicz predkosc mysliwcow do plynnego tempa dogfightu (-18..+18)
+        cmp.w   #18,d1
+        ble.s   .ac_x1
+        moveq   #18,d1
+.ac_x1: cmp.w   #-18,d1
+        bge.s   .ac_x2
+        moveq   #-18,d1
+.ac_x2: cmp.w   #18,d3
+        ble.s   .ac_z1
+        moveq   #18,d3
+.ac_z1: cmp.w   #-18,d3
+        bge.s   .clamp_v
+        moveq   #-18,d3
 
 .clamp_v:
         cmp.w   #TBL_MARA_MAX_VEL,d1

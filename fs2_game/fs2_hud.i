@@ -132,8 +132,19 @@ fs2_draw_cockpit_hud:
         tst.b   boost_held
         beq.s   .no_ab_l
         lea     fs2_lbl_ab(pc),a2
-        lea     chunky_buf+199*320+84,a3
+        lea     chunky_buf+134*320+126,a3
         bsr.w   fs2_draw_mini_text
+        ; Blekitno-biale strugi plazmy dopalacza po obu stronach owiewki kokpitu
+        lea     chunky_buf+40*320,a0
+        moveq   #14,d1
+.ab_st: move.b  #159,24(a0)
+        move.b  #255,25(a0)
+        move.b  #158,26(a0)
+        move.b  #158,293(a0)
+        move.b  #255,294(a0)
+        move.b  #159,295(a0)
+        adda.w  #320*10,a0
+        dbf     d1,.ab_st
 .no_ab_l:
         bsr.w   fs2_draw_right_bars
         bsr.w   fs2_draw_hud_labels
@@ -763,7 +774,7 @@ fs2_draw_mini_text:
         rts
 
 fs2_lbl_left:   dc.b "GUN SHD ENG THR",0
-fs2_lbl_ab:     dc.b "AB",0
+fs2_lbl_ab:     dc.b "AFTERBURNER",0
 fs2_lbl_shd:    dc.b "TARCZA",0
 fs2_lbl_wpn:    dc.b "BRON",0
 fs2_lbl_mara:   dc.b "SF MARA",0
