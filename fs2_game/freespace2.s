@@ -200,6 +200,10 @@ fs2_check_victory:
         lea     chunky_buf+124*320+194,a3
         jsr     fs2_draw_mini_text
 
+        jsr     fs2_get_pilot_rank_ptr
+        lea     chunky_buf+144*320+40,a3
+        jsr     fs2_draw_mini_text
+
         lea     fs2_vic_5(pc),a2
         lea     chunky_buf+168*320+60,a3
         jsr     fs2_draw_mini_text
@@ -217,6 +221,8 @@ fs2_check_victory:
 .vc_rst:move.b  #$ff,kbd_held_raw
 .rel_v: btst    #6,CIAAPRA
         beq.s   .rel_v
+        move.w  fs2_kills,d0
+        add.w   d0,fs2_total_kills
         move.w  fs2_campaign_mission,d0
         addq.w  #1,d0
         cmp.w   #3,d0
@@ -225,6 +231,11 @@ fs2_check_victory:
         moveq   #3,d0
         bra.s   .vc_nxm
 .vc_c6: cmp.w   #6,d0
+        bne.s   .vc_c10
+        jsr     fs2_stage_chapter1_outro
+        moveq   #6,d0
+        bra.s   .vc_nxm
+.vc_c10:cmp.w   #10,d0
         blt.s   .vc_nxm
         jsr     fs2_stage_chapter1_outro
         moveq   #0,d0

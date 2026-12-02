@@ -401,7 +401,11 @@ fs2_stage_main_hall:
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t4(pc),a2
-        lea     chunky_buf+148*320+36,a3
+        lea     chunky_buf+146*320+36,a3
+        jsr     fs2_draw_mini_text
+
+        bsr.w   fs2_get_pilot_rank_ptr
+        lea     chunky_buf+164*320+36,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t5(pc),a2
@@ -427,7 +431,7 @@ fs2_stage_main_hall:
 .mh_inc:move.b  #$ff,kbd_held_raw
         move.w  fs2_campaign_mission,d1
         addq.w  #1,d1
-        cmp.w   #6,d1
+        cmp.w   #10,d1
         blt.s   .mh_sv1
         moveq   #0,d1
 .mh_sv1:move.w  d1,fs2_campaign_mission
@@ -444,7 +448,7 @@ fs2_stage_main_hall:
         move.w  fs2_campaign_mission,d1
         subq.w  #1,d1
         bpl.s   .mh_sv2
-        moveq   #5,d1
+        moveq   #9,d1
 .mh_sv2:move.w  d1,fs2_campaign_mission
         jsr     fs2_play_voice_engage
         bra.w   .mh_lp
@@ -654,6 +658,7 @@ fs2_wait_release:
         rts
 
 fs2_campaign_mission:   dc.w 0
+fs2_total_kills:        dc.w 0
 fs2_wpn_primary:        dc.w 0
 fs2_wpn_secondary:      dc.w 0
 fs2_pr_timer:           dc.w 0
@@ -674,13 +679,40 @@ fs2_in_logo:    dc.b "FREESPACE DWA  EDYCJA AGA",0
 fs2_pr_skip:    dc.b "OGIEN LUB SPACJA POMIN INTRO",0
 fs2_mh_t1:      dc.b "FREESPACE DWA  HALA GLOWNA GTVA",0
         even
-fs2_mh_m_ptrs:  dc.l fs2_mh_m0,fs2_mh_m1,fs2_mh_m2,fs2_mh_m3,fs2_mh_m4,fs2_mh_m5
-fs2_mh_m0:      dc.b "KAMPANIA GTVA  MISJA 1 Z 6",0
-fs2_mh_m1:      dc.b "KAMPANIA GTVA  MISJA 2 Z 6",0
-fs2_mh_m2:      dc.b "KAMPANIA GTVA  MISJA 3 Z 6",0
-fs2_mh_m3:      dc.b "ROZDZIAL 2  MISJA 4 Z 6",0
-fs2_mh_m4:      dc.b "ROZDZIAL 2  MISJA 5 Z 6",0
-fs2_mh_m5:      dc.b "ROZDZIAL 2  MISJA 6 Z 6",0
+fs2_get_pilot_rank_ptr:
+        move.w  fs2_total_kills,d0
+        lea     fs2_rk_0(pc),a2
+        cmp.w   #3,d0
+        blt.s   .rk_dn
+        lea     fs2_rk_1(pc),a2
+        cmp.w   #7,d0
+        blt.s   .rk_dn
+        lea     fs2_rk_2(pc),a2
+        cmp.w   #13,d0
+        blt.s   .rk_dn
+        lea     fs2_rk_3(pc),a2
+        cmp.w   #21,d0
+        blt.s   .rk_dn
+        lea     fs2_rk_4(pc),a2
+.rk_dn: rts
+
+fs2_rk_0:       dc.b "RANGA GTVA  CHORAZY ESKADRY",0
+fs2_rk_1:       dc.b "RANGA GTVA  PORUCZNIK FLOTY",0
+fs2_rk_2:       dc.b "RANGA GTVA  KAPITAN ESKADRY",0
+fs2_rk_3:       dc.b "RANGA GTVA  MAJOR SIL GTVA",0
+fs2_rk_4:       dc.b "RANGA GTVA  PULKOWNIK AS GTVA",0
+        even
+fs2_mh_m_ptrs:  dc.l fs2_mh_m0,fs2_mh_m1,fs2_mh_m2,fs2_mh_m3,fs2_mh_m4,fs2_mh_m5,fs2_mh_m6,fs2_mh_m7,fs2_mh_m8,fs2_mh_m9
+fs2_mh_m0:      dc.b "ROZDZIAL 1  MISJA 1 Z 10",0
+fs2_mh_m1:      dc.b "ROZDZIAL 1  MISJA 2 Z 10",0
+fs2_mh_m2:      dc.b "ROZDZIAL 1  MISJA 3 Z 10",0
+fs2_mh_m3:      dc.b "ROZDZIAL 2  MISJA 4 Z 10",0
+fs2_mh_m4:      dc.b "ROZDZIAL 2  MISJA 5 Z 10",0
+fs2_mh_m5:      dc.b "ROZDZIAL 2  MISJA 6 Z 10",0
+fs2_mh_m6:      dc.b "ROZDZIAL 3  MISJA 7 Z 10",0
+fs2_mh_m7:      dc.b "ROZDZIAL 3  MISJA 8 Z 10",0
+fs2_mh_m8:      dc.b "ROZDZIAL 3  MISJA 9 Z 10",0
+fs2_mh_m9:      dc.b "ROZDZIAL 3  MISJA 10 Z 10",0
 fs2_mh_t2:      dc.b "1 OGIEN  START ODPRAWY MISJI",0
 fs2_mh_t3:      dc.b "2  POWTORZ INTRO FILMOWE",0
 fs2_mh_t4:      dc.b "3 4 LUB LEWO PRAWO  ZMIEN MISJE",0

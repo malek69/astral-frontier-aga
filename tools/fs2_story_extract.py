@@ -73,7 +73,10 @@ def resolve_xstr(block_txt, tstrings):
     return m2.group(1) if m2 else block_txt
 
 def parse_campaign_missions(fc2_raw):
-    default_list = ["sm1-01.fs2", "sm1-02.fs2", "sm1-03.fs2", "sm1-04.fs2", "sm1-05.fs2", "sm1-06.fs2"]
+    default_list = [
+        "sm1-01.fs2", "sm1-02.fs2", "sm1-03.fs2", "sm1-04.fs2", "sm1-05.fs2",
+        "sm1-06.fs2", "sm1-07.fs2", "sm1-08.fs2", "sm1-09.fs2", "sm1-10.fs2"
+    ]
     if not fc2_raw:
         return default_list
     txt = fc2_raw.decode("cp1250", "ignore")
@@ -83,11 +86,11 @@ def parse_campaign_missions(fc2_raw):
         low = fn.lower()
         if low not in out:
             out.append(low)
-        if len(out) >= 6:
+        if len(out) >= 10:
             break
-    while len(out) < 6:
+    while len(out) < 10:
         out.append(default_list[len(out)])
-    return out[:6]
+    return out[:10]
 
 def extract_mission_texts(vp_dir, fname, tstrings, fallback_spec):
     title, cmd_txt, mis_txt, obj1, obj2, vic = fallback_spec
@@ -128,82 +131,74 @@ def build_story_assets(vp_dir=VP_DIR, force_fallback=False):
     mission_files = parse_campaign_missions(fc2_raw)
 
     fallbacks = [
-        (
-            "MISJA 1 SEKTOR CAPELLA",
-            "DOWODZTWO GTVA SEKTOR CAPELLA WYKRYTO OBECNOSC ESKADR SHIVAN W POBLIZU KRAZOWNIKA GTC FENRIS",
-            "TWOIM ZADANIEM JEST PRZECHWYCENIE ZWIADOWCOW SF MARA I OBRONA JEDNOSTEK SOJUSZNICZYCH",
-            "CEL ZNISZCZ ZWIADOWCOW SHIVAN",
-            "CEL ZNISZCZ OKRET SD LUCIFER",
-            "SEKTOR CAPELLA ZABEZPIECZONY",
-        ),
-        (
-            "MISJA 2 KONWOJ OMEGA",
-            "WYWIAD GTVA ALARMUJE ZE GRUPA UDERZENIOWA SHIVAN ZBLIZA SIE DO WEZLA PODPRZESTRZENNEGO",
-            "OCHRONA KRAZOWNIKA FENRIS PRZED FALA BOMBOWCOW ORAZ KRAZOWNIKIEM SZTURMOWYM SHIVAN",
-            "CEL ODPARCIE FALI UDERZENIOWEJ",
-            "CEL ZNISZCZ KRAZOWNIKI SHIVAN",
-            "KONWOJ OMEGA DOTARL DO CELU",
-        ),
-        (
-            "MISJA 3 SZTURM NA FLOTE",
-            "GLOWNE SILY SHIVAN PRZEKROCZYLY BRAME NADPRZESTRZENNA CZAS NA DECYDUJACE UDERZENIE GTVA",
-            "ZMASOWANY ATAK NA FLOTE WROGA ZNISZCZ ESKADRY OSLONY ORAZ DWA NISZCZYCIELE SHIVAN",
-            "CEL PRZELAM OBRONE MYSLIWCOW",
-            "CEL ZNISZCZ FLOTE NISZCZYCIELI",
-            "FLOTA SHIVAN ROZBITA ZWYCIESTWO",
-        ),
-        (
-            "MISJA 4 ZASADZKA W MGLAWICY",
-            "ROZDZIAL DRUGI ROZPOCZETY ELITARNE ESKADRY SHIVAN ZATAKOWALY Z GLEBI MGLAWICY",
-            "WSPIERAJ ESKADRE ALFA W OCHRONIE KRAZOWNIKA FENRIS I PRZECHWYC JEDNOSTKE DOWODZENIA WROGA",
-            "CEL ZNISZCZ ESKADRE ZASADZKI",
-            "CEL ZNISZCZ OKRET DOWODZENIA",
-            "MGLAWICA OCZYSZCZONA Z SIL WROGA",
-        ),
-        (
-            "MISJA 5 OBRONA WEZLA SKOKU",
-            "FLOTA SHIVAN PRZEPROWADZA KONTRATAK NA KLUCZOWY WEZEL PODPRZESTRZENNY GTVA",
-            "UTRZYMAJ POZYCJE WOKOL KRAZOWNIKA FENRIS I ZNISZCZ CIEZKIE KRAZOWNIKI SZTURMOWE SHIVAN",
-            "CEL POWSTRZYMAJ BOMBOWCE SHIVAN",
-            "CEL ZNISZCZ KRAZOWNIKI SZTURMOWE",
-            "WEZEL SKOKU OBRONIONY PRZEZ GTVA",
-        ),
-        (
-            "MISJA 6 BITWA O BRAME CAPELLA",
-            "OSTATECZNE STARCIE O PRZETRWANIE SOJUSZU GTVA CALA FLOTA WCHODZI DO WALKI",
-            "ZNISZCZ ELITARNE MYSLIWCE OSLONY ORAZ DWA SUPERNISZCZYCIELE SHIVAN ZANIM DOJDZIE DO SKOKU",
-            "CEL ZNISZCZ ELITE MYSLIWCOW",
-            "CEL ZNISZCZ SUPERNISZCZYCIELE",
-            "BRAMA CAPELLA OCALONA CHWALA GTVA",
-        ),
+        ("MISJA 1 SEKTOR CAPELLA",
+         "DOWODZTWO GTVA SEKTOR CAPELLA WYKRYTO OBECNOSC ESKADR SHIVAN W POBLIZU KRAZOWNIKA GTC FENRIS",
+         "TWOIM ZADANIEM JEST PRZECHWYCENIE ZWIADOWCOW SF MARA I OBRONA JEDNOSTEK SOJUSZNICZYCH",
+         "CEL ZNISZCZ ZWIADOWCOW SHIVAN", "CEL ZNISZCZ OKRET SD LUCIFER", "SEKTOR CAPELLA ZABEZPIECZONY"),
+        ("MISJA 2 KONWOJ OMEGA",
+         "WYWIAD GTVA ALARMUJE ZE GRUPA UDERZENIOWA SHIVAN ZBLIZA SIE DO WEZLA PODPRZESTRZENNEGO",
+         "OCHRONA KRAZOWNIKA FENRIS PRZED FALA BOMBOWCOW ORAZ KRAZOWNIKIEM SZTURMOWYM SHIVAN",
+         "CEL ODPARCIE FALI UDERZENIOWEJ", "CEL ZNISZCZ KRAZOWNIKI SHIVAN", "KONWOJ OMEGA DOTARL DO CELU"),
+        ("MISJA 3 SZTURM NA FLOTE",
+         "GLOWNE SILY SHIVAN PRZEKROCZYLY BRAME NADPRZESTRZENNA CZAS NA DECYDUJACE UDERZENIE GTVA",
+         "ZMASOWANY ATAK NA FLOTE WROGA ZNISZCZ ESKADRY OSLONY ORAZ DWA NISZCZYCIELE SHIVAN",
+         "CEL PRZELAM OBRONE MYSLIWCOW", "CEL ZNISZCZ FLOTE NISZCZYCIELI", "FLOTA SHIVAN ROZBITA ZWYCIESTWO"),
+        ("MISJA 4 ZASADZKA W MGLAWICY",
+         "ROZDZIAL DRUGI ROZPOCZETY ELITARNE ESKADRY SHIVAN ZATAKOWALY Z GLEBI MGLAWICY",
+         "WSPIERAJ ESKADRE ALFA W OCHRONIE KRAZOWNIKA FENRIS I PRZECHWYC JEDNOSTKE DOWODZENIA WROGA",
+         "CEL ZNISZCZ ESKADRE ZASADZKI", "CEL ZNISZCZ OKRET DOWODZENIA", "MGLAWICA OCZYSZCZONA Z SIL WROGA"),
+        ("MISJA 5 OBRONA WEZLA SKOKU",
+         "FLOTA SHIVAN PRZEPROWADZA KONTRATAK NA KLUCZOWY WEZEL PODPRZESTRZENNY GTVA",
+         "UTRZYMAJ POZYCJE WOKOL KRAZOWNIKA FENRIS I ZNISZCZ CIEZKIE KRAZOWNIKI SZTURMOWE SHIVAN",
+         "CEL POWSTRZYMAJ BOMBOWCE SHIVAN", "CEL ZNISZCZ KRAZOWNIKI SZTURMOWE", "WEZEL SKOKU OBRONIONY PRZEZ GTVA"),
+        ("MISJA 6 BITWA O BRAME CAPELLA",
+         "OSTATECZNE STARCIE O PRZETRWANIE SOJUSZU GTVA CALA FLOTA WCHODZI DO WALKI",
+         "ZNISZCZ ELITARNE MYSLIWCE OSLONY ORAZ DWA SUPERNISZCZYCIELE SHIVAN ZANIM DOJDZIE DO SKOKU",
+         "CEL ZNISZCZ ELITE MYSLIWCOW", "CEL ZNISZCZ SUPERNISZCZYCIELE", "BRAMA CAPELLA OCALONA CHWALA GTVA"),
+        ("MISJA 7 UDERZENIE W KONWOJ",
+         "ROZDZIAL TRZECI KONTROFENSYWA GTVA KORWETA DEIMOS I KRAZOWNIK FENRIS RUSZAJA DO ATAKU",
+         "OSLANIAJ KORWETE GTCV DEIMOS PRZED BOMBOWCAMI NEPHILIM I ZNISZCZ NISZCZYCIEL SHIVAN",
+         "CEL ZNISZCZ BOMBOWCE NEPHILIM", "CEL ZNISZCZ NISZCZYCIEL WROGA", "KONWOJ SHIVAN ROZBITY PRZEZ GTVA"),
+        ("MISJA 8 PATROL W PASIE ASTEROID",
+         "WYKRYTO TAJNA BAZE WYPADOWA SHIVAN NA SKRAJU SYSTEMU PRZEPROWADZ ZWIAD BOJOWY",
+         "PRZECHWYC ESKADRE SZTURMOWA NEPHILIM I ZNISZCZ DWA KRAZOWNIKI LINIOWE WROGA",
+         "CEL ZNISZCZ ESKADRE SZTURMOWA", "CEL ZNISZCZ KRAZOWNIKI LINIOWE", "PAS ASTEROID OCZYSZCZONY"),
+        ("MISJA 9 OBRONA KORWETY DEIMOS",
+         "KORWETA GTCV DEIMOS ZOSTALA OTOCZONA PRZEZ CIEZKIE BOMBOWCE SHIVAN NATYCHMIASTOWA ODSIECZ",
+         "ODPARCIE ZMASOWANEGO NALOTU NEPHILIM ORAZ ZNISZCZENIE DWOCH OKRETOW FLAGOWYCH SHIVAN",
+         "CEL OCHRONA KORWETY DEIMOS", "CEL ZNISZCZ OKRETY FLAGOWE", "KORWETA DEIMOS OCALONA"),
+        ("MISJA 10 FINAL WOJNY CAPELLA",
+         "DECYDUJACA BITWA KAMPANII WSZYSTKIE JEDNOSTKI GTVA WCHODZA DO OSTATECZNEGO NATARCIA",
+         "ZNISZCZ ELITARNA GARDE SHIVAN ORAZ OBA SUPERNISZCZYCIELE ZANIM ZAMKNA BRAME CAPELLA",
+         "CEL PRZELAM GARDE SHIVAN", "CEL ZNISZCZ SUPERNISZCZYCIELE", "KAMPANIA UKONCZONA POKOJ W GTVA"),
     ]
 
     missions_data = [
         extract_mission_texts(active_vp, mission_files[i], tstrings, fallbacks[i])
-        for i in range(6)
+        for i in range(10)
     ]
 
     asm = [
         "; ============================================================================",
-        "; MODUL FABULARNY KAMPANII FREESPACE 2 (6 MISJI: SM1-01 .. SM1-06)",
+        "; MODUL FABULARNY KAMPANII FREESPACE 2 (10 MISJI: SM1-01 .. SM1-10)",
         "; ============================================================================",
         "        section code,code",
         "        even",
         "fs2_camp_titles:",
-        "        dc.l    fs2_m0_title,fs2_m1_title,fs2_m2_title,fs2_m3_title,fs2_m4_title,fs2_m5_title",
+        "        dc.l    " + ",".join(f"fs2_m{i}_title" for i in range(10)),
         "fs2_camp_cmd_ptrs:",
     ]
-    for m_idx in range(6):
-        asm.append(f"        dc.l    fs2_m{m_idx}_cmd0,fs2_m{m_idx}_cmd1,fs2_m{m_idx}_cmd2,fs2_m{m_idx}_cmd3,fs2_m{m_idx}_cmd4")
+    for m_idx in range(10):
+        asm.append("        dc.l    " + ",".join(f"fs2_m{m_idx}_cmd{l}" for l in range(5)))
     asm.append("fs2_camp_mis_ptrs:")
-    for m_idx in range(6):
-        asm.append(f"        dc.l    fs2_m{m_idx}_mis0,fs2_m{m_idx}_mis1,fs2_m{m_idx}_mis2,fs2_m{m_idx}_mis3,fs2_m{m_idx}_mis4")
+    for m_idx in range(10):
+        asm.append("        dc.l    " + ",".join(f"fs2_m{m_idx}_mis{l}" for l in range(5)))
     asm.append("fs2_camp_obj1_ptrs:")
-    asm.append("        dc.l    fs2_m0_obj1,fs2_m1_obj1,fs2_m2_obj1,fs2_m3_obj1,fs2_m4_obj1,fs2_m5_obj1")
+    asm.append("        dc.l    " + ",".join(f"fs2_m{i}_obj1" for i in range(10)))
     asm.append("fs2_camp_obj2_ptrs:")
-    asm.append("        dc.l    fs2_m0_obj2,fs2_m1_obj2,fs2_m2_obj2,fs2_m3_obj2,fs2_m4_obj2,fs2_m5_obj2")
+    asm.append("        dc.l    " + ",".join(f"fs2_m{i}_obj2" for i in range(10)))
     asm.append("fs2_camp_vic_ptrs:")
-    asm.append("        dc.l    fs2_m0_vic,fs2_m1_vic,fs2_m2_vic,fs2_m3_vic,fs2_m4_vic,fs2_m5_vic")
+    asm.append("        dc.l    " + ",".join(f"fs2_m{i}_vic" for i in range(10)))
 
     for m_idx, md in enumerate(missions_data):
         asm.append(f"fs2_m{m_idx}_title:  dc.b \"{md['title']}\",0")
@@ -218,7 +213,7 @@ def build_story_assets(vp_dir=VP_DIR, force_fallback=False):
     asm.append("        even")
     with open("fs2_game/fs2_story_data.i", "w") as f:
         f.write("\n".join(asm) + "\n")
-    print(f"STORY CAMPAIGN 6 MISSIONS OK: {mission_files} -> fs2_game/fs2_story_data.i")
+    print(f"STORY CAMPAIGN 10 MISSIONS OK: {mission_files} -> fs2_game/fs2_story_data.i")
 
 if __name__ == "__main__":
     build_story_assets()

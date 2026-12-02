@@ -1932,6 +1932,14 @@ fs2_init_campaign_mission:
         beq.w   .init_m4
         cmp.w   #5,d0
         beq.w   .init_m5
+        cmp.w   #6,d0
+        beq.w   .init_m3
+        cmp.w   #7,d0
+        beq.w   .init_m4
+        cmp.w   #8,d0
+        beq.w   .init_m5
+        cmp.w   #9,d0
+        beq.w   .init_m5
 
         ; --- MISJA 0 (SM1-01): SEKTOR CAPELLA ---
         ; Slot 0: Shivan SF Mara #1
