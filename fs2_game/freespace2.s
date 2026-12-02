@@ -375,6 +375,11 @@ fs2_preload_disk_screens:
         lea     fs2_bg_intel,a1
         bsr.s   .read_one
 
+        lea     fs2_fn_neb(pc),a0
+        lea     fs2_sky_nebula,a1
+        move.l  #65536,d5
+        bsr.s   .read_sz
+
         move.l  a6,a1
         move.l  4.w,a6
         jsr     -414(a6)                ; CloseLibrary()
@@ -382,6 +387,8 @@ fs2_preload_disk_screens:
         rts
 
 .read_one:
+        move.l  #81920,d5
+.read_sz:
         movem.l d1-d4/a0-a1,-(sp)
         move.l  a1,d4                   ; docelowy bufor Fast RAM
         move.l  a0,d1                   ; nazwa pliku data/*.raw
@@ -391,7 +398,7 @@ fs2_preload_disk_screens:
         beq.s   .ro_dn
         move.l  d3,d1
         move.l  d4,d2
-        move.l  #81920,d3               ; 320x256 bajtow
+        move.l  d5,d3                   ; rozmiar w bajtach
         move.l  d0,-(sp)
         jsr     -42(a6)                 ; Read()
         move.l  (sp)+,d1
@@ -404,6 +411,7 @@ fs2_fn_cmd:     dc.b "data/bg_cmd.raw",0
 fs2_fn_brief:   dc.b "data/bg_brief.raw",0
 fs2_fn_win:     dc.b "data/bg_win.raw",0
 fs2_fn_intel:   dc.b "data/bg_intel.raw",0
+fs2_fn_neb:     dc.b "data/sky_nebula.raw",0
         even
 
 fs2_load_savegame:

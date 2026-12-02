@@ -247,5 +247,32 @@ def extract_ui_screens(vp_dir=VP_DIR, force_fallback=False):
     with open("fs2_game/fs2_texbank.bin", "wb") as f:
         f.write(tex_bank)
 
+    # Ekstrakcja panoramicznej mglawicy kosmicznej 256x256 (Neb01.pcx -> data/sky_nebula.raw)
+    neb_lut = build_rgb_lut(aga_pal, [0] + list(range(192, 207)) + list(range(128, 138)))
+    neb_raw = None
+    if not force_fallback:
+        for cand in ("neb01.pcx", "neb02.pcx", "dneb01.pcx"):
+            raw = read_vp_file(vp_dir, cand)
+            if raw:
+                dec = decode_pcx_8bit(raw)
+                if dec:
+                    w, h, px, ppal = dec
+                    neb_raw = quantize_image(w, h, px, ppal, neb_lut, 256, 256)
+                    print(f"SPACE NEBULA OK: {cand} ({w}x{h}) -> fs2_game/data/sky_nebula.raw (256x256 AGA)")
+                    break
+    if neb_raw is None:
+        import math
+        nb = bytearray(256 * 256)
+        pal_neb = [0, 0, 192, 193, 194, 196, 129, 131]
+        for y in range(256):
+            for x in range(256):
+                v = (math.sin(x * 0.049) + math.cos(y * 0.049) + math.sin((x + y) * 0.0245))
+                idx = max(0, min(7, int((v + 3.0) * 1.3)))
+                nb[y*256 + x] = pal_neb[idx]
+        neb_raw = bytes(nb)
+        print("SPACE NEBULA FALLBACK OK: fs2_game/data/sky_nebula.raw (256x256 AGA)")
+    with open("fs2_game/data/sky_nebula.raw", "wb") as f:
+        f.write(neb_raw)
+
 if __name__ == "__main__":
     extract_ui_screens()

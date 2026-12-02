@@ -5,12 +5,38 @@ FS2_MAX_BOLTS   equ 16
 FS2_BOLT_SIZE   equ 24
 
 fs2_render_space_skybox:
-        movem.l d0-d7/a0-a1,-(sp)
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.clr_lp:move.l  d1,(a0)+
-        dbf     d0,.clr_lp
+        movem.l d0-d7/a0-a3,-(sp)
+        ; Panoramiczna mglawica kosmiczna 360 st. (Neb01.pcx -> 256x256 z zawijaniem wg cam_yaw/cam_pitch)
+        lea     chunky_buf,a1
+        lea     fs2_sky_nebula,a2
+        move.w  cam_yaw,d4
+        asl.w   #1,d4                   ; u_offset (0..255)
+        move.w  cam_pitch,d5
+        asl.w   #1,d5                   ; v_offset (0..255)
+        moveq   #0,d6                   ; y = 0..195 (obszar szyby nad kokpitem)
+.nb_y:  move.w  d6,d0
+        add.w   d5,d0
+        and.w   #$ff,d0
+        lsl.w   #8,d0
+        lea     (a2,d0.l),a3            ; wiersz v w 256x256 mglawicy
+        move.b  d4,d1                   ; biezace u (0..255, naturalne zawijanie po 256!)
+        moveq   #79,d2                  ; 80 x 4 piksele = 320 px szerokosci
+.nb_x:  move.b  (a3,d1.w),d3
+        addq.b  #1,d1
+        lsl.w   #8,d3
+        move.b  (a3,d1.w),d3
+        addq.b  #1,d1
+        swap    d3
+        move.b  (a3,d1.w),d3
+        addq.b  #1,d1
+        lsl.w   #8,d3
+        move.b  (a3,d1.w),d3
+        addq.b  #1,d1
+        move.l  d3,(a1)+
+        dbf     d2,.nb_x
+        addq.w  #1,d6
+        cmp.w   #196,d6
+        blt.s   .nb_y
 
         lea     fs2_star_seed,a0
         lea     chunky_buf,a1
@@ -52,7 +78,7 @@ fs2_render_space_skybox:
         bne.s   .st_nx
         move.b  #156,1(a1,d1.l)
 .st_nx: dbf     d7,.st_lp
-        movem.l (sp)+,d0-d7/a0-a1
+        movem.l (sp)+,d0-d7/a0-a3
         rts
 
 fs2_update_and_draw_world:

@@ -1064,4 +1064,5 @@ fs2_bg_cmd:     ds.b    320*256
 fs2_bg_brief:   ds.b    320*256
 fs2_bg_win:     ds.b    320*256
 fs2_bg_intel:   ds.b    320*256
+fs2_sky_nebula: ds.b    256*256
         section code,code
