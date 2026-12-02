@@ -228,10 +228,10 @@ def extract_ui_screens(vp_dir=VP_DIR, force_fallback=False):
     tex_bank = bytearray(build_procedural_texbank())
     if not force_fallback:
         tex_specs = [
-            (0, ("ter0001.pcx", "ter0002.pcx"), gtva_lut),
-            (1, ("ter0004.pcx", "ter0003.pcx"), gtva_lut),
-            (2, ("ter0007.pcx", "ter0006.pcx"), shiv_lut),
-            (3, ("ter0009.pcx", "ter0008.pcx"), shiv_lut),
+            (0, ("cruiser01a.pcx", "cruiser01b.pcx", "tile1.pcx"), gtva_lut),
+            (1, ("fighter06a.pcx", "fighter06b.pcx", "tile2.pcx"), gtva_lut),
+            (2, ("fighter2s-01a.pcx", "shiv01.pcx", "tile3.pcx"), shiv_lut),
+            (3, ("capital2s-01a.pcx", "shiv02.pcx", "tile4.pcx"), shiv_lut),
         ]
         for slot_i, cands, t_lut in tex_specs:
             for cand in cands:
