@@ -377,17 +377,12 @@ fs2_stage_main_hall:
         lea     chunky_buf+46*320+66,a3
         jsr     fs2_draw_mini_text
 
-        ; Wiersz wybranej misji kampanii: "MISJA X/3" + dynamiczny tytul z fs2_camp_titles
+        ; Wiersz wybranej misji kampanii: "MISJA X Z 6" + dynamiczny tytul z fs2_camp_titles
         move.w  fs2_campaign_mission,d0
-        lea     fs2_mh_m0(pc),a2
-        cmp.w   #1,d0
-        bne.s   .mh_m2
-        lea     fs2_mh_m1(pc),a2
-        bra.s   .mh_mpr
-.mh_m2: cmp.w   #2,d0
-        bne.s   .mh_mpr
-        lea     fs2_mh_m2(pc),a2
-.mh_mpr:lea     chunky_buf+72*320+36,a3
+        lsl.w   #2,d0
+        lea     fs2_mh_m_ptrs(pc),a0
+        move.l  (a0,d0.w),a2
+        lea     chunky_buf+72*320+36,a3
         jsr     fs2_draw_mini_text
 
         move.w  fs2_campaign_mission,d0
@@ -432,7 +427,7 @@ fs2_stage_main_hall:
 .mh_inc:move.b  #$ff,kbd_held_raw
         move.w  fs2_campaign_mission,d1
         addq.w  #1,d1
-        cmp.w   #3,d1
+        cmp.w   #6,d1
         blt.s   .mh_sv1
         moveq   #0,d1
 .mh_sv1:move.w  d1,fs2_campaign_mission
@@ -449,7 +444,7 @@ fs2_stage_main_hall:
         move.w  fs2_campaign_mission,d1
         subq.w  #1,d1
         bpl.s   .mh_sv2
-        moveq   #2,d1
+        moveq   #5,d1
 .mh_sv2:move.w  d1,fs2_campaign_mission
         jsr     fs2_play_voice_engage
         bra.w   .mh_lp
@@ -678,9 +673,14 @@ fs2_in_a3_2:    dc.b "I OCALIC PRZYSZLOSC NASZEJ RASY",0
 fs2_in_logo:    dc.b "FREESPACE DWA  EDYCJA AGA",0
 fs2_pr_skip:    dc.b "OGIEN LUB SPACJA POMIN INTRO",0
 fs2_mh_t1:      dc.b "FREESPACE DWA  HALA GLOWNA GTVA",0
-fs2_mh_m0:      dc.b "KAMPANIA GTVA  MISJA 1 Z 3",0
-fs2_mh_m1:      dc.b "KAMPANIA GTVA  MISJA 2 Z 3",0
-fs2_mh_m2:      dc.b "KAMPANIA GTVA  MISJA 3 Z 3",0
+        even
+fs2_mh_m_ptrs:  dc.l fs2_mh_m0,fs2_mh_m1,fs2_mh_m2,fs2_mh_m3,fs2_mh_m4,fs2_mh_m5
+fs2_mh_m0:      dc.b "KAMPANIA GTVA  MISJA 1 Z 6",0
+fs2_mh_m1:      dc.b "KAMPANIA GTVA  MISJA 2 Z 6",0
+fs2_mh_m2:      dc.b "KAMPANIA GTVA  MISJA 3 Z 6",0
+fs2_mh_m3:      dc.b "ROZDZIAL 2  MISJA 4 Z 6",0
+fs2_mh_m4:      dc.b "ROZDZIAL 2  MISJA 5 Z 6",0
+fs2_mh_m5:      dc.b "ROZDZIAL 2  MISJA 6 Z 6",0
 fs2_mh_t2:      dc.b "1 OGIEN  START ODPRAWY MISJI",0
 fs2_mh_t3:      dc.b "2  POWTORZ INTRO FILMOWE",0
 fs2_mh_t4:      dc.b "3 4 LUB LEWO PRAWO  ZMIEN MISJE",0

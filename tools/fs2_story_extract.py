@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-import glob, os, re, shutil, struct, subprocess
+import glob, os, re, struct
 
 VP_DIR = "/home/malek69/Games/Heroic/Freespace 2"
-NUM_FRAMES = 64
 
 PL_MAP = str.maketrans({
     "Ą": "A", "Ć": "C", "Ę": "E", "Ł": "L", "Ń": "N", "Ó": "O", "Ś": "S", "Ź": "Z", "Ż": "Z",
@@ -74,7 +73,7 @@ def resolve_xstr(block_txt, tstrings):
     return m2.group(1) if m2 else block_txt
 
 def parse_campaign_missions(fc2_raw):
-    default_list = ["sm1-01.fs2", "sm1-02.fs2", "sm1-03.fs2"]
+    default_list = ["sm1-01.fs2", "sm1-02.fs2", "sm1-03.fs2", "sm1-04.fs2", "sm1-05.fs2", "sm1-06.fs2"]
     if not fc2_raw:
         return default_list
     txt = fc2_raw.decode("cp1250", "ignore")
@@ -84,11 +83,11 @@ def parse_campaign_missions(fc2_raw):
         low = fn.lower()
         if low not in out:
             out.append(low)
-        if len(out) >= 3:
+        if len(out) >= 6:
             break
-    while len(out) < 3:
+    while len(out) < 6:
         out.append(default_list[len(out)])
-    return out[:3]
+    return out[:6]
 
 def extract_mission_texts(vp_dir, fname, tstrings, fallback_spec):
     title, cmd_txt, mis_txt, obj1, obj2, vic = fallback_spec
@@ -151,38 +150,60 @@ def build_story_assets(vp_dir=VP_DIR, force_fallback=False):
             "ZMASOWANY ATAK NA FLOTE WROGA ZNISZCZ ESKADRY OSLONY ORAZ DWA NISZCZYCIELE SHIVAN",
             "CEL PRZELAM OBRONE MYSLIWCOW",
             "CEL ZNISZCZ FLOTE NISZCZYCIELI",
-            "FLOTA SHIVAN ROZBITE ZWYCIESTWO",
+            "FLOTA SHIVAN ROZBITA ZWYCIESTWO",
+        ),
+        (
+            "MISJA 4 ZASADZKA W MGLAWICY",
+            "ROZDZIAL DRUGI ROZPOCZETY ELITARNE ESKADRY SHIVAN ZATAKOWALY Z GLEBI MGLAWICY",
+            "WSPIERAJ ESKADRE ALFA W OCHRONIE KRAZOWNIKA FENRIS I PRZECHWYC JEDNOSTKE DOWODZENIA WROGA",
+            "CEL ZNISZCZ ESKADRE ZASADZKI",
+            "CEL ZNISZCZ OKRET DOWODZENIA",
+            "MGLAWICA OCZYSZCZONA Z SIL WROGA",
+        ),
+        (
+            "MISJA 5 OBRONA WEZLA SKOKU",
+            "FLOTA SHIVAN PRZEPROWADZA KONTRATAK NA KLUCZOWY WEZEL PODPRZESTRZENNY GTVA",
+            "UTRZYMAJ POZYCJE WOKOL KRAZOWNIKA FENRIS I ZNISZCZ CIEZKIE KRAZOWNIKI SZTURMOWE SHIVAN",
+            "CEL POWSTRZYMAJ BOMBOWCE SHIVAN",
+            "CEL ZNISZCZ KRAZOWNIKI SZTURMOWE",
+            "WEZEL SKOKU OBRONIONY PRZEZ GTVA",
+        ),
+        (
+            "MISJA 6 BITWA O BRAME CAPELLA",
+            "OSTATECZNE STARCIE O PRZETRWANIE SOJUSZU GTVA CALA FLOTA WCHODZI DO WALKI",
+            "ZNISZCZ ELITARNE MYSLIWCE OSLONY ORAZ DWA SUPERNISZCZYCIELE SHIVAN ZANIM DOJDZIE DO SKOKU",
+            "CEL ZNISZCZ ELITE MYSLIWCOW",
+            "CEL ZNISZCZ SUPERNISZCZYCIELE",
+            "BRAMA CAPELLA OCALONA CHWALA GTVA",
         ),
     ]
 
     missions_data = [
         extract_mission_texts(active_vp, mission_files[i], tstrings, fallbacks[i])
-        for i in range(3)
+        for i in range(6)
     ]
 
     asm = [
         "; ============================================================================",
-        "; MODUL FABULARNY KAMPANII FREESPACE 2 (3 MISJE: SM1-01, SM1-02, SM1-03)",
+        "; MODUL FABULARNY KAMPANII FREESPACE 2 (6 MISJI: SM1-01 .. SM1-06)",
         "; ============================================================================",
         "        section code,code",
         "        even",
         "fs2_camp_titles:",
-        "        dc.l    fs2_m0_title,fs2_m1_title,fs2_m2_title",
+        "        dc.l    fs2_m0_title,fs2_m1_title,fs2_m2_title,fs2_m3_title,fs2_m4_title,fs2_m5_title",
         "fs2_camp_cmd_ptrs:",
-        "        dc.l    fs2_m0_cmd0,fs2_m0_cmd1,fs2_m0_cmd2,fs2_m0_cmd3,fs2_m0_cmd4",
-        "        dc.l    fs2_m1_cmd0,fs2_m1_cmd1,fs2_m1_cmd2,fs2_m1_cmd3,fs2_m1_cmd4",
-        "        dc.l    fs2_m2_cmd0,fs2_m2_cmd1,fs2_m2_cmd2,fs2_m2_cmd3,fs2_m2_cmd4",
-        "fs2_camp_mis_ptrs:",
-        "        dc.l    fs2_m0_mis0,fs2_m0_mis1,fs2_m0_mis2,fs2_m0_mis3,fs2_m0_mis4",
-        "        dc.l    fs2_m1_mis0,fs2_m1_mis1,fs2_m1_mis2,fs2_m1_mis3,fs2_m1_mis4",
-        "        dc.l    fs2_m2_mis0,fs2_m2_mis1,fs2_m2_mis2,fs2_m2_mis3,fs2_m2_mis4",
-        "fs2_camp_obj1_ptrs:",
-        "        dc.l    fs2_m0_obj1,fs2_m1_obj1,fs2_m2_obj1",
-        "fs2_camp_obj2_ptrs:",
-        "        dc.l    fs2_m0_obj2,fs2_m1_obj2,fs2_m2_obj2",
-        "fs2_camp_vic_ptrs:",
-        "        dc.l    fs2_m0_vic,fs2_m1_vic,fs2_m2_vic",
     ]
+    for m_idx in range(6):
+        asm.append(f"        dc.l    fs2_m{m_idx}_cmd0,fs2_m{m_idx}_cmd1,fs2_m{m_idx}_cmd2,fs2_m{m_idx}_cmd3,fs2_m{m_idx}_cmd4")
+    asm.append("fs2_camp_mis_ptrs:")
+    for m_idx in range(6):
+        asm.append(f"        dc.l    fs2_m{m_idx}_mis0,fs2_m{m_idx}_mis1,fs2_m{m_idx}_mis2,fs2_m{m_idx}_mis3,fs2_m{m_idx}_mis4")
+    asm.append("fs2_camp_obj1_ptrs:")
+    asm.append("        dc.l    fs2_m0_obj1,fs2_m1_obj1,fs2_m2_obj1,fs2_m3_obj1,fs2_m4_obj1,fs2_m5_obj1")
+    asm.append("fs2_camp_obj2_ptrs:")
+    asm.append("        dc.l    fs2_m0_obj2,fs2_m1_obj2,fs2_m2_obj2,fs2_m3_obj2,fs2_m4_obj2,fs2_m5_obj2")
+    asm.append("fs2_camp_vic_ptrs:")
+    asm.append("        dc.l    fs2_m0_vic,fs2_m1_vic,fs2_m2_vic,fs2_m3_vic,fs2_m4_vic,fs2_m5_vic")
 
     for m_idx, md in enumerate(missions_data):
         asm.append(f"fs2_m{m_idx}_title:  dc.b \"{md['title']}\",0")
@@ -197,7 +218,7 @@ def build_story_assets(vp_dir=VP_DIR, force_fallback=False):
     asm.append("        even")
     with open("fs2_game/fs2_story_data.i", "w") as f:
         f.write("\n".join(asm) + "\n")
-    print(f"STORY CAMPAIGN OK: {mission_files} -> fs2_game/fs2_story_data.i")
+    print(f"STORY CAMPAIGN 6 MISSIONS OK: {mission_files} -> fs2_game/fs2_story_data.i")
 
 if __name__ == "__main__":
     build_story_assets()

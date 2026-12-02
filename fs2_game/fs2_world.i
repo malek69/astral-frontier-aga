@@ -1914,6 +1914,12 @@ fs2_init_campaign_mission:
         beq.w   .init_m1
         cmp.w   #2,d0
         beq.w   .init_m2
+        cmp.w   #3,d0
+        beq.w   .init_m3
+        cmp.w   #4,d0
+        beq.w   .init_m4
+        cmp.w   #5,d0
+        beq.w   .init_m5
 
         ; --- MISJA 0 (SM1-01): SEKTOR CAPELLA ---
         ; Slot 0: Shivan SF Mara #1
@@ -2112,6 +2118,220 @@ fs2_init_campaign_mission:
         move.b  #3,28(a1)
         move.b  #1,29(a1)
 
+.init_m3:
+        ; --- MISJA 3 (SM1-04): ZASADZKA W MGLAWICY ---
+        move.l  #-260<<16,(a0)
+        move.l  #-140<<16,4(a0)
+        move.l  #1100<<16,8(a0)
+        move.w  #128,18(a0)
+        move.w  #135,24(a0)
+        move.w  #135,26(a0)
+        move.b  #0,28(a0)
+        move.b  #1,29(a0)
+
+        lea     1*FS2_SHIP_SIZE(a0),a1
+        move.l  #-1550<<16,(a1)
+        move.l  #-300<<16,4(a1)
+        move.l  #3000<<16,8(a1)
+        move.w  #3,12(a1)
+        move.w  #-2,16(a1)
+        move.w  #64,18(a1)
+        move.w  #700,24(a1)
+        move.w  #700,26(a1)
+        move.b  #2,28(a1)
+        move.b  #0,29(a1)
+
+        lea     2*FS2_SHIP_SIZE(a0),a1
+        move.l  #480<<16,(a1)
+        move.l  #110<<16,4(a1)
+        move.l  #1300<<16,8(a1)
+        move.w  #150,18(a1)
+        move.w  #135,24(a1)
+        move.w  #135,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        lea     3*FS2_SHIP_SIZE(a0),a1
+        move.l  #-520<<16,(a1)
+        move.l  #140<<16,4(a1)
+        move.l  #860<<16,8(a1)
+        move.w  #16,18(a1)
+        move.w  #200,24(a1)
+        move.w  #200,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        lea     6*FS2_SHIP_SIZE(a0),a1
+        move.l  #320<<16,(a1)
+        move.l  #130<<16,4(a1)
+        move.l  #780<<16,8(a1)
+        move.w  #240,18(a1)
+        move.w  #200,24(a1)
+        move.w  #200,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        lea     7*FS2_SHIP_SIZE(a0),a1
+        move.l  #950<<16,(a1)
+        move.l  #-200<<16,4(a1)
+        move.l  #1600<<16,8(a1)
+        move.w  #110,18(a1)
+        move.w  #140,24(a1)
+        move.w  #140,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        lea     4*FS2_SHIP_SIZE(a0),a1
+        move.w  #270,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+        bra.w   .ic_dn
+
+.init_m4:
+        ; --- MISJA 4 (SM1-05): OBRONA WEZLA SKOKU ---
+        move.l  #-240<<16,(a0)
+        move.l  #-150<<16,4(a0)
+        move.l  #1080<<16,8(a0)
+        move.w  #128,18(a0)
+        move.w  #145,24(a0)
+        move.w  #145,26(a0)
+        move.b  #0,28(a0)
+        move.b  #1,29(a0)
+
+        lea     1*FS2_SHIP_SIZE(a0),a1
+        move.l  #-1500<<16,(a1)
+        move.l  #-280<<16,4(a1)
+        move.l  #2900<<16,8(a1)
+        move.w  #3,12(a1)
+        move.w  #-2,16(a1)
+        move.w  #64,18(a1)
+        move.w  #750,24(a1)
+        move.w  #750,26(a1)
+        move.b  #2,28(a1)
+        move.b  #0,29(a1)
+
+        lea     2*FS2_SHIP_SIZE(a0),a1
+        move.l  #490<<16,(a1)
+        move.l  #120<<16,4(a1)
+        move.l  #1280<<16,8(a1)
+        move.w  #150,18(a1)
+        move.w  #145,24(a1)
+        move.w  #145,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        lea     3*FS2_SHIP_SIZE(a0),a1
+        move.l  #-500<<16,(a1)
+        move.l  #130<<16,4(a1)
+        move.l  #820<<16,8(a1)
+        move.w  #16,18(a1)
+        move.w  #210,24(a1)
+        move.w  #210,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        lea     6*FS2_SHIP_SIZE(a0),a1
+        move.l  #340<<16,(a1)
+        move.l  #120<<16,4(a1)
+        move.l  #760<<16,8(a1)
+        move.w  #240,18(a1)
+        move.w  #210,24(a1)
+        move.w  #210,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        lea     7*FS2_SHIP_SIZE(a0),a1
+        move.l  #920<<16,(a1)
+        move.l  #-190<<16,4(a1)
+        move.l  #1580<<16,8(a1)
+        move.w  #110,18(a1)
+        move.w  #150,24(a1)
+        move.w  #150,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        lea     4*FS2_SHIP_SIZE(a0),a1
+        move.w  #230,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+        lea     5*FS2_SHIP_SIZE(a0),a1
+        move.w  #230,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+        bra.w   .ic_dn
+
+.init_m5:
+        ; --- MISJA 5 (SM1-06): FINALOWA BITWA O BRAME CAPELLA ---
+        move.l  #-280<<16,(a0)
+        move.l  #-160<<16,4(a0)
+        move.l  #1050<<16,8(a0)
+        move.w  #128,18(a0)
+        move.w  #155,24(a0)
+        move.w  #155,26(a0)
+        move.b  #0,28(a0)
+        move.b  #1,29(a0)
+
+        lea     1*FS2_SHIP_SIZE(a0),a1
+        move.l  #-1450<<16,(a1)
+        move.l  #-260<<16,4(a1)
+        move.l  #2800<<16,8(a1)
+        move.w  #3,12(a1)
+        move.w  #-2,16(a1)
+        move.w  #64,18(a1)
+        move.w  #850,24(a1)
+        move.w  #850,26(a1)
+        move.b  #2,28(a1)
+        move.b  #0,29(a1)
+
+        lea     2*FS2_SHIP_SIZE(a0),a1
+        move.l  #510<<16,(a1)
+        move.l  #130<<16,4(a1)
+        move.l  #1250<<16,8(a1)
+        move.w  #150,18(a1)
+        move.w  #155,24(a1)
+        move.w  #155,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        lea     3*FS2_SHIP_SIZE(a0),a1
+        move.l  #-480<<16,(a1)
+        move.l  #120<<16,4(a1)
+        move.l  #800<<16,8(a1)
+        move.w  #16,18(a1)
+        move.w  #230,24(a1)
+        move.w  #230,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        lea     6*FS2_SHIP_SIZE(a0),a1
+        move.l  #360<<16,(a1)
+        move.l  #120<<16,4(a1)
+        move.l  #740<<16,8(a1)
+        move.w  #240,18(a1)
+        move.w  #230,24(a1)
+        move.w  #230,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        lea     7*FS2_SHIP_SIZE(a0),a1
+        move.l  #940<<16,(a1)
+        move.l  #-180<<16,4(a1)
+        move.l  #1540<<16,8(a1)
+        move.w  #110,18(a1)
+        move.w  #160,24(a1)
+        move.w  #160,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        lea     4*FS2_SHIP_SIZE(a0),a1
+        move.w  #280,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+        lea     5*FS2_SHIP_SIZE(a0),a1
+        move.w  #280,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+
 .ic_dn: bsr.w   fs2_target_nearest_enemy
         movem.l (sp)+,d0-d1/a0
         rts
@@ -2167,7 +2387,7 @@ fs2_mission_director:
         add.l   #1250<<16,d1
         move.l  d1,4*FS2_SHIP_SIZE+8(a0)
 
-        tst.w   fs2_campaign_mission
+        tst.w   5*FS2_SHIP_SIZE+26(a0)
         beq.s   .md_fx
         move.w  5*FS2_SHIP_SIZE+26(a0),5*FS2_SHIP_SIZE+24(a0)
         move.l  cam_x,d1

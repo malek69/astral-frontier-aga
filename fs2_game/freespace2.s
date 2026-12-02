@@ -220,6 +220,11 @@ fs2_check_victory:
         move.w  fs2_campaign_mission,d0
         addq.w  #1,d0
         cmp.w   #3,d0
+        bne.s   .vc_c6
+        jsr     fs2_stage_chapter1_outro
+        moveq   #3,d0
+        bra.s   .vc_nxm
+.vc_c6: cmp.w   #6,d0
         blt.s   .vc_nxm
         jsr     fs2_stage_chapter1_outro
         moveq   #0,d0
