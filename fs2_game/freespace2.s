@@ -156,6 +156,8 @@ fs2_check_victory:
         bne.w   .cv_dn
         movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_voice_victory
+        lea     fs2_fn_win,a0
+        bsr.w   fs2_stream_load_screen
 
 .vc_lp: jsr     wait_vbl
         jsr     input_update_controls
@@ -163,13 +165,11 @@ fs2_check_victory:
         jsr     pt_music
         jsr     fs2_audio_tick
 
-        lea     chunky_buf,a0
+        lea     fs2_bg_stream_buf,a0
+        lea     chunky_buf,a1
         move.w  #20479,d0
-        moveq   #0,d1
-.cl_v:  move.l  d1,(a0)+
+.cl_v:  move.l  (a0)+,(a1)+
         dbf     d0,.cl_v
-
-        jsr     fs2_render_space_skybox
 
         ; Ramka podsumowania misji GTVA (X=24..296, Y=48..196)
         lea     chunky_buf+48*320+24,a0
@@ -250,6 +250,7 @@ fs2_check_victory:
         jsr     fs2_stage_chapter1_outro
         moveq   #0,d0
 .vc_nxm:move.w  d0,fs2_campaign_mission
+        bsr.w   fs2_checkpoint_save
         jsr     fs2_run_mission_briefings
         jsr     fs2_init_campaign_mission
         movem.l (sp)+,d0-d7/a0-a3
@@ -341,6 +342,67 @@ fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
 ; ============================================================================
 ; TRWALY ZAPIS I ODCZYT STANU KAMPANII NA DYSK (fs2_save.dat via dos.library)
 ; ============================================================================
+
+; ============================================================================
+; STRUMIENIOWY LOADER EKRANOW Z DYSKU (data/*.raw) + AUTO-CHECKPOINT ZAPISU
+; ============================================================================
+fs2_stream_load_screen:
+        movem.l d0-d7/a0-a6,-(sp)
+        move.l  a0,fs2_cur_fn
+        jsr     sys_restore
+
+        move.l  4.w,a6
+        lea     fs2_dos_name(pc),a1
+        moveq   #0,d0
+        jsr     -552(a6)                ; OpenLibrary("dos.library", 0)
+        tst.l   d0
+        beq.s   .sl_reinit
+        move.l  d0,a6
+        move.l  fs2_cur_fn,d1
+        move.l  #1005,d2                ; MODE_OLDFILE
+        jsr     -30(a6)                 ; Open()
+        move.l  d0,d4
+        beq.s   .sl_cls_lib
+        move.l  d4,d1
+        move.l  #fs2_bg_stream_buf,d2
+        move.l  #81920,d3               ; 320x256 bajtow
+        jsr     -42(a6)                 ; Read()
+        move.l  d4,d1
+        jsr     -36(a6)                 ; Close()
+.sl_cls_lib:
+        move.l  a6,a1
+        move.l  4.w,a6
+        jsr     -414(a6)                ; CloseLibrary()
+
+.sl_reinit:
+        jsr     sys_takeover
+        jsr     thea1200_init_hw
+        jsr     fs2_audio_init
+        lea     aga_pal256,a0
+        jsr     load_aga_256_palette
+        movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+fs2_checkpoint_save:
+        movem.l d0-d7/a0-a6,-(sp)
+        jsr     sys_restore
+        bsr.w   fs2_write_savegame
+        jsr     sys_takeover
+        jsr     thea1200_init_hw
+        jsr     fs2_audio_init
+        lea     aga_pal256,a0
+        jsr     load_aga_256_palette
+        movem.l (sp)+,d0-d7/a0-a6
+        rts
+
+fs2_cur_fn:     dc.l 0
+fs2_fn_hall:    dc.b "data/bg_hall.raw",0
+fs2_fn_cmd:     dc.b "data/bg_cmd.raw",0
+fs2_fn_brief:   dc.b "data/bg_brief.raw",0
+fs2_fn_win:     dc.b "data/bg_win.raw",0
+fs2_fn_intel:   dc.b "data/bg_intel.raw",0
+        even
+
 fs2_load_savegame:
         movem.l d0-d7/a0-a6,-(sp)
         move.l  4.w,a6

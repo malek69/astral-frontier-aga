@@ -347,12 +347,14 @@ fs2_stage_intro_video:
 ; GLOWNA HALA GTVA Z WYBOREM ETAPU KAMPANII (SM1-01 / SM1-02 / SM1-03)
 ; ============================================================================
 fs2_stage_main_hall:
+        lea     fs2_fn_hall,a0
+        jsr     fs2_stream_load_screen
 .mh_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     fs2_bg_hall,a0
+        lea     fs2_bg_stream_buf,a0
         lea     chunky_buf,a1
         move.w  #20479,d0
 .mh_cl: move.l  (a0)+,(a1)+
@@ -478,12 +480,17 @@ fs2_stage_main_hall:
 ; ODPRAWA DOWODZTWA GTVA (DYNAMICZNA DLA WYBRANEJ MISJI KAMPANII)
 ; ============================================================================
 fs2_stage_cmd_briefing:
+        lea     fs2_fn_cmd,a0
+        cmp.w   #3,fs2_campaign_mission
+        blt.s   .cb_ld
+        lea     fs2_fn_intel,a0
+.cb_ld: jsr     fs2_stream_load_screen
 .cb_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     fs2_bg_cmd,a0
+        lea     fs2_bg_stream_buf,a0
         lea     chunky_buf,a1
         move.w  #20479,d0
 .cb_cl: move.l  (a0)+,(a1)+
@@ -558,6 +565,8 @@ fs2_stage_cmd_briefing:
 ; ODPRAWA TAKTYCZNA MISJI (DYNAMICZNA DLA WYBRANEJ MISJI KAMPANII)
 ; ============================================================================
 fs2_stage_mis_briefing:
+        lea     fs2_fn_brief,a0
+        jsr     fs2_stream_load_screen
         clr.w   fs2_mb_rot
 .mb_lp: jsr     wait_vbl
         jsr     input_update_controls
@@ -565,7 +574,7 @@ fs2_stage_mis_briefing:
         jsr     pt_music
         addq.w  #3,fs2_mb_rot
 
-        lea     fs2_bg_brief,a0
+        lea     fs2_bg_stream_buf,a0
         lea     chunky_buf,a1
         move.w  #20479,d0
 .mb_cl: move.l  (a0)+,(a1)+
@@ -1053,11 +1062,8 @@ fs2_co_1:       dc.b "FLOTA SHIVAN ODPERA ZA BRAME",0
 fs2_co_2:       dc.b "SOJUSZ GTVA UTRZYMAL SEKTOR",0
         even
 
-        section fs2_ui_gfx,data_p
+        section fastram_bss,bss_p
         even
-fs2_bg_hall:    incbin "fs2_bg_hall.bin"
-        even
-fs2_bg_cmd:     incbin "fs2_bg_cmd.bin"
-        even
-fs2_bg_brief:   incbin "fs2_bg_brief.bin"
+fs2_bg_stream_buf:
+        ds.b    320*256
         section code,code
