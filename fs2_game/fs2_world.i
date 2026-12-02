@@ -1778,19 +1778,19 @@ fs2_render_beam_segment:
         tst.w   d5
         ble.w   .rbs_dn
 
-        ; Interpolacja 16 krokow miedzy (d0, d1) a (d3, d4)
+        ; Ciagla 64-krokowa wiazka energetyczna z poswiata (3 px) i rozblyskami na koncach
         sub.w   d0,d3                   ; dx
         sub.w   d1,d4                   ; dy
         lea     chunky_buf,a3
-        moveq   #15,d6
+        moveq   #63,d6
 .rbs_lp:move.w  d3,d2
         muls.w  d6,d2
-        asr.w   #4,d2
+        asr.w   #6,d2
         add.w   d0,d2                   ; px
 
         move.w  d4,d5
         muls.w  d6,d5
-        asr.w   #4,d5
+        asr.w   #6,d5
         add.w   d1,d5                   ; py
 
         cmp.w   #26,d2
@@ -1805,8 +1805,21 @@ fs2_render_beam_segment:
         mulu.w  #320,d5
         add.w   d2,d5
         move.b  #255,(a3,d5.l)
+        move.b  d7,-1(a3,d5.l)
         move.b  d7,1(a3,d5.l)
+        move.b  d7,-320(a3,d5.l)
         move.b  d7,320(a3,d5.l)
+        ; Rozblysk na wylocie dziala (d6=63) i na tarczy celu (d6=0)
+        tst.w   d6
+        beq.s   .rbs_fl
+        cmp.w   #63,d6
+        bne.s   .rbs_nx
+.rbs_fl:move.b  #255,-321(a3,d5.l)
+        move.b  #255,-319(a3,d5.l)
+        move.b  #255,319(a3,d5.l)
+        move.b  #255,321(a3,d5.l)
+        move.b  d7,-640(a3,d5.l)
+        move.b  d7,640(a3,d5.l)
 .rbs_nx:dbf     d6,.rbs_lp
 .rbs_dn:movem.l (sp)+,d0-d6/a0-a3
         rts
@@ -1941,10 +1954,10 @@ fs2_init_campaign_mission:
         bra.w   .ic_dn
 
 .init_m1:
-        ; --- MISJA 1 (SM1-02): KONWOJ OMEGA (3 MYSLIWCE -> 2 KRAZOWNIKI SHIVAN) ---
-        move.l  #-180<<16,(a0)
-        move.l  #40<<16,4(a0)
-        move.l  #820<<16,8(a0)
+        ; --- MISJA 1 (SM1-02): KONWOJ OMEGA (3 MYSLIWCE SZEROKO ROZSTAWIONE -> 2 KRAZOWNIKI) ---
+        move.l  #-140<<16,(a0)
+        move.l  #-180<<16,4(a0)
+        move.l  #1150<<16,8(a0)
         move.w  #128,18(a0)
         move.w  #110,24(a0)
         move.w  #110,26(a0)
@@ -1952,9 +1965,9 @@ fs2_init_campaign_mission:
         move.b  #1,29(a0)
 
         lea     1*FS2_SHIP_SIZE(a0),a1
-        move.l  #-980<<16,(a1)
-        move.l  #-200<<16,4(a1)
-        move.l  #2300<<16,8(a1)
+        move.l  #-1650<<16,(a1)
+        move.l  #-340<<16,4(a1)
+        move.l  #3200<<16,8(a1)
         move.w  #3,12(a1)
         move.w  #-2,16(a1)
         move.w  #64,18(a1)
@@ -1964,31 +1977,31 @@ fs2_init_campaign_mission:
         move.b  #0,29(a1)
 
         lea     2*FS2_SHIP_SIZE(a0),a1
-        move.l  #320<<16,(a1)
-        move.l  #-60<<16,4(a1)
-        move.l  #960<<16,8(a1)
-        move.w  #140,18(a1)
+        move.l  #460<<16,(a1)
+        move.l  #120<<16,4(a1)
+        move.l  #1280<<16,8(a1)
+        move.w  #160,18(a1)
         move.w  #110,24(a1)
         move.w  #110,26(a1)
         move.b  #0,28(a1)
         move.b  #1,29(a1)
 
         lea     3*FS2_SHIP_SIZE(a0),a1
-        move.l  #-350<<16,(a1)
-        move.l  #90<<16,4(a1)
-        move.l  #620<<16,8(a1)
+        move.l  #-580<<16,(a1)
+        move.l  #160<<16,4(a1)
+        move.l  #920<<16,8(a1)
         move.w  #16,18(a1)
         move.w  #170,24(a1)
         move.w  #170,26(a1)
         move.b  #1,28(a1)
         move.b  #0,29(a1)
 
-        ; Slot 7: Trzeci mysliwiec/bombowiec Shivan w fali 1
+        ; Slot 7: Trzeci mysliwiec Shivan po prawej-gorze (zero nakladania ze slotem 2)
         lea     7*FS2_SHIP_SIZE(a0),a1
-        move.l  #520<<16,(a1)
-        move.l  #140<<16,4(a1)
-        move.l  #1120<<16,8(a1)
-        move.w  #110,18(a1)
+        move.l  #920<<16,(a1)
+        move.l  #-220<<16,4(a1)
+        move.l  #1650<<16,8(a1)
+        move.w  #104,18(a1)
         move.w  #115,24(a1)
         move.w  #115,26(a1)
         move.b  #0,28(a1)
