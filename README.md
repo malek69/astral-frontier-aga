@@ -4,8 +4,8 @@
 
 Kosmiczny symulator akcji 3D w asemblerze M68k dla **Amiga 1200 (AGA)** oraz **THEA1200**.
 
-- **WHDLoad (.LHA):** https://github.com
-- **FS-UAE (.ZIP):** https://github.com
+- **WHDLoad (.LHA):** https://github.com/releases/download/v1.0.0/AstralFrontier_AGA_THEA1200.lha
+- **FS-UAE (.ZIP):** https://github.com/releases/download/v1.0.0/AstralFrontier_AGA_THEA1200_FSUAE.zip
 
 - **Pliki w repozytorium:** [build_original_fs2.sh](build_original_fs2.sh) | [README.txt](README.txt) | [LICENSE](LICENSE)
 

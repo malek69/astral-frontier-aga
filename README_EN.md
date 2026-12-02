@@ -4,8 +4,8 @@
 
 Bare-metal 3D Space Combat Simulator for **Amiga 1200 (AGA)** & **THEA1200**.
 
-- **WHDLoad (.LHA):** https://github.com
-- **FS-UAE (.ZIP):** https://github.com
+- **WHDLoad (.LHA):** https://github.com/releases/download/v1.0.0/AstralFrontier_AGA_THEA1200.lha
+- **FS-UAE (.ZIP):** https://github.com/releases/download/v1.0.0/AstralFrontier_AGA_THEA1200_FSUAE.zip
 
 - **Repository files:** [build_original_fs2.sh](build_original_fs2.sh) | [README.txt](README.txt) | [LICENSE](LICENSE)
 
