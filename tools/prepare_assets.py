@@ -80,6 +80,7 @@ def generate_fallback_audio():
         lz.append(val & 0xFF)
     lz.extend(b"\x00" * 64)
     open("fs2_game/sfx_laser.pcm", "wb").write(lz)
+    open("fs2_game/sfx_prom.pcm", "wb").write(lz)
 
     # 2. Rakieta: narastajacy szum silnika odrzutowego
     rng = random.Random(42)
@@ -218,6 +219,8 @@ fs2_sfx_timer:  dc.w 0
 fs2_sfx_silence:dc.l 0
         even
 fs2_sfx_laser:  incbin "sfx_laser.pcm"
+        even
+fs2_sfx_prom:   incbin "sfx_prom.pcm"
         even
 fs2_sfx_msl:    incbin "sfx_msl.pcm"
         even

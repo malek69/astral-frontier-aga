@@ -7,10 +7,21 @@ FS2_BOLT_SIZE   equ 24
 fs2_render_space_skybox:
         movem.l d0-d7/a0-a1,-(sp)
         lea     chunky_buf,a0
-        move.w  #20479,d0
+        ; Gorna przestrzen (Y=0..79): gleboka czern kosmosu
+        move.w  #6399,d0
         moveq   #0,d1
-.clr_lp:move.l  d1,(a0)+
-        dbf     d0,.clr_lp
+.clr_t: move.l  d1,(a0)+
+        dbf     d0,.clr_t
+        ; Pas mglawicy kosmicznej (Y=80..159): subtelny granatowy gradient AGA (#80808080)
+        move.w  #6399,d0
+        move.l  #$80808080,d1
+.clr_m: move.l  d1,(a0)+
+        dbf     d0,.clr_m
+        ; Dolna przestrzen (Y=160..255): gleboka czern
+        move.w  #7679,d0
+        moveq   #0,d1
+.clr_b: move.l  d1,(a0)+
+        dbf     d0,.clr_b
 
         lea     fs2_star_seed,a0
         lea     chunky_buf,a1
