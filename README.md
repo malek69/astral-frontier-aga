@@ -86,3 +86,11 @@ Skrypt automatycznie wyekstrahuje zasoby z archiwow `.vp` i utworzy gotowe paczk
 | ![Intro 3D](docs/screen_1.png) | ![Hala Glowna](docs/screen_2.png) |
 | **Odprawa Taktyczna 3D** | **Walka 3D i kokpit AGA** |
 | ![Odprawa 3D](docs/screen_3.png) | ![Walka 3D](docs/screen_4.png) |
+
+## Zrzuty ekranu (wersja z oryginalnymi zasobami .vp — FreeSpace 2 AGA)
+
+| Ekran 1 | Ekran 2 |
+| :---: | :---: |
+| ![FS2 Screen 1](docs/fs2_screen_1.png) | ![FS2 Screen 2](docs/fs2_screen_2.png) |
+| **Ekran 3** | **Ekran 4** |
+| ![FS2 Screen 3](docs/fs2_screen_3.png) | ![FS2 Screen 4](docs/fs2_screen_4.png) |

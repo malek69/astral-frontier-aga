@@ -88,3 +88,11 @@ The script automatically extracts assets from your `.vp` archives and generates 
 | ![3D Intro](docs/screen_1.png) | ![Main Hall](docs/screen_2.png) |
 | **3D Tactical Briefing** | **3D Space Combat & HUD** |
 | ![Briefing 3D](docs/screen_3.png) | ![Combat 3D](docs/screen_4.png) |
+
+## Screenshots (Original .vp Assets Build — FreeSpace 2 AGA)
+
+| Screen 1 | Screen 2 |
+| :---: | :---: |
+| ![FS2 Screen 1](docs/fs2_screen_1.png) | ![FS2 Screen 2](docs/fs2_screen_2.png) |
+| **Screen 3** | **Screen 4** |
+| ![FS2 Screen 3](docs/fs2_screen_3.png) | ![FS2 Screen 4](docs/fs2_screen_4.png) |
