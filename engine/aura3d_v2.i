@@ -451,12 +451,6 @@ draw_uv_z_tri:
     dbf     d0,.cp_v
 
     lea     v2_verts(pc),a0
-    move.l  vbl_tick(pc),d0
-    lsr.l   #2,d0
-    and.w   #63,d0
-    add.w   d0,6(a0)
-    add.w   d0,16(a0)
-    add.w   d0,26(a0)
     move.w  2(a0),d6
     move.w  d6,d7
     move.w  12(a0),d0
