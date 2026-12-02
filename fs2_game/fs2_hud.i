@@ -129,6 +129,12 @@ fs2_draw_cockpit_hud:
         move.b  #255,d4
 .t4_c:  lea     chunky_buf+206*320+86,a1
         bsr.w   fs2_draw_vbar_ext
+        tst.b   boost_held
+        beq.s   .no_ab_l
+        lea     fs2_lbl_ab(pc),a2
+        lea     chunky_buf+199*320+84,a3
+        bsr.w   fs2_draw_mini_text
+.no_ab_l:
         bsr.w   fs2_draw_right_bars
         bsr.w   fs2_draw_hud_labels
         bsr.w   fs2_draw_volition_radar
@@ -749,6 +755,7 @@ fs2_draw_mini_text:
         rts
 
 fs2_lbl_left:   dc.b "GUN SHD ENG THR",0
+fs2_lbl_ab:     dc.b "AB",0
 fs2_lbl_shd:    dc.b "TARCZA",0
 fs2_lbl_wpn:    dc.b "BRON",0
 fs2_lbl_mara:   dc.b "SF MARA",0

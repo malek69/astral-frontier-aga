@@ -600,8 +600,22 @@ fs2_stage_mis_briefing:
         lea     chunky_buf+114*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_mb_eqp(pc),a2
-        lea     chunky_buf+144*320+32,a3
+        lea     fs2_mb_eqp_p0(pc),a2
+        tst.w   fs2_wpn_primary
+        beq.s   .mb_pdr
+        lea     fs2_mb_eqp_p1(pc),a2
+.mb_pdr:lea     chunky_buf+132*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_mb_eqp_s0(pc),a2
+        tst.w   fs2_wpn_secondary
+        beq.s   .mb_sdr
+        lea     fs2_mb_eqp_s1(pc),a2
+.mb_sdr:lea     chunky_buf+146*320+32,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_mb_hint(pc),a2
+        lea     chunky_buf+162*320+32,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_go(pc),a2
@@ -610,11 +624,30 @@ fs2_stage_mis_briefing:
 
         jsr     c2p_160x128_to_aga
 
-        btst    #6,CIAAPRA
+        move.b  kbd_held_raw,d0
+        cmp.b   #$02,d0                 ; klawisz '1' = zmien dzialka
+        beq.s   .mb_swp
+        cmp.b   #$11,d0                 ; klawisz 'W' = zmien dzialka
+        bne.s   .mb_c2
+.mb_swp:move.b  #$ff,kbd_held_raw
+        eor.w   #1,fs2_wpn_primary
+        jsr     fs2_play_laser_sfx
+        bra.w   .mb_lp
+
+.mb_c2: cmp.b   #$03,d0                 ; klawisz '2' = zmien rakiety
+        beq.s   .mb_sws
+        cmp.b   #$37,d0                 ; klawisz 'M' = zmien rakiety
+        bne.s   .mb_c3
+.mb_sws:move.b  #$ff,kbd_held_raw
+        eor.w   #1,fs2_wpn_secondary
+        jsr     fs2_play_msl_sfx
+        bra.w   .mb_lp
+
+.mb_c3: btst    #6,CIAAPRA
         beq.s   .mb_go2
-        cmp.b   #$40,kbd_held_raw
+        cmp.b   #$40,d0
         beq.s   .mb_go2
-        cmp.b   #$44,kbd_held_raw
+        cmp.b   #$44,d0
         bne.w   .mb_lp
 .mb_go2:bsr.w   fs2_wait_release
         rts
@@ -626,6 +659,8 @@ fs2_wait_release:
         rts
 
 fs2_campaign_mission:   dc.w 0
+fs2_wpn_primary:        dc.w 0
+fs2_wpn_secondary:      dc.w 0
 fs2_pr_timer:           dc.w 0
 
 fs2_in_a1_0:    dc.b "TRZYDZIESCI DWA LATA MINELY OD",0
@@ -654,7 +689,11 @@ fs2_mh_t5:      dc.b "WCISNIJ OGIEN ABY PRZEJSC DALEJ",0
 fs2_cb_hdr:     dc.b "ODPRAWA DOWODZTWA GTVA",0
 fs2_cb_nxt:     dc.b "OGIEN LUB SPACJA  ODPRAWA MISJI",0
 
-fs2_mb_eqp:     dc.b "UZBROJENIE SUBACH HL7 PLUS MX50",0
+fs2_mb_eqp_p0:  dc.b "1 DZIALKA  SUBACH HL7  SZYBKIE",0
+fs2_mb_eqp_p1:  dc.b "1 DZIALKA  PROMETHEUS R  CIEZKIE",0
+fs2_mb_eqp_s0:  dc.b "2 RAKIETY  MX50  CIEZKIE GLOWICE",0
+fs2_mb_eqp_s1:  dc.b "2 RAKIETY  HORNET  SZYBKA SALWA",0
+fs2_mb_hint:    dc.b "KLAWISZ 1 LUB 2  ZMIANA BRONI",0
 fs2_mb_go:      dc.b "WCISNIJ OGIEN ABY WYSTARTOWAC",0
         even
 

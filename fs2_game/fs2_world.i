@@ -38,7 +38,12 @@ fs2_render_space_skybox:
         mulu.w  #320,d1
         add.w   d0,d1
         move.b  d2,(a1,d1.l)
-        tst.b   d3
+        tst.b   boost_held
+        beq.s   .st_nb
+        move.b  #158,1(a1,d1.l)
+        move.b  #156,2(a1,d1.l)
+        bra.s   .st_nx
+.st_nb: tst.b   d3
         bne.s   .st_nx
         move.b  #156,1(a1,d1.l)
 .st_nx: dbf     d7,.st_lp
@@ -86,7 +91,7 @@ fs2_update_and_draw_world:
         tst.w   fs2_fire_cd
         beq.s   .chk_fr
         subq.w  #1,fs2_fire_cd
-        bra.s   .cam_pos
+        bra.w   .cam_pos
 .chk_fr:tst.w   fs2_msl_cd
         beq.s   .chk_msl
         subq.w  #1,fs2_msl_cd
@@ -96,7 +101,10 @@ fs2_update_and_draw_world:
         bne.s   .chk_pr
         move.b  #$ff,kbd_held_raw
         move.w  #45,fs2_msl_cd
-        bsr.w   fs2_spawn_missile
+        tst.w   fs2_wpn_secondary
+        beq.s   .ms_sp
+        move.w  #22,fs2_msl_cd
+.ms_sp: bsr.w   fs2_spawn_missile
         move.w  #2,fs2_msg_id
         move.w  #120,fs2_msg_timer
         jsr     fs2_play_msl_sfx
@@ -104,11 +112,16 @@ fs2_update_and_draw_world:
         bne.s   .do_fr
         cmp.b   #$40,kbd_held_raw
         bne.s   .cam_pos
-.do_fr: cmp.w   #5,weapon_energy
+.do_fr: cmp.w   #6,weapon_energy
         blt.s   .cam_pos
-        subq.w  #4,weapon_energy
-        move.w  #14,fs2_fire_cd
-        bsr.w   fs2_spawn_player_bolts
+        tst.w   fs2_wpn_primary
+        bne.s   .fr_pr
+        subq.w  #3,weapon_energy
+        move.w  #12,fs2_fire_cd
+        bra.s   .fr_go
+.fr_pr: subq.w  #6,weapon_energy
+        move.w  #19,fs2_fire_cd
+.fr_go: bsr.w   fs2_spawn_player_bolts
         jsr     fs2_play_laser_sfx
 
 .cam_pos:
@@ -791,9 +804,15 @@ fs2_update_and_draw_bolts:
 .no_mbm:
         bset    #7,30(a2)
         move.w  #TBL_SUBACH_DMG,d0
-        cmp.b   #2,20(a1)
+        tst.w   fs2_wpn_primary
+        beq.s   .chk_ms
+        add.w   d0,d0                   ; Prometheus R zadaje 2x wieksze obrazenia!
+.chk_ms:cmp.b   #2,20(a1)
         bne.s   .ap_dmg
-        moveq   #60,d0                  ; Rakieta MX-50 zadaje 45 obrazen!
+        moveq   #60,d0                  ; Rakieta MX-50
+        tst.w   fs2_wpn_secondary
+        beq.s   .ap_dmg
+        moveq   #45,d0                  ; Rakieta Hornet (szybka salwa)
 .ap_dmg:sub.w   d0,24(a2)
         bgt.w   .bl_nx
         move.w  #12,fs2_boom_timer

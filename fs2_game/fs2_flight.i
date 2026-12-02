@@ -195,7 +195,10 @@ fs2_flight_update_360:
         bne.s   .ab_regen
 .try_ab:cmp.w   #4,eng_energy
         ble.s   .ab_regen
-        move.b  #1,boost_held
+        tst.b   boost_held
+        bne.s   .ab_on
+        jsr     fs2_play_msl_sfx
+.ab_on: move.b  #1,boost_held
         subq.w  #1,eng_energy
         bra.s   .ets_regen
 .ab_regen:
