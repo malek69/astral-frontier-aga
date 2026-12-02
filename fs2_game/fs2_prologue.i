@@ -352,14 +352,20 @@ fs2_stage_main_hall:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     chunky_buf,a0
+        lea     fs2_bg_hall,a0
+        lea     chunky_buf,a1
         move.w  #20479,d0
-        moveq   #0,d1
-.mh_cl: move.l  d1,(a0)+
+.mh_cl: move.l  (a0)+,(a1)+
         dbf     d0,.mh_cl
 
-        addq.w  #1,cam_yaw
-        jsr     fs2_render_space_skybox
+        ; Polprzezroczysta ciemna ramka pod tekstem Hali GTVA (X=22..298, Y=38..208)
+        lea     chunky_buf+38*320+22,a0
+        move.w  #170,d1
+.mh_bx: move.w  #275,d0
+.mh_b2: move.b  #128,(a0,d0.w)
+        dbf     d0,.mh_b2
+        adda.w  #320,a0
+        dbf     d1,.mh_bx
 
         lea     chunky_buf+36*320+20,a0
         move.w  #279,d0
@@ -476,14 +482,19 @@ fs2_stage_cmd_briefing:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     chunky_buf,a0
+        lea     fs2_bg_cmd,a0
+        lea     chunky_buf,a1
         move.w  #20479,d0
-        moveq   #0,d1
-.cb_cl: move.l  d1,(a0)+
+.cb_cl: move.l  (a0)+,(a1)+
         dbf     d0,.cb_cl
 
-        addq.w  #1,cam_yaw
-        jsr     fs2_render_space_skybox
+        lea     chunky_buf+38*320+22,a0
+        move.w  #170,d1
+.cb_bx: move.w  #275,d0
+.cb_b2: move.b  #128,(a0,d0.w)
+        dbf     d0,.cb_b2
+        adda.w  #320,a0
+        dbf     d1,.cb_bx
 
         lea     chunky_buf+36*320+20,a0
         move.w  #279,d0
@@ -550,14 +561,19 @@ fs2_stage_mis_briefing:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     chunky_buf,a0
+        lea     fs2_bg_brief,a0
+        lea     chunky_buf,a1
         move.w  #20479,d0
-        moveq   #0,d1
-.mb_cl: move.l  d1,(a0)+
+.mb_cl: move.l  (a0)+,(a1)+
         dbf     d0,.mb_cl
 
-        addq.w  #1,cam_yaw
-        jsr     fs2_render_space_skybox
+        lea     chunky_buf+38*320+22,a0
+        move.w  #170,d1
+.mb_bx: move.w  #275,d0
+.mb_b2: move.b  #128,(a0,d0.w)
+        dbf     d0,.mb_b2
+        adda.w  #320,a0
+        dbf     d1,.mb_bx
 
         lea     chunky_buf+36*320+20,a0
         move.w  #279,d0
@@ -916,3 +932,12 @@ fs2_co_0:       dc.b "ROZDZIAL PIERWSZY UKONCZONY",0
 fs2_co_1:       dc.b "FLOTA SHIVAN ODPERA ZA BRAME",0
 fs2_co_2:       dc.b "SOJUSZ GTVA UTRZYMAL SEKTOR",0
         even
+
+        section fs2_ui_gfx,data_p
+        even
+fs2_bg_hall:    incbin "fs2_bg_hall.bin"
+        even
+fs2_bg_cmd:     incbin "fs2_bg_cmd.bin"
+        even
+fs2_bg_brief:   incbin "fs2_bg_brief.bin"
+        section code,code

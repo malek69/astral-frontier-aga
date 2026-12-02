@@ -260,7 +260,7 @@ def main():
     build_fs2_mod()
     if vp_files:
         print(f"TRYB ORYGINALNY: Wykryto {len(vp_files)} archiwow .vp w {args.fs2_dir!r} -> ekstrahuje zasoby...")
-        for sc in ("tools/fs2_pof_extract.py", "tools/fs2_tbl_extract.py", "tools/fs2_dpcm_pack.py", "tools/fs2_mission_gen.py", "tools/fs2_story_extract.py"):
+        for sc in ("tools/fs2_pof_extract.py", "tools/fs2_tbl_extract.py", "tools/fs2_dpcm_pack.py", "tools/fs2_mission_gen.py", "tools/fs2_story_extract.py", "tools/fs2_gfx_extract.py"):
             subprocess.run([sys.executable, sc], check=True)
     else:
         print("TRYB CLEAN-ROOM FALLBACK: Brak plikow .vp -> generuje autorskie zamienniki 3D, audio i tabele...")
@@ -270,6 +270,8 @@ def main():
         generate_fallback_mission()
         from fs2_story_extract import build_story_assets
         build_story_assets(force_fallback=True)
+        from fs2_gfx_extract import extract_ui_screens
+        extract_ui_screens(force_fallback=True)
         print("GOTOWE: Zamienniki proceduralne wygenerowane.")
 
 if __name__ == "__main__":
