@@ -70,3 +70,13 @@ B) EMULATOR FS-UAE / WINUAE (paczka _FSUAE.zip):
   Wariant z zasobami wyekstrahowanymi z lokalnie posiadanych plikow .vp gry.
 ================================================================================
 ```
+
+## Building with Original FreeSpace 2 (.vp) Assets
+
+If you own a legal copy of **FreeSpace 2** (GOG / Steam / CD), you can build a personal version using the original 3D models (`.POF`), textures (`.PCX`), pilot voices, and sound effects:
+
+```bash
+./build_original_fs2.sh "/path/to/Freespace 2"
+```
+
+The script automatically extracts assets from your `.vp` archives and generates `releases/FreeSpace2_AGA_THEA1200.lha` and `releases/FreeSpace2_AGA_THEA1200_FSUAE.zip`.
