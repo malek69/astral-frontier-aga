@@ -7,6 +7,8 @@ Bare-metal 3D Space Combat Simulator for **Amiga 1200 (AGA)** & **THEA1200**.
 - **WHDLoad (.LHA):** https://github.com
 - **FS-UAE (.ZIP):** https://github.com
 
+- **Repository files:** [build_original_fs2.sh](build_original_fs2.sh) | [README.txt](README.txt) | [LICENSE](LICENSE)
+
 ## Requirements & Installation
 - THEA1200 or Amiga 1200/4000 (AGA, 68030/040/060, min. 4 MB Fast RAM).
 - Copy `.lha` to THEA1200 or mount the extracted `_FSUAE.zip` directory as `DH0:`.
