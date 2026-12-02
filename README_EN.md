@@ -11,6 +11,13 @@ Bare-metal 3D Space Combat Simulator for **Amiga 1200 (AGA)** & **THEA1200**.
 - THEA1200 or Amiga 1200/4000 (AGA, 68030/040/060, min. 4 MB Fast RAM).
 - Copy `.lha` to THEA1200 or mount the extracted `_FSUAE.zip` directory as `DH0:`.
 
+## Controls
+- **Mouse / Joystick (Port 2):** Pitch / Yaw flight control
+- **LMB / Space:** Fire cannons / Confirm | **RMB / Tab:** Afterburner | **Left Alt / Return:** Homing missile
+- **Q / A:** Throttle +/- | **F:** Match combat speed (75%) | **Backspace / `\\`:** 0% / 100%
+- **E / T:** Nearest / Next target | **S:** Cycle subsystem | **R:** Equalize shields
+- **1 / 2 / 3 / 4:** ETS (Weapons / Shields / Engines / Reset) | **V:** Wingman orders | **M:** Music | **ESC:** Save & exit
+
 ## Building with Original FreeSpace 2 (.vp) Assets
 
     ./build_original_fs2.sh "/path/to/Freespace 2"
