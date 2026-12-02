@@ -359,28 +359,29 @@ fs2_stage_main_hall:
         dbf     d0,.mh_cl
 
         ; Polprzezroczysta ciemna ramka pod tekstem Hali GTVA (X=22..298, Y=38..208)
-        lea     chunky_buf+38*320+22,a0
-        move.w  #170,d1
-.mh_bx: move.w  #275,d0
-.mh_b2: move.b  #128,(a0,d0.w)
+        ; Odsloniete 75% oryginalnego obrazu FreeSpace 2 u gory, waska konsola tekstu u dolu (Y=144..244)
+        lea     chunky_buf+144*320+16,a0
+        moveq   #98,d1
+.mh_bx: move.w  #287,d0
+.mh_b2: move.b  #0,(a0,d0.w)
         dbf     d0,.mh_b2
         adda.w  #320,a0
         dbf     d1,.mh_bx
 
-        lea     chunky_buf+36*320+20,a0
-        move.w  #279,d0
+        lea     chunky_buf+144*320+16,a0
+        move.w  #287,d0
 .mh_bh: move.b  #158,(a0,d0.w)
-        move.b  #158,174*320(a0,d0.w)
-        move.b  #148,24*320(a0,d0.w)
+        move.b  #158,98*320(a0,d0.w)
+        move.b  #148,14*320(a0,d0.w)
         dbf     d0,.mh_bh
-        move.w  #174,d1
+        moveq   #98,d1
 .mh_bv: move.b  #158,(a0)
-        move.b  #158,279(a0)
+        move.b  #158,287(a0)
         adda.w  #320,a0
         dbf     d1,.mh_bv
 
         lea     fs2_mh_t1(pc),a2
-        lea     chunky_buf+46*320+66,a3
+        lea     chunky_buf+150*320+56,a3
         jsr     fs2_draw_mini_text
 
         ; Wiersz wybranej misji kampanii: "MISJA X Z 6" + dynamiczny tytul z fs2_camp_titles
@@ -388,34 +389,34 @@ fs2_stage_main_hall:
         lsl.w   #2,d0
         lea     fs2_mh_m_ptrs(pc),a0
         move.l  (a0,d0.w),a2
-        lea     chunky_buf+72*320+36,a3
+        lea     chunky_buf+164*320+26,a3
         jsr     fs2_draw_mini_text
 
         move.w  fs2_campaign_mission,d0
         lsl.w   #2,d0
         lea     fs2_camp_titles,a0
         move.l  (a0,d0.w),a2
-        lea     chunky_buf+88*320+44,a3
+        lea     chunky_buf+175*320+26,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t2(pc),a2
-        lea     chunky_buf+112*320+36,a3
+        lea     chunky_buf+188*320+26,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t3(pc),a2
-        lea     chunky_buf+130*320+36,a3
+        lea     chunky_buf+199*320+26,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t4(pc),a2
-        lea     chunky_buf+146*320+36,a3
+        lea     chunky_buf+210*320+26,a3
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_get_pilot_rank_ptr
-        lea     chunky_buf+164*320+36,a3
+        lea     chunky_buf+221*320+26,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t5(pc),a2
-        lea     chunky_buf+184*320+52,a3
+        lea     chunky_buf+233*320+48,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -488,28 +489,29 @@ fs2_stage_cmd_briefing:
 .cb_cl: move.l  (a0)+,(a1)+
         dbf     d0,.cb_cl
 
-        lea     chunky_buf+38*320+22,a0
-        move.w  #170,d1
-.cb_bx: move.w  #275,d0
-.cb_b2: move.b  #128,(a0,d0.w)
+        ; Odsloniete 75% oryginalnego obrazu FreeSpace 2 u gory, waska konsola tekstu u dolu (Y=144..244)
+        lea     chunky_buf+144*320+16,a0
+        moveq   #98,d1
+.cb_bx: move.w  #287,d0
+.cb_b2: move.b  #0,(a0,d0.w)
         dbf     d0,.cb_b2
         adda.w  #320,a0
         dbf     d1,.cb_bx
 
-        lea     chunky_buf+36*320+20,a0
-        move.w  #279,d0
+        lea     chunky_buf+144*320+16,a0
+        move.w  #287,d0
 .cb_bh: move.b  #158,(a0,d0.w)
-        move.b  #158,174*320(a0,d0.w)
-        move.b  #148,24*320(a0,d0.w)
+        move.b  #158,98*320(a0,d0.w)
+        move.b  #148,14*320(a0,d0.w)
         dbf     d0,.cb_bh
-        move.w  #174,d1
+        moveq   #98,d1
 .cb_bv: move.b  #158,(a0)
-        move.b  #158,279(a0)
+        move.b  #158,287(a0)
         adda.w  #320,a0
         dbf     d1,.cb_bv
 
         lea     fs2_cb_hdr(pc),a2
-        lea     chunky_buf+46*320+76,a3
+        lea     chunky_buf+150*320+72,a3
         jsr     fs2_draw_mini_text
 
         move.w  fs2_campaign_mission,d0
@@ -518,27 +520,27 @@ fs2_stage_cmd_briefing:
         adda.w  d0,a4
 
         move.l  (a4),a2
-        lea     chunky_buf+74*320+32,a3
+        lea     chunky_buf+165*320+26,a3
         jsr     fs2_draw_mini_text
 
         move.l  4(a4),a2
-        lea     chunky_buf+90*320+32,a3
+        lea     chunky_buf+176*320+26,a3
         jsr     fs2_draw_mini_text
 
         move.l  8(a4),a2
-        lea     chunky_buf+106*320+32,a3
+        lea     chunky_buf+187*320+26,a3
         jsr     fs2_draw_mini_text
 
         move.l  12(a4),a2
-        lea     chunky_buf+122*320+32,a3
+        lea     chunky_buf+198*320+26,a3
         jsr     fs2_draw_mini_text
 
         move.l  16(a4),a2
-        lea     chunky_buf+138*320+32,a3
+        lea     chunky_buf+209*320+26,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_cb_nxt(pc),a2
-        lea     chunky_buf+184*320+44,a3
+        lea     chunky_buf+233*320+44,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -567,23 +569,24 @@ fs2_stage_mis_briefing:
 .mb_cl: move.l  (a0)+,(a1)+
         dbf     d0,.mb_cl
 
-        lea     chunky_buf+38*320+22,a0
-        move.w  #170,d1
-.mb_bx: move.w  #275,d0
-.mb_b2: move.b  #128,(a0,d0.w)
+        ; Odsloniete 75% oryginalnego obrazu FreeSpace 2 u gory, waska konsola tekstu u dolu (Y=144..244)
+        lea     chunky_buf+144*320+16,a0
+        moveq   #98,d1
+.mb_bx: move.w  #287,d0
+.mb_b2: move.b  #0,(a0,d0.w)
         dbf     d0,.mb_b2
         adda.w  #320,a0
         dbf     d1,.mb_bx
 
-        lea     chunky_buf+36*320+20,a0
-        move.w  #279,d0
+        lea     chunky_buf+144*320+16,a0
+        move.w  #287,d0
 .mb_bh: move.b  #190,(a0,d0.w)
-        move.b  #190,174*320(a0,d0.w)
-        move.b  #186,24*320(a0,d0.w)
+        move.b  #190,98*320(a0,d0.w)
+        move.b  #186,14*320(a0,d0.w)
         dbf     d0,.mb_bh
-        move.w  #174,d1
+        moveq   #98,d1
 .mb_bv: move.b  #190,(a0)
-        move.b  #190,279(a0)
+        move.b  #190,287(a0)
         adda.w  #320,a0
         dbf     d1,.mb_bv
 
@@ -591,7 +594,7 @@ fs2_stage_mis_briefing:
         lsl.w   #2,d0
         lea     fs2_camp_titles,a0
         move.l  (a0,d0.w),a2
-        lea     chunky_buf+46*320+58,a3
+        lea     chunky_buf+150*320+48,a3
         jsr     fs2_draw_mini_text
 
         move.w  fs2_campaign_mission,d0
@@ -600,41 +603,41 @@ fs2_stage_mis_briefing:
         adda.w  d0,a4
 
         move.l  (a4),a2
-        lea     chunky_buf+72*320+32,a3
+        lea     chunky_buf+164*320+26,a3
         jsr     fs2_draw_mini_text
 
         move.l  4(a4),a2
-        lea     chunky_buf+86*320+32,a3
+        lea     chunky_buf+174*320+26,a3
         jsr     fs2_draw_mini_text
 
         move.l  8(a4),a2
-        lea     chunky_buf+100*320+32,a3
+        lea     chunky_buf+184*320+26,a3
         jsr     fs2_draw_mini_text
 
         move.l  12(a4),a2
-        lea     chunky_buf+114*320+32,a3
+        lea     chunky_buf+194*320+26,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp_p0(pc),a2
         tst.w   fs2_wpn_primary
         beq.s   .mb_pdr
         lea     fs2_mb_eqp_p1(pc),a2
-.mb_pdr:lea     chunky_buf+132*320+32,a3
+.mb_pdr:lea     chunky_buf+205*320+26,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp_s0(pc),a2
         tst.w   fs2_wpn_secondary
         beq.s   .mb_sdr
         lea     fs2_mb_eqp_s1(pc),a2
-.mb_sdr:lea     chunky_buf+146*320+32,a3
+.mb_sdr:lea     chunky_buf+215*320+26,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_hint(pc),a2
-        lea     chunky_buf+162*320+32,a3
+        lea     chunky_buf+225*320+26,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_go(pc),a2
-        lea     chunky_buf+184*320+48,a3
+        lea     chunky_buf+234*320+48,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga

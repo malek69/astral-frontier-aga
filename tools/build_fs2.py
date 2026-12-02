@@ -22,9 +22,9 @@ def build_fs2(root, profile="thea1200"):
     exe = os.path.join(pkg, "FREESPACE2")
     slv = os.path.join(pkg, f"{pkg_name}.slave")
 
-    cpu = "-m68060" if profile == "060" else "-m68020"
+    cpu = "-m68060" if profile in ("thea1200", "060") else "-m68020"
     defs = ["-DFULL_RES"] if profile in ("thea1200", "060") else []
-    if profile == "060":
+    if profile in ("thea1200", "060"):
         defs.append("-DM68060")
 
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-kick1hunks", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", exe], cwd=gd, check=True)

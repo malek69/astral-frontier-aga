@@ -506,7 +506,7 @@ copper_ptr:     dc.l 0
     even
 uv_tex_bank:    incbin "../demo_v1/uv_textures.bin"
     even
-aga_pal256:     incbin "../demo_v1/pal256.bin"
+aga_pal256:     incbin "fs2_pal256.bin"
     even
     include "fs2_models.i"
     include "fs2_sintab10.i"
