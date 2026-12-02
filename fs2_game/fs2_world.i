@@ -392,6 +392,7 @@ fs2_update_and_draw_world:
 
         bsr.w   fs2_update_and_draw_bolts
         bsr.w   fs2_draw_explosion_3d
+        bsr.w   fs2_draw_subspace_vortex
         bsr.w   fs2_mission_director
         movem.l (sp)+,d0-d7/a0-a5
         rts
@@ -914,6 +915,10 @@ fs2_update_and_draw_bolts:
 
         clr.w   18(a1)
         move.w  #6,hit_marker_timer
+        tst.b   fs2_tgt_subsys
+        beq.s   .no_subd
+        sub.w   #12,24(a2)              ; obrazenia krytyczne wybranego podsystemu!
+.no_subd:
         cmp.b   #2,20(a1)
         bne.s   .no_mbm
         move.w  #10,fs2_boom_timer
@@ -1268,6 +1273,27 @@ fs2_draw_target_and_lead:
         move.b  #255,-288(a0,d1.l)
         move.b  #255,-608(a0,d1.l)
         move.b  #255,-928(a0,d1.l)
+
+        move.b  fs2_tgt_subsys,d0
+        beq.s   .tl_lead
+        cmp.b   #1,d0
+        bne.s   .sub_2
+        sub.w   #10,d3
+        bra.s   .sub_mk
+.sub_2: cmp.b   #2,d0
+        bne.s   .sub_3
+        subq.w  #7,d4
+        bra.s   .sub_mk
+.sub_3: add.w   #10,d3
+.sub_mk:lea     chunky_buf,a0
+        move.w  d4,d1
+        mulu.w  #320,d1
+        add.w   d3,d1
+        move.b  #190,(a0,d1.l)
+        move.b  #255,-1(a0,d1.l)
+        move.b  #255,1(a0,d1.l)
+        move.b  #255,-320(a0,d1.l)
+        move.b  #255,320(a0,d1.l)
 
 .tl_lead:
         move.w  12(a4),d0
@@ -2465,6 +2491,19 @@ fs2_mission_director:
         move.w  vbl_tick+2,d0
         and.w   #31,d0
         bne.s   .al_dn
+        tst.b   fs2_wing_order
+        bne.s   .al_std
+        move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #5,d0
+        lea     (a0,d0.w),a1
+        cmp.b   #1,29(a1)
+        bne.s   .al_std
+        tst.w   24(a1)
+        ble.s   .al_std
+        subq.w  #7,24(a1)               ; Alpha 2 atakuje zablokowany cel gracza!
+        bra.s   .al_dn
+.al_std:
         tst.w   24(a0)
         ble.s   .al_t2
         subq.w  #5,24(a0)
@@ -2540,6 +2579,10 @@ fs2_mission_director:
         move.l  4*FS2_SHIP_SIZE+8(a0),fs2_boom_z
         jsr     fs2_play_boom_sfx
         jsr     fs2_play_voice_alert
+        move.w  #90,fs2_vortex_timer
+        move.l  (a0),fs2_vortex_x
+        move.l  4(a0),fs2_vortex_y
+        move.l  8(a0),fs2_vortex_z
         bsr.w   fs2_target_nearest_enemy
         bra.s   .md_dn
 
@@ -2554,3 +2597,82 @@ fs2_mission_director:
         move.w  #2,fs2_stage
 .md_dn: movem.l (sp)+,d0-d2/a0
         rts
+
+; ============================================================================
+; WIR PODPRZESTRZENNY 3D (SUBSPACE VORTEX) PRZY WEJSCIU OKRETOW Z NADPRZESTRZENI
+; ============================================================================
+fs2_draw_subspace_vortex:
+        tst.w   fs2_vortex_timer
+        ble.w   .vx_dn
+        subq.w  #1,fs2_vortex_timer
+        movem.l d0-d7/a0-a2,-(sp)
+
+        move.l  fs2_vortex_x,d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  fs2_vortex_y,d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  fs2_vortex_z,d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bsr.w   fs2_project_pt_3d
+        cmp.w   #80,d5
+        ble.w   .vx_pop
+
+        ; Oblicz promien wiru w zaleznosci od dystansu 3D
+        move.w  #14000,d6
+        divs.w  d5,d6
+        cmp.w   #42,d6
+        ble.s   .vr_ok
+        moveq   #42,d6
+.vr_ok: cmp.w   #8,d6
+        blt.w   .vx_pop
+
+        lea     chunky_buf,a0
+        lea     sin_tab_1024,a1
+        moveq   #47,d7
+        move.w  fs2_vortex_timer,d2
+        lsl.w   #4,d2
+.vx_lp: move.w  d2,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d1          ; sin
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d5          ; cos
+
+        ; Zewnetrzny blekitny pierscien wiru (kolor 158)
+        move.w  d1,d0
+        muls.w  d6,d0
+        asr.l   #8,d0
+        add.w   d3,d0
+        cmp.w   #26,d0
+        blt.s   .vx_nx
+        cmp.w   #294,d0
+        bgt.s   .vx_nx
+        move.w  d5,d1
+        muls.w  d6,d1
+        asr.l   #8,d1
+        add.w   d4,d1
+        cmp.w   #20,d1
+        blt.s   .vx_nx
+        cmp.w   #188,d1
+        bgt.s   .vx_nx
+        mulu.w  #320,d1
+        add.w   d0,d1
+        move.b  #158,(a0,d1.l)
+        move.b  #255,1(a0,d1.l)
+.vx_nx: add.w   #21,d2
+        dbf     d7,.vx_lp
+
+.vx_pop:movem.l (sp)+,d0-d7/a0-a2
+.vx_dn: rts
+
+fs2_vortex_timer:dc.w 0
+fs2_vortex_x:    dc.l 0
+fs2_vortex_y:    dc.l 0
+fs2_vortex_z:    dc.l 0
+        even

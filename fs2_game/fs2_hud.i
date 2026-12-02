@@ -148,6 +148,7 @@ fs2_draw_cockpit_hud:
         bsr.w   fs2_draw_radio_comms
         bsr.w   fs2_draw_mission_obj
         bsr.w   fs2_draw_quad_shields
+        bsr.w   fs2_draw_subsys_hud
 
 .hud_end:
         movem.l (sp)+,d0-d7/a0-a5
@@ -1118,3 +1119,48 @@ fs2_draw_quad_shields:
         move.b  d1,645(a0)
         movem.l (sp)+,d0-d3/a0
         rts
+
+; ============================================================================
+; WYSWIETLACZ NAMIERZONEGO PODSYSTEMU + ROZKAZU ESKADRY ALPHA (KROK 2 & 4)
+; ============================================================================
+fs2_draw_subsys_hud:
+        movem.l d0/a2-a3,-(sp)
+        move.b  fs2_tgt_subsys,d0
+        lea     fs2_sub_0(pc),a2
+        cmp.b   #1,d0
+        bne.s   .sb2
+        lea     fs2_sub_1(pc),a2
+        bra.s   .sb_dr
+.sb2:   cmp.b   #2,d0
+        bne.s   .sb3
+        lea     fs2_sub_2(pc),a2
+        bra.s   .sb_dr
+.sb3:   cmp.b   #3,d0
+        bne.s   .sb_dr
+        lea     fs2_sub_3(pc),a2
+.sb_dr: lea     chunky_buf+246*320+224,a3
+        bsr.w   fs2_draw_mini_text
+
+        ; Aktywny rozkaz dla eskadry Alpha (lewy gorny naroznik pod celami Y=34)
+        move.b  fs2_wing_order,d0
+        lea     fs2_wo_0(pc),a2
+        cmp.b   #1,d0
+        bne.s   .wo2
+        lea     fs2_wo_1(pc),a2
+        bra.s   .wo_dr
+.wo2:   cmp.b   #2,d0
+        bne.s   .wo_dr
+        lea     fs2_wo_2(pc),a2
+.wo_dr: lea     chunky_buf+34*320+14,a3
+        bsr.w   fs2_draw_mini_text
+        movem.l (sp)+,d0/a2-a3
+        rts
+
+fs2_sub_0:      dc.b "CEL KADLUB",0
+fs2_sub_1:      dc.b "CEL SILNIKI",0
+fs2_sub_2:      dc.b "CEL WIEZYCZKI",0
+fs2_sub_3:      dc.b "CEL GEN TARCZ",0
+fs2_wo_0:       dc.b "ALFA ATAKUJ MOJ CEL",0
+fs2_wo_1:       dc.b "ALFA OSLANIAJ MNIE",0
+fs2_wo_2:       dc.b "ALFA NISZCZ BOMBOWCE",0
+        even

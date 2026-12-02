@@ -43,10 +43,19 @@ fs2_flight_update_360:
         bsr.w   fs2_equalize_shields
         bra.w   .kbd_done
 .k_sub: cmp.b   #$21,d0                 ; S = Subsystem Targeting (Kadlub -> Silniki -> Wiezyczki -> Gen Tarcz)
-        bne.s   .k_ctr
+        bne.s   .k_wng
         move.b  #$ff,kbd_held_raw
         addq.b  #1,fs2_tgt_subsys
         and.b   #3,fs2_tgt_subsys
+        bra.w   .kbd_done
+.k_wng: cmp.b   #$34,d0                 ; V = Wingman Comms (Rozkazy dla eskadry Alpha)
+        bne.s   .k_ctr
+        move.b  #$ff,kbd_held_raw
+        addq.b  #1,fs2_wing_order
+        cmp.b   #3,fs2_wing_order
+        blt.s   .wo_ok
+        clr.b   fs2_wing_order
+.wo_ok: jsr     fs2_play_voice_engage
         bra.w   .kbd_done
 .k_ctr: cmp.b   #$33,d0                 ; C = centrowanie drazka
         bne.s   .k_ets1
@@ -328,4 +337,5 @@ fs2_shd_q1:     dc.b 25                 ; Tyl (0..25)
 fs2_shd_q2:     dc.b 25                 ; Lewa (0..25)
 fs2_shd_q3:     dc.b 25                 ; Prawa (0..25)
 fs2_tgt_subsys: dc.b 0                  ; 0=Kadlub, 1=Silniki, 2=Wiezyczki, 3=Gen Tarcz
+fs2_wing_order: dc.b 0                  ; 0=Atakuj moj cel, 1=Oslaniaj mnie, 2=Niszcz bombowce
         even
