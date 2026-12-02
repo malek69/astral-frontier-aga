@@ -196,7 +196,7 @@ def extract_ui_screens(vp_dir=VP_DIR, force_fallback=False):
     aga_pal = build_fs2_aga_palette()
     full_lut = build_rgb_lut(aga_pal, range(256))
     gtva_lut = build_rgb_lut(aga_pal, list(range(128, 160)) + [255])
-    shiv_lut = build_rgb_lut(aga_pal, list(range(160, 192)) + [255])
+    shiv_lut = build_rgb_lut(aga_pal, list(range(167, 192)) + [255])
 
     targets = [
         ("fs2_game/fs2_bg_hall.bin", ("loadfighter06.pcx", "intel_shivans.pcx", "briefwin.pcx"), 0),

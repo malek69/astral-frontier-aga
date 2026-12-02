@@ -558,16 +558,129 @@ fs2_stage_cmd_briefing:
 ; ODPRAWA TAKTYCZNA MISJI (DYNAMICZNA DLA WYBRANEJ MISJI KAMPANII)
 ; ============================================================================
 fs2_stage_mis_briefing:
+        clr.w   fs2_mb_rot
 .mb_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     pt_music
+        addq.w  #3,fs2_mb_rot
 
         lea     fs2_bg_brief,a0
         lea     chunky_buf,a1
         move.w  #20479,d0
 .mb_cl: move.l  (a0)+,(a1)+
         dbf     d0,.mb_cl
+
+        ; Okno podgladu taktycznego 3D w gornej czesci ekranu Brief.pcx (X=56..264, Y=18..134)
+        lea     chunky_buf+18*320+56,a0
+        moveq   #115,d1
+.tb_bg: move.w  #207,d0
+.tb_bx: clr.b   (a0,d0.w)
+        dbf     d0,.tb_bx
+        adda.w  #320,a0
+        dbf     d1,.tb_bg
+
+        lea     chunky_buf+18*320+56,a0
+        move.w  #207,d0
+.tb_bh: move.b  #158,(a0,d0.w)
+        move.b  #158,115*320(a0,d0.w)
+        dbf     d0,.tb_bh
+        moveq   #115,d1
+.tb_bv: move.b  #158,(a0)
+        move.b  #158,207(a0)
+        adda.w  #320,a0
+        dbf     d1,.tb_bv
+
+        ; Wyczysc Z-Buffer i wyrenderuj obracajacy sie model 3D celu biezacej misji
+        lea     zbuf_3d,a0
+        move.w  #40959,d0
+        move.l  #$7fff7fff,d1
+.tb_zb: move.l  d1,(a0)+
+        dbf     d0,.tb_zb
+
+        clr.w   cam_yaw
+        clr.w   cam_pitch
+        clr.w   cam_yaw_10
+        clr.w   cam_pitch_10
+        jsr     fs2_update_camera_matrix
+
+        lea     sin_tab_1024,a0
+        move.w  fs2_mb_rot,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d3
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d1
+        lea     rot_m00,a2
+        move.w  d1,(a2)
+        clr.w   2(a2)
+        move.w  d3,4(a2)
+        clr.w   6(a2)
+        move.w  #256,8(a2)
+        clr.w   10(a2)
+        neg.w   d3
+        move.w  d3,12(a2)
+        clr.w   14(a2)
+        move.w  d1,16(a2)
+
+        ; Wybierz model celu wg fs2_campaign_mission (0->Mara, 2/5/8/9->Lucifer, reszta->Nephilim)
+        move.w  fs2_campaign_mission,d0
+        beq.w   .tb_m0
+        cmp.w   #2,d0
+        beq.w   .tb_m2
+        cmp.w   #5,d0
+        beq.w   .tb_m2
+        cmp.w   #8,d0
+        beq.w   .tb_m2
+        cmp.w   #9,d0
+        beq.w   .tb_m2
+
+        ; Bombowiec SB Nephilim
+        lea     fs2_nephilim_verts,a0
+        move.w  #fs2_nephilim_vert_count,d7
+        lea     fs2_proj_verts,a1
+        clr.w   d4
+        move.w  #-520,d5
+        move.w  #2400,d6
+        jsr     transform_and_project_verts
+        lea     fs2_nephilim_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+        lea     fs2_tb_lbl1(pc),a2
+        bra.w   .tb_tx
+
+.tb_m0: ; Zwiadowca SF Mara
+        lea     fs2_mara_verts,a0
+        move.w  #fs2_mara_vert_count,d7
+        lea     fs2_proj_verts,a1
+        clr.w   d4
+        move.w  #-480,d5
+        move.w  #2150,d6
+        jsr     transform_and_project_verts
+        lea     fs2_mara_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+        lea     fs2_tb_lbl0(pc),a2
+        bra.w   .tb_tx
+
+.tb_m2: ; Niszczyciel SD Lucifer
+        lea     fs2_capital_verts,a0
+        move.w  #fs2_capital_vert_count,d7
+        lea     fs2_proj_verts,a1
+        clr.w   d4
+        move.w  #-680,d5
+        move.w  #3400,d6
+        jsr     transform_and_project_verts
+        lea     fs2_capital_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+        lea     fs2_tb_lbl2(pc),a2
+
+.tb_tx: lea     chunky_buf+124*320+76,a3
+        jsr     fs2_draw_mini_text
 
         ; Odsloniete 75% oryginalnego obrazu FreeSpace 2 u gory, waska konsola tekstu u dolu (Y=144..244)
         lea     chunky_buf+144*320+16,a0
@@ -681,6 +794,7 @@ fs2_total_kills:        dc.w 0
 fs2_wpn_primary:        dc.w 0
 fs2_wpn_secondary:      dc.w 0
 fs2_pr_timer:           dc.w 0
+fs2_mb_rot:             dc.w 0
 
 fs2_in_a1_0:    dc.b "TRZYDZIESCI DWA LATA MINELY OD",0
 fs2_in_a1_1:    dc.b "WIELKIEJ WOJNY SHIVANIE ZNIKNELI",0
@@ -746,6 +860,9 @@ fs2_mb_eqp_s0:  dc.b "2 RAKIETY  MX50  CIEZKIE GLOWICE",0
 fs2_mb_eqp_s1:  dc.b "2 RAKIETY  HORNET  SZYBKA SALWA",0
 fs2_mb_hint:    dc.b "KLAWISZ 1 LUB 2  ZMIANA BRONI",0
 fs2_mb_go:      dc.b "WCISNIJ OGIEN ABY WYSTARTOWAC",0
+fs2_tb_lbl0:    dc.b "CEL TAKTYCZNY  SHIVAN SF MARA",0
+fs2_tb_lbl1:    dc.b "CEL TAKTYCZNY  BOMBOWIEC NEPHILIM",0
+fs2_tb_lbl2:    dc.b "CEL TAKTYCZNY  NISZCZYCIEL LUCIFER",0
         even
 
 ; ============================================================================
