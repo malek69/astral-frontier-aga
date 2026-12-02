@@ -657,3 +657,170 @@ fs2_cb_nxt:     dc.b "OGIEN LUB SPACJA  ODPRAWA MISJI",0
 fs2_mb_eqp:     dc.b "UZBROJENIE SUBACH HL7 PLUS MX50",0
 fs2_mb_go:      dc.b "WCISNIJ OGIEN ABY WYSTARTOWAC",0
         even
+
+; ============================================================================
+; PRZERYWNIK FABULARNY FINALU ROZDZIALU 1 (WIR PODPRZESTRZENNY + ESKADRA GTVA)
+; ============================================================================
+fs2_stage_chapter1_outro:
+        movem.l d0-d7/a0-a4,-(sp)
+        move.w  #260,fs2_pr_timer
+        clr.w   cam_yaw_10
+        clr.w   cam_pitch_10
+        clr.w   ship_bank
+        clr.l   cam_x
+        clr.l   cam_y
+        clr.l   cam_z
+        jsr     fs2_play_voice_kill
+
+.co_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+        jsr     fs2_audio_tick
+
+        addq.w  #1,cam_yaw
+        move.w  #8,cam_pitch
+        clr.w   cam_yaw_10
+        clr.w   cam_pitch_10
+        jsr     fs2_update_camera_matrix
+        jsr     fs2_render_space_skybox
+
+        lea     zbuf_3d,a0
+        move.w  #40959,d0
+        move.l  #$7fff7fff,d1
+.co_zb: move.l  d1,(a0)+
+        dbf     d0,.co_zb
+
+        move.w  #260,d2
+        sub.w   fs2_pr_timer,d2         ; d2 = 0..260
+
+        ; Pulsujacy wir bramy podprzestrzennej (Subspace Vortex) na niebie (X=220, Y=74)
+        lea     chunky_buf,a0
+        lea     sin_tab_1024,a1
+        move.w  d2,d5
+        and.w   #15,d5
+        add.w   #14,d5                  ; promien 14..29 px
+        moveq   #23,d7
+        move.w  d2,d6
+        asl.w   #3,d6
+.vx_lp: move.w  d6,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d1
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d3
+        muls.w  d5,d1
+        asr.l   #8,d1
+        add.w   #218,d1
+        muls.w  d5,d3
+        asr.l   #8,d3
+        asr.w   #1,d3
+        add.w   #72,d3
+        mulu.w  #320,d3
+        add.w   d1,d3
+        move.b  #159,(a0,d3.l)
+        move.b  #255,1(a0,d3.l)
+        add.w   #42,d6
+        dbf     d7,.vx_lp
+
+        ; Macierz obrotu krazownika GTC Fenris
+        lea     sin_tab_1024,a0
+        move.w  d2,d0
+        add.w   #60,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d3
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d1
+        lea     rot_m00,a2
+        move.w  d1,(a2)
+        clr.w   2(a2)
+        move.w  d3,4(a2)
+        clr.w   6(a2)
+        move.w  #256,8(a2)
+        clr.w   10(a2)
+        neg.w   d3
+        move.w  d3,12(a2)
+        clr.w   14(a2)
+        move.w  d1,16(a2)
+
+        move.w  d2,d6
+        muls.w  #3,d6
+        neg.w   d6
+        add.w   #3100,d6
+
+        lea     fs2_fenris_verts,a0
+        move.w  #fs2_fenris_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #-320,d4
+        move.w  #-210,d5
+        jsr     transform_and_project_verts
+
+        lea     fs2_fenris_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Przelot zwycieskiego mysliwca GTF Hercules nad krazownikiem
+        move.w  d2,d4
+        muls.w  #5,d4
+        sub.w   #550,d4
+        move.w  d2,d6
+        muls.w  #4,d6
+        neg.w   d6
+        add.w   #2300,d6
+
+        lea     fs2_hercules_verts,a0
+        move.w  #fs2_hercules_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #-380,d5
+        jsr     transform_and_project_verts
+
+        lea     fs2_hercules_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Ramka napisow fabularnych finalu Rozdzialu 1
+        lea     chunky_buf+156*320+16,a0
+        moveq   #62,d1
+.co_bg: move.w  #287,d0
+.co_bx: move.b  #130,(a0,d0.w)
+        dbf     d0,.co_bx
+        adda.w  #320,a0
+        dbf     d1,.co_bg
+
+        lea     chunky_buf+156*320+16,a0
+        move.w  #287,d0
+.co_bh: move.b  #158,(a0,d0.w)
+        move.b  #158,62*320(a0,d0.w)
+        dbf     d0,.co_bh
+
+        lea     fs2_co_0(pc),a2
+        lea     chunky_buf+165*320+24,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_co_1(pc),a2
+        lea     chunky_buf+179*320+24,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_co_2(pc),a2
+        lea     chunky_buf+193*320+24,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+
+        btst    #6,CIAAPRA
+        beq.s   .co_end
+        cmp.b   #$40,kbd_held_raw
+        beq.s   .co_end
+
+        subq.w  #1,fs2_pr_timer
+        bgt.w   .co_lp
+
+.co_end:bsr.w   fs2_wait_release
+        movem.l (sp)+,d0-d7/a0-a4
+        rts
+
+fs2_co_0:       dc.b "ROZDZIAL PIERWSZY UKONCZONY",0
+fs2_co_1:       dc.b "FLOTA SHIVAN ODPERA ZA BRAME",0
+fs2_co_2:       dc.b "SOJUSZ GTVA UTRZYMAL SEKTOR",0
+        even

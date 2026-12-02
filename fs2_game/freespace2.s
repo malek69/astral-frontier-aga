@@ -221,6 +221,7 @@ fs2_check_victory:
         addq.w  #1,d0
         cmp.w   #3,d0
         blt.s   .vc_nxm
+        jsr     fs2_stage_chapter1_outro
         moveq   #0,d0
 .vc_nxm:move.w  d0,fs2_campaign_mission
         jsr     fs2_run_mission_briefings

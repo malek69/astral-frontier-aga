@@ -1566,10 +1566,11 @@ fs2_bolts:      ds.b FS2_MAX_BOLTS*FS2_BOLT_SIZE
 
         section code,code
 fs2_draw_explosion_3d:
+        bsr.w   fs2_draw_capital_beams_3d
         tst.w   fs2_boom_timer
         ble.w   .bm_dn
         subq.w  #1,fs2_boom_timer
-        movem.l d0-d6/a0-a2,-(sp)
+        movem.l d0-d7/a0-a3,-(sp)
         move.l  fs2_boom_x,d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -1616,37 +1617,242 @@ fs2_draw_explosion_3d:
         ext.l   d3
         asl.l   #8,d3
         divs.w  d0,d3
-        add.w   #160,d3
+        add.w   #160,d3                 ; d3 = cx
         ext.l   d4
         asl.l   #8,d4
         divs.w  d0,d4
-        add.w   #116,d4
+        add.w   #116,d4                 ; d4 = cy
 
-        cmp.w   #28,d3
+        cmp.w   #34,d3
         blt.w   .bm_pop
-        cmp.w   #292,d3
+        cmp.w   #286,d3
         bgt.w   .bm_pop
-        cmp.w   #56,d4
+        cmp.w   #58,d4
         blt.w   .bm_pop
-        cmp.w   #178,d4
+        cmp.w   #174,d4
         bgt.w   .bm_pop
 
+        ; Gorace biale jadro kuli ognia
         lea     chunky_buf,a0
-        mulu.w  #320,d4
-        add.w   d3,d4
-        move.w  #13,d5
-        sub.w   fs2_boom_timer,d5       ; promien 1..12
-        move.b  #255,(a0,d4.l)
-        move.b  #190,-2(a0,d4.l)
-        move.b  #190,2(a0,d4.l)
-        move.b  #190,-640(a0,d4.l)
-        move.b  #190,640(a0,d4.l)
-        move.b  #255,-321(a0,d4.l)
-        move.b  #255,-319(a0,d4.l)
-        move.b  #255,319(a0,d4.l)
-        move.b  #255,321(a0,d4.l)
-.bm_pop:movem.l (sp)+,d0-d6/a0-a2
+        move.w  d4,d0
+        mulu.w  #320,d0
+        add.w   d3,d0
+        move.b  #255,(a0,d0.l)
+        move.b  #255,-1(a0,d0.l)
+        move.b  #255,1(a0,d0.l)
+        move.b  #255,-320(a0,d0.l)
+        move.b  #255,320(a0,d0.l)
+        move.b  #190,-321(a0,d0.l)
+        move.b  #190,-319(a0,d0.l)
+        move.b  #190,319(a0,d0.l)
+        move.b  #190,321(a0,d0.l)
+
+        ; Rozszerzajacy sie pierscien fali uderzeniowej (Shockwave Ring - 16 punktow)
+        move.w  #15,d5
+        sub.w   fs2_boom_timer,d5       ; d5 = 1..14
+        asl.w   #1,d5                   ; promien 2..28 px
+        lea     sin_tab_1024,a1
+        moveq   #15,d7
+        moveq   #0,d6
+.sw_lp: move.w  d6,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d1          ; sin
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d2          ; cos
+        muls.w  d5,d1
+        asr.l   #8,d1
+        add.w   d3,d1                   ; px = cx + r*sin
+        muls.w  d5,d2
+        asr.l   #8,d2
+        asr.w   #1,d2                   ; lekka perspektywa elipsy
+        add.w   d4,d2                   ; py = cy + (r*cos)/2
+
+        cmp.w   #26,d1
+        blt.s   .sw_nx
+        cmp.w   #294,d1
+        bgt.s   .sw_nx
+        cmp.w   #54,d2
+        blt.s   .sw_nx
+        cmp.w   #180,d2
+        bgt.s   .sw_nx
+
+        mulu.w  #320,d2
+        add.w   d1,d2
+        move.b  #190,(a0,d2.l)
+        move.b  #255,1(a0,d2.l)
+
+.sw_nx: add.w   #64,d6
+        dbf     d7,.sw_lp
+
+.bm_pop:movem.l (sp)+,d0-d7/a0-a3
 .bm_dn: rts
+
+; ============================================================================
+; CIEZKIE DZIALA WIAZKOWE KRAZOWNIKOW 3D (BEAM CANNONS: TERSLASH & SRED)
+; ============================================================================
+fs2_draw_capital_beams_3d:
+        move.w  vbl_tick+2,d0
+        and.w   #127,d0
+        cmp.w   #22,d0
+        bge.w   .cbm_dn
+
+        movem.l d0-d7/a0-a3,-(sp)
+        lea     fs2_ships,a1
+
+        ; 1. GTC Fenris (slot 1) -> strzela niebieska wiazka GTVA w aktywnego wroga
+        tst.w   1*FS2_SHIP_SIZE+24(a1)
+        ble.s   .chk_sh_bm
+
+        ; Znajdz zywy cel Shivan (slot 4, 5, 0, 2 lub 7)
+        lea     4*FS2_SHIP_SIZE(a1),a2
+        tst.w   24(a2)
+        bgt.s   .fen_fr
+        lea     5*FS2_SHIP_SIZE(a1),a2
+        tst.w   24(a2)
+        bgt.s   .fen_fr
+        lea     (a1),a2
+        tst.w   24(a2)
+        bgt.s   .fen_fr
+        lea     2*FS2_SHIP_SIZE(a1),a2
+        tst.w   24(a2)
+        ble.s   .chk_sh_bm
+
+.fen_fr:lea     1*FS2_SHIP_SIZE(a1),a0
+        move.b  #159,d7                 ; kolor cyjanowy GTVA
+        bsr.w   fs2_render_beam_segment
+
+.chk_sh_bm:
+        ; 2. SD Lucifer (slot 4) -> strzela czerwona wiazka Shivan w GTC Fenris
+        lea     4*FS2_SHIP_SIZE(a1),a0
+        tst.w   24(a0)
+        ble.s   .cbm_pop
+        lea     1*FS2_SHIP_SIZE(a1),a2
+        tst.w   24(a2)
+        ble.s   .cbm_pop
+        move.b  #190,d7                 ; kolor karmazynowy Shivan
+        bsr.w   fs2_render_beam_segment
+
+.cbm_pop:
+        movem.l (sp)+,d0-d7/a0-a3
+.cbm_dn:rts
+
+; Rysuje 16-punktowa wiazke energetyczna 3D od statku (a0) do statku (a2), kolor d7.b
+fs2_render_beam_segment:
+        movem.l d0-d6/a0-a3,-(sp)
+        ; Rzutuj punkt startowy (a0) -> (d3, d4)
+        move.l  (a0),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a0),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a0),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bsr.w   fs2_project_pt_3d
+        tst.w   d5
+        ble.w   .rbs_dn
+        move.w  d3,-(sp)                ; x1
+        move.w  d4,-(sp)                ; y1
+
+        ; Rzutuj punkt docelowy (a2) -> (d3, d4)
+        move.l  (a2),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a2),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a2),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bsr.w   fs2_project_pt_3d
+        move.w  (sp)+,d1                ; y1
+        move.w  (sp)+,d0                ; x1
+        tst.w   d5
+        ble.w   .rbs_dn
+
+        ; Interpolacja 16 krokow miedzy (d0, d1) a (d3, d4)
+        sub.w   d0,d3                   ; dx
+        sub.w   d1,d4                   ; dy
+        lea     chunky_buf,a3
+        moveq   #15,d6
+.rbs_lp:move.w  d3,d2
+        muls.w  d6,d2
+        asr.w   #4,d2
+        add.w   d0,d2                   ; px
+
+        move.w  d4,d5
+        muls.w  d6,d5
+        asr.w   #4,d5
+        add.w   d1,d5                   ; py
+
+        cmp.w   #26,d2
+        blt.s   .rbs_nx
+        cmp.w   #294,d2
+        bgt.s   .rbs_nx
+        cmp.w   #54,d5
+        blt.s   .rbs_nx
+        cmp.w   #180,d5
+        bgt.s   .rbs_nx
+
+        mulu.w  #320,d5
+        add.w   d2,d5
+        move.b  #255,(a3,d5.l)
+        move.b  d7,1(a3,d5.l)
+        move.b  d7,320(a3,d5.l)
+.rbs_nx:dbf     d6,.rbs_lp
+.rbs_dn:movem.l (sp)+,d0-d6/a0-a3
+        rts
+
+; Pomocnicza projekcja 3D (d0,d1,d2) -> ekran (d3,d4), d5 = Z (>56 widoczne)
+fs2_project_pt_3d:
+        lea     cam_m00,a3
+        move.w  d0,d3
+        muls.w  (a3),d3
+        move.w  d1,d4
+        muls.w  2(a3),d4
+        add.l   d4,d3
+        move.w  d2,d4
+        muls.w  4(a3),d4
+        add.l   d4,d3
+        asr.l   #8,d3
+
+        move.w  d0,d4
+        muls.w  6(a3),d4
+        move.w  d1,d5
+        muls.w  8(a3),d5
+        add.l   d5,d4
+        move.w  d2,d5
+        muls.w  10(a3),d5
+        add.l   d5,d4
+        asr.l   #8,d4
+
+        muls.w  12(a3),d0
+        muls.w  14(a3),d1
+        add.l   d1,d0
+        muls.w  16(a3),d2
+        add.l   d2,d0
+        asr.l   #8,d0
+        move.w  d0,d5
+        cmp.w   #56,d5
+        ble.s   .pp_dn
+
+        ext.l   d3
+        asl.l   #8,d3
+        divs.w  d5,d3
+        add.w   #160,d3
+        ext.l   d4
+        asl.l   #8,d4
+        divs.w  d5,d4
+        add.w   #116,d4
+.pp_dn: rts
 
 ; ============================================================================
 ; INICJALIZACJA ESKADR I JEDNOSTEK DLA WYBRANEJ MISJI KAMPANII (0, 1, 2)
