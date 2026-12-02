@@ -9,6 +9,7 @@ fs2_render_space_skybox:
         ; Panoramiczna mglawica kosmiczna 360 st. (Neb01.pcx -> 256x256 z zawijaniem wg cam_yaw/cam_pitch)
         lea     chunky_buf,a1
         lea     fs2_sky_nebula,a2
+        moveq   #0,d1                   ; wyzeruj starsze bity d1.w (indeks 0..255 w teksturze mglawicy!)
         move.w  cam_yaw,d4
         asl.w   #1,d4                   ; u_offset (0..255)
         move.w  cam_pitch,d5
@@ -37,6 +38,11 @@ fs2_render_space_skybox:
         addq.w  #1,d6
         cmp.w   #196,d6
         blt.s   .nb_y
+        ; Wyczysc dolny pas ekranu (Y=196..255) na czarno przed rysowaniem kokpitu/napisow
+        move.w  #5119,d0
+        moveq   #0,d1
+.nb_bt: move.l  d1,(a1)+
+        dbf     d0,.nb_bt
 
         lea     fs2_star_seed,a0
         lea     chunky_buf,a1
