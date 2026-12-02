@@ -15,7 +15,8 @@ fs2_render_space_skybox:
         move.w  cam_pitch,d5
         asl.w   #1,d5                   ; v_offset (0..255)
         moveq   #0,d6                   ; y = 0..195 (obszar szyby nad kokpitem)
-.nb_y:  move.w  d6,d0
+.nb_y:  moveq   #0,d0
+        move.w  d6,d0
         add.w   d5,d0
         and.w   #$ff,d0
         lsl.w   #8,d0
@@ -332,6 +333,37 @@ fs2_update_and_draw_world:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
         movem.l (sp)+,d7/a4
+
+        ; Poswiata dysz silnikow (Thruster Glow: blekitna dla GTVA, ognista dla Shivan!)
+        lea     fs2_proj_verts,a1
+        move.w  (a1),d3                 ; sx rufy
+        move.w  2(a1),d4                ; sy rufy
+        move.w  4(a1),d5                ; sz
+        cmp.w   #90,d5
+        ble.s   .no_thg
+        cmp.w   #1200,d5
+        bge.s   .no_thg
+        cmp.w   #26,d3
+        blt.s   .no_thg
+        cmp.w   #294,d3
+        bgt.s   .no_thg
+        cmp.w   #20,d4
+        blt.s   .no_thg
+        cmp.w   #188,d4
+        bgt.s   .no_thg
+        lea     chunky_buf,a0
+        mulu.w  #320,d4
+        add.w   d3,d4
+        move.b  #158,d0                 ; blekit jonowy GTVA
+        cmp.b   #1,29(a4)
+        bne.s   .thg_c
+        move.b  #188,d0                 ; ognisty pomarancz Shivan
+.thg_c: move.b  #255,(a0,d4.l)
+        move.b  d0,-1(a0,d4.l)
+        move.b  d0,1(a0,d4.l)
+        move.b  d0,-320(a0,d4.l)
+        move.b  d0,320(a0,d4.l)
+.no_thg:
 
         cmp.w   fs2_locked_idx,d7
         bne.s   .sh_nx

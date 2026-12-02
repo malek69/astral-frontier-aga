@@ -87,11 +87,7 @@ fs2_draw_cockpit_hud:
         move.b  #255,120*320+164(a0)
 .no_hm:
 
-        ; 2. Podwojne wiazki laserowe FPP z dolnych burt kokpitu przy strzale
-        tst.b   fire_held
-        bra.w   .no_fpp_lz ; wylaczone stare kropeczki HUD
-        bsr.w   cockpit_draw_twin_lasers
-.no_fpp_lz:
+
 
         ; 3. Boczne slupki owiewki kokpitu (lewy i prawy skos)
         bsr.w   cockpit_draw_canopy_struts
@@ -160,115 +156,62 @@ fs2_draw_cockpit_hud:
 ; Slupki owiewki kokpitu (nadaja perspektywe kabiny pilota FPP)
 ; ============================================================================
 cockpit_draw_canopy_struts:
-        ; Gorna rama owiewki kokpitu (Y=14..17) z metalicznym refleksem
-        lea     chunky_buf+6*320+16,a0
-        move.w  #287,d6
-.tp_rm: move.b  #130,(a0,d6.w)
-        move.b  #152,320(a0,d6.w)
-        move.b  #158,640(a0,d6.w)
-        dbf     d6,.tp_rm
-
-        ; Boczne wielowarstwowe slupki owiewki z nitami konstrukcyjnymi
-        lea     chunky_buf+13*320,a0
-        moveq   #0,d7
-.st_lp: move.w  d7,d0
-        lsr.w   #3,d0
-        addq.w  #4,d0
-        move.b  #128,-1(a0,d0.w)
-        move.b  #132,(a0,d0.w)
-        move.b  #152,1(a0,d0.w)
-        move.b  #158,2(a0,d0.w)
-        move.b  #130,3(a0,d0.w)
-        move.w  #319,d1
-        sub.w   d0,d1
-        move.b  #130,-3(a0,d1.w)
-        move.b  #158,-2(a0,d1.w)
-        move.b  #152,-1(a0,d1.w)
-        move.b  #132,(a0,d1.w)
-        move.b  #128,1(a0,d1.w)
-        ; Co 24 linie dodaj zloty nit / wskaznik na slupku
-        move.w  d7,d2
-        and.w   #31,d2
-        bne.s   .no_rv
-        move.b  #190,1(a0,d0.w)
-        move.b  #190,-1(a0,d1.w)
-.no_rv: adda.w  #320,a0
-        addq.w  #1,d7
-        cmp.w   #180,d7
-        blt.s   .st_lp
-
-        ; Frezowane ramki monitorow MFD na dolnej konsoli (lewy i prawy panel)
         lea     chunky_buf,a0
-        moveq   #71,d6
-.mf_h:  move.b  #152,201*320+8(a0,d6.w)
-        move.b  #134,251*320+8(a0,d6.w)
-        move.b  #152,201*320+214(a0,d6.w)
-        move.b  #134,251*320+214(a0,d6.w)
-        dbf     d6,.mf_h
-        ; Rozblysk dopalacza na krawedziach kokpitu przy wcisnietej Spacji
-        tst.b   boost_held
-        beq.s   .no_bg
-        move.b  #190,195*320+28(a0)
-        move.b  #255,195*320+29(a0)
-        move.b  #255,195*320+290(a0)
-        move.b  #190,195*320+291(a0)
-.no_bg: rts
+        ; Gorna belka owiewki GTF Hercules z trapezowym wyciem HUD (Y=0..6)
+        move.w  #319,d6
+.tp_ln: move.b  #130,(a0,d6.w)
+        move.b  #136,320(a0,d6.w)
+        move.b  #146,640(a0,d6.w)
+        move.b  #130,960(a0,d6.w)
+        dbf     d6,.tp_ln
 
-; ============================================================================
-; Podwojne wiazki laserowe z dolnych dzialek kokpitu do punktu celowania
-; ============================================================================
-cockpit_draw_twin_lasers:
-        cmp.w   #20,weapon_energy
-        ble.s   .wp_lo
-        subq.w  #2,weapon_energy
-.wp_lo:
-        lea     chunky_buf+194*320,a0
-        move.b  #255,46(a0)
-        move.b  #190,45(a0)
-        move.b  #190,47(a0)
-        move.b  #255,320+46(a0)
-        move.b  #255,274(a0)
-        move.b  #190,273(a0)
-        move.b  #190,275(a0)
-        move.b  #255,320+274(a0)
-        move.w  target_aim_x(pc),d4
-        move.w  target_aim_y(pc),d5
-        moveq   #15,d3
-.lz_lp: move.w  #16,d0
-        sub.w   d3,d0
-        ; Y = 196 + (d5 - 196) * d0 / 16
-        move.w  d5,d2
-        sub.w   #196,d2
-        muls.w  d0,d2
-        asr.w   #4,d2
-        add.w   #196,d2
-        mulu.w  #320,d2
-        lea     chunky_buf,a0
-        add.l   d2,a0
-        ; Lewy laser z X=46 -> d4
-        move.w  d4,d2
-        sub.w   #46,d2
-        muls.w  d0,d2
-        asr.w   #4,d2
-        add.w   #46,d2
-        move.b  #159,-1(a0,d2.w)
-        move.b  #255,(a0,d2.w)
-        move.b  #159,1(a0,d2.w)
-        ; Prawy laser z X=274 -> d4
-        move.w  d4,d2
-        sub.w   #274,d2
-        muls.w  d0,d2
-        asr.w   #4,d2
-        add.w   #274,d2
-        move.b  #159,-1(a0,d2.w)
-        move.b  #255,(a0,d2.w)
-        move.b  #159,1(a0,d2.w)
-        dbf     d3,.lz_lp
+        ; Grube, metalicznie cieniowane slupki owiewki z nitami (Y=4..195)
+        lea     chunky_buf+4*320,a0
+        moveq   #12,d5                  ; lewy X start = 12
+        move.w  #303,d4                 ; prawy X start = 303
+        move.w  #191,d7                 ; 192 linie wysokosci
+.st_lp: ; Lewy slupek (5 px szerokosci: ciemna krawedz, korpus, jasny refleks)
+        move.b  #130,(a0,d5.w)
+        move.b  #138,1(a0,d5.w)
+        move.b  #146,2(a0,d5.w)
+        move.b  #156,3(a0,d5.w)
+        move.b  #130,4(a0,d5.w)
+        ; Prawy slupek (5 px szerokosci: odbicie lustrzane)
+        move.b  #130,(a0,d4.w)
+        move.b  #156,1(a0,d4.w)
+        move.b  #146,2(a0,d4.w)
+        move.b  #138,3(a0,d4.w)
+        move.b  #130,4(a0,d4.w)
+        ; Nity konstrukcyjne co 24 linie
+        move.w  d7,d0
+        and.w   #23,d0
+        bne.s   .st_nt
+        move.b  #255,2(a0,d5.w)
+        move.b  #255,2(a0,d4.w)
+.st_nt: ; Skośny pochyl owiewki do srodka (1 px co 6 linii)
+        move.w  d7,d0
+        and.w   #5,d0
+        bne.s   .st_nx
+        addq.w  #1,d5
+        subq.w  #1,d4
+.st_nx: adda.w  #320,a0
+        dbf     d7,.st_lp
+
+        ; Dolne boczne wzmocnienia naroznikow kabiny (Y=164..195)
+        lea     chunky_buf+164*320,a0
+        moveq   #31,d7
+        moveq   #0,d5
+        move.w  #319,d4
+.br_lp: move.b  #146,(a0,d5.w)
+        move.b  #134,1(a0,d5.w)
+        move.b  #146,(a0,d4.w)
+        move.b  #134,-1(a0,d4.w)
+        addq.w  #1,d5
+        subq.w  #1,d4
+        adda.w  #320,a0
+        dbf     d7,.br_lp
         rts
 
-; ============================================================================
-; Lewy panel przyrzadow: TARCZA (X=14..23), ENERGIA (X=30..39), CIAG (X=46..55)
-; ============================================================================
 cockpit_draw_left_gauges:
         ; Pasek Tarczy (SHD)
         moveq   #0,d3

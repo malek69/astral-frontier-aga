@@ -1057,7 +1057,7 @@ fs2_co_1:       dc.b "FLOTA SHIVAN ODPERA ZA BRAME",0
 fs2_co_2:       dc.b "SOJUSZ GTVA UTRZYMAL SEKTOR",0
         even
 
-        section fastram_bss,bss_p
+        section fs2_stream_bss,bss_p
         even
 fs2_bg_hall:    ds.b    320*256
 fs2_bg_cmd:     ds.b    320*256
