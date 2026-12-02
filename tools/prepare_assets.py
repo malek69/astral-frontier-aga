@@ -256,6 +256,8 @@ def main():
     os.chdir(root)
 
     vp_files = glob.glob(os.path.join(args.fs2_dir, "*.vp")) if (not args.force_fallback and os.path.isdir(args.fs2_dir)) else list()
+    from fs2_music_gen import build_fs2_mod
+    build_fs2_mod()
     if vp_files:
         print(f"TRYB ORYGINALNY: Wykryto {len(vp_files)} archiwow .vp w {args.fs2_dir!r} -> ekstrahuje zasoby...")
         for sc in ("tools/fs2_pof_extract.py", "tools/fs2_tbl_extract.py", "tools/fs2_dpcm_pack.py", "tools/fs2_mission_gen.py", "tools/fs2_story_extract.py"):

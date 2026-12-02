@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import math, random, struct
+import math, os, random, struct
 
 # Okresy ProTracker PAL dla oktaw 1..3 (C-1 .. B-3)
 PERIODS = {

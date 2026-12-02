@@ -141,7 +141,7 @@ pt_music:
 
 .no_trig:
     addq.w  #1,d5
-    cmp.w   #4,d5
+    cmp.w   #2,d5
     blo.w   .ch_lp
 
     tst.w   d4
@@ -164,7 +164,7 @@ pt_music:
     lea     pt_smp_rlns(pc),a2
     move.w  (a2,d2.w*2),4(a4)
 .lp_nx: addq.w #1,d5
-    cmp.w   #4,d5
+    cmp.w   #2,d5
     blo.s   .lp_set
 
 .adv_row:

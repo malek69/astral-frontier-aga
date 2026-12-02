@@ -54,6 +54,15 @@ mainloop:
     ;jsr     hud_draw_overlay
 
     move.b  kbd_held_raw(pc),d0
+    cmp.b   #$37,d0
+    bne.s   .chk_esc
+    move.b  #$ff,kbd_held_raw
+    eor.b   #1,fs2_music_mute
+    beq.s   .chk_esc
+    move.w  #$0003,$dff096
+    clr.w   $dff0a8
+    clr.w   $dff0b8
+.chk_esc:
     cmp.b   #$45,d0
     beq.w   shutdown
     bra.w   mainloop
@@ -548,7 +557,9 @@ fs2_briefing_ipc:
 
     section chip_mod,data_c
     even
-mod_data:       incbin "../demo_v1/demo_tune.mod"
+fs2_music_mute: dc.b 0,0
+        even
+mod_data:       incbin "fs2_theme.mod"
 
     section fastram_bss,bss_p
     even
