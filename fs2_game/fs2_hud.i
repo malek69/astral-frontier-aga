@@ -346,31 +346,61 @@ cockpit_draw_left_gauges:
 ; Centralny eliptyczny RADAR 3D ze slupkami wysokosci (X=112..208, Y=201..251)
 ; ============================================================================
 cockpit_draw_3d_radar:
-        lea     chunky_buf+201*320+112,a0
-        moveq   #50,d7
+        ; Okragly / eliptyczny radar Volition FreeSpace 2 (centrum X=160, Y=226, Rx=46, Ry=22)
+        lea     chunky_buf+202*320+112,a0
+        moveq   #48,d7
 .rd_bg: moveq   #95,d6
-.rd_bx: move.b  #130,(a0,d6.w)
+.rd_bx: clr.b   (a0,d6.w)
         dbf     d6,.rd_bx
         adda.w  #320,a0
         dbf     d7,.rd_bg
 
-        ; Perspektywiczna siatka radaru 3D (horyzont, krzyz 3D i pierscien zasiegu)
+        ; Zewnetrzny i wewnetrzny okrag radaru (64 punkty z sin_tab_1024)
         lea     chunky_buf,a0
-        moveq   #95,d6
-.rd_h:  move.b  #158,201*320+112(a0,d6.w)
-        move.b  #158,251*320+112(a0,d6.w)
-        move.b  #136,226*320+112(a0,d6.w)
-        dbf     d6,.rd_h
-        moveq   #63,d6
-.rd_h2: move.b  #132,214*320+128(a0,d6.w)
-        move.b  #132,238*320+128(a0,d6.w)
-        dbf     d6,.rd_h2
-        moveq   #49,d6
-        lea     201*320+160(a0),a1
-.rd_v:  move.b  #134,(a1)
+        lea     sin_tab_1024,a1
+        moveq   #63,d7
+        moveq   #0,d6
+.rd_cr: move.w  d6,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d1          ; sin
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d2          ; cos
+        ; Zewnetrzny pierscien (Rx=46, Ry=22)
+        move.w  d1,d3
+        muls.w  #46,d3
+        asr.l   #8,d3
+        add.w   #160,d3
+        move.w  d2,d4
+        muls.w  #22,d4
+        asr.l   #8,d4
+        add.w   #226,d4
+        mulu.w  #320,d4
+        add.w   d3,d4
+        move.b  #158,(a0,d4.l)
+        ; Wewnetrzny pierscien zasiegu (Rx=23, Ry=11)
+        muls.w  #23,d1
+        asr.l   #8,d1
+        add.w   #160,d1
+        muls.w  #11,d2
+        asr.l   #8,d2
+        add.w   #226,d2
+        mulu.w  #320,d2
+        add.w   d1,d2
+        move.b  #134,(a0,d2.l)
+        add.w   #16,d6
+        dbf     d7,.rd_cr
+
+        ; Krzyz osi radaru i punkt gracza
+        moveq   #40,d6
+.rd_ax: move.b  #136,226*320+140(a0,d6.w)
+        dbf     d6,.rd_ax
+        moveq   #20,d6
+        lea     216*320+160(a0),a1
+.rd_ay: move.b  #136,(a1)
         adda.w  #320,a1
-        dbf     d6,.rd_v
-        move.b  #255,226*320+160(a0)    ; Statek gracza w centrum radaru
+        dbf     d6,.rd_ay
+        move.b  #255,226*320+160(a0)
 
         ; Rysuj obiekty na radarze 3D ze slupkiem wysokosci (bases=190, crystals=159, drones=188)
         lea     sin_tab,a1
@@ -1010,6 +1040,18 @@ fs2_draw_volition_radar:
         move.b  d2,1(a0,d4.l)
         move.b  d2,320(a0,d4.l)
         move.b  d2,321(a0,d4.l)
+        ; Pionowy slupek wysokosci (Z/Y stem) jak w oryginale FreeSpace 2!
+        move.w  fs2_rd_ry,d5
+        cmp.w   #120,d5
+        bgt.s   .st_up
+        cmp.w   #-120,d5
+        bge.s   .st_dn
+        move.b  d2,640(a0,d4.l)
+        move.b  d2,960(a0,d4.l)
+        bra.s   .st_dn
+.st_up: move.b  d2,-320(a0,d4.l)
+        move.b  d2,-640(a0,d4.l)
+.st_dn:
 
         ; Jesli to aktualnie namierzony cel (fs2_locked_idx), dodaj biale nawiasy na radarze + strzalke poza ekranem!
         cmp.w   fs2_locked_idx,d7

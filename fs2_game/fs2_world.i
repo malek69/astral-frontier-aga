@@ -1126,118 +1126,107 @@ fs2_update_and_draw_bolts:
         rts
 
 fs2_draw_target_and_lead:
-        ; Narysuj wyrazne narozniki celownika [ ] (28x22 px) wokol namierzonego statku (d3=sx, d4=sy)
-        movem.l d0-d4/a0,-(sp)
-        cmp.w   #30,d3
-        blt.w   .tb_dn
-        cmp.w   #290,d3
-        bgt.w   .tb_dn
-        cmp.w   #26,d4
-        blt.w   .tb_dn
-        cmp.w   #178,d4
-        bgt.w   .tb_dn
-        lea     chunky_buf,a0
-        sub.w   #14,d3
-        sub.w   #11,d4
-        mulu.w  #320,d4
-        add.w   d3,d4
-        move.b  #255,(a0,d4.l)
-        move.b  #255,1(a0,d4.l)
-        move.b  #255,2(a0,d4.l)
-        move.b  #255,320(a0,d4.l)
-        move.b  #255,640(a0,d4.l)
-        move.b  #255,26(a0,d4.l)
-        move.b  #255,27(a0,d4.l)
-        move.b  #255,28(a0,d4.l)
-        move.b  #255,348(a0,d4.l)
-        move.b  #255,668(a0,d4.l)
-        add.l   #22*320,d4
-        move.b  #255,(a0,d4.l)
-        move.b  #255,1(a0,d4.l)
-        move.b  #255,2(a0,d4.l)
-        move.b  #255,-320(a0,d4.l)
-        move.b  #255,-640(a0,d4.l)
-        move.b  #255,26(a0,d4.l)
-        move.b  #255,27(a0,d4.l)
-        move.b  #255,28(a0,d4.l)
-        move.b  #255,-292(a0,d4.l)
-        move.b  #255,-612(a0,d4.l)
-.tb_dn: movem.l (sp)+,d0-d4/a0
-        lea     fs2_proj_verts,a1
-        move.w  (a1),d0
-        move.w  2(a1),d1
-        move.w  4(a1),d2
+        movem.l d0-d7/a0-a4,-(sp)
+        move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #5,d0
+        lea     fs2_ships,a4
+        adda.w  d0,a4
+        tst.w   24(a4)
+        ble.w   .tl_pop
 
-        cmp.w   #56,d2
-        blt.w   .off_screen
-        cmp.w   #56,d0
-        blt.w   .off_screen
-        cmp.w   #300,d0
-        bgt.w   .off_screen
-        cmp.w   #56,d1
-        blt.w   .off_screen
-        cmp.w   #185,d1
-        bgt.w   .off_screen
+        move.l  (a4),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a4),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a4),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bsr.w   fs2_project_pt_3d
+        cmp.w   #56,d5
+        ble.w   .tl_pop
 
-        move.b  #1,target_locked
-        move.w  d0,target_aim_x
-        move.w  d1,target_aim_y
+        cmp.w   #34,d3
+        blt.w   .tl_lead
+        cmp.w   #286,d3
+        bgt.w   .tl_lead
+        cmp.w   #28,d4
+        blt.w   .tl_lead
+        cmp.w   #174,d4
+        bgt.w   .tl_lead
 
         lea     chunky_buf,a0
-        move.b  #190,d3
-        tst.b   29(a4)
-        bne.s   .col_ok
-        move.b  #158,d3
-.col_ok:mulu.w  #320,d1
-        add.w   d0,d1
-        move.b  d3,-12*320-12(a0,d1.l)
-        move.b  d3,-12*320+12(a0,d1.l)
-        move.b  d3,12*320-12(a0,d1.l)
-        move.b  d3,12*320+12(a0,d1.l)
-
-        move.w  (a1),d0
-        add.w   12(a4),d0
-        move.w  2(a1),d1
-        add.w   14(a4),d1
-        cmp.w   #56,d0
-        blt.w   .ld_end
-        cmp.w   #300,d0
-        bgt.w   .ld_end
-        cmp.w   #56,d1
-        blt.w   .ld_end
-        cmp.w   #185,d1
-        bgt.w   .ld_end
+        move.w  d3,d0
+        move.w  d4,d1
+        sub.w   #16,d0
+        sub.w   #12,d1
         mulu.w  #320,d1
         add.w   d0,d1
         move.b  #255,(a0,d1.l)
-        move.b  #190,-2(a0,d1.l)
-        move.b  #190,2(a0,d1.l)
-        move.b  #190,-640(a0,d1.l)
-        move.b  #190,640(a0,d1.l)
-        bra.w   .ld_end
-
-.off_screen:
-        cmp.w   #24,d0
-        bge.s   .ox1
-        move.w  #24,d0
-.ox1:   cmp.w   #296,d0
-        ble.s   .ox2
-        move.w  #296,d0
-.ox2:   cmp.w   #18,d1
-        bge.s   .oy1
-        move.w  #18,d1
-.oy1:   cmp.w   #184,d1
-        ble.s   .oy2
-        move.w  #184,d1
-.oy2:   lea     chunky_buf,a0
-        mulu.w  #320,d1
-        add.w   d0,d1
-        move.b  #190,(a0,d1.l)
-        move.b  #255,-1(a0,d1.l)
         move.b  #255,1(a0,d1.l)
-        move.b  #255,-320(a0,d1.l)
+        move.b  #255,2(a0,d1.l)
+        move.b  #255,3(a0,d1.l)
         move.b  #255,320(a0,d1.l)
-.ld_end:rts
+        move.b  #255,640(a0,d1.l)
+        move.b  #255,960(a0,d1.l)
+        move.b  #255,29(a0,d1.l)
+        move.b  #255,30(a0,d1.l)
+        move.b  #255,31(a0,d1.l)
+        move.b  #255,32(a0,d1.l)
+        move.b  #255,352(a0,d1.l)
+        move.b  #255,672(a0,d1.l)
+        move.b  #255,992(a0,d1.l)
+        add.l   #24*320,d1
+        move.b  #255,(a0,d1.l)
+        move.b  #255,1(a0,d1.l)
+        move.b  #255,2(a0,d1.l)
+        move.b  #255,3(a0,d1.l)
+        move.b  #255,-320(a0,d1.l)
+        move.b  #255,-640(a0,d1.l)
+        move.b  #255,-960(a0,d1.l)
+        move.b  #255,29(a0,d1.l)
+        move.b  #255,30(a0,d1.l)
+        move.b  #255,31(a0,d1.l)
+        move.b  #255,32(a0,d1.l)
+        move.b  #255,-288(a0,d1.l)
+        move.b  #255,-608(a0,d1.l)
+        move.b  #255,-928(a0,d1.l)
+
+.tl_lead:
+        move.w  12(a4),d0
+        asr.w   #1,d0
+        add.w   d0,d3
+        move.w  14(a4),d1
+        asr.w   #1,d1
+        sub.w   d1,d4
+        cmp.w   #30,d3
+        blt.s   .tl_pop
+        cmp.w   #290,d3
+        bgt.s   .tl_pop
+        cmp.w   #26,d4
+        blt.s   .tl_pop
+        cmp.w   #178,d4
+        bgt.s   .tl_pop
+
+        lea     chunky_buf,a0
+        mulu.w  #320,d4
+        add.w   d3,d4
+        move.b  #190,-2(a0,d4.l)
+        move.b  #190,2(a0,d4.l)
+        move.b  #190,-640(a0,d4.l)
+        move.b  #190,640(a0,d4.l)
+        move.b  #255,-321(a0,d4.l)
+        move.b  #255,-319(a0,d4.l)
+        move.b  #255,319(a0,d4.l)
+        move.b  #255,321(a0,d4.l)
+
+.tl_pop:movem.l (sp)+,d0-d7/a0-a4
+        rts
 
 fs2_draw_live_radar:
         movem.l d0-d7/a0-a2,-(sp)
@@ -2398,6 +2387,24 @@ fs2_init_campaign_mission:
 fs2_mission_director:
         movem.l d0-d2/a0,-(sp)
         lea     fs2_ships,a0
+
+        tst.w   3*FS2_SHIP_SIZE+24(a0)
+        ble.s   .al_dn
+        move.w  vbl_tick+2,d0
+        and.w   #31,d0
+        bne.s   .al_dn
+        tst.w   24(a0)
+        ble.s   .al_t2
+        subq.w  #5,24(a0)
+        bra.s   .al_dn
+.al_t2: tst.w   2*FS2_SHIP_SIZE+24(a0)
+        ble.s   .al_t7
+        subq.w  #5,2*FS2_SHIP_SIZE+24(a0)
+        bra.s   .al_dn
+.al_t7: tst.w   7*FS2_SHIP_SIZE+24(a0)
+        ble.s   .al_dn
+        subq.w  #5,7*FS2_SHIP_SIZE+24(a0)
+.al_dn:
 
         move.w  vbl_tick+2,d0
         and.w   #63,d0

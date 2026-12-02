@@ -33,6 +33,10 @@ fs2_flight_update_360:
         beq.w   .kbd_done
         subq.b  #2,ship_throttle
         bra.w   .kbd_done
+.k_mts: cmp.b   #$23,d0                 ; F = Match Target Speed (75% optymalny ciag bojowy)
+        bne.s   .k_ctr
+        move.b  #75,ship_throttle
+        bra.w   .kbd_done
 .k_ctr: cmp.b   #$33,d0                 ; C = centrowanie drazka
         bne.s   .k_ets1
         move.w  #160,mouse_x
