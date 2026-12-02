@@ -1,4 +1,4 @@
-import argparse, os, shutil, subprocess, zipfile
+import argparse, os, re, shutil, subprocess, zipfile
 from build_demo import write_whdload_info
 
 def build_fs2(root, profile="thea1200"):
@@ -22,14 +22,45 @@ def build_fs2(root, profile="thea1200"):
     exe = os.path.join(pkg, "FREESPACE2")
     slv = os.path.join(pkg, f"{pkg_name}.slave")
 
-    cpu = "-m68060" if profile in ("thea1200", "060") else "-m68020"
-    defs = ["-DFULL_RES"] if profile in ("thea1200", "060") else []
-    if profile in ("thea1200", "060"):
+    cpu = "-m68060" if profile in ("thea1200", "060", "cleanroom") else "-m68020"
+    defs = ["-DFULL_RES"] if profile in ("thea1200", "060", "cleanroom") else []
+    if profile in ("thea1200", "060", "cleanroom"):
         defs.append("-DM68060")
+
+    if profile == "cleanroom":
+        tr_map = [
+            ("FREESPACE 2", "ASTRAL FRONTIER"),
+            ("GTVA", "SOLARIS"),
+            ("SHIVAN", "KRYON"),
+            ("GTC FENRIS", "VALKYRIE"),
+            ("FENRIS", "VALKYRIE"),
+            ("GTF HERCULES", "FALCON"),
+            ("HERCULES", "FALCON"),
+            ("SF MARA", "VIPER"),
+            ("SD LUCIFER", "LEVIATHAN"),
+            ("LUCIFER", "LEVIATHAN"),
+            ("NEPHILIM", "HORNET"),
+            ("DEIMOS", "TITAN"),
+            ("CAPELLA", "VEGA"),
+            ("SUBACH HL7", "PULSE MK1"),
+            ("PROMETHEUS R", "PLASMA MK2"),
+            ("MX50", "STINGER"),
+            ("HORNET", "STRIKER"),
+        ]
+        for fn in os.listdir(gd):
+            if fn.endswith((".s", ".i")):
+                fp = os.path.join(gd, fn)
+                txt = open(fp, "r", encoding="utf-8", errors="ignore").read()
+                for src_w, dst_w in tr_map:
+                    txt = txt.replace(f'"{src_w}"', f'"{dst_w}"')
+                    txt = re.sub(r'("[^"]*?)\b' + re.escape(src_w) + r'\b([^"]*?")', lambda m: m.group(1) + dst_w + m.group(2), txt)
+                open(fp, "w", encoding="utf-8").write(txt)
 
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-kick1hunks", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", exe], cwd=gd, check=True)
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
     os.chmod(exe, 0o755)
+    if os.path.exists(os.path.join(root, "README.txt")):
+        shutil.copy2(os.path.join(root, "README.txt"), os.path.join(pkg, "README.txt"))
     data_src = os.path.join(gd, "data")
     if os.path.isdir(data_src):
         shutil.copytree(data_src, os.path.join(pkg, "data"), dirs_exist_ok=True)
@@ -54,7 +85,7 @@ def build_fs2(root, profile="thea1200"):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--profile", choices=("standard", "thea1200", "060"), default="thea1200")
+    ap.add_argument("--profile", choices=("standard", "thea1200", "060", "cleanroom"), default="thea1200")
     args = ap.parse_args()
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
     build_fs2(root, args.profile)

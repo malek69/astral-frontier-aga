@@ -146,17 +146,56 @@ def quantize_image(w, h, pixels, pcx_pal, lut, out_w, out_h):
     return bytes(out)
 
 def build_procedural_bg(variant):
+    import math
+    rng = random.Random(2026 + variant)
     out = bytearray(320 * 256)
     for y in range(256):
         for x in range(320):
-            if y < 34 or y > 218:
-                out[y*320 + x] = 132 if ((x + y) & 3) else 136
-            elif 34 <= y <= 36 or 216 <= y <= 218:
-                out[y*320 + x] = 158
-            elif variant == 0 and (x < 48 or x > 272):
-                out[y*320 + x] = 134 if (y & 7) else 150
-            else:
-                out[y*320 + x] = 194 if ((x ^ y) & 3) == 0 else 0
+            neb = math.sin(x * 0.025 + variant) + math.cos(y * 0.032)
+            c = 0
+            if neb > 1.1:
+                c = 194 if variant == 1 else 129
+            elif neb > 0.45:
+                c = 192 if variant == 1 else 128
+            out[y*320 + x] = c
+    for _ in range(140):
+        sx = rng.randint(4, 315)
+        sy = rng.randint(4, 140)
+        out[sy*320 + sx] = rng.choice((156, 159, 255))
+
+    if variant == 0:
+        for y in range(18, 138):
+            hw = int((y - 16) * 0.48)
+            for x in range(160 - hw, 160 + hw + 1):
+                if 0 <= x < 320:
+                    shade = 152 if abs(x - 160) < hw // 3 else (138 if (x + y) & 1 else 144)
+                    if abs(x - 160) in (hw, hw - 1):
+                        shade = 158
+                    out[y*320 + x] = shade
+        for y in range(38, 66):
+            cw = max(2, 10 - abs(y - 52) // 2)
+            for x in range(160 - cw, 160 + cw + 1):
+                out[y*320 + x] = 130 if (y & 1) else 159
+        for y in range(16, 138):
+            for x in range(26, 62):
+                out[y*320 + x] = 134 if (y % 12) else 156
+            for x in range(258, 294):
+                out[y*320 + x] = 134 if (y % 12) else 156
+    elif variant == 1:
+        for y in range(16, 136):
+            for x in range(24, 296):
+                if (x % 24 == 0) or (y % 24 == 0):
+                    out[y*320 + x] = 131
+        for dx in range(-95, 96):
+            wy = 44 + abs(dx) // 5
+            th = max(2, 14 - abs(dx) // 8)
+            for dy in range(-th, th + 1):
+                if 0 <= wy + dy < 256:
+                    out[(wy + dy)*320 + 160 + dx] = 156 if abs(dy) < th - 1 else 255
+    else:
+        for x in range(20, 300):
+            out[12*320 + x] = 158
+            out[140*320 + x] = 158
     return bytes(out)
 
 def build_procedural_texbank():

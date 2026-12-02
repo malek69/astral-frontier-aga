@@ -5,26 +5,40 @@ DEFAULT_FS2_DIR = "/home/malek69/Games/Heroic/Freespace 2"
 
 def generate_fallback_models():
     """Generuje autorskie, proceduralne bryly 3D statkow (bez uzycia plikow gry)."""
-    def make_wedge(rx, ry, rz, tex_id, shade_base=9):
+    def make_wedge(span, height, length, tex_slot, step):
+        hw = span * 0.28
+        ws = span
+        hh = height * 0.55
+        hl = length * 0.52
         verts = [
-            (0, 0, rz),                 # 0: dziob
-            (-rx, 0, -rz),              # 1: lewe skrzydlo
-            (rx, 0, -rz),               # 2: prawe skrzydlo
-            (0, -ry, -rz // 2),         # 3: gora kadluba
-            (0, ry, -rz // 2),          # 4: dol kadluba
-            (0, 0, -rz),                # 5: rufa
+            (0.0, 0.0, hl * 1.15),
+            (-hw, -hh * 0.4, hl * 0.35),
+            (hw, -hh * 0.4, hl * 0.35),
+            (-hw, hh * 0.45, hl * 0.35),
+            (hw, hh * 0.45, hl * 0.35),
+            (-hw * 1.15, -hh * 0.6, -hl * 0.9),
+            (hw * 1.15, -hh * 0.6, -hl * 0.9),
+            (-hw * 1.15, hh * 0.6, -hl * 0.9),
+            (hw * 1.15, hh * 0.6, -hl * 0.9),
+            (-ws, 0.0, -hl * 0.65),
+            (ws, 0.0, -hl * 0.65),
+            (0.0, -hh * 1.45, -hl * 0.35),
         ]
         tris = [
-            (0, 1, 3, tex_id, shade_base + 3),
-            (0, 3, 2, tex_id, shade_base + 2),
-            (0, 4, 1, tex_id, shade_base - 2),
-            (0, 2, 4, tex_id, shade_base - 1),
-            (1, 5, 3, tex_id, shade_base),
-            (3, 5, 2, tex_id, shade_base),
-            (1, 4, 5, tex_id, shade_base - 3),
-            (4, 2, 5, tex_id, shade_base - 3),
+            (0, 1, 2), (0, 2, 4), (0, 4, 3), (0, 3, 1),
+            (1, 5, 6), (1, 6, 2), (3, 4, 8), (3, 8, 7),
+            (1, 3, 7), (1, 7, 5), (2, 6, 8), (2, 8, 4),
+            (5, 7, 8), (5, 8, 6),
+            (1, 9, 5), (3, 7, 9), (1, 5, 9), (3, 9, 7),
+            (2, 6, 10), (4, 10, 8), (2, 10, 6), (4, 8, 10),
+            (1, 11, 5), (2, 6, 11), (1, 2, 11), (5, 11, 6),
         ]
-        return verts, tris
+        out_t = []
+        for idx, (a, b, c) in enumerate(tris):
+            shade = 210 if idx < 8 else (165 if idx < 18 else 240)
+            out_t.append((a, b, c, tex_slot, shade))
+        verts = [(int(round(x)), int(round(y)), int(round(z))) for x, y, z in verts]
+        return verts, out_t
 
     specs = [
         ("fs2_hercules", make_wedge(360, 110, 520, 1, 10)),

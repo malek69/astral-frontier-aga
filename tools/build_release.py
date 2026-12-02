@@ -87,30 +87,30 @@ def build_thea1200_packages(fsuae_zip_path):
     return fsuae_zip_path, lha_path
 
 def main():
-    ap = argparse.ArgumentParser(description="Generator paczek FreeSpace 2 AGA THEA1200 (.lha WHDLoad + _FSUAE.zip)")
+    ap = argparse.ArgumentParser(description="Generator paczek AGA THEA1200 (.lha WHDLoad + _FSUAE.zip)")
     ap.add_argument("--fs2-dir", default=os.environ.get("FS2_DATA_DIR", DEFAULT_FS2_DIR))
-    ap.add_argument("--force-fallback", action="store_true", help="Uzyj darmowych zamiennikow proceduralnych")
+    ap.add_argument("--force-fallback", action="store_true", help="Buduj tylko wersje CleanRoom")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     os.chdir(root)
 
-    prep_cmd = [sys.executable, "tools/prepare_assets.py", "--fs2-dir", args.fs2_dir]
-    if args.force_fallback:
-        prep_cmd.append("--force-fallback")
-    subprocess.run(prep_cmd, check=True)
-
     shutil.rmtree("releases", ignore_errors=True)
     os.makedirs("releases", exist_ok=True)
 
-    subprocess.run([sys.executable, "tools/build_fs2.py", "--profile", "thea1200"], check=True)
+    subprocess.run([sys.executable, "tools/prepare_assets.py", "--force-fallback"], check=True)
+    subprocess.run([sys.executable, "tools/build_fs2.py", "--profile", "cleanroom"], check=True)
+    cr_zips = sorted(glob.glob("releases/*CLEANROOM*_FSUAE.zip"))
+    zp_cr, lp_cr = build_thea1200_packages(next(iter(cr_zips)))
 
-    zips = sorted(glob.glob("releases/*_FSUAE.zip"))
-    assert zips, "Brak wygenerowanego archiwum _FSUAE.zip"
-    zp, lp = build_thea1200_packages(next(iter(zips)))
-    print(f"\nGOTOWE PACZKI THEA1200:")
-    print(f"  1) WHDLoad + S/startup-sequence: {lp} ({os.path.getsize(lp)//1024} KB)")
-    print(f"  2) Dysk DH0: auto-boot FS-UAE:   {zp} ({os.path.getsize(zp)//1024} KB)")
+    if not args.force_fallback and os.path.isdir(args.fs2_dir):
+        subprocess.run([sys.executable, "tools/prepare_assets.py", "--fs2-dir", args.fs2_dir], check=True)
+        subprocess.run([sys.executable, "tools/build_fs2.py", "--profile", "thea1200"], check=True)
+        fs_zips = [z for z in sorted(glob.glob("releases/*_FSUAE.zip")) if "CLEANROOM" not in z]
+        zp_fs, lp_fs = build_thea1200_packages(next(iter(fs_zips)))
+        print(f"\nGOTOWE PACZKI (ORYGINALNE .VP): {os.path.basename(lp_fs)}, {os.path.basename(zp_fs)}")
+
+    print(f"GOTOWE PACZKI CLEAN-ROOM (100% BEZ PRAW AUTORSKICH): {os.path.basename(lp_cr)}, {os.path.basename(zp_cr)}")
 
 if __name__ == "__main__":
     main()
