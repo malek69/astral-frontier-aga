@@ -102,10 +102,10 @@ def build_clean_audio():
     pcm_ms = wav_to_normalized_pcm8(raw_ms, 28000, 12800)
     pcm_bm = wav_to_normalized_pcm8(raw_bm, 28000, 18000)
 
-    pcm_ve = wav_to_normalized_pcm8(raw_ve, 22050, 22000)
-    pcm_vk = wav_to_normalized_pcm8(raw_vk, 22050, 14000)
-    pcm_vv = wav_to_normalized_pcm8(raw_vv, 22050, 22000)
-    pcm_va = wav_to_normalized_pcm8(raw_va, 22050, 16000)
+    pcm_ve = wav_to_normalized_pcm8(raw_ve, 11025, 32000)
+    pcm_vk = wav_to_normalized_pcm8(raw_vk, 11025, 24000)
+    pcm_vv = wav_to_normalized_pcm8(raw_vv, 11025, 32000)
+    pcm_va = wav_to_normalized_pcm8(raw_va, 11025, 26000)
 
     open("fs2_game/sfx_laser.pcm", "wb").write(pcm_lz)
     open("fs2_game/sfx_prom.pcm", "wb").write(pcm_pr)
@@ -200,13 +200,13 @@ fs2_play_voice_engage:
         bsr.w   fs2_paula_latch_wait
         move.l  #fs2_sfx_v_eng,$c0(a6)
         move.w  #{len(pcm_ve)//2},$c4(a6)
-        move.w  #161,$c6(a6)
+        move.w  #322,$c6(a6)
         move.w  #64,$c8(a6)
         move.w  #$8004,$96(a6)
         bsr.w   fs2_paula_latch_wait
         move.l  #fs2_sfx_silence,$c0(a6)
         move.w  #2,$c4(a6)
-        move.w  #52,fs2_vox_timer
+        move.w  #125,fs2_vox_timer
         movem.l (sp)+,d0/a6
         rts
 
@@ -217,13 +217,13 @@ fs2_play_voice_kill:
         bsr.w   fs2_paula_latch_wait
         move.l  #fs2_sfx_v_kil,$c0(a6)
         move.w  #{len(pcm_vk)//2},$c4(a6)
-        move.w  #161,$c6(a6)
+        move.w  #322,$c6(a6)
         move.w  #64,$c8(a6)
         move.w  #$8004,$96(a6)
         bsr.w   fs2_paula_latch_wait
         move.l  #fs2_sfx_silence,$c0(a6)
         move.w  #2,$c4(a6)
-        move.w  #38,fs2_vox_timer
+        move.w  #95,fs2_vox_timer
         movem.l (sp)+,d0/a6
         rts
 
@@ -234,13 +234,13 @@ fs2_play_voice_victory:
         bsr.w   fs2_paula_latch_wait
         move.l  #fs2_sfx_v_vic,$c0(a6)
         move.w  #{len(pcm_vv)//2},$c4(a6)
-        move.w  #161,$c6(a6)
+        move.w  #322,$c6(a6)
         move.w  #64,$c8(a6)
         move.w  #$8004,$96(a6)
         bsr.w   fs2_paula_latch_wait
         move.l  #fs2_sfx_silence,$c0(a6)
         move.w  #2,$c4(a6)
-        move.w  #52,fs2_vox_timer
+        move.w  #125,fs2_vox_timer
         movem.l (sp)+,d0/a6
         rts
 
@@ -251,13 +251,13 @@ fs2_play_voice_alert:
         bsr.w   fs2_paula_latch_wait
         move.l  #fs2_sfx_v_alr,$c0(a6)
         move.w  #{len(pcm_va)//2},$c4(a6)
-        move.w  #161,$c6(a6)
+        move.w  #322,$c6(a6)
         move.w  #64,$c8(a6)
         move.w  #$8004,$96(a6)
         bsr.w   fs2_paula_latch_wait
         move.l  #fs2_sfx_silence,$c0(a6)
         move.w  #2,$c4(a6)
-        move.w  #40,fs2_vox_timer
+        move.w  #105,fs2_vox_timer
         movem.l (sp)+,d0/a6
         rts
 
