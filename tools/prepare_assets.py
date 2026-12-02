@@ -201,6 +201,10 @@ fs2_play_voice_engage:
 
 fs2_play_voice_kill:
         bra.s   fs2_play_voice_engage
+fs2_play_voice_victory:
+        bra.s   fs2_play_voice_engage
+fs2_play_voice_alert:
+        bra.s   fs2_play_voice_engage
 
 fs2_audio_tick:
         tst.w   fs2_sfx_timer

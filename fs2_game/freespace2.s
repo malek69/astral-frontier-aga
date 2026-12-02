@@ -145,7 +145,7 @@ fs2_check_victory:
         cmp.w   #2,fs2_stage
         bne.w   .cv_dn
         movem.l d0-d7/a0-a3,-(sp)
-        jsr     fs2_play_voice_kill
+        jsr     fs2_play_voice_victory
 
 .vc_lp: jsr     wait_vbl
         jsr     input_update_controls

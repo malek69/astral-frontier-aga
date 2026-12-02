@@ -2435,6 +2435,7 @@ fs2_mission_director:
         move.l  4*FS2_SHIP_SIZE+4(a0),fs2_boom_y
         move.l  4*FS2_SHIP_SIZE+8(a0),fs2_boom_z
         jsr     fs2_play_boom_sfx
+        jsr     fs2_play_voice_alert
         bsr.w   fs2_target_nearest_enemy
         bra.s   .md_dn
 
