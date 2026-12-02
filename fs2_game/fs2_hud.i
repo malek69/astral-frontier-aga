@@ -147,6 +147,7 @@ fs2_draw_cockpit_hud:
         bsr.w   fs2_draw_volition_radar
         bsr.w   fs2_draw_radio_comms
         bsr.w   fs2_draw_mission_obj
+        bsr.w   fs2_draw_quad_shields
 
 .hud_end:
         movem.l (sp)+,d0-d7/a0-a5
@@ -1062,3 +1063,58 @@ fs2_rd_rx:      dc.w 0
 fs2_rd_ry:      dc.w 0
 fs2_rd_rz:      dc.w 0
         even
+
+; ============================================================================
+; WSKAZNIK 4-KWADRANTOWYCH TARCZ KIERUNKOWYCH (X=212, Y=206..238)
+; ============================================================================
+fs2_draw_quad_shields:
+        movem.l d0-d3/a0,-(sp)
+        ; Synchronizuj kwadranty z aktualnym player_shield (0..100 -> 0..25 na kwadrant)
+        move.w  player_shield,d0
+        bpl.s   .qs_ok
+        moveq   #0,d0
+.qs_ok: lsr.w   #2,d0
+        move.b  d0,fs2_shd_q0
+        move.b  d0,fs2_shd_q1
+        move.b  d0,fs2_shd_q2
+        move.b  d0,fs2_shd_q3
+
+        lea     chunky_buf+218*320+212,a0
+        ; Sylwetka mysliwca w centrum tarczy
+        move.b  #255,-320(a0)
+        move.b  #158,(a0)
+        move.b  #158,-1(a0)
+        move.b  #158,1(a0)
+        move.b  #158,320(a0)
+
+        ; Kolor kwadrantu: 159 (jasny blekit) >= 12, 188 (pomaranczowy alarm) < 12
+        move.b  #159,d1
+        cmp.b   #12,fs2_shd_q0
+        bge.s   .qc_drw
+        move.b  #188,d1
+.qc_drw:; Luk przedni (Y-6)
+        move.b  d1,-1922(a0)
+        move.b  d1,-1921(a0)
+        move.b  d1,-1920(a0)
+        move.b  d1,-1919(a0)
+        move.b  d1,-1918(a0)
+        ; Luk tylny (Y+6)
+        move.b  d1,1918(a0)
+        move.b  d1,1919(a0)
+        move.b  d1,1920(a0)
+        move.b  d1,1921(a0)
+        move.b  d1,1922(a0)
+        ; Luk lewy (X-5)
+        move.b  d1,-645(a0)
+        move.b  d1,-325(a0)
+        move.b  d1,-5(a0)
+        move.b  d1,315(a0)
+        move.b  d1,635(a0)
+        ; Luk prawy (X+5)
+        move.b  d1,-635(a0)
+        move.b  d1,-315(a0)
+        move.b  d1,5(a0)
+        move.b  d1,325(a0)
+        move.b  d1,645(a0)
+        movem.l (sp)+,d0-d3/a0
+        rts

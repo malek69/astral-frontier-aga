@@ -156,9 +156,17 @@ fs2_update_and_draw_world:
         bne.s   .fr_pr
         subq.w  #3,weapon_energy
         move.w  #12,fs2_fire_cd
+        cmp.b   #2,ets_gun
+        bne.s   .fg_n1
+        move.w  #8,fs2_fire_cd
+.fg_n1:
         bra.s   .fr_go
 .fr_pr: subq.w  #6,weapon_energy
         move.w  #19,fs2_fire_cd
+        cmp.b   #2,ets_gun
+        bne.s   .fg_n2
+        move.w  #14,fs2_fire_cd
+.fg_n2:
 .fr_go: bsr.w   fs2_spawn_player_bolts
         jsr     fs2_play_laser_sfx
 

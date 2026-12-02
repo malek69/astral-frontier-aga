@@ -28,14 +28,19 @@ fs2_flight_update_360:
         addq.b  #2,ship_throttle
         bra.w   .kbd_done
 .k_dn:  cmp.b   #$20,d0
-        bne.s   .k_ctr
+        bne.s   .k_mts
         tst.b   ship_throttle
         beq.w   .kbd_done
         subq.b  #2,ship_throttle
         bra.w   .kbd_done
 .k_mts: cmp.b   #$23,d0                 ; F = Match Target Speed (75% optymalny ciag bojowy)
-        bne.s   .k_ctr
+        bne.s   .k_shq
         move.b  #75,ship_throttle
+        bra.w   .kbd_done
+.k_shq: cmp.b   #$13,d0                 ; R = Equalize Shields (wyrownanie 4 kwadrantow tarczy)
+        bne.s   .k_ctr
+        move.b  #$ff,kbd_held_raw
+        bsr.w   fs2_equalize_shields
         bra.w   .kbd_done
 .k_ctr: cmp.b   #$33,d0                 ; C = centrowanie drazka
         bne.s   .k_ets1
@@ -289,3 +294,31 @@ fs2_target_speed:   dc.b 40
 cam_yaw_10:         dc.w 0
 cam_pitch_10:       dc.w 0
 
+
+; ============================================================================
+; 4-KWADRANTOWE TARCZE KIERUNKOWE FREESPACE 2 (PRZOD, TYL, LEWA, PRAWA)
+; ============================================================================
+fs2_equalize_shields:
+        movem.l d0-d1,-(sp)
+        moveq   #0,d0
+        move.b  fs2_shd_q0,d0
+        moveq   #0,d1
+        move.b  fs2_shd_q1,d1
+        add.w   d1,d0
+        move.b  fs2_shd_q2,d1
+        add.w   d1,d0
+        move.b  fs2_shd_q3,d1
+        add.w   d1,d0
+        lsr.w   #2,d0                   ; srednia na kwadrant (0..25)
+        move.b  d0,fs2_shd_q0
+        move.b  d0,fs2_shd_q1
+        move.b  d0,fs2_shd_q2
+        move.b  d0,fs2_shd_q3
+        movem.l (sp)+,d0-d1
+        rts
+
+fs2_shd_q0:     dc.b 25                 ; Przod (0..25)
+fs2_shd_q1:     dc.b 25                 ; Tyl (0..25)
+fs2_shd_q2:     dc.b 25                 ; Lewa (0..25)
+fs2_shd_q3:     dc.b 25                 ; Prawa (0..25)
+        even
