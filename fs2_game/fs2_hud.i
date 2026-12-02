@@ -1138,7 +1138,7 @@ fs2_draw_subsys_hud:
 .sb3:   cmp.b   #3,d0
         bne.s   .sb_dr
         lea     fs2_sub_3(pc),a2
-.sb_dr: lea     chunky_buf+246*320+224,a3
+.sb_dr: lea     chunky_buf+187*320+118,a3
         bsr.w   fs2_draw_mini_text
 
         ; Aktywny rozkaz dla eskadry Alpha (lewy gorny naroznik pod celami Y=34)
