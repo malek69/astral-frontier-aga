@@ -31,6 +31,7 @@ def build_fs2(root, profile="thea1200"):
         tr_map = [
             ("FREESPACE 2", "ASTRAL FRONTIER"),
             ("GTVA", "SOLARIS"),
+            ("SHIVANIE", "KRYONIE"),
             ("SHIVAN", "KRYON"),
             ("GTC FENRIS", "VALKYRIE"),
             ("FENRIS", "VALKYRIE"),

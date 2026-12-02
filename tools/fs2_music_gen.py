@@ -49,9 +49,9 @@ def make_samples():
 
     return [
         ("GTVA BASS", bytes(s1), 64, 1, 0, len(s1)),
-        ("NEBULA PAD", bytes(s2), 54, 1, 0, len(s2)),
-        ("CAPELLA ARP", bytes(s3), 58, 0, 0, 2),
-        ("BATTLE DRUM", bytes(s4), 62, 0, 0, 2),
+        ("NEBULA PAD", bytes(s2), 64, 1, 0, len(s2)),
+        ("CAPELLA ARP", bytes(s3), 64, 0, 0, 2),
+        ("BATTLE DRUM", bytes(s4), 64, 0, 0, 2),
     ]
 
 def encode_cell(smp, note, fx=0, param=0):
@@ -89,7 +89,7 @@ def build_fs2_mod(out_path="fs2_game/fs2_theme.mod"):
 
             # Kanal 1 (AUD1 - Prawy): Kosmiczny Pad + Arpeggio Capella
             if step == 0:
-                c1 = encode_cell(2, pad_n, 0xC, 52 if p_idx < 2 else 60)
+                c1 = encode_cell(2, pad_n)
             elif step in (4, 6, 8, 10, 12, 14) and p_idx >= 1:
                 an = arp_notes[(step // 2) % 4]
                 c1 = encode_cell(3, an)

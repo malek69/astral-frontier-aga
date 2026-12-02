@@ -722,7 +722,7 @@ fs2_briefing_ipc:
     even
 fs2_music_mute: dc.b 0,0
         even
-mod_data:       incbin "../demo_v1/demo_tune.mod"
+mod_data:       incbin "fs2_theme.mod"
 
     section fastram_bss,bss_p
     even
