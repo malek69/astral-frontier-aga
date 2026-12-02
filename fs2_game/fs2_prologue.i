@@ -733,13 +733,18 @@ fs2_stage_chapter1_outro:
         move.w  #260,d2
         sub.w   fs2_pr_timer,d2         ; d2 = 0..260
 
-        ; Pulsujacy wir bramy podprzestrzennej (Subspace Vortex) na niebie (X=220, Y=74)
+        ; 3-warstwowy wir bramy podprzestrzennej (Subspace Vortex) na niebie (X=226, Y=76)
         lea     chunky_buf,a0
         lea     sin_tab_1024,a1
+        move.b  #255,76*320+226(a0)
+        move.b  #159,76*320+225(a0)
+        move.b  #159,76*320+227(a0)
+        move.b  #159,75*320+226(a0)
+        move.b  #159,77*320+226(a0)
         move.w  d2,d5
         and.w   #15,d5
-        add.w   #14,d5                  ; promien 14..29 px
-        moveq   #23,d7
+        add.w   #18,d5                  ; promien zewnetrzny 18..33 px
+        moveq   #47,d7
         move.w  d2,d6
         asl.w   #3,d6
 .vx_lp: move.w  d6,d0
@@ -748,18 +753,34 @@ fs2_stage_chapter1_outro:
         add.w   #256,d0
         and.w   #$3ff,d0
         move.w  (a1,d0.w*2),d3
+        ; Pierscien zewnetrzny (cyjan + biel)
+        move.w  d1,d4
+        muls.w  d5,d4
+        asr.l   #8,d4
+        add.w   #226,d4
+        move.w  d3,d0
+        muls.w  d5,d0
+        asr.l   #8,d0
+        asr.w   #1,d0
+        add.w   #76,d0
+        mulu.w  #320,d0
+        add.w   d4,d0
+        move.b  #158,(a0,d0.l)
+        move.b  #255,1(a0,d0.l)
+        ; Pierscien wewnetrzny (1/2 promienia)
         muls.w  d5,d1
         asr.l   #8,d1
-        add.w   #218,d1
+        asr.l   #1,d1
+        add.w   #226,d1
         muls.w  d5,d3
         asr.l   #8,d3
+        asr.l   #1,d3
         asr.w   #1,d3
-        add.w   #72,d3
+        add.w   #76,d3
         mulu.w  #320,d3
         add.w   d1,d3
         move.b  #159,(a0,d3.l)
-        move.b  #255,1(a0,d3.l)
-        add.w   #42,d6
+        add.w   #21,d6
         dbf     d7,.vx_lp
 
         ; Macierz obrotu krazownika GTC Fenris
@@ -791,8 +812,8 @@ fs2_stage_chapter1_outro:
         lea     fs2_fenris_verts,a0
         move.w  #fs2_fenris_vert_count,d7
         lea     fs2_proj_verts,a1
-        move.w  #-320,d4
-        move.w  #-210,d5
+        move.w  #-720,d4
+        move.w  #-150,d5
         jsr     transform_and_project_verts
 
         lea     fs2_fenris_mesh,a0
@@ -800,19 +821,19 @@ fs2_stage_chapter1_outro:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
-        ; Przelot zwycieskiego mysliwca GTF Hercules nad krazownikiem
+        ; Przelot zwycieskiego mysliwca GTF Hercules wysokim lukiem nad brama
         move.w  d2,d4
-        muls.w  #5,d4
-        sub.w   #550,d4
+        muls.w  #4,d4
+        sub.w   #260,d4
         move.w  d2,d6
-        muls.w  #4,d6
+        muls.w  #3,d6
         neg.w   d6
-        add.w   #2300,d6
+        add.w   #2400,d6
 
         lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d7
         lea     fs2_proj_verts,a1
-        move.w  #-380,d5
+        move.w  #-520,d5
         jsr     transform_and_project_verts
 
         lea     fs2_hercules_mesh,a0
