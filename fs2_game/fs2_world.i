@@ -1649,54 +1649,297 @@ fs2_draw_explosion_3d:
 .bm_dn: rts
 
 ; ============================================================================
-; REZYSER MISJI FABULARNEJ (ETAP 1: ZWIADOWCY -> ETAP 2: SKOK SD LUCIFER)
+; INICJALIZACJA ESKADR I JEDNOSTEK DLA WYBRANEJ MISJI KAMPANII (0, 1, 2)
+; ============================================================================
+fs2_init_campaign_mission:
+        movem.l d0-d1/a0,-(sp)
+        clr.w   fs2_kills
+        clr.w   fs2_stage
+        move.w  #100,player_shield
+        move.w  #1,fs2_msg_id
+        move.w  #180,fs2_msg_timer
+        clr.w   user_yaw
+        clr.w   user_pitch
+        clr.l   cam_x
+        clr.l   cam_y
+        clr.l   cam_z
+
+        ; Wyzeruj wszystkie 8 slotow statkow
+        lea     fs2_ships,a0
+        move.w  #(8*FS2_SHIP_SIZE/2)-1,d0
+.ic_cl: clr.w   (a0)+
+        dbf     d0,.ic_cl
+
+        lea     fs2_ships,a0
+        move.w  fs2_campaign_mission,d0
+        cmp.w   #1,d0
+        beq.w   .init_m1
+        cmp.w   #2,d0
+        beq.w   .init_m2
+
+        ; --- MISJA 0 (SM1-01): SEKTOR CAPELLA ---
+        ; Slot 0: Shivan SF Mara #1
+        move.l  #50<<16,(a0)
+        move.l  #15<<16,4(a0)
+        move.l  #760<<16,8(a0)
+        move.w  #128,18(a0)
+        move.w  #90,24(a0)
+        move.w  #90,26(a0)
+        move.b  #0,28(a0)
+        move.b  #1,29(a0)
+
+        ; Slot 1: GTVA GTC Fenris (eskorta)
+        lea     1*FS2_SHIP_SIZE(a0),a1
+        move.l  #-1150<<16,(a1)
+        move.l  #-240<<16,4(a1)
+        move.l  #2500<<16,8(a1)
+        move.w  #4,12(a1)
+        move.w  #-2,16(a1)
+        move.w  #64,18(a1)
+        move.w  #600,24(a1)
+        move.w  #600,26(a1)
+        move.b  #2,28(a1)
+        move.b  #0,29(a1)
+
+        ; Slot 2: Shivan SF Mara #2
+        lea     2*FS2_SHIP_SIZE(a0),a1
+        move.l  #380<<16,(a1)
+        move.l  #110<<16,4(a1)
+        move.l  #940<<16,8(a1)
+        move.w  #140,18(a1)
+        move.w  #90,24(a1)
+        move.w  #90,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        ; Slot 3: GTVA GTF Hercules (Alpha 2)
+        lea     3*FS2_SHIP_SIZE(a0),a1
+        move.l  #-320<<16,(a1)
+        move.l  #95<<16,4(a1)
+        move.l  #640<<16,8(a1)
+        move.w  #16,18(a1)
+        move.w  #150,24(a1)
+        move.w  #150,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        ; Slot 4: Shivan SD Lucifer (HP=0 na starcie -> Etap 2)
+        lea     4*FS2_SHIP_SIZE(a0),a1
+        move.l  #680<<16,(a1)
+        move.l  #-120<<16,4(a1)
+        move.l  #1850<<16,8(a1)
+        move.w  #192,18(a1)
+        move.w  #220,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+        bra.w   .ic_dn
+
+.init_m1:
+        ; --- MISJA 1 (SM1-02): KONWOJ OMEGA (3 MYSLIWCE -> 2 KRAZOWNIKI SHIVAN) ---
+        move.l  #-180<<16,(a0)
+        move.l  #40<<16,4(a0)
+        move.l  #820<<16,8(a0)
+        move.w  #128,18(a0)
+        move.w  #110,24(a0)
+        move.w  #110,26(a0)
+        move.b  #0,28(a0)
+        move.b  #1,29(a0)
+
+        lea     1*FS2_SHIP_SIZE(a0),a1
+        move.l  #-980<<16,(a1)
+        move.l  #-200<<16,4(a1)
+        move.l  #2300<<16,8(a1)
+        move.w  #3,12(a1)
+        move.w  #-2,16(a1)
+        move.w  #64,18(a1)
+        move.w  #650,24(a1)
+        move.w  #650,26(a1)
+        move.b  #2,28(a1)
+        move.b  #0,29(a1)
+
+        lea     2*FS2_SHIP_SIZE(a0),a1
+        move.l  #320<<16,(a1)
+        move.l  #-60<<16,4(a1)
+        move.l  #960<<16,8(a1)
+        move.w  #140,18(a1)
+        move.w  #110,24(a1)
+        move.w  #110,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        lea     3*FS2_SHIP_SIZE(a0),a1
+        move.l  #-350<<16,(a1)
+        move.l  #90<<16,4(a1)
+        move.l  #620<<16,8(a1)
+        move.w  #16,18(a1)
+        move.w  #170,24(a1)
+        move.w  #170,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        ; Slot 7: Trzeci mysliwiec/bombowiec Shivan w fali 1
+        lea     7*FS2_SHIP_SIZE(a0),a1
+        move.l  #520<<16,(a1)
+        move.l  #140<<16,4(a1)
+        move.l  #1120<<16,8(a1)
+        move.w  #110,18(a1)
+        move.w  #115,24(a1)
+        move.w  #115,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        ; Slot 4 & 5: Dwa krazowniki szturmowe Shivan w Etapie 2
+        lea     4*FS2_SHIP_SIZE(a0),a1
+        move.w  #180,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+        lea     5*FS2_SHIP_SIZE(a0),a1
+        move.w  #180,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+        bra.w   .ic_dn
+
+.init_m2:
+        ; --- MISJA 2 (SM1-03): SZTURM NA FLOTE (3 MYSLIWCE -> 2 NISZCZYCIELE LUCIFER) ---
+        move.l  #-220<<16,(a0)
+        move.l  #60<<16,4(a0)
+        move.l  #850<<16,8(a0)
+        move.w  #128,18(a0)
+        move.w  #125,24(a0)
+        move.w  #125,26(a0)
+        move.b  #0,28(a0)
+        move.b  #1,29(a0)
+
+        lea     1*FS2_SHIP_SIZE(a0),a1
+        move.l  #-900<<16,(a1)
+        move.l  #-180<<16,4(a1)
+        move.l  #2200<<16,8(a1)
+        move.w  #3,12(a1)
+        move.w  #-2,16(a1)
+        move.w  #64,18(a1)
+        move.w  #750,24(a1)
+        move.w  #750,26(a1)
+        move.b  #2,28(a1)
+        move.b  #0,29(a1)
+
+        lea     2*FS2_SHIP_SIZE(a0),a1
+        move.l  #340<<16,(a1)
+        move.l  #-70<<16,4(a1)
+        move.l  #950<<16,8(a1)
+        move.w  #140,18(a1)
+        move.w  #125,24(a1)
+        move.w  #125,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        lea     3*FS2_SHIP_SIZE(a0),a1
+        move.l  #-300<<16,(a1)
+        move.l  #80<<16,4(a1)
+        move.l  #600<<16,8(a1)
+        move.w  #16,18(a1)
+        move.w  #190,24(a1)
+        move.w  #190,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        ; Slot 6: Drugi skrzydlowy GTVA (Alpha 3)
+        lea     6*FS2_SHIP_SIZE(a0),a1
+        move.l  #280<<16,(a1)
+        move.l  #110<<16,4(a1)
+        move.l  #580<<16,8(a1)
+        move.w  #240,18(a1)
+        move.w  #190,24(a1)
+        move.w  #190,26(a1)
+        move.b  #1,28(a1)
+        move.b  #0,29(a1)
+
+        ; Slot 7: Trzeci mysliwiec eskorty Shivan
+        lea     7*FS2_SHIP_SIZE(a0),a1
+        move.l  #560<<16,(a1)
+        move.l  #150<<16,4(a1)
+        move.l  #1150<<16,8(a1)
+        move.w  #110,18(a1)
+        move.w  #130,24(a1)
+        move.w  #130,26(a1)
+        move.b  #0,28(a1)
+        move.b  #1,29(a1)
+
+        ; Slot 4 & 5: Dwa niszczyciele klasy Lucifer w Etapie 2
+        lea     4*FS2_SHIP_SIZE(a0),a1
+        move.w  #250,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+        lea     5*FS2_SHIP_SIZE(a0),a1
+        move.w  #250,26(a1)
+        move.b  #3,28(a1)
+        move.b  #1,29(a1)
+
+.ic_dn: bsr.w   fs2_target_nearest_enemy
+        movem.l (sp)+,d0-d1/a0
+        rts
+
+; ============================================================================
+; REZYSER MISJI KAMPANII (ETAP 0: MYSLIWCE -> ETAP 1: SKOK FLOTY SHIVAN)
 ; ============================================================================
 fs2_mission_director:
         movem.l d0-d2/a0,-(sp)
         lea     fs2_ships,a0
 
-        ; Co 45 klatek wrogowie zadaja obrazenia krazownikowi GTC Fenris (slot 1), jesli jeszcze zyja!
         move.w  vbl_tick+2,d0
         and.w   #63,d0
         bne.s   .chk_fen_hp
-        tst.w   24(a0)                  ; czy SF Mara #1 zyje?
+        tst.w   24(a0)
         bgt.s   .hit_fen
-        tst.w   2*FS2_SHIP_SIZE+24(a0)  ; czy SF Mara #2 zyje?
+        tst.w   2*FS2_SHIP_SIZE+24(a0)
         bgt.s   .hit_fen
-        tst.w   4*FS2_SHIP_SIZE+24(a0)  ; czy SD Lucifer zyje?
+        tst.w   7*FS2_SHIP_SIZE+24(a0)
+        bgt.s   .hit_fen
+        tst.w   4*FS2_SHIP_SIZE+24(a0)
+        bgt.s   .hit_fen
+        tst.w   5*FS2_SHIP_SIZE+24(a0)
         ble.s   .chk_fen_hp
 .hit_fen:
-        subq.w  #8,1*FS2_SHIP_SIZE+24(a0) ; krazownik traci kadlub pod ostrzalem!
+        subq.w  #8,1*FS2_SHIP_SIZE+24(a0)
 
 .chk_fen_hp:
-        ; Jesli krazownik GTC Fenris (slot 1) zostal zniszczony -> porazka misji!
         tst.w   1*FS2_SHIP_SIZE+24(a0)
         bgt.s   .st_eval
-        clr.w   player_shield           ; wyzwala ekran porazki misji!
+        clr.w   player_shield
         bra.w   .md_dn
 
 .st_eval:
         move.w  fs2_stage,d0
         bne.w   .chk_st1
 
-        ; ETAP 0: Sprawdz czy obaj zwiadowcy SF Mara (slot 0 i slot 2) zostali zniszczeni
-        lea     fs2_ships,a0
-        tst.w   24(a0)                  ; slot 0 HP
+        ; ETAP 0: Sprawdz czy wszystkie mysliwce Shivan (slot 0, 2, 7) zostaly zniszczone
+        tst.w   24(a0)
         bgt.w   .md_dn
-        tst.w   2*FS2_SHIP_SIZE+24(a0)  ; slot 2 HP
+        tst.w   2*FS2_SHIP_SIZE+24(a0)
+        bgt.w   .md_dn
+        tst.w   7*FS2_SHIP_SIZE+24(a0)
         bgt.w   .md_dn
 
-        ; Obaj zwiadowcy zniszczeni! Aktywuj Etap 1: Skok niszczyciela SD LUCIFER (slot 4)
+        ; Aktywuj Etap 1: Skok okretow liniowych Shivan (slot 4 oraz w Misji 2/3 takze slot 5)
         move.w  #1,fs2_stage
-        move.w  #220,4*FS2_SHIP_SIZE+24(a0)
-        move.w  #220,4*FS2_SHIP_SIZE+26(a0)
+        move.w  4*FS2_SHIP_SIZE+26(a0),4*FS2_SHIP_SIZE+24(a0)
         move.l  cam_x,d1
         add.l   #420<<16,d1
         move.l  d1,4*FS2_SHIP_SIZE(a0)
         move.l  cam_z,d1
         add.l   #1250<<16,d1
         move.l  d1,4*FS2_SHIP_SIZE+8(a0)
-        move.w  #5,fs2_msg_id
+
+        tst.w   fs2_campaign_mission
+        beq.s   .md_fx
+        move.w  5*FS2_SHIP_SIZE+26(a0),5*FS2_SHIP_SIZE+24(a0)
+        move.l  cam_x,d1
+        sub.l   #480<<16,d1
+        move.l  d1,5*FS2_SHIP_SIZE(a0)
+        move.l  cam_z,d1
+        add.l   #1480<<16,d1
+        move.l  d1,5*FS2_SHIP_SIZE+8(a0)
+
+.md_fx: move.w  #5,fs2_msg_id
         move.w  #220,fs2_msg_timer
         move.w  #18,fs2_boom_timer
         move.l  4*FS2_SHIP_SIZE(a0),fs2_boom_x
@@ -1709,10 +1952,11 @@ fs2_mission_director:
 .chk_st1:
         cmp.w   #1,d0
         bne.s   .md_dn
-        ; ETAP 1: Sprawdz czy okret flagowy SD LUCIFER (slot 4) zostal zniszczony
-        lea     fs2_ships,a0
+        ; ETAP 1: Sprawdz czy wszystkie okrety liniowe Shivan (slot 4 i slot 5) zostaly zniszczone
         tst.w   4*FS2_SHIP_SIZE+24(a0)
         bgt.w   .md_dn
-        move.w  #2,fs2_stage            ; Etap 2 -> wyzwala ekran zwyciestwa misji!
+        tst.w   5*FS2_SHIP_SIZE+24(a0)
+        bgt.w   .md_dn
+        move.w  #2,fs2_stage
 .md_dn: movem.l (sp)+,d0-d2/a0
         rts

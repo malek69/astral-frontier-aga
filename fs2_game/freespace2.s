@@ -22,6 +22,7 @@ start:
     move.b  #1,cam_3d_active
 
     jsr     fs2_run_full_prologue
+    jsr     fs2_init_campaign_mission
     clr.w   user_yaw
     clr.w   user_pitch
     clr.l   cam_x
@@ -177,7 +178,10 @@ fs2_check_victory:
         lea     chunky_buf+58*320+68,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_vic_2(pc),a2
+        move.w  fs2_campaign_mission,d0
+        lsl.w   #2,d0
+        lea     fs2_camp_vic_ptrs,a0
+        move.l  (a0,d0.w),a2
         lea     chunky_buf+88*320+40,a3
         jsr     fs2_draw_mini_text
 
@@ -210,19 +214,17 @@ fs2_check_victory:
         beq.s   .vc_rst
         bra.w   .vc_lp
 
-.vc_rst:clr.w   fs2_kills
-        clr.w   fs2_stage
-        lea     fs2_ships,a0
-        move.w  #90,24(a0)
-        move.w  #600,1*32+24(a0)
-        move.w  #90,2*32+24(a0)
-        clr.w   4*32+24(a0)
-        move.w  #100,player_shield
-        move.w  #1,fs2_msg_id
-        move.w  #180,fs2_msg_timer
-        move.b  #$ff,kbd_held_raw
+.vc_rst:move.b  #$ff,kbd_held_raw
 .rel_v: btst    #6,CIAAPRA
         beq.s   .rel_v
+        move.w  fs2_campaign_mission,d0
+        addq.w  #1,d0
+        cmp.w   #3,d0
+        blt.s   .vc_nxm
+        moveq   #0,d0
+.vc_nxm:move.w  d0,fs2_campaign_mission
+        jsr     fs2_run_mission_briefings
+        jsr     fs2_init_campaign_mission
         movem.l (sp)+,d0-d7/a0-a3
 .cv_dn: rts
 
@@ -296,19 +298,10 @@ fs2_check_defeat:
         beq.s   .df_rst
         bra.w   .df_lp
 
-.df_rst:clr.w   fs2_kills
-        clr.w   fs2_stage
-        move.w  #100,player_shield
-        move.w  #1,fs2_msg_id
-        move.w  #180,fs2_msg_timer
-        lea     fs2_ships,a0
-        move.w  #90,24(a0)
-        move.w  #600,1*32+24(a0)
-        move.w  #90,2*32+24(a0)
-        clr.w   4*32+24(a0)
-        move.b  #$ff,kbd_held_raw
+.df_rst:move.b  #$ff,kbd_held_raw
 .rel_d: btst    #6,CIAAPRA
         beq.s   .rel_d
+        jsr     fs2_init_campaign_mission
         movem.l (sp)+,d0-d7/a0-a3
 .cd_dn: rts
 

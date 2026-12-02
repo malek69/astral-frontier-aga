@@ -1,6 +1,6 @@
         section code,code
 ; ============================================================================
-; PELNY PROLOG FABULARNY FREESPACE 2 AGA (TURBO 3-AKTOWE INTRO 3D 50 FPS)
+; PELNY PROLOG FABULARNY FREESPACE 2 AGA (3-AKTOWE INTRO 3D + WYBOR MISJI)
 ; ============================================================================
 fs2_run_full_prologue:
         movem.l d0-d7/a0-a4,-(sp)
@@ -16,6 +16,26 @@ fs2_run_full_prologue:
         bsr.w   fs2_stage_cmd_briefing
         bsr.w   fs2_stage_mis_briefing
 
+        clr.w   cam_yaw_10
+        clr.w   cam_pitch_10
+        clr.w   ship_bank
+        clr.l   cam_x
+        clr.l   cam_y
+        clr.l   cam_z
+        movem.l (sp)+,d0-d7/a0-a4
+        rts
+
+; Wywolywane po ukonczeniu misji kampanii (bez powtarzania 3-aktowego intra)
+fs2_run_mission_briefings:
+        movem.l d0-d7/a0-a4,-(sp)
+.mb_hall:
+        bsr.w   fs2_stage_main_hall
+        cmp.w   #2,d0
+        bne.s   .mb_nxt
+        bsr.w   fs2_stage_intro_video
+        bra.s   .mb_hall
+.mb_nxt:bsr.w   fs2_stage_cmd_briefing
+        bsr.w   fs2_stage_mis_briefing
         clr.w   cam_yaw_10
         clr.w   cam_pitch_10
         clr.w   ship_bank
@@ -44,7 +64,6 @@ fs2_stage_intro_video:
         jsr     pt_music
         jsr     fs2_audio_tick
 
-        ; Stabilne tlo gwiazd z lekkim ruchem kamery (brak czarnego ekranu!)
         addq.w  #1,cam_yaw
         move.w  #12,cam_pitch
         clr.w   cam_yaw_10
@@ -52,7 +71,6 @@ fs2_stage_intro_video:
         jsr     fs2_update_camera_matrix
         jsr     fs2_render_space_skybox
 
-        ; Wyczysc caly bufor glebi Z (zbuf_3d, 320x256 -> 40960 longow)
         lea     zbuf_3d,a0
         move.w  #40959,d0
         move.l  #$7fff7fff,d1
@@ -60,15 +78,13 @@ fs2_stage_intro_video:
         dbf     d0,.cl_zb
 
         move.w  #360,d2
-        sub.w   fs2_pr_timer,d2         ; d2 = 0..360
+        sub.w   fs2_pr_timer,d2
 
         move.w  fs2_pr_timer,d0
         cmp.w   #240,d0
         ble.w   .act2_or_3
 
-        ; ====================================================================
-        ; AKT 1 (d2=0..120): POJEDYNEK GTC FENRIS VS SD LUCIFER + LECACE SALWY
-        ; ====================================================================
+        ; AKT 1: POJEDYNEK GTC FENRIS VS SD LUCIFER + LECACE SALWY
         lea     sin_tab_1024,a0
         move.w  d2,d0
         lsr.w   #1,d0
@@ -90,7 +106,6 @@ fs2_stage_intro_video:
         clr.w   14(a2)
         move.w  d1,16(a2)
 
-        ; SD Lucifer po prawej (Z: 4600 -> 3900)
         move.w  d2,d6
         muls.w  #6,d6
         neg.w   d6
@@ -108,7 +123,6 @@ fs2_stage_intro_video:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
-        ; GTC Fenris po lewej (Z: 3900 -> 3500)
         move.w  d2,d6
         muls.w  #3,d6
         neg.w   d6
@@ -126,18 +140,16 @@ fs2_stage_intro_video:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
-        ; Lecace impulsy laserowe i plazmowe (cykl 24-klatkowy -> wyrazny ruch pociskow!)
         moveq   #0,d0
         move.w  d2,d0
         divu.w  #24,d0
-        swap    d0                      ; d0 = 0..23
+        swap    d0
         cmp.w   #1,d0
         bne.s   .a1_mv
         jsr     fs2_play_laser_sfx
 .a1_mv: cmp.w   #12,d0
         bge.s   .a1_red
 
-        ; Cyjanowy impuls laserowy GTVA lecacy z lewej (X=102) w prawo (X=198)
         lea     chunky_buf+84*320+102,a0
         move.w  d0,d3
         muls.w  #8,d3
@@ -151,9 +163,7 @@ fs2_stage_intro_video:
         dbf     d1,.b1_lp
         bra.w   .sub_box
 
-.a1_red:
-        ; Czerwony pocisk Shivan lecacy z prawej (X=204) w lewo (X=108)
-        sub.w   #12,d0                  ; d0 = 0..11
+.a1_red:sub.w   #12,d0
         lea     chunky_buf+76*320+192,a0
         move.w  d0,d3
         muls.w  #8,d3
@@ -170,41 +180,37 @@ fs2_stage_intro_video:
         cmp.w   #120,d0
         ble.w   .act3_scene
 
-        ; ====================================================================
-        ; AKT 2 (d2=120..240): JEDEN WYRAZNY MYSLIWIEC GTF HERCULES Z BECZKA 3D
-        ; ====================================================================
-        sub.w   #120,d2                 ; d2 = 0..120
+        ; AKT 2: MYSLIWIEC GTF HERCULES Z BECZKA 3D
+        sub.w   #120,d2
         lea     sin_tab_1024,a0
         move.w  d2,d0
         muls.w  #5,d0
         and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d3          ; sin(roll)
+        move.w  (a0,d0.w*2),d3
         add.w   #256,d0
         and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d1          ; cos(roll)
+        move.w  (a0,d0.w*2),d1
 
-        ; Macierz z obrotem beczki (roll) + lekkim pochyleniem w strone kamery
         lea     rot_m00,a2
-        move.w  d1,(a2)                 ; m00 = cos(roll)
-        move.w  d3,2(a2)                ; m01 = sin(roll)
+        move.w  d1,(a2)
+        move.w  d3,2(a2)
         move.w  #50,4(a2)
         neg.w   d3
-        move.w  d3,6(a2)                ; m10 = -sin(roll)
-        move.w  d1,8(a2)                ; m11 = cos(roll)
+        move.w  d3,6(a2)
+        move.w  d1,8(a2)
         clr.w   10(a2)
         move.w  #-50,12(a2)
         clr.w   14(a2)
         move.w  #250,16(a2)
 
-        ; Plynny przelot pojedynczego mysliwca od lewej-gory do prawej-przodu (zero plam!)
         move.w  d2,d4
         muls.w  #10,d4
-        sub.w   #600,d4                 ; X: -600 -> +600
+        sub.w   #600,d4
 
         move.w  d2,d6
         muls.w  #11,d6
         neg.w   d6
-        add.w   #2800,d6                ; Z: 2800 -> 1480
+        add.w   #2800,d6
 
         lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d7
@@ -219,10 +225,8 @@ fs2_stage_intro_video:
         bra.w   .sub_box
 
 .act3_scene:
-        ; ====================================================================
-        ; AKT 3 (d2=240..360): MAJESTATYCZNY KRAZOWNIK GTC FENRIS + LOGO GRY
-        ; ====================================================================
-        sub.w   #240,d2                 ; d2 = 0..120
+        ; AKT 3: KRAZOWNIK GTC FENRIS + LOGO GRY
+        sub.w   #240,d2
         lea     sin_tab_1024,a0
         move.w  d2,d0
         add.w   #80,d0
@@ -243,7 +247,6 @@ fs2_stage_intro_video:
         clr.w   14(a2)
         move.w  d1,16(a2)
 
-        ; Jeden czysty krazownik GTC Fenris na srodku ekranu (Z: 3400 -> 2600)
         move.w  d2,d6
         muls.w  #6,d6
         neg.w   d6
@@ -340,6 +343,9 @@ fs2_stage_intro_video:
 .iv_end:bsr.w   fs2_wait_release
         rts
 
+; ============================================================================
+; GLOWNA HALA GTVA Z WYBOREM ETAPU KAMPANII (SM1-01 / SM1-02 / SM1-03)
+; ============================================================================
 fs2_stage_main_hall:
 .mh_lp: jsr     wait_vbl
         jsr     input_update_controls
@@ -371,16 +377,36 @@ fs2_stage_main_hall:
         lea     chunky_buf+46*320+66,a3
         jsr     fs2_draw_mini_text
 
+        ; Wiersz wybranej misji kampanii: "MISJA X/3" + dynamiczny tytul z fs2_camp_titles
+        move.w  fs2_campaign_mission,d0
+        lea     fs2_mh_m0(pc),a2
+        cmp.w   #1,d0
+        bne.s   .mh_m2
+        lea     fs2_mh_m1(pc),a2
+        bra.s   .mh_mpr
+.mh_m2: cmp.w   #2,d0
+        bne.s   .mh_mpr
+        lea     fs2_mh_m2(pc),a2
+.mh_mpr:lea     chunky_buf+72*320+36,a3
+        jsr     fs2_draw_mini_text
+
+        move.w  fs2_campaign_mission,d0
+        lsl.w   #2,d0
+        lea     fs2_camp_titles,a0
+        move.l  (a0,d0.w),a2
+        lea     chunky_buf+88*320+44,a3
+        jsr     fs2_draw_mini_text
+
         lea     fs2_mh_t2(pc),a2
-        lea     chunky_buf+76*320+36,a3
+        lea     chunky_buf+112*320+36,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t3(pc),a2
-        lea     chunky_buf+98*320+36,a3
+        lea     chunky_buf+130*320+36,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t4(pc),a2
-        lea     chunky_buf+120*320+36,a3
+        lea     chunky_buf+148*320+36,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_t5(pc),a2
@@ -389,24 +415,62 @@ fs2_stage_main_hall:
 
         jsr     c2p_160x128_to_aga
 
-        cmp.b   #$02,kbd_held_raw
-        bne.s   .mh_chk1
+        move.b  kbd_held_raw,d0
+        ; Klawisz '2' ($03) = powtorz intro
+        cmp.b   #$03,d0
+        bne.s   .mh_nxt_m
         bsr.w   fs2_wait_release
         moveq   #2,d0
         rts
 
+.mh_nxt_m:
+        ; Klawisz '3' ($04) lub Strzalka w prawo ($4E) = nastepna misja kampanii
+        cmp.b   #$04,d0
+        beq.s   .mh_inc
+        cmp.b   #$4e,d0
+        bne.s   .mh_prv_m
+.mh_inc:move.b  #$ff,kbd_held_raw
+        move.w  fs2_campaign_mission,d1
+        addq.w  #1,d1
+        cmp.w   #3,d1
+        blt.s   .mh_sv1
+        moveq   #0,d1
+.mh_sv1:move.w  d1,fs2_campaign_mission
+        jsr     fs2_play_voice_engage
+        bra.w   .mh_lp
+
+.mh_prv_m:
+        ; Klawisz '4' ($05) lub Strzalka w lewo ($4F) = poprzednia misja kampanii
+        cmp.b   #$05,d0
+        beq.s   .mh_dec
+        cmp.b   #$4f,d0
+        bne.s   .mh_chk1
+.mh_dec:move.b  #$ff,kbd_held_raw
+        move.w  fs2_campaign_mission,d1
+        subq.w  #1,d1
+        bpl.s   .mh_sv2
+        moveq   #2,d1
+.mh_sv2:move.w  d1,fs2_campaign_mission
+        jsr     fs2_play_voice_engage
+        bra.w   .mh_lp
+
 .mh_chk1:
         btst    #6,CIAAPRA
         beq.s   .mh_go
-        cmp.b   #$40,kbd_held_raw
+        cmp.b   #$02,d0                 ; klawisz '1'
         beq.s   .mh_go
-        cmp.b   #$44,kbd_held_raw
+        cmp.b   #$40,d0                 ; Spacja
+        beq.s   .mh_go
+        cmp.b   #$44,d0                 ; Enter
         bne.w   .mh_lp
 
 .mh_go: bsr.w   fs2_wait_release
         moveq   #1,d0
         rts
 
+; ============================================================================
+; ODPRAWA DOWODZTWA GTVA (DYNAMICZNA DLA WYBRANEJ MISJI KAMPANII)
+; ============================================================================
 fs2_stage_cmd_briefing:
 .cb_lp: jsr     wait_vbl
         jsr     input_update_controls
@@ -438,23 +502,28 @@ fs2_stage_cmd_briefing:
         lea     chunky_buf+46*320+76,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l0,a2
+        move.w  fs2_campaign_mission,d0
+        mulu.w  #20,d0
+        lea     fs2_camp_cmd_ptrs,a4
+        adda.w  d0,a4
+
+        move.l  (a4),a2
         lea     chunky_buf+74*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l1,a2
+        move.l  4(a4),a2
         lea     chunky_buf+90*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l2,a2
+        move.l  8(a4),a2
         lea     chunky_buf+106*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l3,a2
+        move.l  12(a4),a2
         lea     chunky_buf+122*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_cmd_l4,a2
+        move.l  16(a4),a2
         lea     chunky_buf+138*320+32,a3
         jsr     fs2_draw_mini_text
 
@@ -473,6 +542,9 @@ fs2_stage_cmd_briefing:
 .cb_go: bsr.w   fs2_wait_release
         rts
 
+; ============================================================================
+; ODPRAWA TAKTYCZNA MISJI (DYNAMICZNA DLA WYBRANEJ MISJI KAMPANII)
+; ============================================================================
 fs2_stage_mis_briefing:
 .mb_lp: jsr     wait_vbl
         jsr     input_update_controls
@@ -500,23 +572,31 @@ fs2_stage_mis_briefing:
         adda.w  #320,a0
         dbf     d1,.mb_bv
 
-        lea     fs2_mb_hdr(pc),a2
+        move.w  fs2_campaign_mission,d0
+        lsl.w   #2,d0
+        lea     fs2_camp_titles,a0
+        move.l  (a0,d0.w),a2
         lea     chunky_buf+46*320+58,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_mis_l0,a2
+        move.w  fs2_campaign_mission,d0
+        mulu.w  #20,d0
+        lea     fs2_camp_mis_ptrs,a4
+        adda.w  d0,a4
+
+        move.l  (a4),a2
         lea     chunky_buf+72*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_mis_l1,a2
+        move.l  4(a4),a2
         lea     chunky_buf+86*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_mis_l2,a2
+        move.l  8(a4),a2
         lea     chunky_buf+100*320+32,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_mis_l3,a2
+        move.l  12(a4),a2
         lea     chunky_buf+114*320+32,a3
         jsr     fs2_draw_mini_text
 
@@ -545,7 +625,8 @@ fs2_wait_release:
         beq.s   .wr_lp
         rts
 
-fs2_pr_timer:   dc.w 0
+fs2_campaign_mission:   dc.w 0
+fs2_pr_timer:           dc.w 0
 
 fs2_in_a1_0:    dc.b "TRZYDZIESCI DWA LATA MINELY OD",0
 fs2_in_a1_1:    dc.b "WIELKIEJ WOJNY SHIVANIE ZNIKNELI",0
@@ -562,15 +643,17 @@ fs2_in_a3_2:    dc.b "I OCALIC PRZYSZLOSC NASZEJ RASY",0
 fs2_in_logo:    dc.b "FREESPACE DWA  EDYCJA AGA",0
 fs2_pr_skip:    dc.b "OGIEN LUB SPACJA POMIN INTRO",0
 fs2_mh_t1:      dc.b "FREESPACE DWA  HALA GLOWNA GTVA",0
-fs2_mh_t2:      dc.b "1  KAMPANIA GTVA  ODPRAWA MISJI",0
+fs2_mh_m0:      dc.b "KAMPANIA GTVA  MISJA 1 Z 3",0
+fs2_mh_m1:      dc.b "KAMPANIA GTVA  MISJA 2 Z 3",0
+fs2_mh_m2:      dc.b "KAMPANIA GTVA  MISJA 3 Z 3",0
+fs2_mh_t2:      dc.b "1 OGIEN  START ODPRAWY MISJI",0
 fs2_mh_t3:      dc.b "2  POWTORZ INTRO FILMOWE",0
-fs2_mh_t4:      dc.b "SEKTOR CAPELLA  ESKADRA ALFA",0
+fs2_mh_t4:      dc.b "3 4 LUB LEWO PRAWO  ZMIEN MISJE",0
 fs2_mh_t5:      dc.b "WCISNIJ OGIEN ABY PRZEJSC DALEJ",0
 
 fs2_cb_hdr:     dc.b "ODPRAWA DOWODZTWA GTVA",0
 fs2_cb_nxt:     dc.b "OGIEN LUB SPACJA  ODPRAWA MISJI",0
 
-fs2_mb_hdr:     dc.b "ODPRAWA MISJI  SEKTOR CAPELLA",0
 fs2_mb_eqp:     dc.b "UZBROJENIE SUBACH HL7 PLUS MX50",0
 fs2_mb_go:      dc.b "WCISNIJ OGIEN ABY WYSTARTOWAC",0
         even

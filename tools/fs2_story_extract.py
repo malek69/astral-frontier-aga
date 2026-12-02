@@ -16,9 +16,9 @@ def clean_line(txt, max_len=36):
     s = re.sub(r"\s+", " ", s).strip()
     return s[:max_len]
 
-def wrap_lines(txt, width=35, max_lines=6):
-    words = clean_line(txt, 400).split()
-    lines = list()
+def wrap_lines(txt, width=35, max_lines=5):
+    words = clean_line(txt, 450).split()
+    lines = []
     cur = ""
     for w in words:
         if len(cur) + len(w) + (1 if cur else 0) <= width:
@@ -36,6 +36,8 @@ def wrap_lines(txt, width=35, max_lines=6):
     return lines[:max_lines]
 
 def read_vp_entry(vp_dir, target_lower):
+    if not os.path.isdir(vp_dir):
+        return None
     for vp in sorted(glob.glob(os.path.join(vp_dir, "*.vp"))):
         with open(vp, "rb") as f:
             hdr = f.read(16)
@@ -71,127 +73,131 @@ def resolve_xstr(block_txt, tstrings):
     m2 = re.search(r"\"([^\"]+)\"", block_txt)
     return m2.group(1) if m2 else block_txt
 
-def extract_mve_video(vp_dir, out_bin_path):
-    """Konwertuje fragment akcji z Intro.mve (od 38s) na 64-klatkowe plynne wideo 160x100 z ditheringiem AGA."""
-    mve_candidates = glob.glob(os.path.join(vp_dir, "**", "Intro.mve"), recursive=True) + \
-                     glob.glob(os.path.join(vp_dir, "**", "intro.mve"), recursive=True)
-    tmp_dir = "/tmp/_fs2_mve_frames"
-    shutil.rmtree(tmp_dir, ignore_errors=True)
-    os.makedirs(tmp_dir, exist_ok=True)
+def parse_campaign_missions(fc2_raw):
+    default_list = ["sm1-01.fs2", "sm1-02.fs2", "sm1-03.fs2"]
+    if not fc2_raw:
+        return default_list
+    txt = fc2_raw.decode("cp1250", "ignore")
+    found = re.findall(r"\$Name:\s*([A-Za-z0-9_\-]+\.fs2)", txt, re.I)
+    out = []
+    for fn in found:
+        low = fn.lower()
+        if low not in out:
+            out.append(low)
+        if len(out) >= 3:
+            break
+    while len(out) < 3:
+        out.append(default_list[len(out)])
+    return out[:3]
 
-    frames_out = bytearray()
-    if mve_candidates and shutil.which("ffmpeg"):
-        mve_p = next(iter(mve_candidates))
-        # Uzyj ditheringu Floyd-Steinberg w ffmpeg na 160x100, startujac od 38 sekundy (bitwa w kosmosie, bez logo Interplay)
-        subprocess.run(
-            [
-                "ffmpeg", "-loglevel", "error", "-i", mve_p, "-ss", "38",
-                "-vf", "fps=8,scale=160:100:flags=lanczos",
-                "-frames:v", str(NUM_FRAMES), os.path.join(tmp_dir, "f_%03d.ppm")
-            ],
-            check=False
-        )
-        ppms = sorted(glob.glob(os.path.join(tmp_dir, "f_*.ppm")))
-        # Dithering Bayera 4x4 do ramp palety AGA silnika (128..159 blekity/szarosci, 160..191 czerwienie/zloto)
-        bayer = (
-            (0, 8, 2, 10),
-            (12, 4, 14, 6),
-            (3, 11, 1, 9),
-            (15, 7, 13, 5),
-        )
-        for ppm in ppms[:NUM_FRAMES]:
-            with open(ppm, "rb") as f:
-                f.readline()
-                dims = f.readline().strip()
-                while dims.startswith(b"#"):
-                    dims = f.readline().strip()
-                f.readline()
-                rgb = f.read(160 * 100 * 3)
-                if len(rgb) == 160 * 100 * 3:
-                    for y in range(100):
-                        for x in range(160):
-                            off = (y * 160 + x) * 3
-                            r, g, b = rgb[off], rgb[off+1], rgb[off+2]
-                            dith = bayer[y & 3][x & 3] - 8
-                            lum = max(0, min(255, ((r * 30 + g * 59 + b * 11) // 100) + dith))
-                            if lum < 22:
-                                idx = 0
-                            elif r > g + 38 and r > b + 38:
-                                idx = 168 + min(23, lum // 11)
-                            else:
-                                idx = 128 + min(31, lum // 8)
-                            frames_out.append(idx)
+def extract_mission_texts(vp_dir, fname, tstrings, fallback_spec):
+    title, cmd_txt, mis_txt, obj1, obj2, vic = fallback_spec
+    raw = None if not vp_dir else read_vp_entry(vp_dir, fname.lower())
+    if raw:
+        mt = raw.decode("cp1250", "ignore")
+        m_nm = re.search(r"#Mission Info.*?\$Name:\s*(.*?)(?:\n|\r)", mt, re.S | re.I)
+        if m_nm:
+            resolved_title = clean_line(resolve_xstr(m_nm.group(1), tstrings), 28)
+            if resolved_title:
+                title = resolved_title
 
-    # Fallback proceduralny (64 klatki animacji 3D gwiazd i krazownika)
-    while len(frames_out) < NUM_FRAMES * 160 * 100:
-        f_idx = len(frames_out) // (160 * 100)
-        for y in range(100):
-            for x in range(160):
-                sx = (x + f_idx * 3) % 160
-                if ((sx * 37 + y * 17) % 293) == 0:
-                    frames_out.append(255)
-                elif 44 <= y <= 56 and abs(x - (20 + f_idx * 2)) < 28:
-                    frames_out.append(154 if (x + y) & 1 else 142)
-                else:
-                    frames_out.append(0)
-
-    shutil.rmtree(tmp_dir, ignore_errors=True)
-    with open(out_bin_path, "wb") as f:
-        f.write(frames_out[:NUM_FRAMES * 160 * 100])
-    print(f"STORY VIDEO OK: {out_bin_path} ({os.path.getsize(out_bin_path)//1024} KB, {NUM_FRAMES} klatek 160x100 @ 8 FPS)")
-
-def build_story_assets(vp_dir=VP_DIR, force_fallback=False):
-    tstrings = {} if force_fallback else parse_tstrings(read_vp_entry(vp_dir, "tstrings.tbl"))
-    cut_raw = None if force_fallback else read_vp_entry(vp_dir, "cutscenes.tbl")
-    mis_raw = None if force_fallback else (read_vp_entry(vp_dir, "sm1-01.fs2") or read_vp_entry(vp_dir, "training-1.fs2"))
-
-    intro_txt = "TRZYDZIESCI DWA LATA MINELY OD WIELKIEJ WOJNY A NOWE POKOLENIE DOROSLO DO WALKI O PRZETRWANIE"
-    if cut_raw:
-        ct = cut_raw.decode("cp1250", "ignore")
-        m_int = re.search(r"\$Filename:\s*intro\.mve.*?\$Description:\s*(.*?)\$end_multi_text", ct, re.S | re.I)
-        if m_int:
-            intro_txt = resolve_xstr(m_int.group(1), tstrings)
-
-    cmd_txt = "DOWODZTWO GTVA SEKTOR CAPELLA WYKRYTO OBECNOSC ESKADR SHIVAN W POBLIZU KRAZOWNIKA GTC FENRIS"
-    mis_txt = "TWOIM ZADANIEM JEST PRZECHWYCENIE ZWIADOWCOW SF MARA I OBRONA JEDNOSTEK SOJUSZNICZYCH"
-
-    if mis_raw:
-        mt = mis_raw.decode("cp1250", "ignore")
-        m_cb = re.search(r"#Command Briefing(.*?)#", mt, re.S | re.I)
+        m_cb = re.search(r"#Command Briefing(.*?)(?:\n#|\Z)", mt, re.S | re.I)
         if m_cb:
             m_tx = re.search(r"\$Text:\s*(.*?)\$end_multi_text", m_cb.group(1), re.S | re.I)
             if m_tx:
                 cmd_txt = resolve_xstr(m_tx.group(1), tstrings)
-        m_mb = re.search(r"#Briefing(.*?)#", mt, re.S | re.I)
+
+        m_mb = re.search(r"#Briefing(.*?)(?:\n#|\Z)", mt, re.S | re.I)
         if m_mb:
             m_tx = re.search(r"\$Text:\s*(.*?)\$end_multi_text", m_mb.group(1), re.S | re.I)
             if m_tx:
                 mis_txt = resolve_xstr(m_tx.group(1), tstrings)
 
-    intro_lines = wrap_lines(intro_txt, 36, 4)
-    cmd_lines = wrap_lines(cmd_txt, 36, 5)
-    mis_lines = wrap_lines(mis_txt, 36, 5)
+    return {
+        "title": clean_line(title, 28),
+        "cmd": wrap_lines(cmd_txt, 35, 5),
+        "mis": wrap_lines(mis_txt, 35, 5),
+        "obj1": clean_line(obj1, 34),
+        "obj2": clean_line(obj2, 34),
+        "vic": clean_line(vic, 34),
+    }
 
+def build_story_assets(vp_dir=VP_DIR, force_fallback=False):
+    active_vp = None if force_fallback else vp_dir
+    tstrings = {} if force_fallback else parse_tstrings(read_vp_entry(vp_dir, "tstrings.tbl"))
+    fc2_raw = None if force_fallback else read_vp_entry(vp_dir, "freespace2.fc2")
+    mission_files = parse_campaign_missions(fc2_raw)
+
+    fallbacks = [
+        (
+            "MISJA 1 SEKTOR CAPELLA",
+            "DOWODZTWO GTVA SEKTOR CAPELLA WYKRYTO OBECNOSC ESKADR SHIVAN W POBLIZU KRAZOWNIKA GTC FENRIS",
+            "TWOIM ZADANIEM JEST PRZECHWYCENIE ZWIADOWCOW SF MARA I OBRONA JEDNOSTEK SOJUSZNICZYCH",
+            "CEL ZNISZCZ ZWIADOWCOW SHIVAN",
+            "CEL ZNISZCZ OKRET SD LUCIFER",
+            "SEKTOR CAPELLA ZABEZPIECZONY",
+        ),
+        (
+            "MISJA 2 KONWOJ OMEGA",
+            "WYWIAD GTVA ALARMUJE ZE GRUPA UDERZENIOWA SHIVAN ZBLIZA SIE DO WEZLA PODPRZESTRZENNEGO",
+            "OCHRONA KRAZOWNIKA FENRIS PRZED FALA BOMBOWCOW ORAZ KRAZOWNIKIEM SZTURMOWYM SHIVAN",
+            "CEL ODPARCIE FALI UDERZENIOWEJ",
+            "CEL ZNISZCZ KRAZOWNIKI SHIVAN",
+            "KONWOJ OMEGA DOTARL DO CELU",
+        ),
+        (
+            "MISJA 3 SZTURM NA FLOTE",
+            "GLOWNE SILY SHIVAN PRZEKROCZYLY BRAME NADPRZESTRZENNA CZAS NA DECYDUJACE UDERZENIE GTVA",
+            "ZMASOWANY ATAK NA FLOTE WROGA ZNISZCZ ESKADRY OSLONY ORAZ DWA NISZCZYCIELE SHIVAN",
+            "CEL PRZELAM OBRONE MYSLIWCOW",
+            "CEL ZNISZCZ FLOTE NISZCZYCIELI",
+            "FLOTA SHIVAN ROZBITE ZWYCIESTWO",
+        ),
+    ]
+
+    missions_data = [
+        extract_mission_texts(active_vp, mission_files[i], tstrings, fallbacks[i])
+        for i in range(3)
+    ]
 
     asm = [
         "; ============================================================================",
-        "; MODUL FABULARNY: INTRO WIDEO 64 KLATKI + ODPRAWA DOWODZTWA + ODPRAWA MISJI",
+        "; MODUL FABULARNY KAMPANII FREESPACE 2 (3 MISJE: SM1-01, SM1-02, SM1-03)",
         "; ============================================================================",
+        "        section code,code",
+        "        even",
+        "fs2_camp_titles:",
+        "        dc.l    fs2_m0_title,fs2_m1_title,fs2_m2_title",
+        "fs2_camp_cmd_ptrs:",
+        "        dc.l    fs2_m0_cmd0,fs2_m0_cmd1,fs2_m0_cmd2,fs2_m0_cmd3,fs2_m0_cmd4",
+        "        dc.l    fs2_m1_cmd0,fs2_m1_cmd1,fs2_m1_cmd2,fs2_m1_cmd3,fs2_m1_cmd4",
+        "        dc.l    fs2_m2_cmd0,fs2_m2_cmd1,fs2_m2_cmd2,fs2_m2_cmd3,fs2_m2_cmd4",
+        "fs2_camp_mis_ptrs:",
+        "        dc.l    fs2_m0_mis0,fs2_m0_mis1,fs2_m0_mis2,fs2_m0_mis3,fs2_m0_mis4",
+        "        dc.l    fs2_m1_mis0,fs2_m1_mis1,fs2_m1_mis2,fs2_m1_mis3,fs2_m1_mis4",
+        "        dc.l    fs2_m2_mis0,fs2_m2_mis1,fs2_m2_mis2,fs2_m2_mis3,fs2_m2_mis4",
+        "fs2_camp_obj1_ptrs:",
+        "        dc.l    fs2_m0_obj1,fs2_m1_obj1,fs2_m2_obj1",
+        "fs2_camp_obj2_ptrs:",
+        "        dc.l    fs2_m0_obj2,fs2_m1_obj2,fs2_m2_obj2",
+        "fs2_camp_vic_ptrs:",
+        "        dc.l    fs2_m0_vic,fs2_m1_vic,fs2_m2_vic",
     ]
-    for idx, ln in enumerate(intro_lines):
-        asm.append(f"fs2_intro_l{idx}:   dc.b \"{ln}\",0")
-    for idx, ln in enumerate(cmd_lines):
-        asm.append(f"fs2_cmd_l{idx}:     dc.b \"{ln}\",0")
-    for idx, ln in enumerate(mis_lines):
-        asm.append(f"fs2_mis_l{idx}:     dc.b \"{ln}\",0")
-    asm.append("        even")
-    asm.append("        section fs2_story_p,data_p")
-    asm.append("        even")
-    asm.append("        section code,code")
 
+    for m_idx, md in enumerate(missions_data):
+        asm.append(f"fs2_m{m_idx}_title:  dc.b \"{md['title']}\",0")
+        for l_idx, ln in enumerate(md["cmd"]):
+            asm.append(f"fs2_m{m_idx}_cmd{l_idx}:   dc.b \"{ln}\",0")
+        for l_idx, ln in enumerate(md["mis"]):
+            asm.append(f"fs2_m{m_idx}_mis{l_idx}:   dc.b \"{ln}\",0")
+        asm.append(f"fs2_m{m_idx}_obj1:   dc.b \"{md['obj1']}\",0")
+        asm.append(f"fs2_m{m_idx}_obj2:   dc.b \"{md['obj2']}\",0")
+        asm.append(f"fs2_m{m_idx}_vic:    dc.b \"{md['vic']}\",0")
+
+    asm.append("        even")
     with open("fs2_game/fs2_story_data.i", "w") as f:
         f.write("\n".join(asm) + "\n")
-    print("STORY TEXTS OK: fs2_game/fs2_story_data.i")
+    print(f"STORY CAMPAIGN OK: {mission_files} -> fs2_game/fs2_story_data.i")
 
 if __name__ == "__main__":
     build_story_assets()

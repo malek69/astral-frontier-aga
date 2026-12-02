@@ -840,10 +840,13 @@ fs2_draw_mission_obj:
         move.b  #146,9*320(a0,d0.w)
         dbf     d0,.ob_h
 
-        lea     fs2_obj_1(pc),a2
+        move.w  fs2_campaign_mission,d0
+        lsl.w   #2,d0
+        lea     fs2_camp_obj1_ptrs,a0
         tst.w   fs2_stage
-        beq.s   .ob_drw
-        lea     fs2_obj_2(pc),a2
+        beq.s   .ob_ld
+        lea     fs2_camp_obj2_ptrs,a0
+.ob_ld: move.l  (a0,d0.w),a2
 .ob_drw:lea     chunky_buf+23*320+14,a3
         bsr.w   fs2_draw_mini_text
 
