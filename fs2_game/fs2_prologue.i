@@ -812,9 +812,9 @@ fs2_in_a3_0:    dc.b "TERAZ TWORZYMY NOWY SOJUSZ GTVA",0
 fs2_in_a3_1:    dc.b "BY STRZEC ZIMNEJ OTCHLANI KOSMOSU",0
 fs2_in_a3_2:    dc.b "I OCALIC PRZYSZLOSC NASZEJ RASY",0
 
-fs2_in_logo:    dc.b "FREESPACE DWA  EDYCJA AGA",0
+fs2_in_logo:    dc.b "FREESPACE 2  EDYCJA AGA",0
 fs2_pr_skip:    dc.b "OGIEN LUB SPACJA POMIN INTRO",0
-fs2_mh_t1:      dc.b "FREESPACE DWA  HALA GLOWNA GTVA",0
+fs2_mh_t1:      dc.b "FREESPACE 2  HALA GLOWNA GTVA",0
         even
 fs2_get_pilot_rank_ptr:
         move.w  fs2_total_kills,d0
