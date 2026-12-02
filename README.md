@@ -94,3 +94,12 @@ Skrypt automatycznie wyekstrahuje zasoby z archiwow `.vp` i utworzy gotowe paczk
 | ![FS2 Screen 1](docs/fs2_screen_1.png) | ![FS2 Screen 2](docs/fs2_screen_2.png) |
 | **Ekran 3** | **Ekran 4** |
 | ![FS2 Screen 3](docs/fs2_screen_3.png) | ![FS2 Screen 4](docs/fs2_screen_4.png) |
+
+## Budowanie wersji z oryginalnymi plikami FreeSpace 2 (.vp)
+`./build_original_fs2.sh "/sciezka/do/Freespace 2"`
+
+## Zrzuty ekranu (Clean-room oraz wersja z oryginalnymi .vp)
+![Clean-room 1](docs/screen_1.png) ![FS2 1](docs/fs2_screen_1.png)
+![Clean-room 2](docs/screen_2.png) ![FS2 2](docs/fs2_screen_2.png)
+![Clean-room 3](docs/screen_3.png) ![FS2 3](docs/fs2_screen_3.png)
+![Clean-room 4](docs/screen_4.png) ![FS2 4](docs/fs2_screen_4.png)
