@@ -162,10 +162,10 @@ fs2_flight_update_360:
         neg.w   d1
 .ax_p:  cmp.w   #8,d1
         ble.s   .no_yaw
-        asr.w   #3,d0                   ; plynna predkosc katowa 10-bit (-4..+4 na 1024)
+        asr.w   #2,d0                   ; plynna predkosc katowa 10-bit (2x szybszy zwrot 360 st.)
         add.w   d0,cam_yaw_10
         ; Plynne dążenie przechyłu ship_bank do docelowego kąta (bez skakania 0<->8!)
-        asl.w   #2,d0
+        asl.w   #1,d0
         cmp.w   ship_bank(pc),d0
         beq.s   .do_pt
         blt.s   .bk_dec
@@ -188,7 +188,7 @@ fs2_flight_update_360:
         neg.w   d1
 .ay_p:  cmp.w   #8,d1
         ble.s   .no_pt
-        asr.w   #3,d0
+        asr.w   #2,d0
         sub.w   d0,cam_pitch_10
         bra.s   .skip_ctrl
 .no_pt: clr.w   pitch_acc
