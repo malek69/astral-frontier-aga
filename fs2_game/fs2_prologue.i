@@ -352,18 +352,57 @@ fs2_stage_main_hall:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     fs2_bg_hall,a0
-        lea     chunky_buf,a1
-        move.w  #20479,d0
-.mh_cl: move.l  (a0)+,(a1)+
-        dbf     d0,.mh_cl
+        addq.w  #2,fs2_mb_rot
+        clr.w   cam_yaw
+        clr.w   cam_pitch
+        clr.w   cam_yaw_10
+        clr.w   cam_pitch_10
+        jsr     fs2_update_camera_matrix
+        jsr     fs2_render_space_skybox
 
-        ; Polprzezroczysta ciemna ramka pod tekstem Hali GTVA (X=22..298, Y=38..208)
-        ; Odsloniete 75% oryginalnego obrazu FreeSpace 2 u gory, waska konsola tekstu u dolu (Y=144..244)
+        lea     zbuf_3d,a0
+        move.w  #40959,d0
+        move.l  #$7fff7fff,d1
+.mh_zb: move.l  d1,(a0)+
+        dbf     d0,.mh_zb
+
+        ; Zywy mysliwiec GTF Hercules 3D w doku orbitalnym Hali GTVA
+        lea     sin_tab_1024,a0
+        move.w  fs2_mb_rot,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d3
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d1
+        lea     rot_m00,a2
+        move.w  d1,(a2)
+        clr.w   2(a2)
+        move.w  d3,4(a2)
+        clr.w   6(a2)
+        move.w  #256,8(a2)
+        clr.w   10(a2)
+        neg.w   d3
+        move.w  d3,12(a2)
+        clr.w   14(a2)
+        move.w  d1,16(a2)
+
+        lea     fs2_hercules_verts,a0
+        move.w  #fs2_hercules_vert_count,d7
+        lea     fs2_proj_verts,a1
+        clr.w   d4
+        move.w  #-460,d5
+        move.w  #2200,d6
+        jsr     transform_and_project_verts
+        lea     fs2_hercules_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Ciemnoniebieski panel konsoli Hali GTVA (kolor 130)
         lea     chunky_buf+144*320+16,a0
         moveq   #98,d1
 .mh_bx: move.w  #287,d0
-.mh_b2: move.b  #0,(a0,d0.w)
+.mh_b2: move.b  #130,(a0,d0.w)
         dbf     d0,.mh_b2
         adda.w  #320,a0
         dbf     d1,.mh_bx
@@ -483,21 +522,57 @@ fs2_stage_cmd_briefing:
         jsr     thea1200_read_peripherals
         jsr     pt_music
 
-        lea     fs2_bg_cmd,a0
-        cmp.w   #3,fs2_campaign_mission
-        blt.s   .cb_okb
-        lea     fs2_bg_intel,a0
-.cb_okb:
-        lea     chunky_buf,a1
-        move.w  #20479,d0
-.cb_cl: move.l  (a0)+,(a1)+
-        dbf     d0,.cb_cl
+        addq.w  #2,fs2_mb_rot
+        clr.w   cam_yaw
+        clr.w   cam_pitch
+        clr.w   cam_yaw_10
+        clr.w   cam_pitch_10
+        jsr     fs2_update_camera_matrix
+        jsr     fs2_render_space_skybox
 
-        ; Odsloniete 75% oryginalnego obrazu FreeSpace 2 u gory, waska konsola tekstu u dolu (Y=144..244)
+        lea     zbuf_3d,a0
+        move.w  #40959,d0
+        move.l  #$7fff7fff,d1
+.cb_zb: move.l  d1,(a0)+
+        dbf     d0,.cb_zb
+
+        ; Hologram taktyczny 3D krazownika GTC Fenris w odprawie dowodztwa
+        lea     sin_tab_1024,a0
+        move.w  fs2_mb_rot,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d3
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d1
+        lea     rot_m00,a2
+        move.w  d1,(a2)
+        clr.w   2(a2)
+        move.w  d3,4(a2)
+        clr.w   6(a2)
+        move.w  #256,8(a2)
+        clr.w   10(a2)
+        neg.w   d3
+        move.w  d3,12(a2)
+        clr.w   14(a2)
+        move.w  d1,16(a2)
+
+        lea     fs2_fenris_verts,a0
+        move.w  #fs2_fenris_vert_count,d7
+        lea     fs2_proj_verts,a1
+        clr.w   d4
+        move.w  #-540,d5
+        move.w  #3100,d6
+        jsr     transform_and_project_verts
+        lea     fs2_fenris_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Ciemnoniebieski panel konsoli odprawy dowodztwa (kolor 130)
         lea     chunky_buf+144*320+16,a0
         moveq   #98,d1
 .cb_bx: move.w  #287,d0
-.cb_b2: move.b  #0,(a0,d0.w)
+.cb_b2: move.b  #130,(a0,d0.w)
         dbf     d0,.cb_b2
         adda.w  #320,a0
         dbf     d1,.cb_bx
