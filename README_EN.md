@@ -4,7 +4,7 @@
 
 <div align="center">
   <h1>ASTRAL FRONTIER: OPENSPACE AGA — v2.0.0</h1>
-  <p><strong>Open-source bare-metal MC68040 3D client & engine for FreeSpace Open / FSNebula mods and campaigns on THEA1200 & Amiga 1200 AGA (640×480, 256 colors)</strong></p>
+  <p><strong>Open-source bare-metal MC68040 3D client &amp; engine for FreeSpace Open / FSNebula campaigns and mods on THEA1200 &amp; Amiga 1200 AGA (640×480, 256 colors)</strong></p>
 </div>
 
 ---
@@ -16,24 +16,23 @@
 
 ---
 
-## Recommended THEA1200 Configuration
+## Engine Architecture (`engine/` & `fs2_game/`)
 
-- **CPU Clock:** Maximum / Turbo (`MC68040` / `MC68060`)
-- **Fast RAM:** `8 MB – 16 MB+` (full asset preload with zero disk stalls)
-- **Video Mode:** `640×480` Non-Interlaced AGA (256 colors, 720p HDMI scaling)
+- **`engine/aura3d_v2.i`:** 3D UV rasterizer (`640×480` non-interlaced, 256 colors, `128×128` textures), 32-bit `divs.l` perspective projection, and 16-bit depth **Z-Buffer (`614,400 B`)**.
+- **`engine/c2p_chunky.i`:** Fast 8-bitplane Chunky-to-Planar converter for AGA chipsets tuned for THEA1200 720p HDMI output.
+- **`engine/paula14_dsp.i`:** 28 kHz hardware Paula audio engine with physical ChipRAM double-buffering driven by **Audio Level 4 IRQ**, CIA low-pass filter hardware bypass, and a 6-channel software SFX mixer.
+- **`engine/thea1200_hw.i` & `engine/whdload_slave.s`:** THEA1200 peripheral drivers (relative mouse, USB joypad, keyboard) and standalone WHDLoad v17 slave.
+- **`fs2_game/fs2_prologue.i` & `fs2_game/fs2_world.i`:** Capital ship 3D flyby, 3D hangar turntable, *Fleet Communique* terminal, 360° dogfighting with target lock brackets, and `data/pilot.sav` persistence via `dos.library`.
 
 ---
 
-## What's New in `v2.0.0`
+## Mod Conversion Tools (`tools/`)
 
-- **Native `640×480` Non-Interlaced AGA Engine (`engine/aura3d_v2.i`, `engine/c2p_chunky.i`):**
-  - 32-bit `divs.l` perspective projection, 16-bit **Z-Buffer (`614,400 B`)**, `128×128` UV texture mapping with directional shading, and seamless 360° fractal fBm nebula (`256×256`).
-- **Gap-Free Closed 3D Hulls (`tools/fs2_pof_extract.py`, `tools/import_mod_pack.py`):**
-  - Vertex welding and two-sided Z-buffering in `draw_mesh_v2`, rendering solid hulls for *FNS Artemis* (`battlecruiser3.pof`) and *Viper Defender* (`advfighter.pof`) at `1,000–1,150` triangles per ship.
-- **28 kHz Hardware Paula Audio Engine on Level 4 IRQ (`engine/paula14_dsp.i`, `fs2_game/fs2_audio.i`):**
-  - Physical ChipRAM double-buffering (`dcb.b`) driven by `AUD0 IRQ` independent of 3D FPS, CIA low-pass filter hardware bypass (`$bfe201`/`$bfe001`), `.ogg` soundtrack streamer, and 6-channel software SFX mixer.
-- **FSNebula / KnossosNET Pipeline & *Solaris* Campaign (`tools/fetch_open_pack.py`, `fs2_game/fs2_prologue.i`):**
-  - Automated fetching and conversion of open campaigns (10 operations from *Solaris*), 3D *FNS Artemis* flyby, 3D hangar turntable, *Fleet Communique*, and `data/pilot.sav` persistence via `dos.library`.
+- **`tools/fetch_open_pack.py`:** Automatically downloads open campaign packs, `.pof` models, and `.ogg` audio from the **FSNebula / KnossosNET** repository (e.g., `python3 tools/fetch_open_pack.py solaris`).
+- **`tools/import_mod_pack.py`:** Main mod importer — scans extracted `.7z`/`.vp` archives, builds mission tables and 3D meshes, and converts `.ogg`/`.mp3` tracks via `ffmpeg` into 28 kHz Paula audio streams.
+- **`tools/fs2_pof_extract.py`:** `.pof` geometry extractor with vertex welding, producing gap-free closed 3D hulls (`1,000–1,150` triangles per ship).
+- **`tools/fs2_vp_convert.py`:** Parser for `.fc2` campaigns and `.fs2` mission scripts (squadron coordinates, ship classes, objectives, and text briefings).
+- **`tools/build_fs2.py`:** Assembles the M68k source (`vasmm68k_mot`) and packages ready-to-run `.lha` (THEA1200 / WHDLoad) and `.zip` (FS-UAE) releases.
 
 ---
 
@@ -51,15 +50,8 @@
 
 ## Controls
 
-### 1. *FNS Artemis* Hangar & Briefing
-- **`Space` / `LMB` / `Enter`:** Proceed to *Fleet Communique* / Launch mission
-- **`1` / `2`:** Select *Solaris* campaign operation / Cycle loadout (*Maxim / Vulcan*, *Rapier / Phalanx*)
-- **`3`:** Replay 3D *FNS Artemis* flyby
-- **`Esc`:** Exit to AmigaOS / WHDLoad
-
-### 2. 3D Combat Cockpit
 - **Mouse / USB Joypad / Arrow Keys:** 360° flight control (Pitch / Yaw)
-- **`LMB` / `Space`:** Primary cannons | **`RMB` / `Tab`:** Afterburner | **`M` / `Left Alt`:** Homing missile
+- **`LMB` / `Space`:** Primary cannons / Confirm | **`RMB` / `Tab`:** Afterburner | **`M` / `Left Alt`:** Homing missile
 - **`E` / `T`:** Nearest / Next target | **`C`:** Center heading | **`S`:** Cycle subsystem | **`R`:** Equalize shields
 - **`Q` / `A` / `F` / `Backspace` / `\`:** Engine throttle (`0%–100%`)
-- **`1` / `2` / `3` / `4`:** `ETS` energy (Weapons / Shields / Engines / Reset) | **`V`:** Wingman orders | **`Esc`:** Return to hangar & save progress
+- **`1` / `2` / `3` / `4`:** `ETS` energy (Weapons / Shields / Engines / Reset) | **`V`:** Wingman orders | **`Esc`:** Hangar &amp; save progress
