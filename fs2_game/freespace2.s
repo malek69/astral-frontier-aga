@@ -9,7 +9,14 @@ start:
     move.w  fs2_campaign_mission,d0
     bsr.w   fs2_load_disk_mission
     lea     fs2_mus_intro_fn(pc),a0
-    bsr.w   fs2_load_disk_music
+    lea     fs2_disk_mus_buf,a1
+    bsr.w   fs2_load_disk_music_buf
+    move.l  d0,fs2_intro_mus_len
+    lea     fs2_mus_battle_fn(pc),a0
+    lea     fs2_battle_mus_buf,a1
+    bsr.w   fs2_load_disk_music_buf
+    move.l  d0,fs2_battle_mus_len
+    bsr.w   fs2_select_intro_music
     lea     fs2_hp_st_fn(pc),a0
     lea     fs2_hp_station_buf,a1
     move.l  #16384,d0
@@ -509,27 +516,49 @@ fs2_write_savegame:
 .ws_dn: movem.l (sp)+,d0-d7/a0-a6
         rts
 
-fs2_load_disk_music:
-        movem.l d0-d1/a0-a1,-(sp)
-        clr.l   p14_mus_len
-        lea     fs2_disk_mus_buf,a1
+fs2_load_disk_music_buf:
+        movem.l d1/a0-a2,-(sp)
+        move.l  a1,a2
         move.l  #1250000,d0
         bsr.w   fs2_load_file_dos
         subq.l  #4,d0
         cmp.l   #1024,d0
-        ble.s   .ldm_dn
-        lea     fs2_disk_mus_buf,a0
-        move.l  (a0)+,d1
-        beq.s   .ldm_dn
+        ble.s   .ldm_0
+        move.l  (a2),d1
+        beq.s   .ldm_0
         cmp.l   d0,d1
-        ble.s   .ldm_sz
+        ble.s   .ldm_ok
         move.l  d0,d1
-.ldm_sz:move.l  d1,p14_mus_len
+.ldm_ok:move.l  d1,d0
+        bra.s   .ldm_rt
+.ldm_0: moveq   #0,d0
+.ldm_rt:movem.l (sp)+,d1/a0-a2
+        rts
+
+fs2_select_intro_music:
+        move.l  fs2_intro_mus_len,d0
+        beq.s   .sim_dn
+        clr.l   p14_mus_len
+        lea     fs2_disk_mus_buf+4,a0
         move.l  a0,p14_mus_base
         move.l  a0,p14_mus_ptr
         clr.l   p14_mus_pos
-.ldm_dn:movem.l (sp)+,d0-d1/a0-a1
-        rts
+        move.l  d0,p14_mus_len
+.sim_dn:rts
+
+fs2_select_battle_music:
+        move.l  fs2_battle_mus_len,d0
+        beq.s   .sbm_dn
+        clr.l   p14_mus_len
+        lea     fs2_battle_mus_buf+4,a0
+        move.l  a0,p14_mus_base
+        move.l  a0,p14_mus_ptr
+        clr.l   p14_mus_pos
+        move.l  d0,p14_mus_len
+.sbm_dn:rts
+
+fs2_intro_mus_len:  dc.l 0
+fs2_battle_mus_len: dc.l 0
 
 fs2_load_disk_mission:
         movem.l d0-d2/a0-a1,-(sp)
@@ -842,3 +871,4 @@ fs2_hp_station_buf: ds.b 16384
 fs2_hp_artemis_buf: ds.b 20480
 fs2_hp_viper_buf:   ds.b 12288
 fs2_disk_mus_buf:   ds.b 1250000
+fs2_battle_mus_buf: ds.b 720000

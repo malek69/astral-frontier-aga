@@ -392,8 +392,7 @@ fs2_stage_cmd_briefing:
         bgt.w   .cb_lp
 
 .cb_ok: bsr.w   fs2_wait_release
-        lea     fs2_mus_battle_fn(pc),a0
-        jsr     fs2_load_disk_music
+        jsr     fs2_select_battle_music
         rts
 
 fs2_vn_page:     dc.w 0
