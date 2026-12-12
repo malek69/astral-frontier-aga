@@ -242,6 +242,7 @@ scr_depth_val:
         dc.l    $80000032
 scr_disp_id:
         dc.l    $00039024
+        dc.l    $8000002e,0
         dc.l    $80000038,1
         dc.l    $80000039,0
         dc.l    $8000003a,0
