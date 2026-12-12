@@ -639,11 +639,71 @@ fs2_update_shivan_ai:
 .ai_dn: rts
 
 fs2_spawn_player_bolts:
-        movem.l d0-d6/a0-a1,-(sp)
+        movem.l d0-d6/a0-a2,-(sp)
         lea     cam_m00,a0
-        move.w  4(a0),d1                ; prawdziwy wektor przodu X (3. kolumna macierzy kamery!)
-        move.w  10(a0),d4               ; prawdziwy wektor przodu Y
-        move.w  16(a0),d2               ; prawdziwy wektor przodu Z
+        move.w  12(a0),d1               ; kierunek przodu X
+        move.w  14(a0),d4               ; kierunek przodu Y
+        neg.w   d4
+        move.w  16(a0),d2               ; kierunek przodu Z
+
+        ; Zbieznosc dzialek (Auto-Convergence) na aktualnie namierzony cel w polu celownika!
+        move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #5,d0
+        lea     fs2_ships,a2
+        adda.w  d0,a2
+        tst.w   24(a2)
+        ble.s   .no_conv
+        move.l  (a2),d3
+        sub.l   cam_x,d3
+        asr.l   #8,d3
+        asr.l   #6,d3                   ; dx (world)
+        move.l  4(a2),d5
+        sub.l   cam_y,d5
+        asr.l   #8,d5
+        asr.l   #6,d5                   ; dy (world)
+        move.l  8(a2),d6
+        sub.l   cam_z,d6
+        asr.l   #8,d6
+        asr.l   #6,d6                   ; dz (world)
+        ; Normalizuj wektor (dx, dy, dz) do skali ~256
+        move.w  d3,d0
+        bpl.s   .cxp
+        neg.w   d0
+.cxp:   move.w  d5,a1
+        cmp.w   #0,a1
+        bge.s   .cyp
+        neg.w   d5
+        move.w  d5,a1
+        neg.w   d5
+.cyp:   cmp.w   a1,d0
+        bge.s   .cm1
+        move.w  a1,d0
+.cm1:   move.w  d6,a1
+        cmp.w   #0,a1
+        bge.s   .czp
+        neg.w   d6
+        move.w  d6,a1
+        neg.w   d6
+.czp:   cmp.w   a1,d0
+        bge.s   .cm2
+        move.w  a1,d0
+.cm2:   tst.w   d0
+        beq.s   .no_conv
+        ; Sprawdz czy gracz patrzy w strone celu (iloczyn skalarny > 0)
+        move.w  d3,d1
+        ext.l   d1
+        asl.l   #8,d1
+        divs.w  d0,d1
+        move.w  d5,d4
+        ext.l   d4
+        asl.l   #8,d4
+        divs.w  d0,d4
+        move.w  d6,d2
+        ext.l   d2
+        asl.l   #8,d2
+        divs.w  d0,d2
+.no_conv:
         nop
 
 .aim_ok:
@@ -708,14 +768,15 @@ fs2_spawn_player_bolts:
         move.w  d2,16(a1)
         move.w  #55,18(a1)
         clr.b   20(a1)
-.sb_dn: movem.l (sp)+,d0-d6/a0-a1
+.sb_dn: movem.l (sp)+,d0-d6/a0-a2
         rts
 
 fs2_spawn_missile:
         movem.l d0-d5/a0-a1,-(sp)
         lea     cam_m00,a0
-        move.w  4(a0),d1
-        move.w  10(a0),d4
+        move.w  12(a0),d1
+        move.w  14(a0),d4
+        neg.w   d4
         move.w  16(a0),d2
         nop
 
