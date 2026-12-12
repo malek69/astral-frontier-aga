@@ -864,7 +864,7 @@ fs2_update_and_draw_bolts:
         asr.l   #6,d0
         bpl.s   .dxp
         neg.w   d0
-.dxp:   cmp.w   #320,d0
+.dxp:   cmp.w   #680,d0
         bgt.w   .ht_nx
         move.l  4(a1),d1
         sub.l   4(a2),d1
@@ -872,7 +872,7 @@ fs2_update_and_draw_bolts:
         asr.l   #6,d1
         bpl.s   .dyp
         neg.w   d1
-.dyp:   cmp.w   #320,d1
+.dyp:   cmp.w   #680,d1
         bgt.w   .ht_nx
         move.l  8(a1),d2
         sub.l   8(a2),d2
@@ -880,7 +880,7 @@ fs2_update_and_draw_bolts:
         asr.l   #6,d2
         bpl.s   .dzp
         neg.w   d2
-.dzp:   cmp.w   #320,d2
+.dzp:   cmp.w   #680,d2
         bgt.w   .ht_nx
 
         clr.w   18(a1)
@@ -889,7 +889,8 @@ fs2_update_and_draw_bolts:
         beq.s   .no_subd
         sub.w   #12,24(a2)              ; obrazenia krytyczne wybranego podsystemu!
 .no_subd:
-        move.w  #4,fs2_boom_timer
+        move.w  #8,fs2_boom_timer
+        jsr     fs2_play_boom_sfx
         move.l  (a2),fs2_boom_x
         move.l  4(a2),fs2_boom_y
         move.l  8(a2),fs2_boom_z
