@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.0"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.0-alpha.1"></p>
 
 <p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG.md">Changelog (PL)</a> | <a href="CHANGELOG_EN.md">Changelog (EN)</a></p>
 
-## Downloads (`v2.0.0` — THEA1200 / Amiga AGA)
+## Downloads (`v2.0.0-alpha.1` — THEA1200 / Amiga AGA)
 
 | Platform | Package | Description |
 | :--- | :--- | :--- |
@@ -21,7 +21,7 @@ python3 tools/import_mod_pack.py           # converts assets & builds .lha and .
 
 ---
 
-## Gallery `v2.0.0` (`640×480` Non-Interlaced AGA)
+## Gallery `v2.0.0-alpha.1` (`640×480` Non-Interlaced AGA)
 
 <table>
   <tr>

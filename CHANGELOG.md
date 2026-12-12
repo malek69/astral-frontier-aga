@@ -1,6 +1,6 @@
 # Changelog — Astral Frontier: OpenSpace AGA
 
-## [v2.0.0] — 2026-12-12 (Generacja OpenSpace AGA / Solaris Edition)
+## [v2.0.0-alpha.1] — 2026-12-12 (Generacja OpenSpace AGA / Solaris Edition)
 
 | <img src="docs/v2_shot1.png" width="240"> | <img src="docs/v2_shot2.png" width="240"> | <img src="docs/v2_shot3.png" width="240"> |
 |:---:|:---:|:---:|
