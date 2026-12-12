@@ -119,7 +119,8 @@ sys_takeover:
         move.l  scr_ptr(pc),a0
         jsr     -252(a6)                ; ScreenToFront(scr_ptr)
         jsr     -390(a6)                ; RethinkDisplay() -> odswieza Copperliste ekranu!
-        move.w  #$0020,$dff096          ; wylacz sprzety sprite'ow DMA
+        move.w  #$0020,$dff096
+        move.w  #$0008,$dff09a          ; wylacz PORTS IRQ dla Intuition (0 przesuwania ekranu LPM!)
 
         move.l  4.w,a6
         jsr     -132(a6)                ; Exec Forbid() -> blokuje Intuition/Kickstart przed sciaganiem ekranu!
@@ -146,6 +147,7 @@ sys_restore:
         bne.w   .done_rst
         move.l  4.w,a6
         move.l  4.w,a6
+        move.w  #$c008,$dff09a          ; przywroc PORTS IRQ
         jsr     -138(a6)                ; Exec Permit() przy zamykaniu gry
         tst.b   vbl_srv_on
         beq.s   .no_vs
@@ -253,7 +255,8 @@ scr_depth_val:
         dc.l    $80000032
 scr_disp_id:
         dc.l    $00039024
-        dc.l    $80000037,0
+        dc.l    $80000036,0
+        dc.l    $80000037,1
         dc.l    $80000038,1
         dc.l    $80000039,0
         dc.l    $8000003a,0
