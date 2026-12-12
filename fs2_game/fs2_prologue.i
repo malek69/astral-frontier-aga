@@ -57,9 +57,9 @@ fs2_stage_intro_video:
         clr.w   vec_cam_z
         clr.b   vec_cockpit_mode
         move.b  #1,vec_hires_mode
-        move.w  #5,vec_light_boost
-        move.w  #170,vec_light_y
-        move.w  #-150,vec_light_z
+        clr.w   vec_light_boost
+        move.w  #245,vec_light_y
+        move.w  #-245,vec_light_z
         move.w  #300,fs2_pr_timer
 
 .iv_lp: jsr     wait_vbl
@@ -67,7 +67,7 @@ fs2_stage_intro_video:
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
 
-        ; t = 0..299 (plynny przelot przez sektor Durius bez Z-bufora!)
+        ; t = 0..299: spokojny, plynny przelot kamery obok Stacji Morik, FNS Artemis i mysliwca Viper
         move.w  #300,d3
         sub.w   fs2_pr_timer,d3
 
@@ -75,66 +75,70 @@ fs2_stage_intro_video:
         lsl.w   #1,d0
         move.w  d0,vec_cam_z
 
-        ; 1. Krazownik flagowy FNS Artemis w glebi po lewej
-        move.w  #152,d0
+        ; 1. Wielka Stacja Orbitalna Morik po lewej w tle (mocny kontrast 3D, bez Z-bufora -> 50 FPS!)
+        move.w  #125,d0
+        move.w  d3,d1
+        asr.w   #3,d1
+        add.w   d1,d0
+        jsr     vec_set_rot_y
+        lea     fs2_hp_station_buf,a3
+        cmp.l   #"HP3D",(a3)
+        bne.s   .fl_art
+        move.w  4(a3),d7
+        lea     8(a3),a0
+        move.w  #-880,d4
+        move.w  #210,d5
+        move.w  #2450,d6
+        jsr     vec_transform_hp_mesh
+        move.w  4(a3),d0
+        mulu.w  #12,d0
+        lea     8(a3,d0.l),a0
+        move.b  #128,vec_base_col
+        move.b  #128,d5
+        jsr     vec_draw_gouraud_mesh
+
+.fl_art:; 2. Krazownik FNS Artemis nisko w dole kadru
+        move.w  #150,d0
         move.w  d3,d1
         asr.w   #3,d1
         add.w   d1,d0
         jsr     vec_set_rot_y
         lea     g_fs2_fenris_verts,a0
         move.w  #g_fs2_fenris_vcount,d7
-        move.w  #-240,d4
+        move.w  #-160,d4
         move.w  d3,d0
         asr.w   #1,d0
         add.w   d0,d4
-        move.w  #-65,d5
-        move.w  #1480,d6
+        move.w  #-110,d5
+        move.w  #1550,d6
         jsr     vec_transform_hp_mesh
         lea     g_fs2_fenris_tris,a0
         move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-        ; 2. Eskorta Viper Defender przelatujaca po przekatnej nad kadlubem FNS Artemis
+        ; 3. Mysliwiec Viper Defender leci dziobem po przekatnej nad kadlubem FNS Artemis
         move.w  #650,d0
         jsr     vec_set_rot_y
         lea     g_fs2_hercules_verts,a0
         move.w  #g_fs2_hercules_vcount,d7
-        move.w  #620,d4
+        move.w  #640,d4
         move.w  d3,d0
         muls.w  #4,d0
         sub.w   d0,d4
-        move.w  #210,d5
+        move.w  #215,d5
         move.w  d3,d0
         muls.w  #3,d0
         asr.l   #1,d0
         sub.w   d0,d5
-        move.w  #960,d6
+        move.w  #980,d6
         jsr     vec_transform_hp_mesh
         lea     g_fs2_hercules_tris,a0
         move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-        ; 3. Wiazki laserowe obrony punktowej FNS Artemis (klatki 90..210)
-        move.w  #300,d3
-        sub.w   fs2_pr_timer,d3
-        cmp.w   #90,d3
-        blt.s   .iv_txt
-        cmp.w   #210,d3
-        bgt.s   .iv_txt
-        move.w  d3,d0
-        and.w   #7,d0
-        cmp.w   #4,d0
-        bge.s   .iv_txt
-        move.w  #210,d0
-        move.w  #215,d1
-        move.w  #480,d2
-        move.w  #145,d3
-        move.b  #159,d4
-        jsr     vec_draw_beam
-
-.iv_txt:move.w  #36,d0
+        move.w  #36,d0
         move.w  #336,d1
         move.w  #568,d2
         move.w  #100,d3
@@ -202,10 +206,11 @@ fs2_stage_main_hall:
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
+        bsr.w   ui_clear_zbuf
 
         addq.w  #3,fs2_mh_ang
         move.w  fs2_mh_ang,d2
-        jsr     vec_set_rot_y
+        bsr.w   ui_set_rot_y
         lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d7
         lea     fs2_proj_verts,a1
