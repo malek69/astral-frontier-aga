@@ -66,7 +66,6 @@ fs2_stage_intro_video:
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
-        bsr.w   ui_clear_zbuf
 
         ; t = 0..359: prawdziwy lot w glab przestrzeni 3D z paralaksa
         move.w  #360,d3
@@ -234,7 +233,6 @@ fs2_stage_main_hall:
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
-        bsr.w   ui_clear_zbuf
 
         addq.w  #3,fs2_mh_ang
         move.w  fs2_mh_ang,d2

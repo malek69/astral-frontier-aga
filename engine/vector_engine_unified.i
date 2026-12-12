@@ -382,9 +382,12 @@ vec_fill_gouraud_tri:
         move.w  vec_tri_z,d2
         move.b  vec_base_col,d4
 
-.gpx:   cmp.w   (a4),d2
+.gpx:   tst.b   vec_hires_mode
+        bne.s   .no_zb
+        cmp.w   (a4),d2
         bge.s   .gsk
         move.w  d2,(a4)
+.no_zb:
         move.w  d0,d3
         bpl.s   .g_pos
         moveq   #0,d3

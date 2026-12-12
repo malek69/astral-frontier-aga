@@ -512,7 +512,7 @@ fs2_write_savegame:
 fs2_load_disk_music:
         movem.l d0-d1/a0-a1,-(sp)
         lea     fs2_disk_mus_buf,a1
-        move.l  #720000,d0
+        move.l  #1250000,d0
         bsr.w   fs2_load_file_dos
         subq.l  #4,d0
         cmp.l   #1024,d0
@@ -836,4 +836,4 @@ fs2_disk_mis_buf:   ds.b 1024
 fs2_hp_station_buf: ds.b 16384
 fs2_hp_artemis_buf: ds.b 20480
 fs2_hp_viper_buf:   ds.b 12288
-fs2_disk_mus_buf:   ds.b 720000
+fs2_disk_mus_buf:   ds.b 1250000
