@@ -553,6 +553,7 @@ fs2_load_file_dos:
         move.l  d0,d7
         moveq   #0,d4
         move.l  4.w,a6
+        jsr     -138(a6)                ; Permit() na czas odczytu AmigaDOS
         lea     fs2_dos_name(pc),a1
         moveq   #0,d0
         jsr     -552(a6)
@@ -576,7 +577,9 @@ fs2_load_file_dos:
 .lf_clb:move.l  a6,a1
         move.l  4.w,a6
         jsr     -414(a6)
-.lf_dn: move.l  d4,d0
+.lf_dn: move.l  4.w,a6
+        jsr     -132(a6)
+        move.l  d4,d0
         movem.l (sp)+,d1-d7/a0-a6
         rts
 
