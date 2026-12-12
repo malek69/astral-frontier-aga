@@ -4,7 +4,7 @@
 
 <div align="center">
   <h1>ASTRAL FRONTIER: OPENSPACE AGA — v2.0.0</h1>
-  <p><strong>Bare-metal MC68040 3D Space Combat Simulator for THEA1200 / Amiga 1200 AGA (640×480, 256 colors)</strong></p>
+  <p><strong>Open-source bare-metal MC68040 3D client & engine for FreeSpace Open / FSNebula mods and campaigns on THEA1200 & Amiga 1200 AGA (640×480, 256 colors)</strong></p>
 </div>
 
 ---

@@ -4,7 +4,7 @@
 
 <div align="center">
   <h1>ASTRAL FRONTIER: OPENSPACE AGA — v2.0.0</h1>
-  <p><strong>Kosmiczny symulator bojowy 3D w asemblerze MC68040 dla THEA1200 / Amiga 1200 AGA (640×480, 256 kolorów)</strong></p>
+  <p><strong>Otwarty klient i natywny silnik 3D w asemblerze MC68040 dla kampanii oraz modów FreeSpace Open / FSNebula na THEA1200 i Amiga 1200 AGA (640×480, 256 kolorów)</strong></p>
 </div>
 
 ---
