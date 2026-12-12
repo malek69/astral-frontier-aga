@@ -331,59 +331,62 @@ fs2_draw_cockpit_hud:
 .hb_d:  rts
 
 hud_draw_strut:
-        movem.l d0-d7/a0-a1,-(sp)
-        sub.w   d0,d2
-        sub.w   d1,d3
-        move.w  d2,d4
-        bpl.s   .axp
-        neg.w   d4
-.axp:   move.w  d3,d5
-        bpl.s   .ayp
-        neg.w   d5
-.ayp:   cmp.w   d5,d4
-        bge.s   .st_ok
-        move.w  d5,d4
-.st_ok: tst.w   d4
-        beq.w   .st_dn
-        ext.l   d2
-        ext.l   d3
-        ext.l   d4
-        move.w  d4,d7
-        moveq   #0,d5
-.st_lp: movem.w d0-d1,-(sp)
-        move.l  d2,d6
-        muls.l  d5,d6
-        divs.l  d4,d6
-        add.w   (sp)+,d6
-        move.l  d3,d0
-        muls.l  d5,d0
-        divs.l  d4,d0
-        add.w   (sp)+,d0
-        cmp.w   #2,d6
-        blt.s   .st_nx
-        cmp.w   #636,d6
-        bgt.s   .st_nx
-        cmp.w   #2,d0
-        blt.s   .st_nx
-        cmp.w   #475,d0
-        bgt.s   .st_nx
-        mulu.w  #640,d0
-        add.w   d6,d0
-        lea     chunky_buf,a0
-        adda.l  d0,a0
-        move.b  #146,-641(a0)
-        move.b  #152,-640(a0)
-        move.b  #146,-639(a0)
-        move.b  #152,-1(a0)
-        move.b  #158,(a0)
-        move.b  #152,1(a0)
-        move.b  #146,639(a0)
-        move.b  #152,640(a0)
-        move.b  #146,641(a0)
-.st_nx: addq.l  #1,d5
-        cmp.w   d7,d5
-        ble.s   .st_lp
-.st_dn: movem.l (sp)+,d0-d7/a0-a1
+        ; Czysty, bezbledny Bresenham od (d0,d1) do (d2,d3) z gruboscia 3x3 px
+        movem.l d0-d7/a0-a2,-(sp)
+        moveq   #1,d4                   ; sx = +1
+        sub.w   d0,d2                   ; dx = x1 - x0
+        bge.s   .bdx
+        neg.w   d2
+        moveq   #-1,d4                  ; sx = -1
+.bdx:   moveq   #1,d5                   ; sy = +1
+        sub.w   d1,d3                   ; dy = y1 - y0
+        bge.s   .bdy
+        neg.w   d3
+        moveq   #-1,d5                  ; sy = -1
+.bdy:   move.w  d2,d6
+        sub.w   d3,d6                   ; err = dx - dy
+        move.w  d2,d7
+        cmp.w   d3,d7
+        bge.s   .bcnt
+        move.w  d3,d7
+.bcnt:  lea     chunky_buf,a0
+.blp:   cmp.w   #2,d0
+        blt.s   .bsk
+        cmp.w   #636,d0
+        bgt.s   .bsk
+        cmp.w   #2,d1
+        blt.s   .bsk
+        cmp.w   #475,d1
+        bgt.s   .bsk
+        move.w  d1,a1
+        mulu.w  #640,d1
+        add.w   d0,d1
+        move.b  #146,-641(a0,d1.l)
+        move.b  #152,-640(a0,d1.l)
+        move.b  #146,-639(a0,d1.l)
+        move.b  #152,-1(a0,d1.l)
+        move.b  #158,(a0,d1.l)
+        move.b  #152,1(a0,d1.l)
+        move.b  #146,639(a0,d1.l)
+        move.b  #152,640(a0,d1.l)
+        move.b  #146,641(a0,d1.l)
+        move.w  a1,d1
+.bsk:   move.w  d6,a1
+        add.w   a1,a1                   ; e2 = 2 * err
+        move.w  d1,-(sp)
+        move.w  d3,d1
+        neg.w   d1
+        cmp.w   d1,a1                   ; if e2 > -dy
+        move.w  (sp)+,d1
+        ble.s   .bny
+        sub.w   d3,d6                   ; err -= dy
+        add.w   d4,d0                   ; x += sx
+.bny:   cmp.w   d2,a1                   ; if e2 < dx
+        bge.s   .bnx
+        add.w   d2,d6                   ; err += dx
+        add.w   d5,d1                   ; y += sy
+.bnx:   dbf     d7,.blp
+        movem.l (sp)+,d0-d7/a0-a2
         rts
 
 hud_mfd_box:

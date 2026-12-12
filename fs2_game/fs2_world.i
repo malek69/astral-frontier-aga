@@ -1304,19 +1304,19 @@ fs2_draw_target_and_lead:
         asr.w   #4,d0
         cmp.w   #-36,d0
         bge.s   .lx1
-        move.w  #-36,d0
+        move.w  #-16,d0
 .lx1:   cmp.w   #36,d0
         ble.s   .lx2
-        move.w  #36,d0
+        move.w  #16,d0
 .lx2:   add.w   d0,d3
         move.w  14(a4),d0
         asr.w   #4,d0
         cmp.w   #-28,d0
         bge.s   .ly1
-        move.w  #-28,d0
+        move.w  #-14,d0
 .ly1:   cmp.w   #28,d0
         ble.s   .ly2
-        move.w  #28,d0
+        move.w  #14,d0
 .ly2:   sub.w   d0,d4
         cmp.w   #24,d3
         blt.s   .tl_dn
