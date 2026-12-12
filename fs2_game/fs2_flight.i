@@ -89,109 +89,64 @@ fs2_flight_update_360:
         move.b  #1,ets_eng
 .kbd_done:
 
-        ; 2. Plynny, samocentrujacy drazek myszy (kompensacja 100% skoku z thea1200_hw.i -> 1/4 czulosci)
-        move.w  mouse_dx(pc),d0
-        beq.s   .spring_x
-        sub.w   d0,mouse_x
-        asr.w   #2,d0
-        add.w   mouse_x(pc),d0
-        cmp.w   #124,d0
-        bge.s   .mx1
-        move.w  #124,d0
-.mx1:   cmp.w   #196,d0
-        ble.s   .mx2
-        move.w  #196,d0
-.mx2:   move.w  d0,mouse_x
-        bra.s   .do_stick_y
-.spring_x:
-        move.w  mouse_x(pc),d0
-        cmp.w   #160,d0
-        beq.s   .do_stick_y
-        blt.s   .sp_x_inc
-        subq.w  #2,d0
-        cmp.w   #160,d0
-        bge.s   .sp_x_ok
-        move.w  #160,d0
-        bra.s   .sp_x_ok
-.sp_x_inc:
-        addq.w  #2,d0
-        cmp.w   #160,d0
-        ble.s   .sp_x_ok
-        move.w  #160,d0
-.sp_x_ok:
-        move.w  d0,mouse_x
-
-.do_stick_y:
-        move.w  mouse_dy(pc),d0
-        beq.s   .spring_y
-        sub.w   d0,mouse_y
-        asr.w   #2,d0
-        add.w   mouse_y(pc),d0
-        cmp.w   #80,d0
-        bge.s   .my1
-        move.w  #80,d0
-.my1:   cmp.w   #152,d0
-        ble.s   .my2
-        move.w  #152,d0
-.my2:   move.w  d0,mouse_y
-        bra.s   .calc_ang
-.spring_y:
-        move.w  mouse_y(pc),d0
-        cmp.w   #116,d0
-        beq.s   .calc_ang
-        blt.s   .sp_y_inc
-        subq.w  #2,d0
-        cmp.w   #116,d0
-        bge.s   .sp_y_ok
-        move.w  #116,d0
-        bra.s   .sp_y_ok
-.sp_y_inc:
-        addq.w  #2,d0
-        cmp.w   #116,d0
-        ble.s   .sp_y_ok
-        move.w  #116,d0
-.sp_y_ok:
-        move.w  d0,mouse_y
-
-.calc_ang:
-
-        move.w  mouse_x(pc),d0
-        sub.w   #160,d0
-        move.w  d0,d1
-        bpl.s   .ax_p
-        neg.w   d1
-.ax_p:  cmp.w   #8,d1
-        ble.s   .no_yaw
-        asr.w   #2,d0                   ; plynna predkosc katowa 10-bit (2x szybszy zwrot 360 st.)
-        add.w   d0,cam_yaw_10
-        ; Plynne dążenie przechyłu ship_bank do docelowego kąta (bez skakania 0<->8!)
-        asl.w   #1,d0
-        cmp.w   ship_bank(pc),d0
-        beq.s   .do_pt
-        blt.s   .bk_dec
-        addq.w  #1,ship_bank
-        bra.s   .do_pt
-.bk_dec:subq.w  #1,ship_bank
-        bra.s   .do_pt
-.no_yaw:clr.w   yaw_acc
-        tst.w   ship_bank
-        beq.s   .do_pt
+        ; 2. Precyzyjne sterowanie przyrostowe (Mysz delta + Pad USB + Strzalki)
+        move.w  mouse_dx,d0
+        beq.s   .no_mdx
+        cmp.w   #28,d0
+        ble.s   .mx_hi
+        moveq   #14,d0
+.mx_hi: cmp.w   #-28,d0
+        bge.s   .mx_lo
+        moveq   #-14,d0
+.mx_lo: add.w   d0,cam_yaw_10
+        move.w  d0,ship_bank
+        bra.s   .chk_mdy
+.no_mdx:tst.w   ship_bank
+        beq.s   .chk_mdy
         blt.s   .bk_inc
         subq.w  #1,ship_bank
-        bra.s   .do_pt
+        bra.s   .chk_mdy
 .bk_inc:addq.w  #1,ship_bank
 
-.do_pt: move.w  mouse_y(pc),d0
-        sub.w   #116,d0
-        move.w  d0,d1
-        bpl.s   .ay_p
-        neg.w   d1
-.ay_p:  cmp.w   #8,d1
-        ble.s   .no_pt
-        asr.w   #2,d0
+.chk_mdy:
+        move.w  mouse_dy,d0
+        beq.s   .chk_pad
+        cmp.w   #24,d0
+        ble.s   .my_hi
+        moveq   #12,d0
+.my_hi: cmp.w   #-24,d0
+        bge.s   .my_lo
+        moveq   #-12,d0
+.my_lo: sub.w   d0,cam_pitch_10
+
+.chk_pad:
+        move.w  joy_dx(pc),d0
+        beq.s   .no_jx
+        asl.w   #3,d0
+        add.w   d0,cam_yaw_10
+        asr.w   #3,d0
+        move.w  d0,ship_bank
+.no_jx: move.w  joy_dy(pc),d0
+        beq.s   .chk_arr
+        asl.w   #3,d0
         sub.w   d0,cam_pitch_10
-        bra.s   .skip_ctrl
-.no_pt: clr.w   pitch_acc
+
+.chk_arr:
+        move.b  kbd_held_raw(pc),d0
+        cmp.b   #$4f,d0                 ; Strzalka Lewo
+        bne.s   .ar_r
+        sub.w   #10,cam_yaw_10
+        move.w  #-10,ship_bank
+.ar_r:  cmp.b   #$4e,d0                 ; Strzalka Prawo
+        bne.s   .ar_u
+        add.w   #10,cam_yaw_10
+        move.w  #10,ship_bank
+.ar_u:  cmp.b   #$4c,d0                 ; Strzalka Gora
+        bne.s   .ar_d
+        add.w   #10,cam_pitch_10
+.ar_d:  cmp.b   #$4d,d0                 ; Strzalka Dol
+        bne.s   .skip_ctrl
+        sub.w   #10,cam_pitch_10
 
 .skip_ctrl:
         clr.w   mouse_dx

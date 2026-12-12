@@ -50,7 +50,7 @@ ptrail_emit_twin_nozzles:
     btst    #0,ptrail_tick+1(pc)
     bne.w   .emit_done
 
-    lea     rot_m00(pc),a2
+    lea     rot_m00,a2
 
     ; Wektor odrzutu wzdluz lokalnej osi -Z obiektu (kolumna 2 macierzy * -1)
     move.w  4(a2),d5                ; m02

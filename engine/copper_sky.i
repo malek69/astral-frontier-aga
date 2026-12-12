@@ -1,3 +1,5 @@
+BPLCON3 equ $106
+COLOR00 equ $180
 ; ============================================================================
 ; AURA-3D AGA Engine v1.1 - 24-bit Hardware Copper Sky & Horizon Gradient
 ; ============================================================================
@@ -20,13 +22,13 @@ SKY_VSTART      equ $38
 ; ----------------------------------------------------------------------------
 copper_set_sky_theme:
     movem.l d0-d7/a0-a4,-(sp)
-    move.l  cop_sky_ptr(pc),d1
+    move.l  cop_sky_ptr,d1
     beq.w   .sky_done
     move.l  d1,a0
 
     and.w   #3,d0
     move.w  d0,sky_current_theme
-    lea     sky_themes_table(pc),a1
+    lea     sky_themes_table,a1
     lsl.w   #4,d0                       ; 16 bajtow na motyw (4 kolory x 4B)
     adda.w  d0,a1                       ; a1 -> [C_TOP, C_HORIZ, C_GROUND, C_BOT]
 
@@ -226,3 +228,6 @@ sky_themes_table:
 
     even
 sky_current_theme: dc.w 0
+
+    cnop 0,4
+cop_sky_ptr: dc.l 0

@@ -54,13 +54,13 @@ draw_polygon_mode:
     move.w  d3,d1
     move.w  d5,d3
     bsr.w   .ed
-    move.w  bbox_y1(pc),d2
-    move.w  bbox_y2(pc),d3
+    move.w  bbox_y1,d2
+    move.w  bbox_y2,d3
     cmp.w   d2,d3
     blo.w   .pa
-    move.w  bbox_x1(pc),d0
+    move.w  bbox_x1,d0
     lsr.w   #4,d0
-    move.w  bbox_x2(pc),d1
+    move.w  bbox_x2,d1
     lsr.w   #4,d1
     move.w  d1,d4
     sub.w   d0,d4
@@ -74,10 +74,10 @@ draw_polygon_mode:
     lea     edge_buf,a0
     add.l   d6,a0
     move.w  (sp)+,d0
-    move.l  draw_bpl1(pc),a2
+    move.l  draw_bpl1,a2
     cmp.w   #2,d0
     bne.s   .to
-    move.l  draw_bpl2(pc),a2
+    move.l  draw_bpl2,a2
 .to: add.l  d6,a2
     moveq   #40,d7
     sub.w   d4,d7
@@ -122,12 +122,12 @@ draw_polygon_mode:
     bgt.s   .ys
     exg     d0,d2
     exg     d1,d3
-.ys: cmp.w  bbox_y1(pc),d1
+.ys: cmp.w  bbox_y1,d1
     bge.s   .ny1
     move.w  d1,bbox_y1
 .ny1: move.w d3,d6
     subq.w  #1,d6
-    cmp.w   bbox_y2(pc),d6
+    cmp.w   bbox_y2,d6
     ble.s   .ny2
     move.w  d6,bbox_y2
 .ny2: move.w d0,d6
@@ -135,10 +135,10 @@ draw_polygon_mode:
     cmp.w   d6,d7
     bge.s   .xm
     exg     d6,d7
-.xm: cmp.w  bbox_x1(pc),d6
+.xm: cmp.w  bbox_x1,d6
     bge.s   .nx1
     move.w  d6,bbox_x1
-.nx1: cmp.w bbox_x2(pc),d7
+.nx1: cmp.w bbox_x2,d7
     ble.s   .nx2
     move.w  d7,bbox_x2
 .nx2: move.w d3,d6

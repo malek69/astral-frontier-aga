@@ -124,3 +124,47 @@ af_fill_lut_ptr: dc.l 0
 cam_yaw:         dc.w 0
 exo_tex_solid:   dc.w 0
 af_dyn_poly:     ds.w 128
+
+; ---------------------------------------------------------------------------
+; vec_launch_external_v130 — Pomost IPC "VECT" do zewnetrznego VectorCutscene3D
+; Oddzielny silnik przerywnikow 3D (50 FPS PAL, Paula SFX, AmigaDOS .vec)
+; ---------------------------------------------------------------------------
+vec_launch_external_v130:
+    movem.l d1-d7/a1-a6,-(sp)
+    bsr.w   vec_ipc_validate
+    tst.l   d0
+    bmi.s   .vle_done
+    ; Uruchomienie przez AmigaDOS LoadSeg("cutscenes_vec3d/VectorCutscene3D")
+    move.l  4.w,a6
+    lea     .dos_lib(pc),a1
+    moveq   #0,d0
+    jsr     -552(a6)                ; OpenLibrary("dos.library",0)
+    tst.l   d0
+    beq.s   .vle_done
+    move.l  d0,a6
+    lea     .bin_path(pc),a1
+    move.l  a1,d1
+    jsr     -150(a6)                ; LoadSeg()
+    move.l  d0,d7
+    beq.s   .vle_cls
+    lsl.l   #2,d0
+    addq.l  #4,d0
+    move.l  d0,a1
+    move.l  vec_ipc_active_ptr(pc),a0 ; przekaz 64B EngineIPCBlock "VECT"
+    jsr     (a1)
+    move.l  d7,d1
+    jsr     -156(a6)                ; UnLoadSeg()
+.vle_cls:
+    move.l  a6,a1
+    move.l  4.w,a6
+    jsr     -414(a6)                ; CloseLibrary()
+.vle_done:
+    move.l  vec_ipc_active_ptr(pc),a0
+    moveq   #0,d0
+    move.w  IPC_STATUS_OUT(a0),d0
+    movem.l (sp)+,d1-d7/a1-a6
+    rts
+
+.dos_lib:   dc.b "dos.library",0
+.bin_path:  dc.b "cutscenes_vec3d/VectorCutscene3D",0
+    even

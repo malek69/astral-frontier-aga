@@ -1,117 +1,72 @@
         section code,code
 fs2_audio_init:
-        clr.w   fs2_sfx_timer
-        move.w  #$0008,$dff096
+        jsr     paula14_init
         rts
 
-fs2_paula_latch_wait:
-        move.b  $dff006,d0
-.pw1:   cmp.b   $dff006,d0
-        beq.s   .pw1
-        move.b  $dff006,d0
-.pw2:   cmp.b   $dff006,d0
-        beq.s   .pw2
+fs2_audio_tick:
+        jsr     paula14_mix_frame
         rts
 
 fs2_play_laser_sfx:
-        movem.l d0/a6,-(sp)
-        lea     $dff000,a6
-        move.w  #$0008,$96(a6)
-        bsr.w   fs2_paula_latch_wait
-        move.l  #fs2_sfx_laser,$d0(a6)
-        move.w  #1832,$d4(a6)
-        move.w  #161,$d6(a6)
-        move.w  #64,$d8(a6)
-        move.w  #$8008,$96(a6)
-        bsr.w   fs2_paula_latch_wait
-        move.l  #fs2_sfx_silence,$d0(a6)
-        move.w  #2,$d4(a6)
-        move.w  #16,fs2_sfx_timer
-        movem.l (sp)+,d0/a6
+        movem.l d0-d1/a0,-(sp)
+        tst.w   fs2_wpn_primary
+        bne.s   .pl_prm
+        lea     sfx16_laser,a0
+        move.l  #4200,d0
+        bra.s   .pl_go
+.pl_prm:lea     sfx16_prom,a0
+        move.l  #4800,d0
+.pl_go: moveq   #0,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
         rts
 
 fs2_play_msl_sfx:
-        movem.l d0/a6,-(sp)
-        lea     $dff000,a6
-        move.w  #$0008,$96(a6)
-        bsr.w   fs2_paula_latch_wait
-        move.l  #fs2_sfx_msl,$d0(a6)
-        move.w  #3232,$d4(a6)
-        move.w  #240,$d6(a6)
-        move.w  #64,$d8(a6)
-        move.w  #$8008,$96(a6)
-        bsr.w   fs2_paula_latch_wait
-        move.l  #fs2_sfx_silence,$d0(a6)
-        move.w  #2,$d4(a6)
-        move.w  #24,fs2_sfx_timer
-        movem.l (sp)+,d0/a6
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_msl,a0
+        move.l  #6400,d0
+        moveq   #0,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
         rts
 
 fs2_play_boom_sfx:
-        movem.l d0/a6,-(sp)
-        lea     $dff000,a6
-        move.w  #$0008,$96(a6)
-        bsr.w   fs2_paula_latch_wait
-        move.l  #fs2_sfx_boom,$d0(a6)
-        move.w  #5532,$d4(a6)
-        move.w  #161,$d6(a6)
-        move.w  #64,$d8(a6)
-        move.w  #$8008,$96(a6)
-        bsr.w   fs2_paula_latch_wait
-        move.l  #fs2_sfx_silence,$d0(a6)
-        move.w  #2,$d4(a6)
-        move.w  #34,fs2_sfx_timer
-        movem.l (sp)+,d0/a6
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_boom,a0
+        move.l  #9000,d0
+        moveq   #0,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
         rts
 
 fs2_play_voice_engage:
-        movem.l d0/a6,-(sp)
-        lea     $dff000,a6
-        move.w  #$0008,$96(a6)
-        bsr.w   fs2_paula_latch_wait
-        move.l  #fs2_sfx_v_eng,$d0(a6)
-        move.w  #1632,$d4(a6)
-        move.w  #322,$d6(a6)
-        move.w  #56,$d8(a6)
-        move.w  #$8008,$96(a6)
-        bsr.w   fs2_paula_latch_wait
-        move.l  #fs2_sfx_silence,$d0(a6)
-        move.w  #2,$d4(a6)
-        move.w  #20,fs2_sfx_timer
-        movem.l (sp)+,d0/a6
+fs2_play_voice_kill:
+fs2_play_voice_alert:
+fs2_play_voice_victory:
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_radio,a0
+        move.l  #5600,d0
+        moveq   #0,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
         rts
 
-fs2_play_voice_kill:
-        bra.s   fs2_play_voice_engage
-fs2_play_voice_victory:
-        bra.s   fs2_play_voice_engage
-fs2_play_voice_alert:
-        bra.s   fs2_play_voice_engage
+        section fastram_bss,bss_p
+        even
+fs2_sfx_timer:  ds.w 1
+fs2_vox_timer:  ds.w 1
 
-fs2_audio_tick:
-        tst.w   fs2_sfx_timer
-        ble.s   .au_dn
-        subq.w  #1,fs2_sfx_timer
-        bne.s   .au_dn
-        move.w  #$0008,$dff096
-        clr.w   $dff0d8
-.au_dn: rts
-
+        section rom_p,data_p
         even
-fs2_sfx_timer:  dc.w 0
-
-        section fs2_sfx_c,data_c
+fs2_music_adpcm: incbin "fs2_music_adpcm.bin"
         even
-fs2_sfx_silence:dc.l 0
+sfx16_laser:     incbin "sfx16_laser.bin"
         even
-fs2_sfx_laser:  incbin "sfx_laser.pcm"
+sfx16_prom:      incbin "sfx16_prom.bin"
         even
-fs2_sfx_prom:   incbin "sfx_prom.pcm"
+sfx16_msl:       incbin "sfx16_msl.bin"
         even
-fs2_sfx_msl:    incbin "sfx_msl.pcm"
+sfx16_boom:      incbin "sfx16_boom.bin"
         even
-fs2_sfx_boom:   incbin "sfx_boom.pcm"
-        even
-fs2_sfx_v_eng:  incbin "sfx_v_eng.pcm"
-        even
-fs2_sfx_v_kil:  incbin "sfx_v_kil.pcm"
+sfx16_radio:     incbin "sfx16_radio.bin"
+        section code,code

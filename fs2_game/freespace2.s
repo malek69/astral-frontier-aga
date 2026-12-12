@@ -14,8 +14,6 @@ start:
     jsr     hud_fps_init
     jsr     thea1200_init_hw
     jsr     fs2_audio_init
-    jsr     pt_init
-    jsr     fs2_build_ship_textures
 
     lea     aga_pal256,a0
     jsr     load_aga_256_palette
@@ -46,7 +44,6 @@ mainloop:
     jsr     fs2_update_and_draw_world
     ;jsr     vec3d_update_particles
     jsr     fs2_draw_cockpit_hud
-    jsr     pt_music
     jsr     fs2_audio_tick
     bsr.w   fs2_check_victory
     bsr.w   fs2_check_defeat
@@ -153,6 +150,8 @@ fs2_ttl_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY START",0
 ; EKRAN ZWYCIESTWA / PODSUMOWANIA MISJI GTVA (PO ZNISZCZENIU ESKADRY SHIVAN)
 ; ============================================================================
 fs2_check_victory:
+        tst.w   fs2_kills
+        beq.w   .cv_dn
         cmp.w   #2,fs2_stage
         bne.w   .cv_dn
         movem.l d0-d7/a0-a3,-(sp)
@@ -164,7 +163,7 @@ fs2_check_victory:
         jsr     pt_music
         jsr     fs2_audio_tick
 
-        lea     fs2_bg_win,a0
+        lea     chunky_buf,a0
         lea     chunky_buf,a1
         move.w  #20479,d0
 .cl_v:  move.l  (a0)+,(a1)+
@@ -254,9 +253,9 @@ fs2_check_victory:
         movem.l (sp)+,d0-d7/a0-a3
 .cv_dn: rts
 
-fs2_vic_1:      dc.b "MISJA GTVA ZAKONCZONA SUKCESEM",0
+fs2_vic_1:      dc.b "OPERACJA SOLARIS ZAKONCZONA",0
 fs2_vic_2:      dc.b "SEKTOR CAPELLA ZABEZPIECZONY",0
-fs2_vic_3:      dc.b "FLOTA SHIVAN LUCIFER ODPERA",0
+fs2_vic_3:      dc.b "ESKADRA VIPER UTRZYMALA POZYCJE",0
 fs2_vic_4:      dc.b "POTWIERDZONE ZESTRZELENIA",0
 fs2_vic_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY GRAC",0
         even
@@ -356,27 +355,27 @@ fs2_preload_disk_screens:
         move.l  d0,a6                   ; a6 = DOSBase
 
         lea     fs2_fn_hall(pc),a0
-        lea     fs2_bg_hall,a1
+        lea     chunky_buf,a1
         bsr.s   .read_one
 
         lea     fs2_fn_cmd(pc),a0
-        lea     fs2_bg_cmd,a1
+        lea     chunky_buf,a1
         bsr.s   .read_one
 
         lea     fs2_fn_brief(pc),a0
-        lea     fs2_bg_brief,a1
+        lea     chunky_buf,a1
         bsr.s   .read_one
 
         lea     fs2_fn_win(pc),a0
-        lea     fs2_bg_win,a1
+        lea     chunky_buf,a1
         bsr.s   .read_one
 
         lea     fs2_fn_intel(pc),a0
-        lea     fs2_bg_intel,a1
+        lea     chunky_buf,a1
         bsr.s   .read_one
 
         lea     fs2_fn_neb(pc),a0
-        lea     fs2_sky_nebula,a1
+        lea     chunky_buf,a1
         move.l  #65536,d5
         bsr.s   .read_sz
 
@@ -619,10 +618,7 @@ fs2_update_camera_matrix:
     rts
 
     include "gfx_engine.i"
-    include "vec3d_engine.i"
-    include "scene_player.i"
-    include "fs2_ptplayer.i"
-    include "demo_gfx.i"
+    include "paula14_dsp.i"
     include "engine3d_core.i"
     include "c2p_chunky.i"
     include "aura3d_v2.i"
@@ -636,25 +632,25 @@ fs2_update_camera_matrix:
     include "fs2_flight.i"
     include "fs2_world.i"
     include "fs2_hud.i"
-    include "vec_cutscene_module.i"
+    include "engine_ipc.i"
 
     even
-disp_bpl1:      dc.l 0
 draw_bpl1:      dc.l 0
-disp_bpl2:      dc.l 0
 draw_bpl2:      dc.l 0
-disp_bpl3:      dc.l 0
 draw_bpl3:      dc.l 0
-disp_bpl4:      dc.l 0
 draw_bpl4:      dc.l 0
-disp_bpl5:      dc.l 0
 draw_bpl5:      dc.l 0
-disp_bpl6:      dc.l 0
 draw_bpl6:      dc.l 0
-disp_bpl7:      dc.l 0
 draw_bpl7:      dc.l 0
-disp_bpl8:      dc.l 0
 draw_bpl8:      dc.l 0
+disp_bpl1:      dc.l 0
+disp_bpl2:      dc.l 0
+disp_bpl3:      dc.l 0
+disp_bpl4:      dc.l 0
+disp_bpl5:      dc.l 0
+disp_bpl6:      dc.l 0
+disp_bpl7:      dc.l 0
+disp_bpl8:      dc.l 0
 cop_bpl1_ptr:   dc.l 0
 cop_bpl2_ptr:   dc.l 0
 cop_bpl3_ptr:   dc.l 0
@@ -667,11 +663,13 @@ copper_ptr:     dc.l 0
 
     section rom_p,data_p
     even
-uv_tex_bank:    incbin "../demo_v1/uv_textures.bin"
+    cnop    0,4
+uv_tex_bank:    incbin "fs2_texbank.bin"
     even
-aga_pal256:     incbin "fs2_pal256.bin"
+aga_pal256:     incbin "fs2_pal256_rgb24.bin"
     even
     include "fs2_models.i"
+    include "fs2_campaign_vp.i"
     include "fs2_sintab10.i"
     include "fs2_audio.i"
     include "fs2_texgen.i"
@@ -705,7 +703,7 @@ sin_tab:
 fs2_briefing_ipc:
     dc.l    IPC_MAGIC_ID
     dc.w    IPC_MODE_COLOR
-    dc.w    IPC_F_KEEP_AUDIO+IPC_F_ALLOW_SKIP
+    dc.w    3
     dc.l    fluke_frame_table
     dc.w    150
     dc.l    fluke_pal256
@@ -722,12 +720,12 @@ fs2_briefing_ipc:
     even
 fs2_music_mute: dc.b 0,0
         even
-mod_data:       incbin "fs2_theme.mod"
+; mod_data zastapione 14-bitowym streamerem ADPCM
 
     section fastram_bss,bss_p
     even
     ifd FULL_RES
-chunky_buf:     ds.b 320*256
+chunky_buf:     ds.b 640*480
     else
 chunky_buf:     ds.b 320*128
     endif

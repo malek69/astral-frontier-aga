@@ -35,7 +35,7 @@ def ensure_whdload_and_startup(game_dir):
     s_dir = os.path.join(game_dir, "S")
     os.makedirs(s_dir, exist_ok=True)
     startup_p = os.path.join(s_dir, "startup-sequence")
-    if not os.path.exists(startup_p):
+    if True:
         with open(startup_p, "wb") as f:
             f.write(b"FREESPACE2\n")
 
@@ -99,18 +99,102 @@ def main():
     os.makedirs("releases", exist_ok=True)
 
     subprocess.run([sys.executable, "tools/prepare_assets.py", "--force-fallback"], check=True)
+    # Wymuszenie stalowego blekitu GTVA (128..159) i szkarlatu Shivan (160..191)
+    pal = bytearray(open("fs2_game/fs2_pal256_rgb24.bin", "rb").read())
+    for i in range(32):
+        t = i / 31.0
+        pal[(128+i)*3 : (128+i)*3+3] = bytes((int(12 + t*55), int(28 + t*95), int(75 + t*165)))
+        pal[(160+i)*3 : (160+i)*3+3] = bytes((int(45 + t*205), int(6 + (t**1.8)*95), int(4 + (t**2.2)*18)))
+    open("fs2_game/fs2_pal256_rgb24.bin", "wb").write(pal)
+    # SHADE_LUT_SYNC_OK: izolacja blekitu GTVA i szkarlatu Shivan w cieniowaniu 3D
+    pt = [(pal[i*3], pal[i*3+1], pal[i*3+2]) for i in range(256)]
+    lut = bytearray(16 * 256)
+    for lv in range(16):
+        sc = 0.28 + (lv / 15.0) * 0.82
+        for ix, (r, g, b) in enumerate(pt):
+            if ix == 0: continue
+            cd = range(128, 160) if 128 <= ix <= 159 else (range(160, 192) if 160 <= ix <= 191 else range(1, 256))
+            tr, tg, tb = min(255, int(r*sc)), min(255, int(g*sc)), min(255, int(b*sc))
+            lut[lv*256+ix] = min(cd, key=lambda c: (tr-pt[c][0])**2*2 + (tg-pt[c][1])**2*3 + (tb-pt[c][2])**2)
+    open("demo_v1/shade_lut_v2.bin", "wb").write(lut)
+
     subprocess.run([sys.executable, "tools/build_fs2.py", "--profile", "cleanroom"], check=True)
     cr_zips = sorted(glob.glob("releases/*CLEANROOM*_FSUAE.zip"))
     zp_cr, lp_cr = build_thea1200_packages(next(iter(cr_zips)))
 
     if not args.force_fallback and os.path.isdir(args.fs2_dir):
         subprocess.run([sys.executable, "tools/prepare_assets.py", "--fs2-dir", args.fs2_dir], check=True)
+                # Przemapowanie tekstur kadlubow na czyste rampy GTVA (128..155) i Shivan (160..187)
+        # Ekstrakcja oryginalnych modeli .POF z sparky_fs2.vp + pelne Z-buforowane poszycie bez dziur
+        subprocess.run([sys.executable, "tools/fs2_pof_extract.py"], check=True)
+        m_lines = []
+        gtva_sec = True
+        for line in open("fs2_game/fs2_models.i", encoding="latin1"):
+            if any(k in line for k in ("fs2_mara_", "fs2_capital_", "fs2_nephilim_")):
+                gtva_sec = False
+            elif any(k in line for k in ("fs2_hercules_", "fs2_fenris_", "fs2_deimos_")):
+                gtva_sec = True
+            p = line.strip().split(",")
+            if line.startswith("        dc.w    ") and len(p) == 8:
+                i0, i1, i2 = p[0].split()[-1], p[1], p[2]
+                sl = "0" if gtva_sec else "2"
+                m_lines.append(f"        dc.w    {i0},{i1},{i2},{p[3]},{p[4]},{p[5]},{sl},10")
+                m_lines.append(f"        dc.w    {i0},{i2},{i1},{p[3]},{p[5]},{p[4]},{sl},9")
+            elif line.startswith("        dc.w    ") and len(p) == 1:
+                cnt = int(p[0].split()[-1])
+                m_lines.append(f"        dc.w    {cnt * 2}")
+            else:
+                m_lines.append(line.rstrip("\n"))
+        open("fs2_game/fs2_models.i", "w", encoding="latin1").write("\n".join(m_lines) + "\n")
+
+        tb = bytearray(open("fs2_game/fs2_texbank.bin", "rb").read())
+        for sl in range(4):
+            b = 128 if sl < 2 else 160
+            for j in range(4096):
+                x, y = j & 63, j >> 6
+                panel = 10 if (x % 16 == 0 or y % 16 == 0) else (0 if ((x // 16 + y // 16) & 1) else 5)
+                tb[sl*4096+j] = b + 3 + ((tb[sl*4096+j] + panel) % 22)
+        open("fs2_game/fs2_texbank.bin", "wb").write(tb)
+        open("demo_v1/uv_textures.bin", "wb").write(tb)
+
+        # FORCE_SPLIT_UV: GTVA (0..8191) = stalowy blekit 130..153, Shivan (8192..16383) = szkarlat 162..185
+        tb = bytearray(16384)
+        for sl in range(4):
+            b = 130 if sl < 2 else 162
+            for j in range(4096):
+                x, y = j & 63, j >> 6
+                pat = 10 if (x % 16 == 0 or y % 16 == 0) else (4 if ((x // 16 + y // 16) & 1) else 0)
+                tb[sl*4096+j] = b + ((x * 3 + y * 5 + pat) % 22)
+        open("fs2_game/fs2_texbank.bin", "wb").write(tb)
+        open("demo_v1/uv_textures.bin", "wb").write(tb)
+        raw1024 = open("fs2_game/fs2_pal256.bin", "rb").read()
+        pal = bytearray()
+        for i in range(256):
+            pal.extend(raw1024[i*4 + 1 : i*4 + 4])
+        for i in range(32):
+            t = i / 31.0
+            pal[(128+i)*3 : (128+i)*3+3] = bytes((int(18 + t*115), int(32 + t*155), int(62 + t*185)))
+            pal[(160+i)*3 : (160+i)*3+3] = bytes((int(45 + t*205), int(8 + (t**1.8)*115), int(4 + (t**2.2)*18)))
+        open("fs2_game/fs2_pal256_rgb24.bin", "wb").write(pal)
+    # SHADE_LUT_SYNC_OK: izolacja blekitu GTVA i szkarlatu Shivan w cieniowaniu 3D
+    pt = [(pal[i*3], pal[i*3+1], pal[i*3+2]) for i in range(256)]
+    lut = bytearray(16 * 256)
+    for lv in range(16):
+        sc = 0.28 + (lv / 15.0) * 0.82
+        for ix, (r, g, b) in enumerate(pt):
+            if ix == 0: continue
+        cd = range(128, 160) if 128 <= ix <= 159 else (range(160, 192) if 160 <= ix <= 191 else range(1, 256))
+        tr, tg, tb = min(255, int(r*sc)), min(255, int(g*sc)), min(255, int(b*sc))
+        lut[lv*256+ix] = min(cd, key=lambda c: (tr-pt[c][0])**2*2 + (tg-pt[c][1])**2*3 + (tb-pt[c][2])**2)
+        open("demo_v1/shade_lut_v2.bin", "wb").write(lut)
+
+        # Wymuszenie stalowego blekitu GTVA (128..159) i szkarlatu Shivan (160..191)
         subprocess.run([sys.executable, "tools/build_fs2.py", "--profile", "thea1200"], check=True)
         fs_zips = [z for z in sorted(glob.glob("releases/*_FSUAE.zip")) if "CLEANROOM" not in z]
         zp_fs, lp_fs = build_thea1200_packages(next(iter(fs_zips)))
         print(f"\nGOTOWE PACZKI (ORYGINALNE .VP): {os.path.basename(lp_fs)}, {os.path.basename(zp_fs)}")
 
-    print(f"GOTOWE PACZKI CLEAN-ROOM (100% BEZ PRAW AUTORSKICH): {os.path.basename(lp_cr)}, {os.path.basename(zp_cr)}")
+        print(f"GOTOWE PACZKI CLEAN-ROOM (100% BEZ PRAW AUTORSKICH): {os.path.basename(lp_cr)}, {os.path.basename(zp_cr)}")
 
 if __name__ == "__main__":
     main()

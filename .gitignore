@@ -6,3 +6,7 @@ __pycache__/
 fs2_save.dat
 releases/*.lha
 releases/*.zip
+
+packs/
+*.bak
+/tmp/

@@ -1,7 +1,7 @@
 ; [EN/PL] MODULE: pt_player.i | Universal 31-Sample ProTracker M.K. Player (50Hz PAL)
 pt_init:
     movem.l d0-d4/a0-a6,-(sp)
-    bset    #1,$bfe001
+    bclr    #1,$bfe001
     lea     mod_data,a0
     moveq   #0,d0
     move.b  950(a0),d0
@@ -51,6 +51,7 @@ pt_init:
     move.w  #6,pt_speed
     lea     $dff000,a5
     move.w  #$000f,$96(a5)
+    move.w  #$8200,$96(a5)
     movem.l (sp)+,d0-d4/a0-a6
     rts
 
@@ -111,6 +112,8 @@ pt_music:
     subq.w  #1,d2
     lea     pt_cur_smp(pc),a2
     move.w  d2,(a2,d5.w*2)
+    cmp.w   #2,d5
+    bhs.s   .no_trig
     tst.w   d6
     beq.s   .no_trig
 

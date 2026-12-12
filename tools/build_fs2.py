@@ -1,3 +1,36 @@
+import struct
+
+def write_lha_archive(lha_path, base_dir):
+    out = bytearray()
+    for r_dir, dirs, files in os.walk(base_dir):
+        dirs.sort()
+        for fn in sorted(files):
+            fp = os.path.join(r_dir, fn)
+            rel = os.path.relpath(fp, base_dir).replace("/", "\\")
+            data = open(fp, "rb").read()
+            sz = len(data)
+            crc = 0
+            for b in data:
+                crc ^= b
+                for _ in range(8):
+                    crc = (crc >> 1) ^ 0xA001 if (crc & 1) else (crc >> 1)
+            name_b = rel.encode("ascii", "ignore")
+            hdr = bytearray([0, 0])
+            hdr.extend(b"-lh0-")
+            hdr.extend(struct.pack("<I", sz))
+            hdr.extend(struct.pack("<I", sz))
+            hdr.extend(struct.pack("<I", 0x26210000))
+            hdr.extend(b"\x20\x00")
+            hdr.append(len(name_b))
+            hdr.extend(name_b)
+            hdr.extend(struct.pack("<H", crc))
+            hdr[0] = len(hdr) - 2
+            hdr[1] = sum(hdr[2:]) & 0xFF
+            out.extend(hdr)
+            out.extend(data)
+    out.append(0)
+    open(lha_path, "wb").write(out)
+
 import argparse, os, re, shutil, subprocess, zipfile
 from build_demo import write_whdload_info
 
@@ -15,15 +48,15 @@ def build_fs2(root, profile="thea1200"):
     sl = open(sl_p).read().replace("dc.w 17,$0024", "dc.w 17,$0026").replace("dc.l $00400000", "dc.l $00780000")
     open(sl_p, "w").write(sl)
 
-    pkg_name = f"FreeSpace2_AGA_{profile.upper()}"
+    pkg_name = "AstralFrontier_OpenSpace_AGA"
     stage = os.path.join(tmp_w, "stage")
     pkg = os.path.join(stage, pkg_name)
     os.makedirs(pkg, exist_ok=True)
-    exe = os.path.join(pkg, "FREESPACE2")
+    exe = os.path.join(pkg, "AstralFrontier")
     slv = os.path.join(pkg, f"{pkg_name}.slave")
 
     cpu = "-m68060" if profile in ("thea1200", "060", "cleanroom") else "-m68020"
-    defs = ["-DFULL_RES"] if profile in ("thea1200", "060", "cleanroom") else []
+    defs = ["-DFULL_RES", "-DWIDESCREEN_16_9"] if profile in ("thea1200", "060", "cleanroom") else []
     if profile in ("thea1200", "060", "cleanroom"):
         defs.append("-DM68060")
 
@@ -71,9 +104,9 @@ def build_fs2(root, profile="thea1200"):
     write_whdload_info(os.path.join(stage, f"{pkg_name}.info"), tt)
     os.makedirs(os.path.join(stage, "S"), exist_ok=True)
     with open(os.path.join(stage, "S", "startup-sequence"), "w") as f:
-        f.write(f"cd {pkg_name}\nFREESPACE2\n")
+        f.write(f"cd {pkg_name}\nAstralFrontier\n")
 
-    zip_path = os.path.join(rd, f"{pkg_name}_FSUAE.zip")
+    zip_path = os.path.join(rd, f"{pkg_name}_THEA1200.zip")
     if os.path.exists(zip_path): os.remove(zip_path)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for r_dir, dirs, files in os.walk(stage):
@@ -81,8 +114,11 @@ def build_fs2(root, profile="thea1200"):
             for fn in sorted(files):
                 fp = os.path.join(r_dir, fn)
                 zf.write(fp, os.path.relpath(fp, stage))
+    lha_path = os.path.join(rd, "AstralFrontier_OpenSpace_AGA.lha")
+    if os.path.exists(lha_path): os.remove(lha_path)
+    write_lha_archive(lha_path, stage)
     shutil.rmtree(tmp_w, ignore_errors=True)
-    print(f"BUILD OK [{profile}]: {zip_path}")
+    print(f"BUILD OK [{profile}]:\n  ZIP: {zip_path}\n  LHA: {lha_path}")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

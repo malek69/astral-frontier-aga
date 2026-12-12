@@ -96,7 +96,7 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
             if len(s_verts) >= 4 and len(s_tris) >= 4:
                 submodels.append((len(s_tris), sname, s_verts, s_tris))
 
-    submodels.sort(key=lambda item: (1 if "detail0" in item else 0, item), reverse=True)
+    submodels.sort(key=lambda item: (1 if "detail0" in item[1] else 0, item[0]), reverse=True)
     _, _, all_verts, all_tris = next(iter(submodels))
 
     cx = sum(x for x, y, z in all_verts) / len(all_verts)
@@ -113,17 +113,42 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
         ux,uy,uz=x1-x0,y1-y0,z1-z0; vx,vy,vz=x2-x0,y2-y0,z2-z0
         nx,ny,nz=uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx
         return nx*nx+ny*ny+nz*nz
-    all_tris.sort(key=_area, reverse=True)
-    all_tris = all_tris[:max_tris]
-    # Przytnij trojkaty tak, aby unikalnych wierzcholkow bylo <= 248 (zero przepelnienia bufora!)
-    clean_tris = list()
+    # Spawanie bliskich wierzcholkow (vertex clustering), aby CALA bryla byla zamknieta i bez dziur!
+    grid = 28
+    while True:
+        v_map = {}
+        new_verts = []
+        remap_g = {}
+        for idx_v, (vx, vy, vz) in enumerate(s_verts):
+            key = (vx // grid, vy // grid, vz // grid)
+            if key not in v_map:
+                v_map[key] = len(new_verts)
+                new_verts.append([vx, vy, vz, 1])
+            else:
+                ni = v_map[key]
+                new_verts[ni][0] += vx
+                new_verts[ni][1] += vy
+                new_verts[ni][2] += vz
+                new_verts[ni][3] += 1
+            remap_g[idx_v] = v_map[key]
+        if len(new_verts) <= 620 or grid >= 140:
+            break
+        grid += 10
+    s_verts = [(int(v[0]//v[3]), int(v[1]//v[3]), int(v[2]//v[3])) for v in new_verts]
+    dedup_tris = []
+    seen_t = set()
+    for a, b, c in all_tris:
+        na, nb, nc = remap_g[a], remap_g[b], remap_g[c]
+        if na != nb and nb != nc and na != nc:
+            tk = tuple(sorted((na, nb, nc)))
+            if tk not in seen_t:
+                seen_t.add(tk)
+                dedup_tris.append((na, nb, nc))
+    dedup_tris.sort(key=_area, reverse=True)
+    all_tris = dedup_tris[:max_tris]
     used_set = set()
     for t in all_tris:
-        nxt = used_set | set(t)
-        if len(nxt) <= 520:
-            clean_tris.append(t)
-            used_set = nxt
-    all_tris = clean_tris
+        used_set.update(t)
     used_idx = sorted(used_set)
     remap = {old_i: new_i for new_i, old_i in enumerate(used_idx)}
     s_verts = [s_verts[i] for i in used_idx]

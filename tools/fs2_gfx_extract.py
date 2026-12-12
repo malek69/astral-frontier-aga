@@ -148,16 +148,16 @@ def quantize_image(w, h, pixels, pcx_pal, lut, out_w, out_h):
 def build_procedural_bg(variant):
     import math
     rng = random.Random(2026 + variant)
-    out = bytearray(320 * 256)
-    for y in range(256):
-        for x in range(320):
+    out = bytearray(640 * 480)
+    for y in range(480):
+        for x in range(640):
             neb = math.sin(x * 0.025 + variant) + math.cos(y * 0.032)
             c = 0
             if neb > 1.1:
                 c = 194 if variant == 1 else 129
             elif neb > 0.45:
                 c = 192 if variant == 1 else 128
-            out[y*320 + x] = c
+            out[y*640 + x] = c
     for _ in range(140):
         sx = rng.randint(4, 315)
         sy = rng.randint(4, 140)
@@ -171,21 +171,21 @@ def build_procedural_bg(variant):
                     shade = 152 if abs(x - 160) < hw // 3 else (138 if (x + y) & 1 else 144)
                     if abs(x - 160) in (hw, hw - 1):
                         shade = 158
-                    out[y*320 + x] = shade
+                    out[y*640 + x] = shade
         for y in range(38, 66):
             cw = max(2, 10 - abs(y - 52) // 2)
             for x in range(160 - cw, 160 + cw + 1):
-                out[y*320 + x] = 130 if (y & 1) else 159
+                out[y*640 + x] = 130 if (y & 1) else 159
         for y in range(16, 138):
             for x in range(26, 62):
-                out[y*320 + x] = 134 if (y % 12) else 156
+                out[y*640 + x] = 134 if (y % 12) else 156
             for x in range(258, 294):
-                out[y*320 + x] = 134 if (y % 12) else 156
+                out[y*640 + x] = 134 if (y % 12) else 156
     elif variant == 1:
         for y in range(16, 136):
             for x in range(24, 296):
                 if (x % 24 == 0) or (y % 24 == 0):
-                    out[y*320 + x] = 131
+                    out[y*640 + x] = 131
         for dx in range(-95, 96):
             wy = 44 + abs(dx) // 5
             th = max(2, 14 - abs(dx) // 8)
@@ -254,7 +254,7 @@ def extract_ui_screens(vp_dir=VP_DIR, force_fallback=False):
                     dec = decode_pcx_8bit(raw)
                     if dec:
                         w, h, px, ppal = dec
-                        converted = quantize_image(w, h, px, ppal, full_lut, 320, 256)
+                        converted = quantize_image(w, h, px, ppal, full_lut, 640, 480)
                         print(f"UI SCREEN OK: {cand} ({w}x{h}) -> {out_path} (FS2 AGA PAL)")
                         break
         if converted is None:

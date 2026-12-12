@@ -12,7 +12,7 @@ hud_fps_init:
     move.w  #-2,hud_last_scene
     bsr.w   hud_bake_keymap
     move.w  #50,hud_fps_val
-    move.l  vbl_tick(pc),hud_last_vbl
+    move.l  vbl_tick,hud_last_vbl
     clr.w   hud_frame_cnt
     bsr.w   hud_bake_bitmap
     rts
@@ -20,7 +20,7 @@ hud_fps_init:
 hud_fps_tick:
     movem.l d0-d1,-(sp)
     addq.w  #1,hud_frame_cnt
-    move.l  vbl_tick(pc),d0
+    move.l  vbl_tick,d0
     move.l  d0,d1
     sub.l   hud_last_vbl,d1
     cmp.l   #50,d1                      ; 50 VBL = 1.0 s (PAL)
@@ -57,7 +57,7 @@ hud_bake_bitmap:
 
     lea     hud_bmp_fg,a1
     lea     hud_bmp_box,a2
-    lea     hud_font_5x7(pc),a0
+    lea     hud_font_5x7,a0
 
     moveq   #0,d7                       ; y = 0..8
 .b_row:
@@ -164,7 +164,7 @@ hud_draw_overlay:
     tst.b   hud_enabled
     beq.w   .chk_km
 
-    lea     draw_bpl1(pc),a0
+    lea     draw_bpl1,a0
     moveq   #7,d6                       ; 8 bitplanow (kolor 255 = bialy, 0 = czarne tlo ramki)
 .bpl_lp:
     move.l  (a0),a1
@@ -196,7 +196,7 @@ hud_draw_overlay:
     dbf     d6,.bpl_lp
 
     ; Rysuj widoczna etykiete "[K] KLAWISZE" zaraz pod licznikiem FPS (Y=17, X=256)
-    lea     draw_bpl1(pc),a0
+    lea     draw_bpl1,a0
     moveq   #7,d6
 .hb_lp:
     move.l  (a0),a1
@@ -206,7 +206,7 @@ hud_draw_overlay:
     else
     lea     27*40+30(a1),a1
     endif
-    lea     hud_k_badge(pc),a2
+    lea     hud_k_badge,a2
     moveq   #13,d7
 .hb_y:
     move.l  (a2)+,d0
@@ -224,7 +224,7 @@ hud_draw_overlay:
     move.b  d0,hud_last_km_lang
     bsr.w   hud_bake_keymap
 .km_blit:
-    lea     draw_bpl1(pc),a0
+    lea     draw_bpl1,a0
     moveq   #7,d6
 .km_bpl:
     move.l  (a0),a1
@@ -257,12 +257,12 @@ hud_bake_keymap:
 .km_clr:
     clr.l   (a1)+
     dbf     d0,.km_clr
-    lea     keymap_lines(pc),a0
+    lea     keymap_lines,a0
     tst.b   hud_last_km_lang
     beq.s   .km_src_ok
-    lea     keymap_lines_eng(pc),a0
+    lea     keymap_lines_eng,a0
 .km_src_ok:
-    lea     hud_ascii_5x7(pc),a2
+    lea     hud_ascii_5x7,a2
     moveq   #0,d7
 .km_ln:
     move.w  d7,d6
@@ -418,7 +418,7 @@ hud_draw_scene_info:
     beq.w   .si_exit
 
     ; Wyznacz numer aktualnej sceny (0 = F1 Splash, 1..7 = F2..F8)
-    move.l  vbl_tick(pc),d7
+    move.l  vbl_tick,d7
     cmp.l   #150,d7
     bhs.s   .si_sc
     bra.w   .si_exit
@@ -445,7 +445,7 @@ hud_draw_scene_info:
     bsr.w   hud_bake_scene_info
 
 .si_blit:
-    lea     draw_bpl1(pc),a0
+    lea     draw_bpl1,a0
     moveq   #7,d6
 .si_bpl:
     move.l  (a0),a1
@@ -502,9 +502,9 @@ hud_bake_scene_info:
     addq.w  #8,d0
 .sib_idx:
     mulu.w  #52,d0
-    lea     scene_info_strings(pc),a0
+    lea     scene_info_strings,a0
     adda.l  d0,a0
-    lea     hud_ascii_5x7(pc),a2
+    lea     hud_ascii_5x7,a2
 
     moveq   #0,d5                       ; znak 0..51
 .sib_ch:

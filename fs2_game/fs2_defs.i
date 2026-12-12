@@ -8,7 +8,6 @@ target_locked:      dc.b 0
 player_role:        dc.b 0
 target_aim_x:       dc.w 160
 target_aim_y:       dc.w 116
-hit_marker_timer:   dc.w 0
 player_shield:      dc.w 100
 player_hull:        dc.w 100
 fuel_level:         dc.w 100
@@ -35,3 +34,6 @@ exo_anomalies:  dcb.b 8*6,$ff
 exo_drones:     dcb.b 8*6,$ff
 exo_hud_chr:    rts
 current_system: dc.b 0,0
+
+cine_active: dc.b 0,0
+cam_yaw: dc.w 0

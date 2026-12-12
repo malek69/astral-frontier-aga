@@ -1,5 +1,5 @@
         section code,code
-FS2_MAX_SHIPS   equ 8
+FS2_MAX_SHIPS   equ 14
 FS2_SHIP_SIZE   equ 32
 FS2_MAX_BOLTS   equ 16
 FS2_BOLT_SIZE   equ 24
@@ -14,37 +14,48 @@ fs2_render_space_skybox:
         asl.w   #1,d4                   ; u_offset (0..255)
         move.w  cam_pitch,d5
         asl.w   #1,d5                   ; v_offset (0..255)
-        moveq   #0,d6                   ; y = 0..195 (obszar szyby nad kokpitem)
+        moveq   #0,d6                   ; y = 0..309 (obszar szyby 640x310 nad kokpitem)
 .nb_y:  moveq   #0,d0
         move.w  d6,d0
+        lsr.w   #1,d0
         add.w   d5,d0
         and.w   #$ff,d0
         lsl.w   #8,d0
         lea     (a2,d0.l),a3            ; wiersz v w 256x256 mglawicy
-        move.b  d4,d1                   ; biezace u (0..255, naturalne zawijanie po 256!)
-        moveq   #79,d2                  ; 80 x 4 piksele = 320 px szerokosci
-.nb_x:  move.b  (a3,d1.w),d3
-        addq.b  #1,d1
+        moveq   #0,d1
+        move.b  d4,d1
+        lsl.w   #8,d1                   ; 8.8 fixed-point u
+        move.w  #159,d2                 ; 160 x 4 piksele = 640 px (rozciagniecie 2.5x na pelny ekran!)
+.nb_x:  move.w  d1,d0
+        lsr.w   #8,d0
+        and.w   #$ff,d0
+        move.b  (a3,d0.w),d3
+        add.w   #102,d1
         lsl.w   #8,d3
-        move.b  (a3,d1.w),d3
-        addq.b  #1,d1
+        move.w  d1,d0
+        lsr.w   #8,d0
+        and.w   #$ff,d0
+        move.b  (a3,d0.w),d3
+        add.w   #102,d1
         swap    d3
-        move.b  (a3,d1.w),d3
-        addq.b  #1,d1
+        move.w  d1,d0
+        lsr.w   #8,d0
+        and.w   #$ff,d0
+        move.b  (a3,d0.w),d3
+        add.w   #102,d1
         lsl.w   #8,d3
-        move.b  (a3,d1.w),d3
-        addq.b  #1,d1
+        move.w  d1,d0
+        lsr.w   #8,d0
+        and.w   #$ff,d0
+        move.b  (a3,d0.w),d3
+        add.w   #102,d1
         move.l  d3,(a1)+
         dbf     d2,.nb_x
         addq.w  #1,d6
-        cmp.w   #196,d6
+        cmp.w   #480,d6
         blt.s   .nb_y
-        ; Wyczysc dolny pas ekranu (Y=196..255) na czarno przed rysowaniem kokpitu/napisow
-        move.w  #5119,d0
-        moveq   #0,d1
-.nb_bt: move.l  d1,(a1)+
-        dbf     d0,.nb_bt
 
+        move.l  #$13579bdf,fs2_star_seed
         lea     fs2_star_seed,a0
         lea     chunky_buf,a1
         move.w  cam_yaw,d4
@@ -59,16 +70,16 @@ fs2_render_space_skybox:
         move.w  d4,d6
         lsr.w   d3,d6
         sub.w   d6,d0
-        and.w   #511,d0
-        cmp.w   #320,d0
+        and.w   #1023,d0
+        cmp.w   #640,d0
         bge.s   .st_nx
         move.w  d5,d6
         lsr.w   d3,d6
         sub.w   d6,d1
-        and.w   #255,d1
-        cmp.w   #244,d1
+        and.w   #511,d1
+        cmp.w   #476,d1
         bge.s   .st_nx
-        mulu.w  #320,d1
+        mulu.w  #640,d1
         add.w   d0,d1
         move.b  d2,(a1,d1.l)
         tst.b   boost_held
@@ -89,6 +100,18 @@ fs2_render_space_skybox:
         rts
 
 fs2_update_and_draw_world:
+        move.b  kbd_held_raw(pc),d0
+        cmp.b   #$14,d0                 ; T = nastepny cel wroga
+        bne.s   .chk_msl_key
+        move.b  #$ff,kbd_held_raw
+        bsr.w   fs2_target_nearest_enemy
+        bra.s   .chk_fire_key
+.chk_msl_key:
+        cmp.b   #$37,d0                 ; M = wystrzel rakiete
+        bne.s   .chk_fire_key
+        move.b  #$ff,kbd_held_raw
+        bsr.w   fs2_spawn_missile
+.chk_fire_key:
         movem.l d0-d7/a0-a5,-(sp)
         jsr     clear_zbuffer_v2
         clr.b   target_locked
@@ -328,7 +351,6 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-
         move.l  d7,-(sp)
         move.w  d0,d7
         lea     fs2_proj_verts,a1
@@ -342,7 +364,7 @@ fs2_update_and_draw_world:
         jsr     draw_mesh_v2
         movem.l (sp)+,d7/a4
 
-        ; Poswiata dysz silnikow (Thruster Glow: blekitna dla GTVA, ognista dla Shivan!)
+        ; Poswiata dysz silnikow (Thruster Glow: blekitna dla SOLARIS, ognista dla Shivan!)
         lea     fs2_proj_verts,a1
         move.w  (a1),d3                 ; sx rufy
         move.w  2(a1),d4                ; sy rufy
@@ -353,24 +375,24 @@ fs2_update_and_draw_world:
         bge.s   .no_thg
         cmp.w   #26,d3
         blt.s   .no_thg
-        cmp.w   #294,d3
+        cmp.w   #614,d3
         bgt.s   .no_thg
         cmp.w   #20,d4
         blt.s   .no_thg
-        cmp.w   #188,d4
+        cmp.w   #468,d4
         bgt.s   .no_thg
         lea     chunky_buf,a0
-        mulu.w  #320,d4
+        mulu.w  #640,d4
         add.w   d3,d4
-        move.b  #158,d0                 ; blekit jonowy GTVA
+        move.b  #158,d0                 ; blekit jonowy SOLARIS
         cmp.b   #1,29(a4)
         bne.s   .thg_c
         move.b  #188,d0                 ; ognisty pomarancz Shivan
 .thg_c: move.b  #255,(a0,d4.l)
         move.b  d0,-1(a0,d4.l)
         move.b  d0,1(a0,d4.l)
-        move.b  d0,-320(a0,d4.l)
-        move.b  d0,320(a0,d4.l)
+        move.b  d0,-640(a0,d4.l)
+        move.b  d0,640(a0,d4.l)
 .no_thg:
 
         cmp.w   fs2_locked_idx,d7
@@ -547,17 +569,25 @@ fs2_update_shivan_ai:
         asr.w   #1,d1
         move.w  d5,d3
         asr.w   #1,d3
-        ; Lagodna zmiana wysokosci Y w zaleznosci od fazy
-        moveq   #2,d2
-        btst    #0,d0
-        beq.s   .ai_cap
-        neg.w   d2
+        ; Plynne wznoszenie i nurkowanie po sinusoidzie 3D (brak drgania w miejscu)
+        lea     sin_tab,a0
+        move.w  d0,d2
+        add.w   d2,d2
+        and.w   #510,d2
+        move.w  (a0,d2.w),d2
+        asr.w   #4,d2
         bra.s   .ai_cap
 
-.ai_far:; Daleko (> 1450): nawrot i podejscie do ataku (Attack Run)
+.ai_far:; Daleko (> 1450): nawrot i podejscie do ataku z unikiem bocznym (Dogfight AI)
         asr.w   #5,d1
         asr.w   #5,d2
         asr.w   #5,d3
+        move.w  30(a4),d0
+        and.w   #63,d0
+        sub.w   #32,d0
+        asr.w   #2,d0
+        add.w   d0,d1
+        sub.w   d0,d2
         add.w   d4,d1
         add.w   d5,d3
 
@@ -614,65 +644,7 @@ fs2_spawn_player_bolts:
         move.w  12(a0),d1               ; domyslny kierunek przodu X
         move.w  14(a0),d4               ; domyslny kierunek przodu Y
         move.w  16(a0),d2               ; domyslny kierunek przodu Z
-        asr.w   #1,d1
-        asr.w   #1,d4
-        asr.w   #1,d2
-
-        ; Jesli namierzony wrog zyje i jest przed dziobem (rz > 120), skieruj wiazki prosto w niego
-        move.w  #FS2_MAX_SHIPS-1,d0
-        sub.w   fs2_locked_idx,d0
-        lsl.w   #5,d0
-        lea     fs2_ships,a1
-        adda.w  d0,a1
-        tst.w   24(a1)
-        ble.s   .aim_ok
-        cmp.b   #1,29(a1)
-        bne.s   .aim_ok
-
-        move.l  (a1),d0
-        sub.l   cam_x,d0
-        asr.l   #8,d0
-        asr.l   #6,d0                   ; dx
-        move.l  4(a1),d3
-        sub.l   cam_y,d3
-        asr.l   #8,d3
-        asr.l   #6,d3                   ; dy
-        move.l  8(a1),d5
-        sub.l   cam_z,d5
-        asr.l   #8,d5
-        asr.l   #6,d5                   ; dz
-
-        move.w  d0,-(sp)
-        move.w  d3,-(sp)
-        move.w  d5,-(sp)
-        muls.w  12(a0),d0
-        muls.w  14(a0),d3
-        add.l   d3,d0
-        muls.w  16(a0),d5
-        add.l   d5,d0
-        asr.l   #8,d0                   ; rz
-        move.w  (sp)+,d5
-        move.w  (sp)+,d3
-        cmp.w   #120,d0
-        bge.s   .aim_tgt
-        addq.l  #2,sp
-        bra.s   .aim_ok
-
-.aim_tgt:
-        move.w  d0,-(sp)
-        move.w  d3,d4
-        ext.l   d4
-        asl.l   #7,d4
-        divs.w  (sp),d4
-        move.w  d5,d2
-        ext.l   d2
-        asl.l   #7,d2
-        divs.w  (sp),d2
-        move.w  2(sp),d1
-        ext.l   d1
-        asl.l   #7,d1
-        divs.w  (sp)+,d1
-        addq.l  #2,sp
+        nop
 
 .aim_ok:
         ; Wektor prawego skrzydla bezposrednio z 1. wiersza macierzy kamery (m00, m01, m02)
@@ -707,7 +679,7 @@ fs2_spawn_player_bolts:
         sub.l   d3,(a1)
         move.l  cam_y,4(a1)
         sub.l   d5,4(a1)
-        add.l   #18<<16,4(a1)
+        sub.l   #3<<16,4(a1)
         move.l  cam_z,8(a1)
         sub.l   d6,8(a1)
         move.w  d1,12(a1)
@@ -728,7 +700,7 @@ fs2_spawn_player_bolts:
         add.l   d3,(a1)
         move.l  cam_y,4(a1)
         add.l   d5,4(a1)
-        add.l   #18<<16,4(a1)
+        sub.l   #3<<16,4(a1)
         move.l  cam_z,8(a1)
         add.l   d6,8(a1)
         move.w  d1,12(a1)
@@ -745,9 +717,7 @@ fs2_spawn_missile:
         move.w  12(a0),d1
         move.w  14(a0),d4
         move.w  16(a0),d2
-        asr.w   #1,d1
-        asr.w   #1,d4
-        asr.w   #1,d2
+        nop
 
         lea     fs2_bolts,a1
         moveq   #FS2_MAX_BOLTS-1,d3
@@ -759,7 +729,7 @@ fs2_spawn_missile:
 
 .ms_ok: move.l  cam_x,(a1)
         move.l  cam_y,4(a1)
-        add.l   #6<<16,4(a1)
+        sub.l   #3<<16,4(a1)
         move.l  cam_z,8(a1)
         move.w  d1,12(a1)
         move.w  d4,14(a1)
@@ -919,6 +889,10 @@ fs2_update_and_draw_bolts:
         beq.s   .no_subd
         sub.w   #12,24(a2)              ; obrazenia krytyczne wybranego podsystemu!
 .no_subd:
+        move.w  #4,fs2_boom_timer
+        move.l  (a2),fs2_boom_x
+        move.l  4(a2),fs2_boom_y
+        move.l  8(a2),fs2_boom_z
         cmp.b   #2,20(a1)
         bne.s   .no_mbm
         move.w  #10,fs2_boom_timer
@@ -980,6 +954,7 @@ fs2_update_and_draw_bolts:
         bpl.w   .bl_nx
         move.w  #100,player_hull
         move.w  #100,player_shield
+        move.b  #75,ship_throttle
         bra.w   .bl_nx
 
 .proj_bolt:
@@ -1057,11 +1032,12 @@ fs2_update_and_draw_bolts:
         ext.l   d3
         asl.l   #8,d3
         divs.w  d5,d3
-        add.w   #160,d3
+        add.w   #320,d3
         ext.l   d4
         asl.l   #8,d4
         divs.w  d5,d4
-        add.w   #116,d4
+        neg.w   d4
+        add.w   #200,d4
         bsr.w   .clamp_scr
         move.w  d3,fs2_bx2
         move.w  d4,fs2_by2
@@ -1071,12 +1047,13 @@ fs2_update_and_draw_bolts:
         ext.l   d3
         asl.l   #8,d3
         divs.w  fs2_cam_z1,d3
-        add.w   #160,d3
+        add.w   #320,d3
         move.w  fs2_cam_y1,d4
         ext.l   d4
         asl.l   #8,d4
         divs.w  fs2_cam_z1,d4
-        add.w   #116,d4
+        neg.w   d4
+        add.w   #200,d4
         bsr.w   .clamp_scr
         move.w  d3,fs2_bx1
         move.w  d4,fs2_by1
@@ -1086,7 +1063,7 @@ fs2_update_and_draw_bolts:
         move.b  #159,d2                 ; Cyjanowy laser Subach HL-7
         tst.b   20(a1)
         beq.s   .sc_ok
-        move.b  #190,d2                 ; Czerwony laser Shivan
+        move.b  #255,d2                 ; Czerwony laser Shivan
         cmp.b   #2,20(a1)
         bne.s   .sc_ok
         move.b  #188,d2                 ; Ognista rakieta MX-50
@@ -1104,15 +1081,15 @@ fs2_update_and_draw_bolts:
         neg.w   d3
         moveq   #-1,d5                  ; sx = -1
 .dx_ok: ; dy = -abs(y1 - y0), sy = sign(y1 - y0)
-        move.w  #320,d6                 ; sy = +320 bajtow
+        move.w  #640,d6                 ; sy = +320 bajtow
         sub.w   d1,d4                   ; d4 = y1 - y0
         bge.s   .dy_ok
         neg.w   d4
-        move.w  #-320,d6                ; sy = -320 bajtow
+        move.w  #-640,d6                ; sy = -320 bajtow
 .dy_ok: neg.w   d4                      ; d4 = -abs(dy)
 
         ; Oblicz startowy offset w chunky_buf: a2 = a0 + y0*320 + x0
-        mulu.w  #320,d1
+        mulu.w  #640,d1
         add.w   d0,d1
         lea     (a0,d1.l),a2
 
@@ -1131,11 +1108,11 @@ fs2_update_and_draw_bolts:
 
 .br_lp: move.b  d2,(a2)
         move.b  d2,1(a2)
-        move.b  #255,320(a2)            ; jasny rdzen wiazki
+        move.b  #255,640(a2)            ; jasny rdzen wiazki
         cmp.b   #2,20(a1)
         bne.s   .br_st
-        move.b  #190,-1(a2)             ; grubsza smuga spalinowa dla rakiety MX-50
-        move.b  #190,2(a2)
+        move.b  #255,-1(a2)             ; grubsza smuga spalinowa dla rakiety MX-50
+        move.b  #255,2(a2)
 
 .br_st: move.w  d0,d1
         add.w   d1,d1                   ; e2 = 2 * err
@@ -1186,15 +1163,15 @@ fs2_update_and_draw_bolts:
         cmp.w   #16,d3
         bge.s   .cx1
         move.w  #16,d3
-.cx1:   cmp.w   #303,d3
+.cx1:   cmp.w   #623,d3
         ble.s   .cx2
-        move.w  #303,d3
+        move.w  #623,d3
 .cx2:   cmp.w   #12,d4
         bge.s   .cy1
         move.w  #12,d4
-.cy1:   cmp.w   #188,d4
+.cy1:   cmp.w   #468,d4
         ble.s   .cy2
-        move.w  #188,d4
+        move.w  #468,d4
 .cy2:   rts
 
 .bl_nx: lea     FS2_BOLT_SIZE(a1),a1
@@ -1203,15 +1180,7 @@ fs2_update_and_draw_bolts:
         rts
 
 fs2_draw_target_and_lead:
-        movem.l d0-d7/a0-a4,-(sp)
-        move.w  #FS2_MAX_SHIPS-1,d0
-        sub.w   fs2_locked_idx,d0
-        lsl.w   #5,d0
-        lea     fs2_ships,a4
-        adda.w  d0,a4
-        tst.w   24(a4)
-        ble.w   .tl_pop
-
+        movem.l d0-d6/a0-a3,-(sp)
         move.l  (a4),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -1225,500 +1194,71 @@ fs2_draw_target_and_lead:
         asr.l   #8,d2
         asr.l   #6,d2
         bsr.w   fs2_project_pt_3d
-        cmp.w   #56,d5
-        ble.w   .tl_pop
-
-        cmp.w   #34,d3
-        blt.w   .tl_lead
-        cmp.w   #286,d3
-        bgt.w   .tl_lead
-        cmp.w   #28,d4
-        blt.w   .tl_lead
-        cmp.w   #174,d4
-        bgt.w   .tl_lead
-
-        lea     chunky_buf,a0
+        cmp.w   #60,d5
+        ble.w   .tl_dn
         move.w  d3,d0
         move.w  d4,d1
-        sub.w   #16,d0
-        sub.w   #12,d1
-        mulu.w  #320,d1
-        add.w   d0,d1
-        move.b  #255,(a0,d1.l)
-        move.b  #255,1(a0,d1.l)
-        move.b  #255,2(a0,d1.l)
-        move.b  #255,3(a0,d1.l)
-        move.b  #255,320(a0,d1.l)
-        move.b  #255,640(a0,d1.l)
-        move.b  #255,960(a0,d1.l)
-        move.b  #255,29(a0,d1.l)
-        move.b  #255,30(a0,d1.l)
-        move.b  #255,31(a0,d1.l)
-        move.b  #255,32(a0,d1.l)
-        move.b  #255,352(a0,d1.l)
-        move.b  #255,672(a0,d1.l)
-        move.b  #255,992(a0,d1.l)
-        add.l   #24*320,d1
-        move.b  #255,(a0,d1.l)
-        move.b  #255,1(a0,d1.l)
-        move.b  #255,2(a0,d1.l)
-        move.b  #255,3(a0,d1.l)
-        move.b  #255,-320(a0,d1.l)
-        move.b  #255,-640(a0,d1.l)
-        move.b  #255,-960(a0,d1.l)
-        move.b  #255,29(a0,d1.l)
-        move.b  #255,30(a0,d1.l)
-        move.b  #255,31(a0,d1.l)
-        move.b  #255,32(a0,d1.l)
-        move.b  #255,-288(a0,d1.l)
-        move.b  #255,-608(a0,d1.l)
-        move.b  #255,-928(a0,d1.l)
+        cmp.w   #32,d0
+        blt.w   .tl_dn
+        cmp.w   #608,d0
+        bgt.w   .tl_dn
+        cmp.w   #28,d1
+        blt.w   .tl_dn
+        cmp.w   #450,d1
+        bgt.w   .tl_dn
 
-        move.b  fs2_tgt_subsys,d0
-        beq.s   .tl_lead
-        cmp.b   #1,d0
-        bne.s   .sub_2
-        sub.w   #10,d3
-        bra.s   .sub_mk
-.sub_2: cmp.b   #2,d0
-        bne.s   .sub_3
-        subq.w  #7,d4
-        bra.s   .sub_mk
-.sub_3: add.w   #10,d3
-.sub_mk:lea     chunky_buf,a0
-        move.w  d4,d1
-        mulu.w  #320,d1
-        add.w   d3,d1
-        move.b  #190,(a0,d1.l)
-        move.b  #255,-1(a0,d1.l)
-        move.b  #255,1(a0,d1.l)
-        move.b  #255,-320(a0,d1.l)
-        move.b  #255,320(a0,d1.l)
-
-.tl_lead:
-        move.w  12(a4),d0
-        asr.w   #1,d0
-        add.w   d0,d3
-        move.w  14(a4),d1
-        asr.w   #1,d1
-        sub.w   d1,d4
-        cmp.w   #30,d3
-        blt.s   .tl_pop
-        cmp.w   #290,d3
-        bgt.s   .tl_pop
-        cmp.w   #26,d4
-        blt.s   .tl_pop
-        cmp.w   #178,d4
-        bgt.s   .tl_pop
-
+        ; 4 narozniki czerwonej ramki namierzania FreeSpace 2 (+/-24 px)
         lea     chunky_buf,a0
-        mulu.w  #320,d4
-        add.w   d3,d4
-        move.b  #190,-2(a0,d4.l)
-        move.b  #190,2(a0,d4.l)
-        move.b  #190,-640(a0,d4.l)
-        move.b  #190,640(a0,d4.l)
-        move.b  #255,-321(a0,d4.l)
-        move.b  #255,-319(a0,d4.l)
-        move.b  #255,319(a0,d4.l)
-        move.b  #255,321(a0,d4.l)
+        move.w  d1,d3
+        sub.w   #24,d3
+        muls.w  #640,d3
+        add.l   d0,d3
+        ; Gorny lewy i gorny prawy naroznik
+        moveq   #10,d4
+.tl_t:  move.b  #255,-26(a0,d3.l)
+        move.b  #255,640-26(a0,d3.l)
+        move.b  #255,16(a0,d3.l)
+        move.b  #255,640+16(a0,d3.l)
+        addq.l  #1,d3
+        dbf     d4,.tl_t
 
-.tl_pop:movem.l (sp)+,d0-d7/a0-a4
+        move.w  d1,d3
+        add.w   #24,d3
+        muls.w  #640,d3
+        add.l   d0,d3
+        moveq   #10,d4
+.tl_b:  move.b  #255,-26(a0,d3.l)
+        move.b  #255,-640-26(a0,d3.l)
+        move.b  #255,16(a0,d3.l)
+        move.b  #255,-640+16(a0,d3.l)
+        addq.l  #1,d3
+        dbf     d4,.tl_b
+
+        ; Kolo wyprzedzenia celu (Lead Indicator) przesuniete o wektor predkosci celu
+        move.w  12(a4),d4
+        asr.w   #1,d4
+        add.w   d4,d0
+        move.w  16(a4),d4
+        asr.w   #1,d4
+        sub.w   d4,d1
+        cmp.w   #20,d0
+        blt.s   .tl_dn
+        cmp.w   #620,d0
+        bgt.s   .tl_dn
+        cmp.w   #20,d1
+        blt.s   .tl_dn
+        cmp.w   #460,d1
+        bgt.s   .tl_dn
+        muls.w  #640,d1
+        add.l   d0,d1
+        move.b  #62,-4(a0,d1.l)
+        move.b  #62,4(a0,d1.l)
+        move.b  #62,-4*640(a0,d1.l)
+        move.b  #62,4*640(a0,d1.l)
+        move.b  #255,(a0,d1.l)
+.tl_dn: movem.l (sp)+,d0-d6/a0-a3
         rts
 
-fs2_draw_live_radar:
-        movem.l d0-d7/a0-a2,-(sp)
-        lea     fs2_ships,a1
-        lea     chunky_buf,a2
-        moveq   #FS2_MAX_SHIPS-1,d7
-.rd_lp: tst.w   24(a1)
-        ble.w   .rd_nx
-
-        move.l  (a1),d0
-        sub.l   cam_x,d0
-        asr.l   #8,d0
-        move.l  4(a1),d1
-        sub.l   cam_y,d1
-        asr.l   #8,d1
-        move.l  8(a1),d2
-        sub.l   cam_z,d2
-        asr.l   #8,d2
-
-        lea     sin_tab,a0
-        move.w  cam_yaw,d3
-        and.w   #255,d3
-        add.w   d3,d3
-        move.w  (a0,d3.w),d4
-        add.w   #128,d3
-        and.w   #510,d3
-        move.w  (a0,d3.w),d5
-
-        move.w  d0,d6
-        muls.w  d5,d6
-        move.w  d2,d3
-        muls.w  d4,d3
-        sub.l   d3,d6
-        asr.l   #8,d6
-
-        muls.w  d4,d0
-        muls.w  d5,d2
-        add.l   d0,d2
-        asr.l   #8,d2
-
-        asr.w   #4,d6
-        asr.w   #4,d2
-        cmp.w   #-42,d6
-        bge.s   .rx1
-        move.w  #-42,d6
-.rx1:   cmp.w   #42,d6
-        ble.s   .rx2
-        move.w  #42,d6
-.rx2:   cmp.w   #-20,d2
-        bge.s   .rz1
-        move.w  #-20,d2
-.rz1:   cmp.w   #20,d2
-        ble.s   .rz2
-        move.w  #20,d2
-.rz2:   add.w   #160,d6
-        neg.w   d2
-        add.w   #226,d2
-
-        move.b  #190,d3
-        tst.b   29(a1)
-        bne.s   .rc_ok
-        move.b  #158,d3
-.rc_ok: mulu.w  #320,d2
-        add.w   d6,d2
-        move.b  d3,(a2,d2.l)
-        move.b  d3,1(a2,d2.l)
-        tst.w   d1
-        bpl.s   .r_dn
-        move.b  #255,-320(a2,d2.l)
-        bra.s   .rd_nx
-.r_dn:  move.b  #255,320(a2,d2.l)
-
-.rd_nx: lea     FS2_SHIP_SIZE(a1),a1
-        dbf     d7,.rd_lp
-        movem.l (sp)+,d0-d7/a0-a2
-        rts
-
-        section fs2_data,data_p
-        even
-fs2_locked_idx: dc.w FS2_MAX_SHIPS-1
-fs2_fire_cd:    dc.w 0
-fs2_msl_cd:     dc.w 0
-fs2_bx1:        dc.w 0
-fs2_cam_x1:     dc.w 0
-fs2_cam_y1:     dc.w 0
-fs2_cam_z1:     dc.w 0
-fs2_by1:        dc.w 0
-fs2_bx2:        dc.w 0
-fs2_by2:        dc.w 0
-fs2_msg_id:     dc.w 1
-fs2_msg_timer:  dc.w 180
-fs2_kills:      dc.w 0
-fs2_stage:      dc.w 0
-fs2_tgt_hull:   dc.w 100
-fs2_tgt_dist:   dc.w 520
-fs2_tgt_type:   dc.b 0,0
-fs2_boom_timer: dc.w 0
-fs2_boom_x:     dc.l 0
-fs2_boom_y:     dc.l 0
-fs2_boom_z:     dc.l 0
-
-fs2_ships:
-        ; Statek 0: Shivan SF Mara #1 (Etap 1 - zwiadowca)
-        dc.l    50<<16, 15<<16, 760<<16
-        dc.w    0, 0, 0, 128, 0, 0, 90, 90
-        dc.b    0, 1
-        dc.w    0
-        ; Statek 1: GTVA GTC Fenris (sojuszniczy krazownik do obrony)
-        dc.l    -1150<<16, -240<<16, 2500<<16
-        dc.w    4, 0, -2, 64, 0, 0, 600, 600
-        dc.b    2, 0
-        dc.w    0
-        ; Statek 2: Shivan SF Mara #2 (Etap 1 - drugi zwiadowca)
-        dc.l    380<<16, 110<<16, 940<<16
-        dc.w    0, 0, 0, 140, 0, 0, 90, 90
-        dc.b    0, 1
-        dc.w    0
-        ; Statek 3: GTVA GTF Hercules (skrzydlowy Alpha 2)
-        dc.l    -320<<16, 95<<16, 640<<16
-        dc.w    0, 0, 0, 16, 0, 0, 150, 150
-        dc.b    1, 0
-        dc.w    0
-        ; Statek 4: Shivan SD Lucifer (HP=0 na starcie -> wskakuje z nadprzestrzeni w Etapie 2!)
-        dc.l    680<<16, -120<<16, 1850<<16
-        dc.w    0, 0, 0, 192, 0, 0, 0, 220
-        dc.b    3, 1
-        dc.w    0
-        dcb.b   3*FS2_SHIP_SIZE,0
-
-fs2_star_seed:
-        dc.w    374,84
-        dc.b    255,0
-        dc.w    340,196
-        dc.b    158,1
-        dc.w    368,157
-        dc.b    146,2
-        dc.w    400,104
-        dc.b    255,0
-        dc.w    373,55
-        dc.b    158,1
-        dc.w    435,204
-        dc.b    146,2
-        dc.w    66,178
-        dc.b    255,0
-        dc.w    413,206
-        dc.b    158,1
-        dc.w    318,9
-        dc.b    146,2
-        dc.w    361,60
-        dc.b    255,0
-        dc.w    471,126
-        dc.b    158,1
-        dc.w    175,160
-        dc.b    146,2
-        dc.w    468,135
-        dc.b    255,0
-        dc.w    205,34
-        dc.b    158,1
-        dc.w    44,36
-        dc.b    146,2
-        dc.w    417,27
-        dc.b    255,0
-        dc.w    17,100
-        dc.b    158,1
-        dc.w    201,53
-        dc.b    146,2
-        dc.w    291,100
-        dc.b    255,0
-        dc.w    463,160
-        dc.b    158,1
-        dc.w    12,170
-        dc.b    146,2
-        dc.w    442,117
-        dc.b    255,0
-        dc.w    46,157
-        dc.b    158,1
-        dc.w    218,92
-        dc.b    146,2
-        dc.w    189,25
-        dc.b    255,0
-        dc.w    506,233
-        dc.b    158,1
-        dc.w    25,249
-        dc.b    146,2
-        dc.w    361,131
-        dc.b    255,0
-        dc.w    268,34
-        dc.b    158,1
-        dc.w    133,30
-        dc.b    146,2
-        dc.w    174,161
-        dc.b    255,0
-        dc.w    80,98
-        dc.b    158,1
-        dc.w    450,129
-        dc.b    146,2
-        dc.w    54,76
-        dc.b    255,0
-        dc.w    437,178
-        dc.b    158,1
-        dc.w    43,220
-        dc.b    146,2
-        dc.w    294,79
-        dc.b    255,0
-        dc.w    57,236
-        dc.b    158,1
-        dc.w    355,194
-        dc.b    146,2
-        dc.w    70,106
-        dc.b    255,0
-        dc.w    360,134
-        dc.b    158,1
-        dc.w    218,98
-        dc.b    146,2
-        dc.w    139,247
-        dc.b    255,0
-        dc.w    401,219
-        dc.b    158,1
-        dc.w    258,81
-        dc.b    146,2
-        dc.w    226,170
-        dc.b    255,0
-        dc.w    402,99
-        dc.b    158,1
-        dc.w    427,81
-        dc.b    146,2
-        dc.w    480,164
-        dc.b    255,0
-        dc.w    40,15
-        dc.b    158,1
-        dc.w    196,223
-        dc.b    146,2
-        dc.w    314,161
-        dc.b    255,0
-        dc.w    412,183
-        dc.b    158,1
-        dc.w    230,156
-        dc.b    146,2
-        dc.w    450,194
-        dc.b    255,0
-        dc.w    389,73
-        dc.b    158,1
-        dc.w    282,121
-        dc.b    146,2
-        dc.w    394,43
-        dc.b    255,0
-        dc.w    471,1
-        dc.b    158,1
-        dc.w    350,43
-        dc.b    146,2
-        dc.w    281,251
-        dc.b    255,0
-        dc.w    398,71
-        dc.b    158,1
-        dc.w    38,193
-        dc.b    146,2
-        dc.w    200,227
-        dc.b    255,0
-        dc.w    116,124
-        dc.b    158,1
-        dc.w    308,26
-        dc.b    146,2
-        dc.w    503,108
-        dc.b    255,0
-        dc.w    364,168
-        dc.b    158,1
-        dc.w    283,52
-        dc.b    146,2
-        dc.w    156,22
-        dc.b    255,0
-        dc.w    508,151
-        dc.b    158,1
-        dc.w    16,76
-        dc.b    146,2
-        dc.w    151,238
-        dc.b    255,0
-        dc.w    82,250
-        dc.b    158,1
-        dc.w    468,10
-        dc.b    146,2
-        dc.w    179,98
-        dc.b    255,0
-        dc.w    166,121
-        dc.b    158,1
-        dc.w    228,21
-        dc.b    146,2
-        dc.w    451,236
-        dc.b    255,0
-        dc.w    415,157
-        dc.b    158,1
-        dc.w    320,12
-        dc.b    146,2
-        dc.w    436,180
-        dc.b    255,0
-        dc.w    104,86
-        dc.b    158,1
-        dc.w    83,7
-        dc.b    146,2
-        dc.w    306,99
-        dc.b    255,0
-        dc.w    160,100
-        dc.b    158,1
-        dc.w    109,40
-        dc.b    146,2
-        dc.w    163,207
-        dc.b    255,0
-        dc.w    251,30
-        dc.b    158,1
-        dc.w    440,116
-        dc.b    146,2
-        dc.w    425,168
-        dc.b    255,0
-        dc.w    472,242
-        dc.b    158,1
-        dc.w    198,37
-        dc.b    146,2
-        dc.w    75,34
-        dc.b    255,0
-        dc.w    139,184
-        dc.b    158,1
-        dc.w    279,193
-        dc.b    146,2
-        dc.w    28,0
-        dc.b    255,0
-        dc.w    250,30
-        dc.b    158,1
-        dc.w    117,203
-        dc.b    146,2
-        dc.w    285,146
-        dc.b    255,0
-        dc.w    159,3
-        dc.b    158,1
-        dc.w    424,153
-        dc.b    146,2
-        dc.w    497,190
-        dc.b    255,0
-        dc.w    39,165
-        dc.b    158,1
-        dc.w    13,28
-        dc.b    146,2
-        dc.w    91,27
-        dc.b    255,0
-        dc.w    383,223
-        dc.b    158,1
-        dc.w    431,203
-        dc.b    146,2
-        dc.w    484,88
-        dc.b    255,0
-        dc.w    12,254
-        dc.b    158,1
-        dc.w    188,97
-        dc.b    146,2
-        dc.w    75,217
-        dc.b    255,0
-        dc.w    193,45
-        dc.b    158,1
-        dc.w    161,213
-        dc.b    146,2
-        dc.w    227,41
-        dc.b    255,0
-        dc.w    228,95
-        dc.b    158,1
-        dc.w    447,10
-        dc.b    146,2
-        dc.w    435,156
-        dc.b    255,0
-        dc.w    106,164
-        dc.b    158,1
-        dc.w    288,26
-        dc.b    146,2
-        dc.w    502,187
-        dc.b    255,0
-        dc.w    333,12
-        dc.b    158,1
-        dc.w    369,169
-        dc.b    146,2
-        dc.w    221,52
-        dc.b    255,0
-        dc.w    27,31
-        dc.b    158,1
-        dc.w    411,203
-        dc.b    146,2
-        dc.w    39,204
-        dc.b    255,0
-        dc.w    0,20
-        dc.b    158,1
-        section fs2_bss,bss_p
-        even
-fs2_proj_verts: ds.w 2048
-        section fs2_data,data_p
-        even
-fs2_bolts:      ds.b FS2_MAX_BOLTS*FS2_BOLT_SIZE
-
-        section code,code
 fs2_draw_explosion_3d:
         bsr.w   fs2_draw_capital_beams_3d
         tst.w   fs2_boom_timer
@@ -1771,15 +1311,15 @@ fs2_draw_explosion_3d:
         ext.l   d3
         asl.l   #8,d3
         divs.w  d0,d3
-        add.w   #160,d3                 ; d3 = cx
+        add.w   #320,d3                 ; d3 = cx
         ext.l   d4
         asl.l   #8,d4
         divs.w  d0,d4
-        add.w   #116,d4                 ; d4 = cy
+        add.w   #240,d4                 ; d4 = cy
 
         cmp.w   #34,d3
         blt.w   .bm_pop
-        cmp.w   #286,d3
+        cmp.w   #460,d3
         bgt.w   .bm_pop
         cmp.w   #58,d4
         blt.w   .bm_pop
@@ -1789,17 +1329,17 @@ fs2_draw_explosion_3d:
         ; Gorace biale jadro kuli ognia
         lea     chunky_buf,a0
         move.w  d4,d0
-        mulu.w  #320,d0
+        mulu.w  #640,d0
         add.w   d3,d0
         move.b  #255,(a0,d0.l)
         move.b  #255,-1(a0,d0.l)
         move.b  #255,1(a0,d0.l)
-        move.b  #255,-320(a0,d0.l)
-        move.b  #255,320(a0,d0.l)
-        move.b  #190,-321(a0,d0.l)
-        move.b  #190,-319(a0,d0.l)
-        move.b  #190,319(a0,d0.l)
-        move.b  #190,321(a0,d0.l)
+        move.b  #255,-640(a0,d0.l)
+        move.b  #255,640(a0,d0.l)
+        move.b  #255,-641(a0,d0.l)
+        move.b  #255,-319(a0,d0.l)
+        move.b  #255,319(a0,d0.l)
+        move.b  #255,641(a0,d0.l)
 
         ; Rozszerzajacy sie pierscien fali uderzeniowej (Shockwave Ring - 16 punktow)
         move.w  #15,d5
@@ -1831,9 +1371,9 @@ fs2_draw_explosion_3d:
         cmp.w   #180,d2
         bgt.s   .sw_nx
 
-        mulu.w  #320,d2
+        mulu.w  #640,d2
         add.w   d1,d2
-        move.b  #190,(a0,d2.l)
+        move.b  #255,(a0,d2.l)
         move.b  #255,1(a0,d2.l)
 
 .sw_nx: add.w   #64,d6
@@ -1854,7 +1394,7 @@ fs2_draw_capital_beams_3d:
         movem.l d0-d7/a0-a3,-(sp)
         lea     fs2_ships,a1
 
-        ; 1. GTC Fenris (slot 1) -> strzela niebieska wiazka GTVA w aktywnego wroga
+        ; 1. GTC Fenris (slot 1) -> strzela niebieska wiazka SOLARIS w aktywnego wroga
         tst.w   1*FS2_SHIP_SIZE+24(a1)
         ble.s   .chk_sh_bm
 
@@ -1873,7 +1413,7 @@ fs2_draw_capital_beams_3d:
         ble.s   .chk_sh_bm
 
 .fen_fr:lea     1*FS2_SHIP_SIZE(a1),a0
-        move.b  #159,d7                 ; kolor cyjanowy GTVA
+        move.b  #159,d7                 ; kolor cyjanowy SOLARIS
         bsr.w   fs2_render_beam_segment
 
 .chk_sh_bm:
@@ -1884,7 +1424,7 @@ fs2_draw_capital_beams_3d:
         lea     1*FS2_SHIP_SIZE(a1),a2
         tst.w   24(a2)
         ble.s   .cbm_pop
-        move.b  #190,d7                 ; kolor karmazynowy Shivan
+        move.b  #255,d7                 ; kolor karmazynowy Shivan
         bsr.w   fs2_render_beam_segment
 
 .cbm_pop:
@@ -1956,22 +1496,22 @@ fs2_render_beam_segment:
         cmp.w   #180,d5
         bgt.s   .rbs_nx
 
-        mulu.w  #320,d5
+        mulu.w  #640,d5
         add.w   d2,d5
         move.b  #255,(a3,d5.l)
         move.b  d7,-1(a3,d5.l)
         move.b  d7,1(a3,d5.l)
-        move.b  d7,-320(a3,d5.l)
-        move.b  d7,320(a3,d5.l)
+        move.b  d7,-640(a3,d5.l)
+        move.b  d7,640(a3,d5.l)
         ; Rozblysk na wylocie dziala (d6=63) i na tarczy celu (d6=0)
         tst.w   d6
         beq.s   .rbs_fl
         cmp.w   #63,d6
         bne.s   .rbs_nx
-.rbs_fl:move.b  #255,-321(a3,d5.l)
-        move.b  #255,-319(a3,d5.l)
-        move.b  #255,319(a3,d5.l)
-        move.b  #255,321(a3,d5.l)
+.rbs_fl:move.b  #255,-641(a3,d5.l)
+        move.b  #255,-639(a3,d5.l)
+        move.b  #255,639(a3,d5.l)
+        move.b  #255,641(a3,d5.l)
         move.b  d7,-640(a3,d5.l)
         move.b  d7,640(a3,d5.l)
 .rbs_nx:dbf     d6,.rbs_lp
@@ -2011,14 +1551,17 @@ fs2_project_pt_3d:
         cmp.w   #56,d5
         ble.s   .pp_dn
 
+        ext.l   d5
         ext.l   d3
         asl.l   #8,d3
-        divs.w  d5,d3
-        add.w   #160,d3
+        asl.l   #1,d3
+        divs.l  d5,d3
+        add.w   #320,d3
         ext.l   d4
         asl.l   #8,d4
-        divs.w  d5,d4
-        add.w   #116,d4
+        asl.l   #1,d4
+        divs.l  d5,d4
+        add.w   #240,d4
 .pp_dn: rts
 
 ; ============================================================================
@@ -2029,7 +1572,9 @@ fs2_init_campaign_mission:
         clr.w   fs2_kills
         clr.w   fs2_stage
         move.w  #100,player_shield
+        move.b  #75,ship_throttle
         move.w  #1,fs2_msg_id
+        clr.w   fs2_locked_idx
         move.w  #180,fs2_msg_timer
         clr.w   user_yaw
         clr.w   user_pitch
@@ -2039,11 +1584,56 @@ fs2_init_campaign_mission:
 
         ; Wyzeruj wszystkie 8 slotow statkow
         lea     fs2_ships,a0
-        move.w  #(8*FS2_SHIP_SIZE/2)-1,d0
+        move.w  #(14*FS2_SHIP_SIZE/2)-1,d0
 .ic_cl: clr.w   (a0)+
         dbf     d0,.ic_cl
 
         lea     fs2_ships,a0
+        move.w  fs2_campaign_mission,d0
+        and.w   #15,d0
+        cmp.w   #9,d0
+        ble.s   .vpm_ok
+        moveq   #9,d0
+.vpm_ok:lsl.w   #2,d0
+        lea     vp_camp_ships,a1
+        move.l  (a1,d0.w),a1
+        moveq   #13,d7
+.vplp:  move.w  (a1)+,d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #1,d0
+        asl.l   #6,d0
+        move.l  d0,(a0)
+        move.w  (a1)+,d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #1,d0
+        asl.l   #6,d0
+        move.l  d0,4(a0)
+        move.w  (a1)+,d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #1,d0
+        asl.l   #6,d0
+        move.l  d0,8(a0)
+        clr.l   12(a0)
+        clr.w   16(a0)
+        move.w  #128,18(a0)
+        clr.l   20(a0)
+        move.w  (a1)+,d0
+        move.b  d0,28(a0)
+        move.w  (a1)+,d0
+        move.b  d0,29(a0)
+        move.w  (a1)+,d0
+        move.w  d0,24(a0)
+        move.w  d0,26(a0)
+        clr.w   30(a0)
+        adda.w  #32,a0
+        dbf     d7,.vplp
+        bsr.w   fs2_target_nearest_enemy
+        movem.l (sp)+,d0-d1/a0
+        rts
+
         move.w  fs2_campaign_mission,d0
         cmp.w   #1,d0
         beq.w   .init_m1
@@ -2064,7 +1654,7 @@ fs2_init_campaign_mission:
         cmp.w   #9,d0
         beq.w   .init_m5
 
-        ; --- MISJA 0 (SM1-01): SEKTOR CAPELLA ---
+        ; --- MISJA 0 (SM1-01): SEKTOR VEGA ---
         ; Slot 0: Shivan SF Mara #1
         move.l  #50<<16,(a0)
         move.l  #15<<16,4(a0)
@@ -2075,7 +1665,7 @@ fs2_init_campaign_mission:
         move.b  #0,28(a0)
         move.b  #1,29(a0)
 
-        ; Slot 1: GTVA GTC Fenris (eskorta)
+        ; Slot 1: SOLARIS GTC Fenris (eskorta)
         lea     1*FS2_SHIP_SIZE(a0),a1
         move.l  #-1150<<16,(a1)
         move.l  #-240<<16,4(a1)
@@ -2099,7 +1689,7 @@ fs2_init_campaign_mission:
         move.b  #0,28(a1)
         move.b  #1,29(a1)
 
-        ; Slot 3: GTVA GTF Hercules (Alpha 2)
+        ; Slot 3: SOLARIS GTF Hercules (Alpha 2)
         lea     3*FS2_SHIP_SIZE(a0),a1
         move.l  #-320<<16,(a1)
         move.l  #95<<16,4(a1)
@@ -2187,7 +1777,7 @@ fs2_init_campaign_mission:
         bra.w   .ic_dn
 
 .init_m2:
-        ; --- MISJA 2 (SM1-03): SZTURM NA FLOTE (3 MYSLIWCE -> 2 NISZCZYCIELE LUCIFER) ---
+        ; --- MISJA 2 (SM1-03): SZTURM NA FLOTE (3 MYSLIWCE -> 2 NISZCZYCIELE LEVIATHAN) ---
         move.l  #-220<<16,(a0)
         move.l  #60<<16,4(a0)
         move.l  #850<<16,8(a0)
@@ -2229,7 +1819,7 @@ fs2_init_campaign_mission:
         move.b  #1,28(a1)
         move.b  #0,29(a1)
 
-        ; Slot 6: Korweta uderzeniowa GTVA GTCv Deimos (type_id=5) wspierajaca Fenrisa
+        ; Slot 6: Korweta uderzeniowa SOLARIS GTCv Deimos (type_id=5) wspierajaca Fenrisa
         lea     6*FS2_SHIP_SIZE(a0),a1
         move.l  #1580<<16,(a1)
         move.l  #-360<<16,4(a1)
@@ -2404,13 +1994,13 @@ fs2_init_campaign_mission:
         bra.w   .ic_dn
 
 .init_m5:
-        ; --- MISJA 5 (SM1-06): FINALOWA BITWA O BRAME CAPELLA ---
+        ; --- MISJA 5 (SM1-06): FINALOWA BITWA O BRAME VEGA ---
         move.l  #-280<<16,(a0)
         move.l  #-160<<16,4(a0)
         move.l  #1050<<16,8(a0)
         move.w  #128,18(a0)
-        move.w  #155,24(a0)
-        move.w  #155,26(a0)
+        move.w  #240,24(a0)
+        move.w  #240,26(a0)
         move.b  #0,28(a0)
         move.b  #1,29(a0)
 
@@ -2431,8 +2021,8 @@ fs2_init_campaign_mission:
         move.l  #130<<16,4(a1)
         move.l  #1250<<16,8(a1)
         move.w  #150,18(a1)
-        move.w  #155,24(a1)
-        move.w  #155,26(a1)
+        move.w  #240,24(a1)
+        move.w  #240,26(a1)
         move.b  #0,28(a1)
         move.b  #1,29(a1)
 
@@ -2480,7 +2070,7 @@ fs2_init_campaign_mission:
         rts
 
 ; ============================================================================
-; REZYSER MISJI KAMPANII (ETAP 0: MYSLIWCE -> ETAP 1: SKOK FLOTY SHIVAN)
+; REZYSER MISJI KAMPANII (ETAP 0: MYSLIWCE -> ETAP 1: SKOK FLOTY KRYON)
 ; ============================================================================
 fs2_mission_director:
         movem.l d0-d2/a0,-(sp)
@@ -2543,13 +2133,18 @@ fs2_mission_director:
         move.w  fs2_stage,d0
         bne.w   .chk_st1
 
-        ; ETAP 0: Sprawdz czy wszystkie mysliwce Shivan (slot 0, 2, 7) zostaly zniszczone
-        tst.w   24(a0)
+        ; ETAP 0: Sprawdz czy gracz zestrzelil pierwsza eskadre (fs2_kills >= 3) lub nie ma zywych wrogow
+        cmp.w   #3,fs2_kills
+        bge.s   .st0_go
+        lea     fs2_ships,a1
+        moveq   #13,d1
+.c0_lp: cmp.b   #1,29(a1)
+        bne.s   .c0_nx
+        tst.w   24(a1)
         bgt.w   .md_dn
-        tst.w   2*FS2_SHIP_SIZE+24(a0)
-        bgt.w   .md_dn
-        tst.w   7*FS2_SHIP_SIZE+24(a0)
-        bgt.w   .md_dn
+.c0_nx: adda.w  #32,a1
+        dbf     d1,.c0_lp
+.st0_go:
 
         ; Aktywuj Etap 1: Skok okretow liniowych Shivan (slot 4 oraz w Misji 2/3 takze slot 5)
         move.w  #1,fs2_stage
@@ -2589,11 +2184,18 @@ fs2_mission_director:
 .chk_st1:
         cmp.w   #1,d0
         bne.s   .md_dn
-        ; ETAP 1: Sprawdz czy wszystkie okrety liniowe Shivan (slot 4 i slot 5) zostaly zniszczone
-        tst.w   4*FS2_SHIP_SIZE+24(a0)
+        ; ETAP 1: Sprawdz czy gracz zestrzelil posilki (fs2_kills >= 6) lub wyeliminowal wszystkich wrogow
+        cmp.w   #6,fs2_kills
+        bge.s   .st1_go
+        lea     fs2_ships,a1
+        moveq   #13,d1
+.c1_lp: cmp.b   #1,29(a1)
+        bne.s   .c1_nx
+        tst.w   24(a1)
         bgt.w   .md_dn
-        tst.w   5*FS2_SHIP_SIZE+24(a0)
-        bgt.w   .md_dn
+.c1_nx: adda.w  #32,a1
+        dbf     d1,.c1_lp
+.st1_go:
         move.w  #2,fs2_stage
 .md_dn: movem.l (sp)+,d0-d2/a0
         rts
@@ -2649,9 +2251,9 @@ fs2_draw_subspace_vortex:
         muls.w  d6,d0
         asr.l   #8,d0
         add.w   d3,d0
-        cmp.w   #26,d0
+        cmp.w   #30,d0
         blt.s   .vx_nx
-        cmp.w   #294,d0
+        cmp.w   #610,d0
         bgt.s   .vx_nx
         move.w  d5,d1
         muls.w  d6,d1
@@ -2661,7 +2263,7 @@ fs2_draw_subspace_vortex:
         blt.s   .vx_nx
         cmp.w   #188,d1
         bgt.s   .vx_nx
-        mulu.w  #320,d1
+        mulu.w  #640,d1
         add.w   d0,d1
         move.b  #158,(a0,d1.l)
         move.b  #255,1(a0,d1.l)
@@ -2671,8 +2273,37 @@ fs2_draw_subspace_vortex:
 .vx_pop:movem.l (sp)+,d0-d7/a0-a2
 .vx_dn: rts
 
-fs2_vortex_timer:dc.w 0
-fs2_vortex_x:    dc.l 0
-fs2_vortex_y:    dc.l 0
-fs2_vortex_z:    dc.l 0
         even
+
+        section fs2_bss,bss_p
+        even
+fs2_ships:      ds.b 14*32
+fs2_bolts:      ds.b 16*24
+fs2_proj_verts: ds.w 4096
+fs2_fire_cd:    ds.w 1
+fs2_msl_cd:     ds.w 1
+fs2_boom_timer:  ds.w 1
+fs2_boom_x:      ds.l 1
+fs2_boom_y:      ds.l 1
+fs2_boom_z:      ds.l 1
+fs2_msg_id:     ds.w 1
+fs2_msg_timer:  ds.w 1
+fs2_vortex_timer: ds.w 1
+fs2_vortex_x: ds.l 1
+fs2_vortex_y: ds.l 1
+fs2_vortex_z: ds.l 1
+fs2_star_seed:  ds.l 1
+fs2_locked_idx: ds.w 1
+fs2_stage:      ds.w 1
+fs2_kills:      ds.w 1
+fs2_cam_x1:     ds.w 1
+fs2_cam_y1:     ds.w 1
+fs2_cam_z1:     ds.w 1
+fs2_bx1:        ds.w 1
+fs2_by1:        ds.w 1
+fs2_bx2:        ds.w 1
+fs2_by2:        ds.w 1
+fs2_tgt_hull:   ds.w 1
+fs2_tgt_dist:   ds.w 1
+fs2_tgt_type:   ds.b 1
+        section code,code
