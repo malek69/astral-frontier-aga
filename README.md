@@ -45,7 +45,6 @@ python3 tools/import_mod_pack.py           # konwertuje zasoby i buduje paczki .
 | `tools/fetch_open_pack.py` | Importer FSNebula | Automatyczne pobieranie otwartych paczek kampanii, modeli `.pof` i dźwięku `.ogg` |
 | `tools/fs2_pof_extract.py` | Konwerter `.pof` | Spawanie wierzchołków (*vertex welding*) dające zamknięte, lite bryły 3D (`1000–1150` trójkątów) |
 | `tools/import_mod_pack.py` | Główny konwerter modów | Skanuje paczki `.7z`/`.vp`, dopasowuje statki `.pof`, konwertuje audio `.ogg` przez `ffmpeg` i buduje grę |
-
 | `tools/fs2_vp_convert.py` | Parser `.vp` / `.fc2` / `.fs2` | Wyciąga strukturę kampanii, pozycje eskadr, typy jednostek oraz odprawy tekstowe misji |
 | `tools/build_fs2.py` | Skrypt budujący i pakujący | Kompiluje asembler M68k (`vasmm68k_mot`) i tworzy paczki `.lha` (THEA1200 / WHDLoad) oraz `.zip` (FS-UAE) |
 | `tools/fs2_gfx_extract.py` | Konwerter grafiki AGA | Konwertuje obrazy i palety do 256-kolorowego formatu planarnego / chunky AGA |
