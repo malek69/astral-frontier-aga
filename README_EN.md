@@ -44,6 +44,12 @@ python3 tools/import_mod_pack.py           # converts assets & builds .lha and .
 | `fs2_game/fs2_world.i` | 360° Space Combat | 14-ship squadrons, AI, target lock brackets + lead reticle, homing missiles |
 | `tools/fetch_open_pack.py` | FSNebula Importer | Automated downloading of open campaign packs, `.pof` models & `.ogg` audio |
 | `tools/fs2_pof_extract.py` | `.pof` Converter | Vertex welding producing gap-free closed 3D hulls (`1,000–1,150` triangles) |
+| `tools/import_mod_pack.py` | Main Mod Converter | Scans `.7z`/`.vp` packs, maps `.pof` ships, converts `.ogg` audio via `ffmpeg`, and triggers build |
+
+| `tools/fs2_vp_convert.py` | `.vp` / `.fc2` / `.fs2` Parser | Extracts campaign trees, squadron coordinates, ship classes, and mission briefings |
+| `tools/build_fs2.py` | Build & Release Packager | Assembles M68k code (`vasmm68k_mot`) and packages `.lha` (THEA1200 / WHDLoad) & `.zip` (FS-UAE) |
+| `tools/fs2_gfx_extract.py` | AGA Graphics Converter | Converts artwork and palettes into 256-color planar / chunky AGA assets |
+| `tools/blender_obj2vec.py` | Blender -> 68k Exporter | Exports `.obj` meshes from Blender for vector cutscenes (`cutscenes_vec3d/`) |
 
 ---
 
