@@ -55,6 +55,8 @@ ui_reset_cam:
 fs2_stage_intro_video:
         bsr.w   ui_reset_cam
         clr.w   vec_cam_z
+        clr.b   vec_cockpit_mode
+        move.w  #6,vec_light_boost
         move.w  #165,vec_light_y
         move.w  #-155,vec_light_z
         move.w  #600,fs2_pr_timer
@@ -69,6 +71,7 @@ fs2_stage_intro_video:
         sub.w   fs2_pr_timer,d2
         move.w  d2,d3                   ; d3 = t (0..599)
         lsl.w   #1,d2
+        move.w  d2,d0
         jsr     vec_set_rot_y
 
         ; Ujecie 1 (t < 150): Wielka Stacja Orbitalna (Gouraud + Phong)
