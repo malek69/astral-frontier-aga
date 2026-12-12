@@ -403,11 +403,11 @@ hud_rpts:  dc.w 42,0, 40,11, 36,21, 30,30, 21,36, 11,40, 0,42, -11,40, -21,36, -
         dc.w -42,0, -40,-11, -36,-21, -30,-30, -21,-36, -11,-40, 0,-42, 11,-40, 21,-36, 30,-30, 36,-21, 40,-11
 hud_tgt_ptrs: dc.l hud_tgt0,hud_tgt1,hud_tgt2,hud_tgt3,hud_tgt4,hud_tgt5
 hud_tgt0:     dc.b "CEL  VIPER DEFENDER",0
-hud_tgt1:     dc.b "CEL  KRYON RAIDER",0
-hud_tgt2:     dc.b "CEL  KRYON CRUISER",0
-hud_tgt3:     dc.b "CEL  KRYON DESTROYER",0
-hud_tgt4:     dc.b "CEL  KRYON BOMBER",0
-hud_tgt5:     dc.b "CEL  KRYON CORVETTE",0
+hud_tgt1:     dc.b "CEL  QAHTADNAN RAIDER",0
+hud_tgt2:     dc.b "CEL  SINARUS CRUISER",0
+hud_tgt3:     dc.b "CEL  SINARUS DESTROYER",0
+hud_tgt4:     dc.b "CEL  QAHTADNAN BOMBER",0
+hud_tgt5:     dc.b "CEL  SINARUS CORVETTE",0
 hud_sub_ptrs: dc.l hud_sub0,hud_sub1,hud_sub2,hud_sub3
 hud_sub0:     dc.b "PODSYS  KADLUB GLOWNY",0
 hud_sub1:     dc.b "PODSYS  SILNIKI NAPEDOWE",0
