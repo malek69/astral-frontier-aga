@@ -113,17 +113,11 @@ sys_takeover:
         move.l  gfx_base(pc),a6
         jsr     -882(a6)
 .pal_skip_vec:
-        move.l  gfx_base(pc),a6
-        move.l  34(a6),old_acti_view
-        sub.l   a1,a1
-        jsr     -222(a6)                ; Gfx LoadView(0) -> calkowite odciecie Workbencha i kursora!
-        jsr     -270(a6)                ; WaitTOF
-        jsr     -270(a6)                ; WaitTOF
-        move.w  #$0020,$dff096
-        lea     $dff140,a0
-        moveq   #15,d0
-.clr_sp:clr.l   (a0)+
-        dbf     d0,.clr_sp
+        move.l  int_base(pc),a6
+        move.l  scr_ptr(pc),a0
+        jsr     -252(a6)                ; ScreenToFront(scr_ptr)
+        jsr     -390(a6)                ; RethinkDisplay() -> odswieza Copperliste ekranu!
+        move.w  #$0020,$dff096          ; wylacz sprzety sprite'ow DMA
 
         move.l  4.w,a6
         jsr     -132(a6)                ; Exec Forbid() -> blokuje Intuition/Kickstart przed sciaganiem ekranu!
@@ -149,13 +143,7 @@ sys_restore:
         tst.b   hal_is_embedded
         bne.w   .done_rst
         move.l  4.w,a6
-        move.l  gfx_base(pc),d0
-        beq.s   .no_lv
-        move.l  d0,a6
-        move.l  old_acti_view(pc),a1
-        jsr     -222(a6)
-        jsr     -270(a6)
-.no_lv: move.l  4.w,a6
+        move.l  4.w,a6
         jsr     -138(a6)                ; Exec Permit() przy zamykaniu gry
         tst.b   vbl_srv_on
         beq.s   .no_vs
