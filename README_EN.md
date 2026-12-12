@@ -1,45 +1,26 @@
-<p align="right"><a href="README.md">Polski</a> | <strong>English</strong></p>
-
-# Astral Frontier: OpenSpace AGA v1.1.0
-
-Bare-metal M68k Assembly 3D Space Combat Simulator for **Amiga 1200 (AGA)** & **THEA1200**, featuring an automated conversion pipeline for open-source FSNebula / KnossosNET campaigns (such as *Solaris*).
-
-- **THEA1200 / WHDLoad (.LHA):** `releases/AstralFrontier_OpenSpace_AGA.lha`
-- **FS-UAE (.ZIP):** `releases/AstralFrontier_OpenSpace_AGA_THEA1200.zip`
-- **Repository files:** [tools/fetch_open_pack.py](tools/fetch_open_pack.py) | [tools/import_mod_pack.py](tools/import_mod_pack.py) | [tools/build_fs2.py](tools/build_fs2.py) | [LICENSE](LICENSE)
-
-## Engine Architecture (M68040/060 + AGA + Paula)
-
-| Module | System Role | Technical Specification |
-| :--- | :--- | :--- |
-| `engine/aura3d_v2.i` | 3D UV Rasterizer | `640x480` 256 colors, `128x128` UV textures, 16-bit depth Z-Buffer |
-| `engine/c2p_chunky.i` | Chunky-to-Planar | Native 8-bitplane non-interlaced AGA output tuned for THEA1200 720p HDMI |
-| `engine/paula14_dsp.i` | Hardware Audio Engine | ChipRAM double-buffering driven by **Audio Level 4 IRQ** (`28 kHz`, 6 SFX channels + music) |
-| `fs2_game/fs2_world.i` | 360° Space Combat | 14-ship squadrons, AI, target lock brackets with lead reticle, homing missiles |
-| `fs2_game/fs2_prologue.i` | Campaign & Save System | *FNS Artemis* flyby, 3D hangar, *Fleet Communique*, and `data/pilot.sav` via `dos.library` |
-| `tools/fs2_pof_extract.py` | `.pof` Mesh Converter | Vertex welding producing solid, gap-free closed hulls (`1000–1150` triangles per ship) |
-
-## Requirements & Installation
-- THEA1200 (USB FAT32/exFAT) or Amiga 1200/4000 (AGA, 68030/040/060, min. 4 MB Fast RAM).
-- Copy `AstralFrontier_OpenSpace_AGA.lha` onto a USB drive for the THEA1200 carousel or run `./run_fs2.sh` in FS-UAE.
-
+<p align="center"><img src="docs/logo_v2.png" alt="ASTRAL FRONTIER: OPENSPACE AGA" width="520"></p>
+<p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG.md">Changelog (PL)</a> | <a href="CHANGELOG_EN.md">Changelog (EN)</a></p>
+<div align="center"><h1>ASTRAL FRONTIER: OPENSPACE AGA — v2.0.0</h1>
+<p><strong>Bare-metal MC68040 3D Space Combat Simulator for THEA1200 / Amiga 1200 AGA (640x480, 256 colors)</strong></p></div>
+---
+## Downloads (v2.0.0 — THEA1200)
+- **WHDLoad / THEA1200 Carousel (.LHA):** `releases/AstralFrontier_OpenSpace_AGA.lha`
+- **FS-UAE / WinUAE (.ZIP):** `releases/AstralFrontier_OpenSpace_AGA_THEA1200.zip`
+---
+## Recommended THEA1200 Configuration
+- **CPU:** Maximum / Turbo (`MC68040` / `MC68060`)
+- **Fast RAM:** 8 MB - 16 MB+
+- **Video Mode:** `640x480` Non-Interlaced AGA (256 colors)
+---
+## Gallery v2.0.0 (640x480 AGA)
+<table><tr>
+<td align="center"><img src="docs/v2_shot1.png" width="280"><br><b>1. 3D Flyby — FNS Artemis & Viper</b></td>
+<td align="center"><img src="docs/v2_shot2.png" width="280"><br><b>2. 360 Dogfight — Solaris Squadron</b></td>
+<td align="center"><img src="docs/v2_shot3.png" width="280"><br><b>3. 3D Cockpit & Target Lock</b></td>
+</tr></table>
+---
 ## Controls
-- **Mouse / USB Joypad / Arrow Keys:** 360° Pitch / Yaw flight control
-- **LMB / Space:** Primary cannons / Confirm | **RMB / Tab:** Afterburner | **M / Left Alt:** Homing missile
-- **Q / A:** Throttle +/- | **F:** Match combat speed (75%) | **Backspace / `\`:** 0% / 100% | **C:** Center heading
-- **E / T:** Nearest / Next target | **S:** Cycle subsystem | **R:** Equalize shields
-- **1 / 2 / 3 / 4:** ETS (Weapons / Shields / Engines / Reset) | **V:** Wingman orders | **ESC:** Hangar & save progress
-
-## Fetching & Building Open Campaigns (e.g. Solaris)
-
-    python3 tools/fetch_open_pack.py solaris
-    python3 tools/import_mod_pack.py
-
-## Screenshots
-
-| 3D Engine & Hangar | AGA Space Combat |
-| :---: | :---: |
-| ![](docs/screen_1.png) | ![](docs/fs2_screen_1.png) |
-| ![](docs/screen_2.png) | ![](docs/fs2_screen_2.png) |
-| ![](docs/screen_3.png) | ![](docs/fs2_screen_3.png) |
-| ![](docs/screen_4.png) | ![](docs/fs2_screen_4.png) |
+- **Mouse / USB Joypad / Arrow Keys:** 360 flight (Pitch / Yaw)
+- **LMB / Space:** Primary cannons | **RMB / Tab:** Afterburner | **M / Left Alt:** Homing missile
+- **E / T:** Nearest / Next target | **C:** Center heading | **Q / A / F:** Throttle
+- **1-4:** ETS power | **V:** Wingman orders | **ESC:** Hangar & save (`data/pilot.sav`)
