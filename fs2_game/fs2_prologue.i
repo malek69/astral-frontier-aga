@@ -286,49 +286,73 @@ fs2_stage_main_hall:
 
 fs2_stage_cmd_briefing:
         bsr.w   ui_reset_cam
+        clr.w   fs2_vn_page
 .cb_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
 
         move.w  #24,d0
-        move.w  #28,d1
+        move.w  #24,d1
         move.w  #592,d2
-        move.w  #420,d3
+        move.w  #432,d3
         bsr.w   ui_draw_panel
 
-        lea     fs2_disk_mis_buf+36,a2
-        lea     chunky_buf+48*640+48,a3
+        ; Tytul operacji Solaris (+0 w fs2_disk_mis_buf)
+        lea     fs2_vn_hdr(pc),a2
+        lea     chunky_buf+42*640+48,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_disk_mis_buf+4,a2
-        lea     chunky_buf+68*640+48,a3
-        jsr     fs2_draw_mini_text
-        lea     fs2_disk_mis_buf+68,a2
-        lea     chunky_buf+108*640+48,a3
-        jsr     fs2_draw_mini_text
-        lea     fs2_disk_mis_buf+132,a2
-        lea     chunky_buf+132*640+48,a3
-        jsr     fs2_draw_mini_text
-        lea     fs2_disk_mis_buf+196,a2
-        lea     chunky_buf+156*640+48,a3
+        lea     fs2_disk_mis_buf,a2
+        lea     chunky_buf+62*640+48,a3
         jsr     fs2_draw_mini_text
 
+        ; Aktualna strona dialogu Visual Novel (324 + page * 192)
+        move.w  fs2_vn_page,d0
+        mulu.w  #192,d0
+        lea     fs2_disk_mis_buf+324,a4
+        add.l   d0,a4
+
+        move.l  a4,a2
+        lea     chunky_buf+98*640+48,a3
+        jsr     fs2_draw_mini_text
+        lea     64(a4),a2
+        lea     chunky_buf+120*640+48,a3
+        jsr     fs2_draw_mini_text
+        lea     128(a4),a2
+        lea     chunky_buf+142*640+48,a3
+        jsr     fs2_draw_mini_text
+
+        ; Prawdziwe cele misji z sekcji #Goals (+64 i +128)
+        lea     fs2_vn_goal_hdr(pc),a2
+        lea     chunky_buf+184*640+48,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_disk_mis_buf+64,a2
+        lea     chunky_buf+204*640+48,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_disk_mis_buf+128,a2
+        lea     chunky_buf+224*640+48,a3
+        jsr     fs2_draw_mini_text
+
+        ; Wybor uzbrojenia (Klawisz 1 / 2)
         lea     fs2_mb_eqp_p0(pc),a2
         tst.b   fs2_loadout_pri
         beq.s   .cb_p
         lea     fs2_mb_eqp_p1(pc),a2
-.cb_p:  lea     chunky_buf+264*640+48,a3
+.cb_p:  lea     chunky_buf+272*640+48,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp_s0(pc),a2
         tst.b   fs2_loadout_sec
         beq.s   .cb_s
         lea     fs2_mb_eqp_s1(pc),a2
-.cb_s:  lea     chunky_buf+288*640+48,a3
+.cb_s:  lea     chunky_buf+296*640+48,a3
         jsr     fs2_draw_mini_text
 
+        lea     fs2_vn_next(pc),a2
+        lea     chunky_buf+358*640+48,a3
+        jsr     fs2_draw_mini_text
         lea     fs2_mb_go(pc),a2
-        lea     chunky_buf+392*640+48,a3
+        lea     chunky_buf+382*640+48,a3
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_draw_mouse_cursor
@@ -341,18 +365,35 @@ fs2_stage_cmd_briefing:
         bsr.w   fs2_wait_release
         bra.w   .cb_lp
 .cb_k2: cmp.b   #$02,d0
-        bne.s   .cb_go
+        bne.s   .cb_ent
         eor.b   #1,fs2_loadout_sec
         bsr.w   fs2_wait_release
         bra.w   .cb_lp
-.cb_go: btst    #6,CIAAPRA
+.cb_ent:cmp.b   #$44,d0                 ; ENTER = natychmiastowy start misji bojowej
         beq.s   .cb_ok
+        btst    #6,CIAAPRA              ; LPM lub SPACJA = kolejna strona dialogu VN -> po ostatniej start!
+        beq.s   .cb_pg
         cmp.b   #$40,d0
-        beq.s   .cb_ok
-        cmp.b   #$44,d0
         bne.w   .cb_lp
+.cb_pg: bsr.w   fs2_wait_release
+        addq.w  #1,fs2_vn_page
+        move.w  fs2_disk_mis_buf+320,d1
+        bne.s   .pg_ck
+        moveq   #1,d1
+.pg_ck: cmp.w   fs2_vn_page,d1
+        bgt.w   .cb_lp
+
 .cb_ok: bsr.w   fs2_wait_release
+        ; Przelacz muzyke na sciezke bitewna Solaris (data/mus_battle.adp) przed startem walki!
+        lea     fs2_mus_battle_fn(pc),a0
+        jsr     fs2_load_disk_music
         rts
+
+fs2_vn_page:     dc.w 0
+fs2_vn_hdr:      dc.b "KOMUNIKATOR FLOTY SOLARIS   TRANSKRYPT VN",0
+fs2_vn_goal_hdr: dc.b "CELE OPERACJI TASK FORCE 55",0
+fs2_vn_next:     dc.b "SPACJA  LPM   KOLEJNA STRONA DIALOGU VN",0
+        even
 
 fs2_cycle_mission:
         addq.w  #1,fs2_campaign_mission

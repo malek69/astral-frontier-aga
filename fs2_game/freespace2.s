@@ -541,7 +541,7 @@ fs2_load_disk_mission:
         add.b   #'0',d0
         move.b  d0,7(a0)
         lea     fs2_disk_mis_buf,a1
-        move.l  #1024,d0
+        move.l  #4096,d0
         bsr.w   fs2_load_file_dos
         movem.l (sp)+,d0-d2/a0-a1
         rts
@@ -582,6 +582,7 @@ fs2_load_file_dos:
 
 fs2_mis_fname:      dc.b "data/m00.pak",0
 fs2_mus_intro_fn:   dc.b "data/mus_intro.adp",0
+fs2_mus_battle_fn:  dc.b "data/mus_battle.adp",0
 fs2_hp_st_fn:       dc.b "data/hp_station.bin",0
 fs2_hp_ar_fn:       dc.b "data/hp_artemis.bin",0
 fs2_hp_vp_fn:       dc.b "data/hp_viper.bin",0
@@ -832,7 +833,7 @@ chunky_buf:     ds.b 320*128
 edge_buf:       ds.b 256*8
 scroll_font:    ds.b 1024
 ptrail_pool:        ds.b 1024
-fs2_disk_mis_buf:   ds.b 1024
+fs2_disk_mis_buf:   ds.b 4096
 fs2_hp_station_buf: ds.b 16384
 fs2_hp_artemis_buf: ds.b 20480
 fs2_hp_viper_buf:   ds.b 12288
