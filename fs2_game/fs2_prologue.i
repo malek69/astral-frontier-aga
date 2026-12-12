@@ -89,7 +89,7 @@ fs2_stage_intro_video:
         jsr     vec_transform_hp_mesh
         move.w  4(a3),d0
         mulu.w  #12,d0
-        lea     6(a3,d0.l),a0
+        lea     8(a3,d0.l),a0
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
         bra.w   .iv_txt
@@ -117,7 +117,7 @@ fs2_stage_intro_video:
         jsr     vec_transform_hp_mesh
         move.w  4(a3),d0
         mulu.w  #12,d0
-        lea     6(a3,d0.l),a0
+        lea     8(a3,d0.l),a0
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
@@ -135,7 +135,7 @@ fs2_stage_intro_video:
         jsr     vec_transform_hp_mesh
         move.w  4(a3),d0
         mulu.w  #12,d0
-        lea     6(a3,d0.l),a0
+        lea     8(a3,d0.l),a0
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
