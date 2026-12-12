@@ -78,7 +78,7 @@ fs2_stage_intro_video:
         cmp.w   #90,d3
         bge.s   .iv_s2
         lea     fs2_hp_station_buf,a3
-        cmp.l   #"HP3D",(a3)
+        cmp.l   #"NONE",(a3)
         bne.s   .iv_s1_fb
         move.w  4(a3),d7
         lea     8(a3),a0
@@ -105,37 +105,25 @@ fs2_stage_intro_video:
         jsr     vec_draw_gouraud_mesh
         bra.w   .iv_txt
 
-.iv_s2: ; Ujecie 2..4 (t >= 150): Krazownik FNS Artemis (Gouraud + Phong)
-        lea     fs2_hp_artemis_buf,a3
-        cmp.l   #"HP3D",(a3)
-        bne.s   .iv_txt
-        move.w  4(a3),d7
-        lea     8(a3),a0
-        move.w  #-260,d4
+.iv_s2: lea     g_fs2_fenris_verts,a0
+        move.w  #g_fs2_fenris_vcount,d7
+        move.w  #-240,d4
         move.w  #-45,d5
-        move.w  #980,d6
+        move.w  #960,d6
         jsr     vec_transform_hp_mesh
-        move.w  4(a3),d0
-        mulu.w  #12,d0
-        lea     8(a3,d0.l),a0
+        lea     g_fs2_fenris_tris,a0
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-        ; Ujecie 3..4 (t >= 300): Eskorta Viper Defender (Gouraud + Phong)
         cmp.w   #180,d3
         blt.s   .iv_txt
-        lea     fs2_hp_viper_buf,a3
-        cmp.l   #"HP3D",(a3)
-        bne.s   .iv_txt
-        move.w  4(a3),d7
-        lea     8(a3),a0
-        move.w  #280,d4
+        lea     g_fs2_hercules_verts,a0
+        move.w  #g_fs2_hercules_vcount,d7
+        move.w  #260,d4
         move.w  #-30,d5
         move.w  #760,d6
         jsr     vec_transform_hp_mesh
-        move.w  4(a3),d0
-        mulu.w  #12,d0
-        lea     8(a3,d0.l),a0
+        lea     g_fs2_hercules_tris,a0
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
