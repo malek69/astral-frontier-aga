@@ -173,7 +173,10 @@ vec_draw_gouraud_mesh:
         move.w  (a0)+,d1
         move.w  (a0)+,d2
         move.w  (a0)+,d3
+        tst.b   vec_hires_mode
+        bne.s   .keep_c
         move.b  d3,vec_base_col
+.keep_c:
         movem.l d7/a0-a1,-(sp)
 
         lsl.w   #3,d0

@@ -56,76 +56,116 @@ fs2_stage_intro_video:
         bsr.w   ui_reset_cam
         clr.w   vec_cam_z
         clr.b   vec_cockpit_mode
+        move.b  #1,vec_hires_mode
         move.w  #6,vec_light_boost
         move.w  #165,vec_light_y
         move.w  #-155,vec_light_z
         move.w  #360,fs2_pr_timer
+
 .iv_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
         bsr.w   ui_clear_zbuf
 
-        ; Oblicz numer klatki t = 0..599
-        move.w  #360,d2
-        sub.w   fs2_pr_timer,d2
-        move.w  d2,d3                   ; d3 = t (0..599)
-        lsl.w   #1,d2
-        move.w  d2,d0
+        ; t = 0..359 (postep sceny filmowej)
+        move.w  #360,d3
+        sub.w   fs2_pr_timer,d3
+
+        ; 1) Krazownik FNS Artemis leci po trajektorii z glebi kosmosu przez kadr
+        move.w  #160,d0
+        move.w  d3,d1
+        asr.w   #2,d1
+        add.w   d1,d0
         jsr     vec_set_rot_y
 
-        ; Ujecie 1 (t < 150): Wielka Stacja Orbitalna (Gouraud + Phong)
-        cmp.w   #90,d3
-        bge.s   .iv_s2
-        lea     fs2_hp_station_buf,a3
-        cmp.l   #"NONE",(a3)
-        bne.s   .iv_s1_fb
-        move.w  4(a3),d7
-        lea     8(a3),a0
-        moveq   #0,d4
-        move.w  #-45,d5
-        move.w  #1180,d6
-        sub.w   d3,d6
-        jsr     vec_transform_hp_mesh
-        move.w  4(a3),d0
-        mulu.w  #12,d0
-        lea     8(a3,d0.l),a0
-        move.b  #128,d5
-        jsr     vec_draw_gouraud_mesh
-        bra.w   .iv_txt
-.iv_s1_fb:
-        lea     g_af_coriolis_verts,a0
-        move.w  #g_af_coriolis_vcount,d7
-        moveq   #0,d4
-        move.w  #-45,d5
-        move.w  #960,d6
-        jsr     vec_transform_hp_mesh
-        lea     g_af_coriolis_tris,a0
-        move.b  #128,d5
-        jsr     vec_draw_gouraud_mesh
-        bra.w   .iv_txt
-
-.iv_s2: lea     g_fs2_fenris_verts,a0
+        move.w  #-520,d4
+        move.w  d3,d0
+        muls.w  #2,d0
+        add.w   d0,d4                   ; X przelatuje z -520 do +200
+        move.w  #-55,d5
+        move.w  #1750,d6
+        move.w  d3,d0
+        muls.w  #2,d0
+        sub.w   d0,d6                   ; Z zbliża sie z 1750 do 1030
+        lea     g_fs2_fenris_verts,a0
         move.w  #g_fs2_fenris_vcount,d7
-        move.w  #-240,d4
-        move.w  #-45,d5
-        move.w  #960,d6
         jsr     vec_transform_hp_mesh
         lea     g_fs2_fenris_tris,a0
+        move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
+        ; 2) Od t >= 90: Atak mysliwca Qahtadnan Raider z prawej flanki + salwy laserow!
+        cmp.w   #90,d3
+        blt.w   .iv_txt
+        move.w  #780,d0
+        jsr     vec_set_rot_y
+        move.w  #620,d4
+        move.w  d3,d0
+        sub.w   #90,d0
+        muls.w  #3,d0
+        sub.w   d0,d4                   ; wrog wpada z prawej strony
+        move.w  #-95,d5
+        move.w  #1280,d6
+        sub.w   d3,d6
+        lea     g_fs2_mara_verts,a0
+        move.w  #g_fs2_mara_vcount,d7
+        jsr     vec_transform_hp_mesh
+        lea     g_fs2_mara_tris,a0
+        move.b  #192,vec_base_col
+        move.b  #192,d5
+        jsr     vec_draw_gouraud_mesh
+
+        ; Salwa wiazki laserowej z mysliwca w strone FNS Artemis (klatki 110..210)
+        cmp.w   #110,d3
+        blt.s   .iv_vp
+        cmp.w   #210,d3
+        bgt.s   .iv_vp
+        move.w  d3,d0
+        and.w   #7,d0
+        cmp.w   #4,d0
+        bge.s   .iv_vp
+        move.w  #430,d0
+        move.w  #175,d1
+        move.w  #210,d2
+        move.w  #215,d3
+        move.b  #207,d4
+        jsr     vec_draw_beam
+
+.iv_vp: ; 3) Od t >= 180: Kontratak eskadry Viper Defender + trafienie wroga!
+        move.w  #360,d3
+        sub.w   fs2_pr_timer,d3
         cmp.w   #180,d3
         blt.s   .iv_txt
+        move.w  #210,d0
+        jsr     vec_set_rot_y
+        move.w  #-480,d4
+        move.w  d3,d0
+        sub.w   #180,d0
+        muls.w  #4,d0
+        add.w   d0,d4
+        move.w  #-125,d5
+        move.w  #840,d6
         lea     g_fs2_hercules_verts,a0
         move.w  #g_fs2_hercules_vcount,d7
-        move.w  #260,d4
-        move.w  #-30,d5
-        move.w  #760,d6
         jsr     vec_transform_hp_mesh
         lea     g_fs2_hercules_tris,a0
+        move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
+
+        ; Kontrsalwa Viper Defender (klatki 200..280)
+        move.w  #360,d3
+        sub.w   fs2_pr_timer,d3
+        cmp.w   #200,d3
+        blt.s   .iv_txt
+        move.w  #160,d0
+        move.w  #150,d1
+        move.w  #380,d2
+        move.w  #185,d3
+        move.b  #159,d4
+        jsr     vec_draw_beam
 
 .iv_txt:move.w  #36,d0
         move.w  #324,d1
@@ -186,7 +226,8 @@ fs2_stage_intro_video:
         beq.s   .iv_end
         subq.w  #1,fs2_pr_timer
         bgt.w   .iv_lp
-.iv_end:bsr.w   fs2_wait_release
+.iv_end:clr.b   vec_hires_mode
+        bsr.w   fs2_wait_release
         rts
 
 fs2_iv_s1a: dc.b "XXV WIEK  LUDZKOSC NIE DOTARLA W KOSMOS JAKO ZJEDNOCZONA RASA",0
