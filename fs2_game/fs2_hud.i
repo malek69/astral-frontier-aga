@@ -318,10 +318,9 @@ fs2_draw_cockpit_hud:
 .hb_d:  rts
 
 hud_draw_strut:
-        ; Rysuje gruby metaliczny slupek owiewki kokpitu od (d0,d1) do (d2,d3)
         movem.l d0-d7/a0-a1,-(sp)
-        sub.w   d0,d2                   ; dx
-        sub.w   d1,d3                   ; dy
+        sub.w   d0,d2
+        sub.w   d1,d3
         move.w  d2,d4
         bpl.s   .axp
         neg.w   d4
@@ -332,18 +331,21 @@ hud_draw_strut:
         bge.s   .st_ok
         move.w  d5,d4
 .st_ok: tst.w   d4
-        beq.s   .st_dn
-        move.w  d4,d7                   ; liczba krokow
-        moveq   #0,d5                   ; step counter
+        beq.w   .st_dn
+        ext.l   d2
+        ext.l   d3
+        ext.l   d4
+        move.w  d4,d7
+        moveq   #0,d5
 .st_lp: movem.w d0-d1,-(sp)
-        move.w  d2,d6
-        muls.w  d5,d6
-        divs.w  d4,d6
-        add.w   (sp)+,d6                ; px = x0 + dx*step/steps
-        move.w  d3,d0
-        muls.w  d5,d0
-        divs.w  d4,d0
-        add.w   (sp)+,d0                ; py = y0 + dy*step/steps
+        move.l  d2,d6
+        muls.l  d5,d6
+        divs.l  d4,d6
+        add.w   (sp)+,d6
+        move.l  d3,d0
+        muls.l  d5,d0
+        divs.l  d4,d0
+        add.w   (sp)+,d0
         cmp.w   #2,d6
         blt.s   .st_nx
         cmp.w   #636,d6
@@ -365,7 +367,7 @@ hud_draw_strut:
         move.b  #146,639(a0)
         move.b  #152,640(a0)
         move.b  #146,641(a0)
-.st_nx: addq.w  #1,d5
+.st_nx: addq.l  #1,d5
         cmp.w   d7,d5
         ble.s   .st_lp
 .st_dn: movem.l (sp)+,d0-d7/a0-a1

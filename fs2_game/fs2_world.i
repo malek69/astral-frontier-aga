@@ -1297,22 +1297,9 @@ fs2_draw_target_and_lead:
         add.l   #640,d3
         dbf     d4,.tl_v
 
-        ; Wskaznik wyprzedzenia ognia (Lead Indicator) zakotwiczony bezposrednio przy ramce celu (sx, sy)!
-        move.l  (a4),d0
-        sub.l   cam_x,d0
-        asr.l   #8,d0
-        asr.l   #6,d0
-        move.l  4(a4),d1
-        sub.l   cam_y,d1
-        asr.l   #8,d1
-        asr.l   #6,d1
-        move.l  8(a4),d2
-        sub.l   cam_z,d2
-        asr.l   #8,d2
-        asr.l   #6,d2
-        bsr.w   fs2_project_pt_3d
-        cmp.w   #56,d5
-        ble.s   .tl_dn
+        ; Uzyj bezposrednio ekranowego srodka ramki celu (d0, d1) -> krzyzyk wyprzedzenia NIGDY nie przeskoczy na druga strone ekranu!
+        move.w  d0,d3
+        move.w  d1,d4
         move.w  12(a4),d0
         asr.w   #4,d0
         cmp.w   #-36,d0
