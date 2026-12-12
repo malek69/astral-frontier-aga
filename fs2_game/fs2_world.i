@@ -641,9 +641,9 @@ fs2_update_shivan_ai:
 fs2_spawn_player_bolts:
         movem.l d0-d6/a0-a1,-(sp)
         lea     cam_m00,a0
-        move.w  12(a0),d1               ; domyslny kierunek przodu X
-        move.w  14(a0),d4               ; domyslny kierunek przodu Y
-        move.w  16(a0),d2               ; domyslny kierunek przodu Z
+        move.w  4(a0),d1                ; prawdziwy wektor przodu X (3. kolumna macierzy kamery!)
+        move.w  10(a0),d4               ; prawdziwy wektor przodu Y
+        move.w  16(a0),d2               ; prawdziwy wektor przodu Z
         nop
 
 .aim_ok:
@@ -714,8 +714,8 @@ fs2_spawn_player_bolts:
 fs2_spawn_missile:
         movem.l d0-d5/a0-a1,-(sp)
         lea     cam_m00,a0
-        move.w  12(a0),d1
-        move.w  14(a0),d4
+        move.w  4(a0),d1
+        move.w  10(a0),d4
         move.w  16(a0),d2
         nop
 
