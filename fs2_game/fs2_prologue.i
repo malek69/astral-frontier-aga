@@ -68,30 +68,29 @@ fs2_stage_intro_video:
         jsr     fs2_render_space_skybox
         bsr.w   ui_clear_zbuf
 
-        ; t = 0..359: jedna ciagla podroz kamery przez cala flote (zero ciecia ujec, zero krecenia obiektami!)
+        ; t = 0..359: prawdziwy lot w glab przestrzeni 3D z paralaksa
         move.w  #360,d3
         sub.w   fs2_pr_timer,d3
 
-        ; Kamera leci ciagle do przodu (vec_cam_z: 0 -> 900) i delikatnie w bok
+        ; Kamera wlatuje w glab sceny (vec_cam_z: 0 -> 720)
         move.w  d3,d0
-        muls.w  #5,d0
-        asr.l   #1,d0
-        move.w  d0,vec_cam_z            ; Z kamery: 0 -> 900
-        move.w  d3,d4
-        sub.w   #180,d4                 ; poziomy przesuw kamery: -180 -> +180
+        lsl.w   #1,d0
+        move.w  d0,vec_cam_z
 
-        ; 1. Stacja Orbitalna Morik w tle po lewej (stala orientacja w kosmosie)
-        move.w  #135,d0
+        ; 1. Stacja Orbitalna Morik: wysoko w lewym gornym rogu w glebi (X=-950, Y=+240, Z=2550)
+        move.w  #125,d0
+        move.w  d3,d1
+        asr.w   #3,d1
+        add.w   d1,d0
         jsr     vec_set_rot_y
         lea     fs2_hp_station_buf,a3
         cmp.l   #"HP3D",(a3)
         bne.s   .fl_art
         move.w  4(a3),d7
         lea     8(a3),a0
-        move.w  #-680,d4
-        sub.w   d3,d4
-        move.w  #-120,d5
-        move.w  #2150,d6
+        move.w  #-920,d4
+        move.w  #230,d5
+        move.w  #2550,d6
         jsr     vec_transform_hp_mesh
         move.w  4(a3),d0
         mulu.w  #12,d0
@@ -100,50 +99,73 @@ fs2_stage_intro_video:
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-.fl_art:; 2. Krazownik flagowy FNS Artemis w centrum szyku (wodoszczelna bryla, staly kurs)
-        move.w  #158,d0
+.fl_art:; 2. Krazownik FNS Artemis: nisko w dole kadru (X=+220->-60, Y=-130, Z=1680)
+        move.w  #150,d0
+        move.w  d3,d1
+        asr.w   #3,d1
+        add.w   d1,d0
         jsr     vec_set_rot_y
         lea     g_fs2_fenris_verts,a0
         move.w  #g_fs2_fenris_vcount,d7
-        move.w  #90,d4
-        sub.w   d3,d4
-        move.w  #-45,d5
-        move.w  #1520,d6
+        move.w  #220,d4
+        move.w  d3,d0
+        asr.w   #1,d0
+        sub.w   d0,d4
+        move.w  #-125,d5
+        move.w  #1680,d6
         jsr     vec_transform_hp_mesh
         lea     g_fs2_fenris_tris,a0
         move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-        ; 3. Eskorta Viper Defender #1 (lewe skrzydlo szyku)
-        move.w  #164,d0
+        ; 3. Mysliwiec Viper #1: przelot po przekatnej z gory-prawej do dolu-lewej blisko kamery!
+        move.w  #135,d0
         jsr     vec_set_rot_y
         lea     g_fs2_hercules_verts,a0
         move.w  #g_fs2_hercules_vcount,d7
-        move.w  #-260,d4
-        sub.w   d3,d4
-        move.w  #40,d5
-        move.w  #1120,d6
+        move.w  #780,d4
+        move.w  d3,d0
+        muls.w  #4,d0
+        sub.w   d0,d4                   ; X: +780 -> -660
+        move.w  #260,d5
+        move.w  d3,d0
+        muls.w  #3,d0
+        asr.l   #1,d0
+        sub.w   d0,d5                   ; Y: +260 -> -280 (przelot po przekatnej w dol!)
+        move.w  #980,d6
+        move.w  d3,d0
+        asr.w   #1,d0
+        add.w   d0,d6                   ; Z: mija kamere na bliskim planie
         jsr     vec_transform_hp_mesh
         lea     g_fs2_hercules_tris,a0
         move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-        ; 4. Eskorta Viper Defender #2 (prawe skrzydlo szyku)
+        ; 4. Mysliwiec Viper #2 (skrzydlowy w szyku, nieco wyzej i za prowadzacym)
         lea     g_fs2_hercules_verts,a0
         move.w  #g_fs2_hercules_vcount,d7
-        move.w  #420,d4
-        sub.w   d3,d4
-        move.w  #-85,d5
-        move.w  #1240,d6
+        move.w  #940,d4
+        move.w  d3,d0
+        muls.w  #4,d0
+        sub.w   d0,d4
+        move.w  #340,d5
+        move.w  d3,d0
+        muls.w  #3,d0
+        asr.l   #1,d0
+        sub.w   d0,d5
+        move.w  #1120,d6
+        move.w  d3,d0
+        asr.w   #1,d0
+        add.w   d0,d6
         jsr     vec_transform_hp_mesh
         lea     g_fs2_hercules_tris,a0
         move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-        ; Napisy narracji Solaris na dole ekranu (zmieniaja sie plynnie podczas jednego przelotu)
+        ; Napisy narracji Solaris na dole ekranu
         move.w  #36,d0
         move.w  #324,d1
         move.w  #568,d2
