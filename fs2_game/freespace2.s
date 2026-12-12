@@ -511,6 +511,7 @@ fs2_write_savegame:
 
 fs2_load_disk_music:
         movem.l d0-d1/a0-a1,-(sp)
+        clr.l   p14_mus_len
         lea     fs2_disk_mus_buf,a1
         move.l  #1250000,d0
         bsr.w   fs2_load_file_dos

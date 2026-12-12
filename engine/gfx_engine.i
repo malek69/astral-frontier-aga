@@ -47,7 +47,6 @@ sys_takeover:
         beq.w   .fail
 
         move.l  int_base(pc),a6
-        jsr     -78(a6)                 ; CloseWorkBench() -> zamyka ekran Workbencha w tle!
         sub.l   a0,a0
         lea     scr_tags(pc),a1
         jsr     -612(a6)
@@ -73,7 +72,6 @@ sys_takeover:
         move.l  scr_ptr(pc),a0
         clr.b   30(a0)
         move.l  int_base(pc),a6
-        jsr     -210(a6)                ; OpenWorkBench() przy wyjsciu
         move.l  scr_ptr(pc),a0
         sub.l   a1,a1
         moveq   #1,d0
