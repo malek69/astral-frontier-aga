@@ -1311,7 +1311,7 @@ fs2_draw_target_and_lead:
         asr.l   #8,d0
         asr.l   #6,d0
         move.w  12(a4),d3
-        asr.w   #4,d3
+        asr.w   #7,d3
         add.w   d3,d0
 
         move.l  4(a4),d1
@@ -1319,7 +1319,7 @@ fs2_draw_target_and_lead:
         asr.l   #8,d1
         asr.l   #6,d1
         move.w  14(a4),d3
-        asr.w   #4,d3
+        asr.w   #7,d3
         add.w   d3,d1
 
         move.l  8(a4),d2
@@ -1327,7 +1327,7 @@ fs2_draw_target_and_lead:
         asr.l   #8,d2
         asr.l   #6,d2
         move.w  16(a4),d3
-        asr.w   #4,d3
+        asr.w   #7,d3
         add.w   d3,d2
 
         bsr.w   fs2_project_pt_3d

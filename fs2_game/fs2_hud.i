@@ -18,44 +18,6 @@ fs2_draw_cockpit_hud:
 
         lea     chunky_buf,a5
 
-        ; 1. Natywny rendering 3D oryginalnego kokpitu z moda SOLARIS (cockpit.pof)
-        movem.l d0-d7/a0-a5,-(sp)
-        move.w  ship_bank,d0
-        asr.w   #2,d0
-        move.w  d0,cam_ox               ; lekka bezwladnosc kabiny przy przechylach mysliwca
-        move.w  #-45,cam_oy
-        move.w  #280,cam_oz              ; pozycja fotela pilota wewnatrz kabiny 3D
-        clr.w   cam_sin
-        move.w  #256,cam_cos
-
-        ; Wyczysc Z-Bufor dla bliskiego planu kabiny 3D, zeby kokpit zawsze nakladal sie na kosmos
-        lea     zbuf_3d,a0
-        move.l  #$7fff7fff,d0
-        move.w  #(640*480/8)-1,d1
-.cz_c:  move.l  d0,(a0)+
-        move.l  d0,(a0)+
-        move.l  d0,(a0)+
-        move.l  d0,(a0)+
-        dbf     d1,.cz_c
-
-        lea     fs2_cockpit_verts,a0
-        lea     fs2_proj_verts,a1
-        move.w  #fs2_cockpit_vert_count,d0
-        move.w  #256,d1
-        moveq   #0,d2
-        moveq   #0,d3
-        moveq   #0,d4
-        move.w  #256,d5
-        move.w  #256,d6
-        move.w  #420,d7
-        jsr     transform_and_project_verts
-
-        lea     fs2_cockpit_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
-        movem.l (sp)+,d0-d7/a0-a5
-
         ; 5. Panele MFD po bokach konsoli (Lewy: Cel | Srodek: Radar | Prawy: Systemy)
         move.w  #32,d0
         move.w  #422,d1
@@ -227,7 +189,7 @@ fs2_draw_cockpit_hud:
         bsr.w   .hbar
 
         ; 10. Gorny pasek telemetrii + sygnatury radaru
-        lea     fs2_disk_mis_buf+4,a2
+        lea     fs2_disk_mis_buf,a2
         move.l  a5,a3
         adda.l  #14*640+24,a3
         bsr.w   fs2_draw_mini_text
