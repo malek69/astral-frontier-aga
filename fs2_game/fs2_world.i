@@ -201,7 +201,8 @@ fs2_update_and_draw_world:
         bne.s   .fg_n2
         move.w  #3,fs2_fire_cd
 .fg_n2:
-.fr_go: bsr.w   fs2_spawn_player_bolts
+.fr_go: bsr.w   fs2_target_nearest_enemy
+        bsr.w   fs2_spawn_player_bolts
         jsr     fs2_play_laser_sfx
 
 .cam_pos:
@@ -646,14 +647,17 @@ fs2_spawn_player_bolts:
         neg.w   d4
         move.w  16(a0),d2               ; kierunek przodu Z
 
-        ; Zbieznosc dzialek (Auto-Convergence) na aktualnie namierzony cel w polu celownika!
-        move.w  #FS2_MAX_SHIPS-1,d0
-        sub.w   fs2_locked_idx,d0
-        lsl.w   #5,d0
+        ; Znajdz zywego wroga (29(a2)==1) najblizej linii strzalu (przed dziobem gracza)
         lea     fs2_ships,a2
-        adda.w  d0,a2
-        tst.w   24(a2)
-        ble.s   .no_conv
+        moveq   #FS2_MAX_SHIPS-1,d0
+.fnd_e: tst.w   24(a2)
+        ble.s   .fe_nx
+        cmp.b   #1,29(a2)
+        beq.s   .fe_ok
+.fe_nx: lea     32(a2),a2
+        dbf     d0,.fnd_e
+        bra.w   .no_conv
+.fe_ok:
         move.l  (a2),d3
         sub.l   cam_x,d3
         asr.l   #8,d3
