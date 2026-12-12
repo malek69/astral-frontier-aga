@@ -1,38 +1,23 @@
-<p align="center"><img src="docs/logo.png" alt="AURA-3D AGA ENGINE" width="520"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.0"></p>
 
 <p align="right"><strong>Polski</strong> | <a href="README_EN.md">English</a> | <a href="CHANGELOG.md">Changelog (PL)</a> | <a href="CHANGELOG_EN.md">Changelog (EN)</a></p>
 
-<div align="center">
-  <h1>ASTRAL FRONTIER: OPENSPACE AGA — v2.0.0</h1>
-  <p><strong>Otwarty klient i natywny silnik 3D w asemblerze MC68040 dla kampanii oraz modów FreeSpace Open / FSNebula na THEA1200 i Amiga 1200 AGA (640×480, 256 kolorów)</strong></p>
-</div>
+## Pobieranie (`v2.0.0` — THEA1200 / Amiga AGA)
+
+| Platforma | Paczka | Opis |
+| :--- | :--- | :--- |
+| **THEA1200 / WHDLoad** | [AstralFrontier_OpenSpace_AGA.lha](releases/AstralFrontier_OpenSpace_AGA.lha) | Gotowe archiwum na pendrive USB (FAT32/exFAT) do karuzeli THEA1200 oraz AmigaOS |
+| **FS-UAE / WinUAE** | [AstralFrontier_OpenSpace_AGA_THEA1200.zip](releases/AstralFrontier_OpenSpace_AGA_THEA1200.zip) | Gotowy dysk twardy `DH0:` pod emulator z profilem `MC68040 + AGA` |
 
 ---
 
-## Pobieranie (`v2.0.0` — THEA1200)
+## Szybki start (Import dowolnego moda z FSNebula)
 
-- **WHDLoad / Karuzela THEA1200 (.LHA):** `releases/AstralFrontier_OpenSpace_AGA.lha`
-- **Emulator FS-UAE / WinUAE (.ZIP):** `releases/AstralFrontier_OpenSpace_AGA_THEA1200.zip`
-
----
-
-## Architektura silnika (`engine/` & `fs2_game/`)
-
-- **`engine/aura3d_v2.i`:** Rasteryzer 3D UV (`640×480` non-interlaced, 256 kolorów, tekstury `128×128`), 32-bitowe rzutowanie perspektywiczne `divs.l` oraz 16-bitowy bufor głębokości **Z-Buffer (`614 400 B`)**.
-- **`engine/c2p_chunky.i`:** Sprzętowy konwerter Chunky-to-Planar 8-bitplanowy dla układów AGA pod 720p HDMI w konsoli THEA1200.
-- **`engine/paula14_dsp.i`:** Sprzętowy silnik audio Paula `28 kHz` z podwójnym buforowaniem w fizycznym ChipRAM sterowanym przerwaniem **Audio Level 4 IRQ**, wyłączeniem filtra CIA oraz 6-kanałowym mikserem SFX.
-- **`engine/thea1200_hw.i` & `engine/whdload_slave.s`:** Obsługa urządzeń THEA1200 (mysz delta, pad USB, klawiatura) oraz samodzielny slave WHDLoad v17.
-- **`fs2_game/fs2_prologue.i` & `fs2_game/fs2_world.i`:** Przelot 3D nad okrętem flagowym, hangar z obrotnicą 3D, terminal *Fleet Communique*, walka 360° z ramką namierzania oraz zapis stanu gry (`data/pilot.sav`) przez `dos.library`.
-
----
-
-## Narzędzia konwersji modów (`tools/`)
-
-- **`tools/fetch_open_pack.py`:** Pobiera automatycznie otwarte paczki kampanii, modeli `.pof` i dźwięku `.ogg` z repozytorium **FSNebula / KnossosNET** (np. `python3 tools/fetch_open_pack.py solaris`).
-- **`tools/import_mod_pack.py`:** Główny importer modów — skanuje rozpakowane archiwa `.7z`/`.vp`, generuje tablicę misji, siatki 3D oraz konwertuje ścieżki `.ogg`/`.mp3` przez `ffmpeg` do strumienia audio Pauli `28 kHz`.
-- **`tools/fs2_pof_extract.py`:** Ekstraktor geometrii z plików `.pof` z algorytmem spawania wierzchołków (*vertex welding*), tworzący zamknięte, lite bryły 3D (`1000–1150` trójkątów na okręt).
-- **`tools/fs2_vp_convert.py`:** Parser plików kampanii `.fc2` i misji `.fs2` (pozycje eskadr, typy okrętów, cele operacji oraz odprawy tekstowe).
-- **`tools/build_fs2.py`:** Kompiluje kod asemblera M68k (`vasmm68k_mot`) i buduje gotowe paczki wydawnicze `.lha` (THEA1200 / WHDLoad) oraz `.zip` (FS-UAE).
+```bash
+python3 tools/fetch_open_pack.py solaris   # pobiera kampanie, modele .pof i audio .ogg z FSNebula
+python3 tools/import_mod_pack.py           # konwertuje zasoby i buduje paczki .lha oraz .zip
+./run_fs2.sh                               # uruchamia gre w FS-UAE (profil THEA1200)
+```
 
 ---
 
@@ -48,10 +33,30 @@
 
 ---
 
+## Architektura silnika i narzędzi
+
+| Plik | Rola | Szczegóły techniczne |
+| :--- | :--- | :--- |
+| `engine/aura3d_v2.i` | Rasteryzer 3D UV | `640×480` (256 kolorów), tekstury `128×128`, rzutowanie `divs.l`, 16-bitowy Z-Buffer (`614 400 B`) |
+| `engine/c2p_chunky.i` | Konwerter C2P AGA | 8-bitplanowy potok Chunky-to-Planar zoptymalizowany pod 720p HDMI w THEA1200 |
+| `engine/paula14_dsp.i` | Silnik audio Paula | `28 kHz`, podwójne buforowanie w ChipRAM na przerwaniu **Audio Level 4 IRQ**, 6 kanałów SFX + muzyka |
+| `fs2_game/fs2_prologue.i` | Prolog i zapis stanu | Przelot 3D nad *FNS Artemis*, hangar 3D, *Fleet Communique*, zapis `data/pilot.sav` (`dos.library`) |
+| `fs2_game/fs2_world.i` | Bitwa kosmiczna 360° | Eskadry 14 okrętów, AI, ramka namierzania celu + wskaźnik wyprzedzenia, rakiety samonaprowadzające |
+| `tools/fetch_open_pack.py` | Importer FSNebula | Automatyczne pobieranie otwartych paczek kampanii, modeli `.pof` i dźwięku `.ogg` |
+| `tools/fs2_pof_extract.py` | Konwerter `.pof` | Spawanie wierzchołków (*vertex welding*) dające zamknięte, lite bryły 3D (`1000–1150` trójkątów) |
+
+---
+
 ## Sterowanie
 
-- **Mysz / Pad USB / Strzałki:** Sterowanie lotem 360° (Pitch / Yaw)
-- **`LPM` / `Spacja`:** Działka główne / Zatwierdzenie | **`PPM` / `Tab`:** Dopalacz | **`M` / `Lewy Alt`:** Rakieta samonaprowadzająca
-- **`E` / `T`:** Najbliższy / kolejny cel | **`C`:** Wycentrowanie kursu | **`S`:** Podsystem celu | **`R`:** Wyrównanie tarcz
-- **`Q` / `A` / `F` / `Backspace` / `\`:** Regulacja ciągu silników (`0%–100%`)
-- **`1` / `2` / `3` / `4`:** Energia `ETS` (Broń / Tarcze / Silniki / Reset) | **`V`:** Rozkazy eskadry | **`Esc`:** Hangar i zapis postępu
+| Klawisz / Kontroler | Akcja |
+| :--- | :--- |
+| **Mysz / Pad USB / Strzałki** | Lot 360° (Pitch / Yaw) |
+| **`LPM` / `Spacja`** | Działka główne / Zatwierdzenie |
+| **`PPM` / `Tab`** | Dopalacz (Afterburner) |
+| **`M` / `Lewy Alt`** | Rakieta samonaprowadzająca |
+| **`E` / `T`** | Najbliższy / kolejny cel |
+| **`C`** | Wycentrowanie kursu na eskadrę |
+| **`Q` / `A` / `F` / `Backspace` / `\`** | Ciąg silników (`0%–100%`) |
+| **`1`–`4` / `S` / `R` / `V`** | Energia `ETS` / Podsystemy / Wyrównanie tarcz / Rozkazy eskadry |
+| **`Esc`** | Powrót do hangaru i zapis postępu (`data/pilot.sav`) |
