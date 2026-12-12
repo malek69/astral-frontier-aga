@@ -96,7 +96,7 @@ fs2_stage_intro_video:
         jsr     vec_draw_gouraud_mesh
 
         ; 2. Eskorta Viper Defender przelatujaca po przekatnej nad kadlubem FNS Artemis
-        move.w  #138,d0
+        move.w  #650,d0
         jsr     vec_set_rot_y
         lea     g_fs2_hercules_verts,a0
         move.w  #g_fs2_hercules_vcount,d7
