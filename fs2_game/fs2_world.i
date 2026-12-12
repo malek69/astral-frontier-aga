@@ -644,7 +644,6 @@ fs2_spawn_player_bolts:
         lea     cam_m00,a0
         move.w  12(a0),d1               ; kierunek przodu X
         move.w  14(a0),d4               ; kierunek przodu Y
-        neg.w   d4
         move.w  16(a0),d2               ; kierunek przodu Z
 
         ; Znajdz zywego wroga (29(a2)==1) najblizej linii strzalu (przed dziobem gracza)
@@ -770,7 +769,6 @@ fs2_spawn_missile:
         lea     cam_m00,a0
         move.w  12(a0),d1
         move.w  14(a0),d4
-        neg.w   d4
         move.w  16(a0),d2
         nop
 
@@ -1305,34 +1303,28 @@ fs2_draw_target_and_lead:
         add.l   #640,d3
         dbf     d4,.tl_v
 
-        ; Wskaznik wyprzedzenia ognia (Lead Indicator) w 3D przed rzutowaniem
+        ; Wskaznik wyprzedzenia ognia (Lead Indicator) zakotwiczony bezposrednio przy ramce celu (sx, sy)!
         move.l  (a4),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
         asr.l   #6,d0
-        move.w  12(a4),d3
-        asr.w   #7,d3
-        add.w   d3,d0
-
         move.l  4(a4),d1
         sub.l   cam_y,d1
         asr.l   #8,d1
         asr.l   #6,d1
-        move.w  14(a4),d3
-        asr.w   #7,d3
-        add.w   d3,d1
-
         move.l  8(a4),d2
         sub.l   cam_z,d2
         asr.l   #8,d2
         asr.l   #6,d2
-        move.w  16(a4),d3
-        asr.w   #7,d3
-        add.w   d3,d2
-
         bsr.w   fs2_project_pt_3d
         cmp.w   #56,d5
         ble.s   .tl_dn
+        move.w  12(a4),d0
+        asr.w   #3,d0
+        add.w   d0,d3                   ; sx + vx/8 (wyprzedzenie przed dziobem celu!)
+        move.w  14(a4),d0
+        asr.w   #3,d0
+        sub.w   d0,d4                   ; sy - vy/8
         cmp.w   #24,d3
         blt.s   .tl_dn
         cmp.w   #616,d3
