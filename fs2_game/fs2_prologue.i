@@ -84,7 +84,7 @@ fs2_stage_intro_video:
         add.w   d1,d0
         jsr     vec_set_rot_y
         lea     fs2_hp_station_buf,a3
-        cmp.l   #"HP3D",(a3)
+        cmp.l   #"SKIP",(a3)
         bne.s   .fl_art
         move.w  4(a3),d7
         lea     8(a3),a0

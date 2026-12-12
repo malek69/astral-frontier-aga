@@ -514,12 +514,16 @@ fs2_load_disk_music:
         lea     fs2_disk_mus_buf,a1
         move.l  #720000,d0
         bsr.w   fs2_load_file_dos
+        subq.l  #4,d0
         cmp.l   #1024,d0
         ble.s   .ldm_dn
         lea     fs2_disk_mus_buf,a0
-        move.l  (a0)+,d0
+        move.l  (a0)+,d1
         beq.s   .ldm_dn
-        move.l  d0,p14_mus_len
+        cmp.l   d0,d1
+        ble.s   .ldm_sz
+        move.l  d0,d1
+.ldm_sz:move.l  d1,p14_mus_len
         move.l  a0,p14_mus_base
         move.l  a0,p14_mus_ptr
         clr.l   p14_mus_pos
