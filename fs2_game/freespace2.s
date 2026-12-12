@@ -830,6 +830,6 @@ scroll_font:    ds.b 1024
 ptrail_pool:        ds.b 1024
 fs2_disk_mis_buf:   ds.b 1024
 fs2_hp_station_buf: ds.b 16384
-fs2_hp_artemis_buf: ds.b 16384
+fs2_hp_artemis_buf: ds.b 20480
 fs2_hp_viper_buf:   ds.b 12288
 fs2_disk_mus_buf:   ds.b 720000

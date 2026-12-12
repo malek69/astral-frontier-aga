@@ -57,10 +57,10 @@ fs2_stage_intro_video:
         clr.w   vec_cam_z
         clr.b   vec_cockpit_mode
         move.b  #1,vec_hires_mode
-        move.w  #6,vec_light_boost
-        move.w  #165,vec_light_y
-        move.w  #-155,vec_light_z
-        move.w  #360,fs2_pr_timer
+        move.w  #5,vec_light_boost
+        move.w  #170,vec_light_y
+        move.w  #-150,vec_light_z
+        move.w  #450,fs2_pr_timer
 
 .iv_lp: jsr     wait_vbl
         jsr     input_update_controls
@@ -68,104 +68,136 @@ fs2_stage_intro_video:
         jsr     fs2_render_space_skybox
         bsr.w   ui_clear_zbuf
 
-        ; t = 0..359 (postep sceny filmowej)
-        move.w  #360,d3
+        ; t = 0..449 (postep spokojnego przelotu kamery)
+        move.w  #450,d3
         sub.w   fs2_pr_timer,d3
 
-        ; 1) Krazownik FNS Artemis leci po trajektorii z glebi kosmosu przez kadr
-        move.w  #160,d0
+        ; === UJECIE 1 (t < 150): Majestatyczny przelot obok Stacji Orbitalnej Morik ===
+        cmp.w   #150,d3
+        bge.w   .iv_s2
+
+        move.w  #120,d0
         move.w  d3,d1
         asr.w   #2,d1
-        add.w   d1,d0
+        add.w   d1,d0                   ; powolny, dostojny obrot stacji
         jsr     vec_set_rot_y
 
-        move.w  #-520,d4
+        lea     fs2_hp_station_buf,a3
+        cmp.l   #"HP3D",(a3)
+        bne.w   .iv_txt
+        move.w  4(a3),d7
+        lea     8(a3),a0
+        move.w  #180,d4
         move.w  d3,d0
         muls.w  #2,d0
-        add.w   d0,d4                   ; X przelatuje z -520 do +200
-        move.w  #-55,d5
-        move.w  #1750,d6
-        move.w  d3,d0
-        muls.w  #2,d0
-        sub.w   d0,d6                   ; Z zbliża sie z 1750 do 1030
-        lea     g_fs2_fenris_verts,a0
-        move.w  #g_fs2_fenris_vcount,d7
+        sub.w   d0,d4                   ; stacja spokojnie przesuwa sie w kadrze z prawej na lewo
+        move.w  #-45,d5
+        move.w  #1350,d6
+        sub.w   d3,d6                   ; delikatny najazd kamery
         jsr     vec_transform_hp_mesh
-        lea     g_fs2_fenris_tris,a0
+        move.w  4(a3),d0
+        mulu.w  #12,d0
+        lea     8(a3,d0.l),a0
         move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
+        bra.w   .iv_txt
 
-        ; 2) Od t >= 90: Atak mysliwca Qahtadnan Raider z prawej flanki + salwy laserow!
-        cmp.w   #90,d3
-        blt.w   .iv_txt
-        move.w  #780,d0
+.iv_s2: ; === UJECIE 2 (150 <= t < 300): Przelot wzdluz burty krazownika FNS Artemis ===
+        cmp.w   #300,d3
+        bge.w   .iv_s3
+
+        move.w  d3,d2
+        sub.w   #150,d2                 ; d2 = lokalny czas ujecia 0..149
+        move.w  #150,d0
+        move.w  d2,d1
+        asr.w   #3,d1
+        add.w   d1,d0                   ; stabilny kat burty krazownika
         jsr     vec_set_rot_y
-        move.w  #620,d4
-        move.w  d3,d0
-        sub.w   #90,d0
+
+        lea     fs2_hp_artemis_buf,a3
+        cmp.l   #"HP3D",(a3)
+        bne.w   .iv_txt
+        move.w  4(a3),d7
+        lea     8(a3),a0
+        move.w  #-260,d4
+        move.w  d2,d0
         muls.w  #3,d0
-        sub.w   d0,d4                   ; wrog wpada z prawej strony
-        move.w  #-95,d5
-        move.w  #1280,d6
-        sub.w   d3,d6
-        lea     g_fs2_mara_verts,a0
-        move.w  #g_fs2_mara_vcount,d7
+        add.w   d0,d4                   ; FNS Artemis sunie majestatycznie przez kadr
+        move.w  #-40,d5
+        move.w  #1120,d6
+        sub.w   d2,d6
         jsr     vec_transform_hp_mesh
-        lea     g_fs2_mara_tris,a0
-        move.b  #192,vec_base_col
-        move.b  #192,d5
+        move.w  4(a3),d0
+        mulu.w  #12,d0
+        lea     8(a3,d0.l),a0
+        move.b  #128,vec_base_col
+        move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
+        bra.w   .iv_txt
 
-        ; Salwa wiazki laserowej z mysliwca w strone FNS Artemis (klatki 110..210)
-        cmp.w   #110,d3
-        blt.s   .iv_vp
-        cmp.w   #210,d3
-        bgt.s   .iv_vp
-        move.w  d3,d0
-        and.w   #7,d0
-        cmp.w   #4,d0
-        bge.s   .iv_vp
-        move.w  #430,d0
-        move.w  #175,d1
-        move.w  #210,d2
-        move.w  #215,d3
-        move.b  #207,d4
-        jsr     vec_draw_beam
+.iv_s3: ; === UJECIE 3 (t >= 300): FNS Artemis w oddali + klucz dwoch mysliwcow Viper Defender ===
+        move.w  d3,d2
+        sub.w   #300,d2                 ; d2 = lokalny czas ujecia 0..149
 
-.iv_vp: ; 3) Od t >= 180: Kontratak eskadry Viper Defender + trafienie wroga!
-        move.w  #360,d3
-        sub.w   fs2_pr_timer,d3
-        cmp.w   #180,d3
-        blt.s   .iv_txt
-        move.w  #210,d0
+        ; FNS Artemis na dalszym planie
+        move.w  #175,d0
         jsr     vec_set_rot_y
-        move.w  #-480,d4
-        move.w  d3,d0
-        sub.w   #180,d0
-        muls.w  #4,d0
-        add.w   d0,d4
-        move.w  #-125,d5
-        move.w  #840,d6
-        lea     g_fs2_hercules_verts,a0
-        move.w  #g_fs2_hercules_vcount,d7
+        lea     fs2_hp_artemis_buf,a3
+        cmp.l   #"HP3D",(a3)
+        bne.s   .iv_vp1
+        move.w  4(a3),d7
+        lea     8(a3),a0
+        move.w  #-220,d4
+        add.w   d2,d4
+        move.w  #-75,d5
+        move.w  #1680,d6
         jsr     vec_transform_hp_mesh
-        lea     g_fs2_hercules_tris,a0
+        move.w  4(a3),d0
+        mulu.w  #12,d0
+        lea     8(a3,d0.l),a0
         move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-        ; Kontrsalwa Viper Defender (klatki 200..280)
-        move.w  #360,d3
-        sub.w   fs2_pr_timer,d3
-        cmp.w   #200,d3
-        blt.s   .iv_txt
-        move.w  #160,d0
-        move.w  #150,d1
-        move.w  #380,d2
-        move.w  #185,d3
-        move.b  #159,d4
-        jsr     vec_draw_beam
+.iv_vp1:; Mysliwiec Viper #1 (prowadzacy)
+        move.w  #145,d0
+        jsr     vec_set_rot_y
+        lea     fs2_hp_viper_buf,a3
+        cmp.l   #"HP3D",(a3)
+        bne.w   .iv_txt
+        move.w  4(a3),d7
+        lea     8(a3),a0
+        move.w  #-140,d4
+        move.w  d2,d0
+        muls.w  #3,d0
+        add.w   d0,d4
+        move.w  #-15,d5
+        move.w  #780,d6
+        jsr     vec_transform_hp_mesh
+        move.w  4(a3),d0
+        mulu.w  #12,d0
+        lea     8(a3,d0.l),a0
+        move.b  #128,vec_base_col
+        move.b  #128,d5
+        jsr     vec_draw_gouraud_mesh
+
+        ; Mysliwiec Viper #2 (skrzydlowy w szyku)
+        move.w  4(a3),d7
+        lea     8(a3),a0
+        move.w  #-240,d4
+        move.w  d2,d0
+        muls.w  #3,d0
+        add.w   d0,d4
+        move.w  #35,d5
+        move.w  #880,d6
+        jsr     vec_transform_hp_mesh
+        move.w  4(a3),d0
+        mulu.w  #12,d0
+        lea     8(a3,d0.l),a0
+        move.b  #128,vec_base_col
+        move.b  #128,d5
+        jsr     vec_draw_gouraud_mesh
 
 .iv_txt:move.w  #36,d0
         move.w  #324,d1
@@ -173,9 +205,9 @@ fs2_stage_intro_video:
         move.w  #112,d3
         bsr.w   ui_draw_panel
 
-        move.w  #360,d3
+        move.w  #450,d3
         sub.w   fs2_pr_timer,d3
-        cmp.w   #90,d3
+        cmp.w   #150,d3
         bge.s   .tx_2
         lea     fs2_iv_s1a(pc),a2
         lea     chunky_buf+340*640+56,a3
@@ -183,8 +215,8 @@ fs2_stage_intro_video:
         lea     fs2_iv_s1b(pc),a2
         lea     chunky_buf+362*640+56,a3
         jsr     fs2_draw_mini_text
-        bra.w   .tx_sk
-.tx_2:  cmp.w   #180,d3
+        bra.s   .tx_sk
+.tx_2:  cmp.w   #300,d3
         bge.s   .tx_3
         lea     fs2_iv_s2a(pc),a2
         lea     chunky_buf+340*640+56,a3
@@ -192,17 +224,8 @@ fs2_stage_intro_video:
         lea     fs2_iv_s2b(pc),a2
         lea     chunky_buf+362*640+56,a3
         jsr     fs2_draw_mini_text
-        bra.w   .tx_sk
-.tx_3:  cmp.w   #270,d3
-        bge.s   .tx_4
-        lea     fs2_iv_s3a(pc),a2
-        lea     chunky_buf+340*640+56,a3
-        jsr     fs2_draw_mini_text
-        lea     fs2_iv_s3b(pc),a2
-        lea     chunky_buf+362*640+56,a3
-        jsr     fs2_draw_mini_text
-        bra.w   .tx_sk
-.tx_4:  lea     fs2_in_a1_0(pc),a2
+        bra.s   .tx_sk
+.tx_3:  lea     fs2_in_a1_0(pc),a2
         lea     chunky_buf+340*640+56,a3
         jsr     fs2_draw_mini_text
         lea     fs2_in_a1_1(pc),a2
@@ -230,12 +253,10 @@ fs2_stage_intro_video:
         bsr.w   fs2_wait_release
         rts
 
-fs2_iv_s1a: dc.b "XXV WIEK  LUDZKOSC NIE DOTARLA W KOSMOS JAKO ZJEDNOCZONA RASA",0
-fs2_iv_s1b: dc.b "ZA GWIAZDAMI PODAZYLA TECHNOLOGIA  HANDEL  ORAZ WOJNA",0
-fs2_iv_s2a: dc.b "WIELKA WOJNA ZMIOTLA STARY SWIAT W NUKLEARNYM OGNIU",0
-fs2_iv_s2b: dc.b "WSROD POPIOLOW ZIEMI KOLONIE PRZYSIEGLY  NIGDY WIECEJ",0
-fs2_iv_s3a: dc.b "MINELO 40 LAT  NADCHODZI KATAKLIZM KTORY WSTRZASNIE LUDZKOSCIA",0
-fs2_iv_s3b: dc.b "TEN CYKL ROZPOCZYNA SIE NA NOWO  ALL THIS HAS HAPPENED BEFORE",0
+fs2_iv_s1a: dc.b "XXV WIEK  LUDZKOSC WYRUSZYLA W KOSMOS NIE JAKO ZJEDNOCZONA RASA",0
+fs2_iv_s1b: dc.b "PO WIELKIEJ WOJNIE KOLONIE PRZYSIEGLY  NIGDY WIECEJ",0
+fs2_iv_s2a: dc.b "MINELO 40 LAT  FEDERACJA WYSYLA TASK FORCE 55 DO UKLADU DURIUS",0
+fs2_iv_s2b: dc.b "FNS ARTEMIS  KRAZOWNIK LOTNISKOWIEC PIATEJ FLOTY",0
         even
 
 fs2_stage_main_hall:

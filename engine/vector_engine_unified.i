@@ -1334,7 +1334,7 @@ vec_shot_tick:   dc.w 0
 
         section fastram_bss,bss
         even
-hp_proj_buf:  ds.l 1536
+hp_proj_buf:  ds.l 2048
 vec_tri_z:    ds.w 1
 vec_vx0:      ds.w 1
 vec_vy0:      ds.w 1
