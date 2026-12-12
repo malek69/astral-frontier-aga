@@ -905,8 +905,6 @@ fs2_update_and_draw_bolts:
         moveq   #FS2_MAX_SHIPS-1,d6
 .ht_lp: tst.w   24(a2)
         ble.w   .ht_nx
-        cmp.b   #1,29(a2)
-        bne.w   .ht_nx
         move.l  (a1),d0
         sub.l   (a2),d0
         asr.l   #8,d0
@@ -1316,11 +1314,23 @@ fs2_draw_target_and_lead:
         cmp.w   #56,d5
         ble.s   .tl_dn
         move.w  12(a4),d0
-        asr.w   #3,d0
-        add.w   d0,d3                   ; sx + vx/8 (wyprzedzenie przed dziobem celu!)
+        asr.w   #4,d0
+        cmp.w   #-36,d0
+        bge.s   .lx1
+        move.w  #-36,d0
+.lx1:   cmp.w   #36,d0
+        ble.s   .lx2
+        move.w  #36,d0
+.lx2:   add.w   d0,d3
         move.w  14(a4),d0
-        asr.w   #3,d0
-        sub.w   d0,d4                   ; sy - vy/8
+        asr.w   #4,d0
+        cmp.w   #-28,d0
+        bge.s   .ly1
+        move.w  #-28,d0
+.ly1:   cmp.w   #28,d0
+        ble.s   .ly2
+        move.w  #28,d0
+.ly2:   sub.w   d0,d4
         cmp.w   #24,d3
         blt.s   .tl_dn
         cmp.w   #616,d3
@@ -1689,18 +1699,33 @@ fs2_init_campaign_mission:
 .vp_go:
         moveq   #13,d7
 .vplp:  move.w  (a1)+,d0
+        ; Rozrzuc statki w pelnym 3D po X, Y, Z wedlug indeksu d7 (zero plaskiego rzedu!)
+        move.w  d7,d1
+        muls.w  #190,d1
+        sub.w   #1200,d1
+        add.w   d1,d0
         ext.l   d0
         asl.l   #8,d0
         asl.l   #1,d0
         asl.l   #6,d0
         move.l  d0,(a0)
+
         move.w  (a1)+,d0
+        move.w  d7,d1
+        and.w   #3,d1
+        muls.w  #160,d1
+        sub.w   #240,d1
+        add.w   d1,d0                   ; rozne wysokosci Y (-240..+240)
         ext.l   d0
         asl.l   #8,d0
         asl.l   #1,d0
         asl.l   #6,d0
         move.l  d0,4(a0)
+
         move.w  (a1)+,d0
+        move.w  d7,d1
+        muls.w  #110,d1
+        add.w   d1,d0                   ; rozna glebokosc Z
         ext.l   d0
         asl.l   #8,d0
         asl.l   #1,d0
