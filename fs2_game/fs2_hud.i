@@ -425,7 +425,7 @@ fs2_ets_buf:  dc.b "B 1 T 1 S 1",0
 hud_t_sub: dc.b "PODSYS  KADLUB GLOWNY",0
 hud_t_shd: dc.b "TARCZE VIPER DEFENDER",0
 hud_t_alp: dc.b "ESKADRA ALPHA  1 2 3 4",0
-hud_t_cmd: dc.b "DOWODZTWO SOLARIS  OPERACJA KRYON",0
+hud_t_cmd: dc.b "DOWODZTWO SOLARIS  OPERACJA SOLARIS",0
         even
         section fs2_hud_vars,data_p
         even
