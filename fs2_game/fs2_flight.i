@@ -145,18 +145,18 @@ fs2_flight_update_360:
         move.b  kbd_held_raw(pc),d0
         cmp.b   #$4f,d0                 ; Strzalka Lewo
         bne.s   .ar_r
-        sub.w   #10,cam_yaw_10
-        move.w  #-10,ship_bank
+        sub.w   #24,cam_yaw_10
+        move.w  #-22,ship_bank
 .ar_r:  cmp.b   #$4e,d0                 ; Strzalka Prawo
         bne.s   .ar_u
-        add.w   #10,cam_yaw_10
-        move.w  #10,ship_bank
+        add.w   #24,cam_yaw_10
+        move.w  #22,ship_bank
 .ar_u:  cmp.b   #$4c,d0                 ; Strzalka Gora
         bne.s   .ar_d
-        add.w   #10,cam_pitch_10
+        add.w   #24,cam_pitch_10
 .ar_d:  cmp.b   #$4d,d0                 ; Strzalka Dol
         bne.s   .skip_ctrl
-        sub.w   #10,cam_pitch_10
+        sub.w   #24,cam_pitch_10
 
 .skip_ctrl:
         clr.w   mouse_dx

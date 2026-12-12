@@ -165,6 +165,8 @@ fs2_update_and_draw_world:
         cmp.b   #$37,kbd_held_raw         ; M = rakieta
         beq.s   .do_msl
         cmp.b   #$64,kbd_held_raw         ; Lewy Alt = rakieta
+        beq.s   .do_msl
+        cmp.b   #$44,kbd_held_raw         ; Enter = rakieta
         bne.s   .chk_pr
 .do_msl:
         move.b  #$ff,kbd_held_raw
@@ -176,7 +178,9 @@ fs2_update_and_draw_world:
         move.w  #2,fs2_msg_id
         move.w  #120,fs2_msg_timer
         jsr     fs2_play_msl_sfx
-.chk_pr:tst.b   fire_held
+.chk_pr:btst    #6,CIAAPRA
+        beq.s   .do_fr
+        tst.b   fire_held
         bne.s   .do_fr
         cmp.b   #$40,kbd_held_raw
         bne.s   .cam_pos
