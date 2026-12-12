@@ -670,43 +670,33 @@ fs2_spawn_player_bolts:
         sub.l   cam_z,d6
         asr.l   #8,d6
         asr.l   #6,d6                   ; dz (world)
-        ; Normalizuj wektor (dx, dy, dz) do skali ~256
-        move.w  d3,d0
+        ; 32-bitowa normalizacja wektora (dx, dy, dz) do skali 256 (zero overflow!)
+        move.l  d3,d0
         bpl.s   .cxp
-        neg.w   d0
-.cxp:   move.w  d5,a1
-        cmp.w   #0,a1
-        bge.s   .cyp
-        neg.w   d5
-        move.w  d5,a1
-        neg.w   d5
-.cyp:   cmp.w   a1,d0
+        neg.l   d0
+.cxp:   move.l  d5,d1
+        bpl.s   .cyp
+        neg.l   d1
+.cyp:   cmp.l   d1,d0
         bge.s   .cm1
-        move.w  a1,d0
-.cm1:   move.w  d6,a1
-        cmp.w   #0,a1
-        bge.s   .czp
-        neg.w   d6
-        move.w  d6,a1
-        neg.w   d6
-.czp:   cmp.w   a1,d0
+        move.l  d1,d0
+.cm1:   move.l  d6,d1
+        bpl.s   .czp
+        neg.l   d1
+.czp:   cmp.l   d1,d0
         bge.s   .cm2
-        move.w  a1,d0
-.cm2:   tst.w   d0
+        move.l  d1,d0
+.cm2:   tst.l   d0
         beq.s   .no_conv
-        ; Sprawdz czy gracz patrzy w strone celu (iloczyn skalarny > 0)
-        move.w  d3,d1
-        ext.l   d1
+        move.l  d3,d1
         asl.l   #8,d1
-        divs.w  d0,d1
-        move.w  d5,d4
-        ext.l   d4
+        divs.l  d0,d1
+        move.l  d5,d4
         asl.l   #8,d4
-        divs.w  d0,d4
-        move.w  d6,d2
-        ext.l   d2
+        divs.l  d0,d4
+        move.l  d6,d2
         asl.l   #8,d2
-        divs.w  d0,d2
+        divs.l  d0,d2
 .no_conv:
         nop
 
@@ -1321,7 +1311,7 @@ fs2_draw_target_and_lead:
         asr.l   #8,d0
         asr.l   #6,d0
         move.w  12(a4),d3
-        asr.w   #1,d3
+        asr.w   #4,d3
         add.w   d3,d0
 
         move.l  4(a4),d1
@@ -1329,7 +1319,7 @@ fs2_draw_target_and_lead:
         asr.l   #8,d1
         asr.l   #6,d1
         move.w  14(a4),d3
-        asr.w   #1,d3
+        asr.w   #4,d3
         add.w   d3,d1
 
         move.l  8(a4),d2
@@ -1337,7 +1327,7 @@ fs2_draw_target_and_lead:
         asr.l   #8,d2
         asr.l   #6,d2
         move.w  16(a4),d3
-        asr.w   #1,d3
+        asr.w   #4,d3
         add.w   d3,d2
 
         bsr.w   fs2_project_pt_3d
