@@ -116,6 +116,7 @@ sys_takeover:
         move.w  #$0020,$dff096
 
         move.l  4.w,a6
+        jsr     -132(a6)                ; Exec Forbid() -> blokuje Intuition/Kickstart przed sciaganiem ekranu!
         moveq   #5,d0
         lea     vbl_int_node(pc),a1
         jsr     -168(a6)
@@ -137,6 +138,8 @@ sys_restore:
         movem.l d0-d7/a0-a6,-(sp)
         tst.b   hal_is_embedded
         bne.w   .done_rst
+        move.l  4.w,a6
+        jsr     -138(a6)                ; Exec Permit() przy zamykaniu gry
         tst.b   vbl_srv_on
         beq.s   .no_vs
         move.l  4.w,a6
@@ -242,7 +245,7 @@ scr_depth_val:
         dc.l    $80000032
 scr_disp_id:
         dc.l    $00039024
-        dc.l    $8000002e,0
+        dc.l    $80000037,0
         dc.l    $80000038,1
         dc.l    $80000039,0
         dc.l    $8000003a,0
