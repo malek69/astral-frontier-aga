@@ -18,7 +18,43 @@ fs2_draw_cockpit_hud:
 
         lea     chunky_buf,a5
 
-        ; 5. Panele MFD po bokach konsoli (Lewy: Cel | Srodek: Radar | Prawy: Systemy)
+        ; 1. Dynamiczny kokpit 3D mysliwca Viper Defender (przechyla sie z ship_bank przy skretach!)
+        move.w  ship_bank,d6
+        asr.w   #1,d6                   ; przechył ramy owiewki (-12..+12 px)
+
+        ; Lewy slupek owiewki: (0, 88 - bank) -> (135, 0)
+        moveq   #0,d0
+        move.w  #88,d1
+        sub.w   d6,d1
+        move.w  #135,d2
+        moveq   #0,d3
+        bsr.w   hud_draw_strut
+
+        ; Prawy slupek owiewki: (639, 88 + bank) -> (504, 0)
+        move.w  #639,d0
+        move.w  #88,d1
+        add.w   d6,d1
+        move.w  #504,d2
+        moveq   #0,d3
+        bsr.w   hud_draw_strut
+
+        ; Dolna krawedz kokpitu (lewe skrzydlo deski rozdzielczej): (0, 386 - bank) -> (210, 416)
+        moveq   #0,d0
+        move.w  #386,d1
+        sub.w   d6,d1
+        move.w  #210,d2
+        move.w  #416,d3
+        bsr.w   hud_draw_strut
+
+        ; Dolna krawedz kokpitu (prawe skrzydlo deski rozdzielczej): (639, 386 + bank) -> (429, 416)
+        move.w  #639,d0
+        move.w  #386,d1
+        add.w   d6,d1
+        move.w  #429,d2
+        move.w  #416,d3
+        bsr.w   hud_draw_strut
+
+        ; 5. Panele MFD po bokach konsoli (Lewy: Cel | Srodek: Radar | Prawy: Systemy) (Lewy: Cel | Srodek: Radar | Prawy: Systemy)
         move.w  #32,d0
         move.w  #422,d1
         move.w  #176,d2
@@ -280,6 +316,60 @@ fs2_draw_cockpit_hud:
         addq.l  #1,a0
         dbf     d2,.hb_l
 .hb_d:  rts
+
+hud_draw_strut:
+        ; Rysuje gruby metaliczny slupek owiewki kokpitu od (d0,d1) do (d2,d3)
+        movem.l d0-d7/a0-a1,-(sp)
+        sub.w   d0,d2                   ; dx
+        sub.w   d1,d3                   ; dy
+        move.w  d2,d4
+        bpl.s   .axp
+        neg.w   d4
+.axp:   move.w  d3,d5
+        bpl.s   .ayp
+        neg.w   d5
+.ayp:   cmp.w   d5,d4
+        bge.s   .st_ok
+        move.w  d5,d4
+.st_ok: tst.w   d4
+        beq.s   .st_dn
+        move.w  d4,d7                   ; liczba krokow
+        moveq   #0,d5                   ; step counter
+.st_lp: movem.w d0-d1,-(sp)
+        move.w  d2,d6
+        muls.w  d5,d6
+        divs.w  d4,d6
+        add.w   (sp)+,d6                ; px = x0 + dx*step/steps
+        move.w  d3,d0
+        muls.w  d5,d0
+        divs.w  d4,d0
+        add.w   (sp)+,d0                ; py = y0 + dy*step/steps
+        cmp.w   #2,d6
+        blt.s   .st_nx
+        cmp.w   #636,d6
+        bgt.s   .st_nx
+        cmp.w   #2,d0
+        blt.s   .st_nx
+        cmp.w   #475,d0
+        bgt.s   .st_nx
+        mulu.w  #640,d0
+        add.w   d6,d0
+        lea     chunky_buf,a0
+        adda.l  d0,a0
+        move.b  #146,-641(a0)
+        move.b  #152,-640(a0)
+        move.b  #146,-639(a0)
+        move.b  #152,-1(a0)
+        move.b  #158,(a0)
+        move.b  #152,1(a0)
+        move.b  #146,639(a0)
+        move.b  #152,640(a0)
+        move.b  #146,641(a0)
+.st_nx: addq.w  #1,d5
+        cmp.w   d7,d5
+        ble.s   .st_lp
+.st_dn: movem.l (sp)+,d0-d7/a0-a1
+        rts
 
 hud_mfd_box:
         movem.l d0-d5/a0-a1,-(sp)

@@ -159,7 +159,13 @@ fs2_flight_update_360:
         sub.w   #24,cam_pitch_10
 
 .skip_ctrl:
-        clr.w   mouse_dx
+        tst.w   ship_bank
+        beq.s   .bk_0
+        bgt.s   .bk_p
+        addq.w  #1,ship_bank
+        bra.s   .bk_0
+.bk_p:  subq.w  #1,ship_bank
+.bk_0:  clr.w   mouse_dx
         clr.w   mouse_dy
 
         move.w  cam_yaw_10(pc),d0
