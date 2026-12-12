@@ -60,149 +60,118 @@ fs2_stage_intro_video:
         move.w  #5,vec_light_boost
         move.w  #170,vec_light_y
         move.w  #-150,vec_light_z
-        move.w  #360,fs2_pr_timer
+        move.w  #300,fs2_pr_timer
 
 .iv_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
 
-        ; t = 0..359: prawdziwy lot w glab przestrzeni 3D z paralaksa
-        move.w  #360,d3
+        ; t = 0..299 (plynny przelot przez sektor Durius bez Z-bufora!)
+        move.w  #300,d3
         sub.w   fs2_pr_timer,d3
 
-        ; Kamera wlatuje w glab sceny (vec_cam_z: 0 -> 720)
         move.w  d3,d0
         lsl.w   #1,d0
         move.w  d0,vec_cam_z
 
-        ; 1. Stacja Orbitalna Morik: wysoko w lewym gornym rogu w glebi (X=-950, Y=+240, Z=2550)
-        move.w  #125,d0
-        move.w  d3,d1
-        asr.w   #3,d1
-        add.w   d1,d0
-        jsr     vec_set_rot_y
-        lea     fs2_hp_station_buf,a3
-        cmp.l   #"SKIP",(a3)
-        bne.s   .fl_art
-        move.w  4(a3),d7
-        lea     8(a3),a0
-        move.w  #-920,d4
-        move.w  #230,d5
-        move.w  #2550,d6
-        jsr     vec_transform_hp_mesh
-        move.w  4(a3),d0
-        mulu.w  #12,d0
-        lea     8(a3,d0.l),a0
-        move.b  #128,vec_base_col
-        move.b  #128,d5
-        jsr     vec_draw_gouraud_mesh
-
-.fl_art:; 2. Krazownik FNS Artemis: nisko w dole kadru (X=+220->-60, Y=-130, Z=1680)
-        move.w  #150,d0
+        ; 1. Krazownik flagowy FNS Artemis w glebi po lewej
+        move.w  #152,d0
         move.w  d3,d1
         asr.w   #3,d1
         add.w   d1,d0
         jsr     vec_set_rot_y
         lea     g_fs2_fenris_verts,a0
         move.w  #g_fs2_fenris_vcount,d7
-        move.w  #220,d4
+        move.w  #-240,d4
         move.w  d3,d0
         asr.w   #1,d0
-        sub.w   d0,d4
-        move.w  #-125,d5
-        move.w  #1680,d6
+        add.w   d0,d4
+        move.w  #-65,d5
+        move.w  #1480,d6
         jsr     vec_transform_hp_mesh
         lea     g_fs2_fenris_tris,a0
         move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-        ; 3. Mysliwiec Viper #1: przelot po przekatnej z gory-prawej do dolu-lewej blisko kamery!
-        move.w  #135,d0
+        ; 2. Eskorta Viper Defender przelatujaca po przekatnej nad kadlubem FNS Artemis
+        move.w  #138,d0
         jsr     vec_set_rot_y
         lea     g_fs2_hercules_verts,a0
         move.w  #g_fs2_hercules_vcount,d7
-        move.w  #780,d4
-        move.w  d3,d0
-        muls.w  #4,d0
-        sub.w   d0,d4                   ; X: +780 -> -660
-        move.w  #260,d5
-        move.w  d3,d0
-        muls.w  #3,d0
-        asr.l   #1,d0
-        sub.w   d0,d5                   ; Y: +260 -> -280 (przelot po przekatnej w dol!)
-        move.w  #980,d6
-        move.w  d3,d0
-        asr.w   #1,d0
-        add.w   d0,d6                   ; Z: mija kamere na bliskim planie
-        jsr     vec_transform_hp_mesh
-        lea     g_fs2_hercules_tris,a0
-        move.b  #128,vec_base_col
-        move.b  #128,d5
-        jsr     vec_draw_gouraud_mesh
-
-        ; 4. Mysliwiec Viper #2 (skrzydlowy w szyku, nieco wyzej i za prowadzacym)
-        lea     g_fs2_hercules_verts,a0
-        move.w  #g_fs2_hercules_vcount,d7
-        move.w  #940,d4
+        move.w  #620,d4
         move.w  d3,d0
         muls.w  #4,d0
         sub.w   d0,d4
-        move.w  #340,d5
+        move.w  #210,d5
         move.w  d3,d0
         muls.w  #3,d0
         asr.l   #1,d0
         sub.w   d0,d5
-        move.w  #1120,d6
-        move.w  d3,d0
-        asr.w   #1,d0
-        add.w   d0,d6
+        move.w  #960,d6
         jsr     vec_transform_hp_mesh
         lea     g_fs2_hercules_tris,a0
         move.b  #128,vec_base_col
         move.b  #128,d5
         jsr     vec_draw_gouraud_mesh
 
-        ; Napisy narracji Solaris na dole ekranu
-        move.w  #36,d0
-        move.w  #324,d1
+        ; 3. Wiazki laserowe obrony punktowej FNS Artemis (klatki 90..210)
+        move.w  #300,d3
+        sub.w   fs2_pr_timer,d3
+        cmp.w   #90,d3
+        blt.s   .iv_txt
+        cmp.w   #210,d3
+        bgt.s   .iv_txt
+        move.w  d3,d0
+        and.w   #7,d0
+        cmp.w   #4,d0
+        bge.s   .iv_txt
+        move.w  #210,d0
+        move.w  #215,d1
+        move.w  #480,d2
+        move.w  #145,d3
+        move.b  #159,d4
+        jsr     vec_draw_beam
+
+.iv_txt:move.w  #36,d0
+        move.w  #336,d1
         move.w  #568,d2
-        move.w  #112,d3
+        move.w  #100,d3
         bsr.w   ui_draw_panel
 
-        move.w  #360,d3
+        move.w  #300,d3
         sub.w   fs2_pr_timer,d3
-        cmp.w   #120,d3
+        cmp.w   #100,d3
         bge.s   .tx_2
         lea     fs2_iv_s1a(pc),a2
-        lea     chunky_buf+340*640+56,a3
+        lea     chunky_buf+350*640+56,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s1b(pc),a2
-        lea     chunky_buf+362*640+56,a3
+        lea     chunky_buf+372*640+56,a3
         jsr     fs2_draw_mini_text
         bra.s   .tx_sk
-.tx_2:  cmp.w   #240,d3
+.tx_2:  cmp.w   #200,d3
         bge.s   .tx_3
         lea     fs2_iv_s2a(pc),a2
-        lea     chunky_buf+340*640+56,a3
+        lea     chunky_buf+350*640+56,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s2b(pc),a2
-        lea     chunky_buf+362*640+56,a3
+        lea     chunky_buf+372*640+56,a3
         jsr     fs2_draw_mini_text
         bra.s   .tx_sk
 .tx_3:  lea     fs2_in_a1_0(pc),a2
-        lea     chunky_buf+340*640+56,a3
+        lea     chunky_buf+348*640+56,a3
         jsr     fs2_draw_mini_text
         lea     fs2_in_a1_1(pc),a2
-        lea     chunky_buf+358*640+56,a3
+        lea     chunky_buf+366*640+56,a3
         jsr     fs2_draw_mini_text
         lea     fs2_in_a1_2(pc),a2
-        lea     chunky_buf+376*640+56,a3
+        lea     chunky_buf+384*640+56,a3
         jsr     fs2_draw_mini_text
 
 .tx_sk: lea     fs2_pr_skip(pc),a2
-        lea     chunky_buf+410*640+150,a3
+        lea     chunky_buf+412*640+150,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
