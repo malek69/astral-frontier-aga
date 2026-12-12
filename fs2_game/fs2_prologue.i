@@ -59,7 +59,7 @@ fs2_stage_intro_video:
         move.w  #6,vec_light_boost
         move.w  #165,vec_light_y
         move.w  #-155,vec_light_z
-        move.w  #600,fs2_pr_timer
+        move.w  #360,fs2_pr_timer
 .iv_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
@@ -67,7 +67,7 @@ fs2_stage_intro_video:
         bsr.w   ui_clear_zbuf
 
         ; Oblicz numer klatki t = 0..599
-        move.w  #600,d2
+        move.w  #360,d2
         sub.w   fs2_pr_timer,d2
         move.w  d2,d3                   ; d3 = t (0..599)
         lsl.w   #1,d2
@@ -75,7 +75,7 @@ fs2_stage_intro_video:
         jsr     vec_set_rot_y
 
         ; Ujecie 1 (t < 150): Wielka Stacja Orbitalna (Gouraud + Phong)
-        cmp.w   #150,d3
+        cmp.w   #90,d3
         bge.s   .iv_s2
         lea     fs2_hp_station_buf,a3
         cmp.l   #"HP3D",(a3)
@@ -122,7 +122,7 @@ fs2_stage_intro_video:
         jsr     vec_draw_gouraud_mesh
 
         ; Ujecie 3..4 (t >= 300): Eskorta Viper Defender (Gouraud + Phong)
-        cmp.w   #300,d3
+        cmp.w   #180,d3
         blt.s   .iv_txt
         lea     fs2_hp_viper_buf,a3
         cmp.l   #"HP3D",(a3)
@@ -145,9 +145,9 @@ fs2_stage_intro_video:
         move.w  #112,d3
         bsr.w   ui_draw_panel
 
-        move.w  #600,d3
+        move.w  #360,d3
         sub.w   fs2_pr_timer,d3
-        cmp.w   #150,d3
+        cmp.w   #90,d3
         bge.s   .tx_2
         lea     fs2_iv_s1a(pc),a2
         lea     chunky_buf+340*640+56,a3
@@ -156,7 +156,7 @@ fs2_stage_intro_video:
         lea     chunky_buf+362*640+56,a3
         jsr     fs2_draw_mini_text
         bra.w   .tx_sk
-.tx_2:  cmp.w   #300,d3
+.tx_2:  cmp.w   #180,d3
         bge.s   .tx_3
         lea     fs2_iv_s2a(pc),a2
         lea     chunky_buf+340*640+56,a3
@@ -165,7 +165,7 @@ fs2_stage_intro_video:
         lea     chunky_buf+362*640+56,a3
         jsr     fs2_draw_mini_text
         bra.w   .tx_sk
-.tx_3:  cmp.w   #450,d3
+.tx_3:  cmp.w   #270,d3
         bge.s   .tx_4
         lea     fs2_iv_s3a(pc),a2
         lea     chunky_buf+340*640+56,a3
