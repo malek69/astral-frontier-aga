@@ -34,7 +34,7 @@ def write_lha_archive(lha_path, base_dir):
 import argparse, os, re, shutil, subprocess, zipfile
 from build_demo import write_whdload_info
 
-def build_fs2(root, profile="thea1200"):
+def build_fs2(root, profile="thea1200", lang="pl"):
     rd = os.path.join(root, "releases")
     os.makedirs(rd, exist_ok=True)
     tmp_w = f"/tmp/_fs2_{profile}"
@@ -90,6 +90,58 @@ def build_fs2(root, profile="thea1200"):
                     txt = re.sub(r'("[^"]*?)\b' + re.escape(src_w) + r'\b([^"]*?")', lambda m: m.group(1) + dst_w + m.group(2), txt)
                 open(fp, "w", encoding="utf-8").write(txt)
 
+    if lang == "en":
+        en_map = [
+            ("XXV WIEK  LUDZKOSC WYRUSZYLA W KOSMOS NIE JAKO ZJEDNOCZONA RASA", "25TH CENTURY  HUMANITY DID NOT REACH THE STARS AS A UNITED RACE"),
+            ("PO WIELKIEJ WOJNIE KOLONIE PRZYSIEGLY  NIGDY WIECEJ", "AFTER THE GREAT WAR THE COLONIES SWORE  NEVER AGAIN"),
+            ("MINELO 40 LAT  FEDERACJA WYSYLA TASK FORCE 55 DO UKLADU DURIUS", "40 YEARS LATER  THE FEDERATION DISPATCHES TASK FORCE 55 TO DURIUS"),
+            ("FNS ARTEMIS  KRAZOWNIK LOTNISKOWIEC PIATEJ FLOTY", "FNS ARTEMIS  FIFTH FLEET CRUISER CARRIER"),
+            ("FNS ARTEMIS   PIATA FLOTA FEDERACJI SOLARIS", "FNS ARTEMIS   FIFTH FLEET ATLANTIC FEDERATION"),
+            ("KPT GILES AHAB CAVILL   DOWODCA SKRZYDLA", "CAPT GILES AHAB CAVILL   WING LEADER CAG"),
+            ("WITAJ NA POKLADZIE PORUCZNIKU ROSS", "WELCOME ABOARD LIEUTENANT ROSS"),
+            ("SPACJA  LPM   PRZEJDZ DO HANGARU FNS ARTEMIS", "SPACE  LMB   ENTER FNS ARTEMIS HANGAR"),
+            ("SPACJA  LPM   ODPRAWA KOMUNIKATORA FLOTY", "SPACE  LMB   FLEET COMMUNIQUE BRIEFING"),
+            ("KLAWISZ 1     ZMIEN OPERACJE KAMPANII SOLARIS", "KEY 1         CYCLE SOLARIS CAMPAIGN OPERATION"),
+            ("KLAWISZ 3     POWTORZ PRZELOT NAD FNS ARTEMIS", "KEY 3         REPLAY FNS ARTEMIS FLYBY"),
+            ("RANGA: KADET SOLARIS", "RANK: SOLARIS CADET"),
+            ("ODPRAWA TAKTYCZNA ESKADRY", "SQUADRON TACTICAL BRIEFING"),
+            ("UZBROJENIE GLOWNE:", "PRIMARY WEAPON:"),
+            ("UZBROJENIE DODATKOWE:", "SECONDARY WEAPON:"),
+            ("SPACJA  LPM   START MISJI BOJOWEJ", "SPACE  LMB   LAUNCH COMBAT SORTIE"),
+            ("SOLARIS AKT 1 UKONCZONY   SEKTOR ZABEZPIECZONY", "SOLARIS ACT I COMPLETE   SECTOR SECURED"),
+            ("FNS ARTEMIS POWRACA DO BAZY FLOTY", "FNS ARTEMIS RETURNS TO FLEET BASE"),
+            ("OPERACJA ZAKONCZONA SUKCESEM", "OPERATION ACCOMPLISHED"),
+            ("WSZYSTKIE JEDNOSTKI WROGA ZNISZCZONE", "ALL HOSTILE FORCES DESTROYED"),
+            ("WYNIK KONCOWY:", "FINAL SCORE:"),
+            ("NACISNIJ SPACJE LUB LPM  NASTEPNA MISJA", "PRESS SPACE OR LMB  NEXT SORTIE"),
+            ("KADET", "CADET"),
+            ("PORUCZNIK", "LIEUTENANT"),
+            ("KAPITAN", "CAPTAIN"),
+            ("KOMANDOR", "COMMANDER"),
+            ("ADMIRAL", "ADMIRAL"),
+            ("KADET SOLARIS", "SOLARIS CADET"),
+            ("PORUCZNIK FLOTY", "FLEET LIEUTENANT"),
+            ("KAPITAN ESKADRY", "SQUADRON CAPTAIN"),
+            ("KOMANDOR TASK FORCE", "TASK FORCE COMMANDER"),
+            ("ADMIRAL FLOTY", "FLEET ADMIRAL"),
+            ("TARCZE:", "SHIELDS:"),
+            ("KADLUB:", "HULL:"),
+            ("PREDKOSC:", "SPEED:"),
+            ("ENERGIA:", "ENERGY:"),
+            ("CEL:", "TARGET:"),
+            ("BRAK CELU", "NO TARGET"),
+            ("RAKIETY:", "MISSILES:"),
+            ("WYNIK:", "SCORE:"),
+            ("FALA:", "WAVE:"),
+        ]
+        for fn in os.listdir(gd):
+            if fn.endswith((".s", ".i")):
+                fp = os.path.join(gd, fn)
+                txt = open(fp, "r", encoding="utf-8", errors="ignore").read()
+                for src_w, dst_w in en_map:
+                    txt = txt.replace(f'"{src_w}"', f'"{dst_w}"')
+                open(fp, "w", encoding="utf-8").write(txt)
+
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-kick1hunks", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", exe], cwd=gd, check=True)
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
     os.chmod(exe, 0o755)
@@ -106,7 +158,8 @@ def build_fs2(root, profile="thea1200"):
     with open(os.path.join(stage, "S", "startup-sequence"), "w") as f:
         f.write(f"cd {pkg_name}\nAstralFrontier\n")
 
-    zip_path = os.path.join(rd, f"{pkg_name}_THEA1200.zip")
+    sfx = lang.upper()
+    zip_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}_THEA1200.zip")
     if os.path.exists(zip_path): os.remove(zip_path)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for r_dir, dirs, files in os.walk(stage):
@@ -114,15 +167,18 @@ def build_fs2(root, profile="thea1200"):
             for fn in sorted(files):
                 fp = os.path.join(r_dir, fn)
                 zf.write(fp, os.path.relpath(fp, stage))
-    lha_path = os.path.join(rd, "AstralFrontier_OpenSpace_AGA.lha")
+    lha_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}.lha")
     if os.path.exists(lha_path): os.remove(lha_path)
     write_lha_archive(lha_path, stage)
     shutil.rmtree(tmp_w, ignore_errors=True)
-    print(f"BUILD OK [{profile}]:\n  ZIP: {zip_path}\n  LHA: {lha_path}")
+    print(f"BUILD OK [{profile} / {sfx}]:\n  ZIP: {zip_path}\n  LHA: {lha_path}")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", choices=("standard", "thea1200", "060", "cleanroom"), default="thea1200")
+    ap.add_argument("--lang", choices=("pl", "en", "all"), default="all")
     args = ap.parse_args()
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-    build_fs2(root, args.profile)
+    langs = ("pl", "en") if args.lang == "all" else (args.lang,)
+    for lg in langs:
+        build_fs2(root, args.profile, lg)
