@@ -1710,9 +1710,11 @@ fs2_init_campaign_mission:
         move.l  d0,4(a0)
 
         move.w  (a1)+,d0
+        asr.w   #2,d0                   ; 4x blizszy dystans startowy (prawdziwy bliski przelot 3D!)
         move.w  d7,d1
-        muls.w  #110,d1
-        add.w   d1,d0                   ; rozna glebokosc Z
+        muls.w  #55,d1
+        add.w   #220,d1
+        add.w   d1,d0
         ext.l   d0
         asl.l   #8,d0
         asl.l   #1,d0

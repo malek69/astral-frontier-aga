@@ -18,40 +18,40 @@ fs2_draw_cockpit_hud:
 
         lea     chunky_buf,a5
 
-        ; 1. Dynamiczny kokpit 3D mysliwca Viper Defender (przechyla sie z ship_bank przy skretach!)
+        ; 1. Symetryczna owiewka kokpitu Viper Defender (przechyla sie z ship_bank!)
         move.w  ship_bank,d6
-        asr.w   #1,d6                   ; przechył ramy owiewki (-12..+12 px)
+        asr.w   #1,d6
 
-        ; Lewy slupek owiewki: (0, 88 - bank) -> (135, 0)
+        ; Lewy gorny slupek kabiny: (0, 96 - bank) -> (140, 0)
         moveq   #0,d0
-        move.w  #88,d1
+        move.w  #96,d1
         sub.w   d6,d1
-        move.w  #135,d2
+        move.w  #140,d2
         moveq   #0,d3
         bsr.w   hud_draw_strut
 
-        ; Prawy slupek owiewki: (639, 88 + bank) -> (504, 0)
-        move.w  #639,d0
-        move.w  #88,d1
-        add.w   d6,d1
-        move.w  #504,d2
-        moveq   #0,d3
+        ; Prawy gorny slupek kabiny: (499, 0) -> (639, 96 + bank) (dx > 0 -> 100% symetryczny!)
+        move.w  #499,d0
+        moveq   #0,d1
+        move.w  #639,d2
+        move.w  #96,d3
+        add.w   d6,d3
         bsr.w   hud_draw_strut
 
-        ; Dolna krawedz kokpitu (lewe skrzydlo deski rozdzielczej): (0, 386 - bank) -> (210, 416)
+        ; Lewy dolny pulpit kokpitu: (0, 388 - bank) -> (210, 418)
         moveq   #0,d0
-        move.w  #386,d1
+        move.w  #388,d1
         sub.w   d6,d1
         move.w  #210,d2
-        move.w  #416,d3
+        move.w  #418,d3
         bsr.w   hud_draw_strut
 
-        ; Dolna krawedz kokpitu (prawe skrzydlo deski rozdzielczej): (639, 386 + bank) -> (429, 416)
-        move.w  #639,d0
-        move.w  #386,d1
-        add.w   d6,d1
-        move.w  #429,d2
-        move.w  #416,d3
+        ; Prawy dolny pulpit kokpitu: (429, 418) -> (639, 388 + bank)
+        move.w  #429,d0
+        move.w  #418,d1
+        move.w  #639,d2
+        move.w  #388,d3
+        add.w   d6,d3
         bsr.w   hud_draw_strut
 
         ; 5. Panele MFD po bokach konsoli (Lewy: Cel | Srodek: Radar | Prawy: Systemy) (Lewy: Cel | Srodek: Radar | Prawy: Systemy)
@@ -71,6 +71,19 @@ fs2_draw_cockpit_hud:
         move.w  #52,d3
         bsr.w   hud_mfd_box
 
+        tst.w   fs2_fire_cd
+        beq.s   .no_fls
+        move.w  #110,d0
+        move.w  #440,d1
+        move.w  #314,d2
+        move.w  #242,d3
+        bsr.w   hud_draw_strut
+        move.w  #326,d0
+        move.w  #242,d1
+        move.w  #530,d2
+        move.w  #440,d3
+        bsr.w   hud_draw_strut
+.no_fls:
         ; 6. Celownik FreeSpace Open (320, 240)
         move.b  #62,d3
         tst.b   target_locked
