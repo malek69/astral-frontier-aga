@@ -745,7 +745,7 @@ fs2_spawn_player_bolts:
         move.w  d1,12(a1)
         move.w  d4,14(a1)
         move.w  d2,16(a1)
-        move.w  #55,18(a1)
+        move.w  #240,18(a1)
         clr.b   20(a1)
 
         ; Prawy laser (+wing)
@@ -766,7 +766,7 @@ fs2_spawn_player_bolts:
         move.w  d1,12(a1)
         move.w  d4,14(a1)
         move.w  d2,16(a1)
-        move.w  #55,18(a1)
+        move.w  #240,18(a1)
         clr.b   20(a1)
 .sb_dn: movem.l (sp)+,d0-d6/a0-a2
         rts
@@ -897,17 +897,17 @@ fs2_update_and_draw_bolts:
         move.w  12(a1),d0
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #6,d0
+        asl.l   #8,d0
         add.l   d0,(a1)
         move.w  14(a1),d0
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #6,d0
+        asl.l   #8,d0
         add.l   d0,4(a1)
         move.w  16(a1),d0
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #6,d0
+        asl.l   #8,d0
         add.l   d0,8(a1)
 
         cmp.b   #1,20(a1)
