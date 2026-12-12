@@ -95,9 +95,9 @@ def build_fs2(root, profile="thea1200"):
     os.chmod(exe, 0o755)
     if os.path.exists(os.path.join(root, "README.txt")):
         shutil.copy2(os.path.join(root, "README.txt"), os.path.join(pkg, "README.txt"))
-    data_src = os.path.join(gd, "data")
-    if os.path.isdir(data_src):
-        shutil.copytree(data_src, os.path.join(pkg, "data"), dirs_exist_ok=True)
+    for d_src in (os.path.join(root, "data"), os.path.join(gd, "data")):
+        if os.path.isdir(d_src):
+            shutil.copytree(d_src, os.path.join(pkg, "data"), dirs_exist_ok=True)
 
     tt = (f"SLAVE={pkg_name}.slave", "NoMMU")
     write_whdload_info(os.path.join(pkg, f"{pkg_name}.info"), tt)

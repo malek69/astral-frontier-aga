@@ -54,49 +54,124 @@ ui_reset_cam:
 
 fs2_stage_intro_video:
         bsr.w   ui_reset_cam
-        move.w  #360,fs2_pr_timer
+        clr.w   vec_cam_z
+        move.w  #165,vec_light_y
+        move.w  #-155,vec_light_z
+        move.w  #600,fs2_pr_timer
 .iv_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
         bsr.w   ui_clear_zbuf
 
-        move.w  #360,d2
+        ; Oblicz numer klatki t = 0..599
+        move.w  #600,d2
         sub.w   fs2_pr_timer,d2
+        move.w  d2,d3                   ; d3 = t (0..599)
         lsl.w   #1,d2
-        bsr.w   ui_set_rot_y
+        jsr     vec_set_rot_y
 
-        lea     fs2_fenris_verts,a0
-        move.w  #fs2_fenris_vert_count,d7
-        lea     fs2_proj_verts,a1
-        move.w  #-720,d4
-        move.w  #-60,d5
-        move.w  #2900,d6
-        jsr     transform_and_project_verts
-        lea     fs2_fenris_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
+        ; Ujecie 1 (t < 150): Wielka Stacja Orbitalna (Gouraud + Phong)
+        cmp.w   #150,d3
+        bge.s   .iv_s2
+        lea     fs2_hp_station_buf,a3
+        cmp.l   #"HP3D",(a3)
+        bne.s   .iv_s1_fb
+        move.w  4(a3),d7
+        lea     8(a3),a0
+        moveq   #0,d4
+        move.w  #-45,d5
+        move.w  #1180,d6
+        sub.w   d3,d6
+        jsr     vec_transform_hp_mesh
+        move.w  4(a3),d0
+        mulu.w  #12,d0
+        lea     6(a3,d0.l),a0
+        move.b  #128,d5
+        jsr     vec_draw_gouraud_mesh
+        bra.w   .iv_txt
+.iv_s1_fb:
+        lea     g_af_coriolis_verts,a0
+        move.w  #g_af_coriolis_vcount,d7
+        moveq   #0,d4
+        move.w  #-45,d5
+        move.w  #960,d6
+        jsr     vec_transform_hp_mesh
+        lea     g_af_coriolis_tris,a0
+        move.b  #128,d5
+        jsr     vec_draw_gouraud_mesh
+        bra.w   .iv_txt
 
-        lea     fs2_hercules_verts,a0
-        move.w  #fs2_hercules_vert_count,d7
-        lea     fs2_proj_verts,a1
-        move.w  #680,d4
-        move.w  #-40,d5
-        move.w  #2100,d6
-        jsr     transform_and_project_verts
-        lea     fs2_hercules_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
+.iv_s2: ; Ujecie 2..4 (t >= 150): Krazownik FNS Artemis (Gouraud + Phong)
+        lea     fs2_hp_artemis_buf,a3
+        cmp.l   #"HP3D",(a3)
+        bne.s   .iv_txt
+        move.w  4(a3),d7
+        lea     8(a3),a0
+        move.w  #-260,d4
+        move.w  #-45,d5
+        move.w  #980,d6
+        jsr     vec_transform_hp_mesh
+        move.w  4(a3),d0
+        mulu.w  #12,d0
+        lea     6(a3,d0.l),a0
+        move.b  #128,d5
+        jsr     vec_draw_gouraud_mesh
 
-        move.w  #36,d0
+        ; Ujecie 3..4 (t >= 300): Eskorta Viper Defender (Gouraud + Phong)
+        cmp.w   #300,d3
+        blt.s   .iv_txt
+        lea     fs2_hp_viper_buf,a3
+        cmp.l   #"HP3D",(a3)
+        bne.s   .iv_txt
+        move.w  4(a3),d7
+        lea     8(a3),a0
+        move.w  #280,d4
+        move.w  #-30,d5
+        move.w  #760,d6
+        jsr     vec_transform_hp_mesh
+        move.w  4(a3),d0
+        mulu.w  #12,d0
+        lea     6(a3,d0.l),a0
+        move.b  #128,d5
+        jsr     vec_draw_gouraud_mesh
+
+.iv_txt:move.w  #36,d0
         move.w  #324,d1
         move.w  #568,d2
         move.w  #112,d3
         bsr.w   ui_draw_panel
 
-        lea     fs2_in_a1_0(pc),a2
+        move.w  #600,d3
+        sub.w   fs2_pr_timer,d3
+        cmp.w   #150,d3
+        bge.s   .tx_2
+        lea     fs2_iv_s1a(pc),a2
+        lea     chunky_buf+340*640+56,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_iv_s1b(pc),a2
+        lea     chunky_buf+362*640+56,a3
+        jsr     fs2_draw_mini_text
+        bra.w   .tx_sk
+.tx_2:  cmp.w   #300,d3
+        bge.s   .tx_3
+        lea     fs2_iv_s2a(pc),a2
+        lea     chunky_buf+340*640+56,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_iv_s2b(pc),a2
+        lea     chunky_buf+362*640+56,a3
+        jsr     fs2_draw_mini_text
+        bra.w   .tx_sk
+.tx_3:  cmp.w   #450,d3
+        bge.s   .tx_4
+        lea     fs2_iv_s3a(pc),a2
+        lea     chunky_buf+340*640+56,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_iv_s3b(pc),a2
+        lea     chunky_buf+362*640+56,a3
+        jsr     fs2_draw_mini_text
+        bra.w   .tx_sk
+.tx_4:  lea     fs2_in_a1_0(pc),a2
         lea     chunky_buf+340*640+56,a3
         jsr     fs2_draw_mini_text
         lea     fs2_in_a1_1(pc),a2
@@ -105,7 +180,8 @@ fs2_stage_intro_video:
         lea     fs2_in_a1_2(pc),a2
         lea     chunky_buf+376*640+56,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_pr_skip(pc),a2
+
+.tx_sk: lea     fs2_pr_skip(pc),a2
         lea     chunky_buf+410*640+150,a3
         jsr     fs2_draw_mini_text
 
@@ -122,6 +198,14 @@ fs2_stage_intro_video:
 .iv_end:bsr.w   fs2_wait_release
         rts
 
+fs2_iv_s1a: dc.b "XXV WIEK  LUDZKOSC NIE DOTARLA W KOSMOS JAKO ZJEDNOCZONA RASA",0
+fs2_iv_s1b: dc.b "ZA GWIAZDAMI PODAZYLA TECHNOLOGIA  HANDEL  ORAZ WOJNA",0
+fs2_iv_s2a: dc.b "WIELKA WOJNA ZMIOTLA STARY SWIAT W NUKLEARNYM OGNIU",0
+fs2_iv_s2b: dc.b "WSROD POPIOLOW ZIEMI KOLONIE PRZYSIEGLY  NIGDY WIECEJ",0
+fs2_iv_s3a: dc.b "MINELO 40 LAT  NADCHODZI KATAKLIZM KTORY WSTRZASNIE LUDZKOSCIA",0
+fs2_iv_s3b: dc.b "TEN CYKL ROZPOCZYNA SIE NA NOWO  ALL THIS HAS HAPPENED BEFORE",0
+        even
+
 fs2_stage_main_hall:
         bsr.w   ui_reset_cam
         clr.w   fs2_mh_ang
@@ -133,7 +217,7 @@ fs2_stage_main_hall:
 
         addq.w  #3,fs2_mh_ang
         move.w  fs2_mh_ang,d2
-        bsr.w   ui_set_rot_y
+        jsr     vec_set_rot_y
         lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d7
         lea     fs2_proj_verts,a1
@@ -220,24 +304,20 @@ fs2_stage_cmd_briefing:
         move.w  #420,d3
         bsr.w   ui_draw_panel
 
-        lea     fs2_cb_hdr(pc),a2
+        lea     fs2_disk_mis_buf+36,a2
         lea     chunky_buf+48*640+48,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_in_a2_0(pc),a2
-        lea     chunky_buf+92*640+48,a3
+        lea     fs2_disk_mis_buf+4,a2
+        lea     chunky_buf+68*640+48,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_in_a2_1(pc),a2
-        lea     chunky_buf+116*640+48,a3
+        lea     fs2_disk_mis_buf+68,a2
+        lea     chunky_buf+108*640+48,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_in_a2_2(pc),a2
-        lea     chunky_buf+140*640+48,a3
+        lea     fs2_disk_mis_buf+132,a2
+        lea     chunky_buf+132*640+48,a3
         jsr     fs2_draw_mini_text
-
-        move.w  fs2_campaign_mission,d0
-        lsl.w   #2,d0
-        lea     vp_camp_briefs,a0
-        move.l  (a0,d0.w),a2
-        lea     chunky_buf+196*640+48,a3
+        lea     fs2_disk_mis_buf+196,a2
+        lea     chunky_buf+156*640+48,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp_p0(pc),a2
@@ -283,10 +363,12 @@ fs2_stage_cmd_briefing:
 
 fs2_cycle_mission:
         addq.w  #1,fs2_campaign_mission
-        cmp.w   #10,fs2_campaign_mission
+        cmp.w   #29,fs2_campaign_mission
         blt.s   .cm_ok
         clr.w   fs2_campaign_mission
-.cm_ok: rts
+.cm_ok: move.w  fs2_campaign_mission,d0
+        jsr     fs2_load_disk_mission
+        rts
 
 ui_clear_zbuf:
         lea     zbuf_3d,a0
@@ -483,4 +565,3 @@ fs2_wpn_secondary:    dc.w 0
         even
 fs2_sky_nebula: incbin "data/sky_nebula.raw"
         section code,code
-

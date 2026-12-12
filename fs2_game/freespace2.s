@@ -6,6 +6,22 @@ start:
     movem.l d0-a6,-(sp)
     bsr.w   fs2_load_savegame
     bsr.w   fs2_preload_disk_screens
+    move.w  fs2_campaign_mission,d0
+    bsr.w   fs2_load_disk_mission
+    lea     fs2_mus_intro_fn(pc),a0
+    bsr.w   fs2_load_disk_music
+    lea     fs2_hp_st_fn(pc),a0
+    lea     fs2_hp_station_buf,a1
+    move.l  #16384,d0
+    bsr.w   fs2_load_file_dos
+    lea     fs2_hp_ar_fn(pc),a0
+    lea     fs2_hp_artemis_buf,a1
+    move.l  #16384,d0
+    bsr.w   fs2_load_file_dos
+    lea     fs2_hp_vp_fn(pc),a0
+    lea     fs2_hp_viper_buf,a1
+    move.l  #12288,d0
+    bsr.w   fs2_load_file_dos
     jsr     sys_takeover
     tst.l   d0
     beq.w   exit_program
@@ -243,8 +259,9 @@ fs2_check_victory:
         jsr     fs2_stage_chapter1_outro
         moveq   #6,d0
         bra.s   .vc_nxm
-.vc_c10:cmp.w   #10,d0
+.vc_c10:cmp.w   #29,d0
         blt.s   .vc_nxm
+        bsr.w   fs2_load_disk_mission
         jsr     fs2_stage_chapter1_outro
         moveq   #0,d0
 .vc_nxm:move.w  d0,fs2_campaign_mission
@@ -437,7 +454,7 @@ fs2_load_savegame:
         cmp.l   #"FS2S",(a0)
         bne.s   .ls_cls_f
         move.w  4(a0),d0
-        cmp.w   #10,d0
+        cmp.w   #29,d0
         bge.s   .ls_k
         move.w  d0,fs2_campaign_mission
 .ls_k:  move.w  6(a0),fs2_total_kills
@@ -492,6 +509,80 @@ fs2_write_savegame:
 .ws_dn: movem.l (sp)+,d0-d7/a0-a6
         rts
 
+fs2_load_disk_music:
+        movem.l d0-d1/a0-a1,-(sp)
+        lea     fs2_disk_mus_buf,a1
+        move.l  #720000,d0
+        bsr.w   fs2_load_file_dos
+        cmp.l   #1024,d0
+        ble.s   .ldm_dn
+        lea     fs2_disk_mus_buf,a0
+        move.l  (a0)+,d0
+        beq.s   .ldm_dn
+        move.l  d0,p14_mus_len
+        move.l  a0,p14_mus_base
+        move.l  a0,p14_mus_ptr
+        clr.l   p14_mus_pos
+.ldm_dn:movem.l (sp)+,d0-d1/a0-a1
+        rts
+
+fs2_load_disk_mission:
+        movem.l d0-d2/a0-a1,-(sp)
+        and.l   #$ff,d0
+        divu.w  #10,d0
+        add.b   #'0',d0
+        lea     fs2_mis_fname(pc),a0
+        move.b  d0,6(a0)
+        swap    d0
+        add.b   #'0',d0
+        move.b  d0,7(a0)
+        lea     fs2_disk_mis_buf,a1
+        move.l  #1024,d0
+        bsr.w   fs2_load_file_dos
+        movem.l (sp)+,d0-d2/a0-a1
+        rts
+
+fs2_load_file_dos:
+        movem.l d1-d7/a0-a6,-(sp)
+        move.l  a0,d5
+        move.l  a1,d6
+        move.l  d0,d7
+        moveq   #0,d4
+        move.l  4.w,a6
+        lea     fs2_dos_name(pc),a1
+        moveq   #0,d0
+        jsr     -552(a6)
+        tst.l   d0
+        beq.s   .lf_dn
+        move.l  d0,a6
+        move.l  d5,d1
+        move.l  #1005,d2
+        jsr     -30(a6)
+        move.l  d0,d5
+        beq.s   .lf_clb
+        move.l  d5,d1
+        move.l  d6,d2
+        move.l  d7,d3
+        jsr     -42(a6)
+        tst.l   d0
+        ble.s   .lf_clf
+        move.l  d0,d4
+.lf_clf:move.l  d5,d1
+        jsr     -36(a6)
+.lf_clb:move.l  a6,a1
+        move.l  4.w,a6
+        jsr     -414(a6)
+.lf_dn: move.l  d4,d0
+        movem.l (sp)+,d1-d7/a0-a6
+        rts
+
+fs2_mis_fname:      dc.b "data/m00.pak",0
+fs2_mus_intro_fn:   dc.b "data/mus_intro.adp",0
+fs2_hp_st_fn:       dc.b "data/hp_station.bin",0
+fs2_hp_ar_fn:       dc.b "data/hp_artemis.bin",0
+fs2_hp_vp_fn:       dc.b "data/hp_viper.bin",0
+        even
+
 fs2_dos_name:   dc.b "dos.library",0
 fs2_save_name:  dc.b "fs2_save.dat",0
         even
@@ -507,6 +598,11 @@ exit_program:
     movem.l (sp)+,d0-a6
     moveq   #0,d0
     rts
+
+fs2_in_a3_1:      dc.b "SOLARIS AKT III  ALBION",0
+fs2_in_a3_2:      dc.b "OSTATNIA BITWA FLOTY FEDERACJI",0
+        even
+    include "../engine/vector_engine_unified.i" 
 
 fs2_update_camera_matrix:
     movem.l d0-d7/a0-a1,-(sp)
@@ -731,4 +827,9 @@ chunky_buf:     ds.b 320*128
     endif
 edge_buf:       ds.b 256*8
 scroll_font:    ds.b 1024
-ptrail_pool:    ds.b 1024
+ptrail_pool:        ds.b 1024
+fs2_disk_mis_buf:   ds.b 1024
+fs2_hp_station_buf: ds.b 16384
+fs2_hp_artemis_buf: ds.b 16384
+fs2_hp_viper_buf:   ds.b 12288
+fs2_disk_mus_buf:   ds.b 720000

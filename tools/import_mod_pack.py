@@ -28,18 +28,31 @@ def parse_fs2_mission(text, idx):
         if mp:
             x = int(max(-4500, min(4500, float(mp.group(1)) * 1.5)))
             y = int(max(-600, min(600, float(mp.group(2)) * 0.5)))
-            z = int(max(11150, min(8500, abs(float(mp.group(3))) * 1.5 + 2200)))
+            z = int(max(1800, min(7200, abs(float(mp.group(3))) * 0.8 + 1900)))
         else:
             k = len(ships)
-            x, y, z = -3000 + k * 480, ((k % 3) - 1) * 180, 2400 + k * 380
-        fac = 0 if "friendly" in team else 1
-        stype = 2 if any(k in cls for k in ("cruiser", "destroyer", "corvette", "capital")) else (1 if "bomber" in cls else 0)
-        hp = 1800 if stype == 2 else (1100 if stype == 1 else 820)
-        ships.append((x, y, z, fac, stype, hp))
+            x, y, z = -2600 + k * 440, ((k % 3) - 1) * 180, 2000 + k * 340
+        fac = 0 if ("friendly" in team or len(ships) < 2) else 1
+        if fac == 0:
+            stype = 0
+        elif "destroyer" in cls or "capital" in cls:
+            stype = 3
+        elif "corvette" in cls or "frigate" in cls:
+            stype = 5
+        elif "cruiser" in cls:
+            stype = 2
+        elif "bomber" in cls:
+            stype = 4
+        else:
+            stype = ((len(ships) - 2) % 5) + 1
+        hp = 1600 if stype in (2, 3, 5) else (1050 if stype == 4 else 760)
+        ships.append((x, y, z, stype, fac, hp))
 
     while len(ships) < 14:
         k = len(ships)
-        ships.append((-3640 + k * 520, ((k % 3) - 1) * 180, 2200 + k * 420, 0 if k < 3 else 1, 0, 850))
+        fac = 0 if k < 2 else 1
+        stype = 0 if fac == 0 else (((k - 2) % 5) + 1)
+        ships.append((-2800 + k * 440, ((k % 3) - 1) * 180, 2000 + k * 340, stype, fac, 820))
     return title, brief, radio, ships[:14]
 
 def collect_files(pack_path):
@@ -80,7 +93,7 @@ def import_pack(pack_path, build=True):
             title, brief, radio, ships = parse_fs2_mission(fs2s[mk].decode("utf-8", errors="ignore"), i)
             print(f"  -> Misja {i+1}: {os.path.basename(mk)} => {title}")
             camp.extend([f'vp_m{i}_title: dc.b "{title}",0', f'vp_m{i}_brief: dc.b "{brief}",0', f'vp_m{i}_radio: dc.b "{radio}",0', "        even", f"vp_m{i}_ships:"])
-            camp.extend([f"        dc.w {x},{y},{z},{fac},{st},{hp}" for x, y, z, fac, st, hp in ships])
+            camp.extend([f"        dc.w {x},{y},{z},{st},{fac},{hp}" for x, y, z, st, fac, hp in ships])
         camp.append("        even")
         for tag, suf in [("vp_camp_titles", "title"), ("vp_camp_briefs", "brief"), ("vp_camp_radios", "radio"), ("vp_camp_ships", "ships")]:
             camp.append(f"{tag}: dc.l " + ",".join(f"vp_m{i}_{suf}" for i in range(10)))

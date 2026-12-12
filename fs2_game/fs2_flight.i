@@ -34,8 +34,18 @@ fs2_flight_update_360:
         subq.b  #2,ship_throttle
         bra.w   .kbd_done
 .k_mts: cmp.b   #$23,d0                 ; F = Match Target Speed (75% optymalny ciag bojowy)
-        bne.s   .k_shq
+        bne.s   .k_tgt_e
         move.b  #75,ship_throttle
+        bra.w   .kbd_done
+.k_tgt_e:cmp.b  #$12,d0                 ; E = namierz najblizszego wroga
+        bne.s   .k_tgt_t
+        move.b  #$ff,kbd_held_raw
+        bsr.w   fs2_target_nearest_enemy
+        bra.w   .kbd_done
+.k_tgt_t:cmp.b  #$14,d0                 ; T = przelacz na kolejnego wroga
+        bne.s   .k_shq
+        move.b  #$ff,kbd_held_raw
+        bsr.w   fs2_cycle_next_enemy
         bra.w   .kbd_done
 .k_shq: cmp.b   #$13,d0                 ; R = Equalize Shields (wyrownanie 4 kwadrantow tarczy)
         bne.s   .k_sub

@@ -123,10 +123,11 @@ fs2_update_and_draw_world:
         bsr.w   fs2_target_nearest_enemy
         bra.s   .no_tgt
 
-        ; Klawisz T ($14) = reczne przelaczanie wszystkich statkow
+        ; Klawisz T ($14) = przelaczanie wylacznie miedzy zywymi WROGAMI (FACTION == 1)
 .chk_tk:cmp.b   #$14,kbd_held_raw
         bne.s   .chk_valid_t
         move.b  #$ff,kbd_held_raw
+        moveq   #FS2_MAX_SHIPS-1,d1
 .nxt_t: subq.w  #1,fs2_locked_idx
         bpl.s   .chk_t
         move.w  #FS2_MAX_SHIPS-1,fs2_locked_idx
@@ -135,7 +136,10 @@ fs2_update_and_draw_world:
         lsl.w   #5,d0
         lea     fs2_ships,a0
         tst.w   24(a0,d0.w)
-        ble.s   .nxt_t
+        ble.s   .try_nx
+        cmp.b   #1,29(a0,d0.w)
+        beq.s   .no_tgt
+.try_nx:dbf     d1,.nxt_t
         bra.s   .no_tgt
 
         ; Jesli aktualny cel nie zyje, automatycznie namierz najblizszego wroga
@@ -158,8 +162,11 @@ fs2_update_and_draw_world:
         subq.w  #1,fs2_msl_cd
         bra.s   .chk_pr
 .chk_msl:
-        cmp.b   #$13,kbd_held_raw
+        cmp.b   #$37,kbd_held_raw         ; M = rakieta
+        beq.s   .do_msl
+        cmp.b   #$64,kbd_held_raw         ; Lewy Alt = rakieta
         bne.s   .chk_pr
+.do_msl:
         move.b  #$ff,kbd_held_raw
         move.w  #45,fs2_msl_cd
         tst.w   fs2_wpn_secondary
@@ -177,18 +184,18 @@ fs2_update_and_draw_world:
         blt.s   .cam_pos
         tst.w   fs2_wpn_primary
         bne.s   .fr_pr
-        subq.w  #3,weapon_energy
-        move.w  #12,fs2_fire_cd
+        subq.w  #1,weapon_energy
+        move.w  #4,fs2_fire_cd
         cmp.b   #2,ets_gun
         bne.s   .fg_n1
-        move.w  #8,fs2_fire_cd
+        move.w  #2,fs2_fire_cd
 .fg_n1:
         bra.s   .fr_go
-.fr_pr: subq.w  #6,weapon_energy
-        move.w  #19,fs2_fire_cd
+.fr_pr: subq.w  #2,weapon_energy
+        move.w  #6,fs2_fire_cd
         cmp.b   #2,ets_gun
         bne.s   .fg_n2
-        move.w  #14,fs2_fire_cd
+        move.w  #3,fs2_fire_cd
 .fg_n2:
 .fr_go: bsr.w   fs2_spawn_player_bolts
         jsr     fs2_play_laser_sfx
@@ -364,35 +371,6 @@ fs2_update_and_draw_world:
         jsr     draw_mesh_v2
         movem.l (sp)+,d7/a4
 
-        ; Poswiata dysz silnikow (Thruster Glow: blekitna dla SOLARIS, ognista dla Shivan!)
-        lea     fs2_proj_verts,a1
-        move.w  (a1),d3                 ; sx rufy
-        move.w  2(a1),d4                ; sy rufy
-        move.w  4(a1),d5                ; sz
-        cmp.w   #90,d5
-        ble.s   .no_thg
-        cmp.w   #1200,d5
-        bge.s   .no_thg
-        cmp.w   #26,d3
-        blt.s   .no_thg
-        cmp.w   #614,d3
-        bgt.s   .no_thg
-        cmp.w   #20,d4
-        blt.s   .no_thg
-        cmp.w   #468,d4
-        bgt.s   .no_thg
-        lea     chunky_buf,a0
-        mulu.w  #640,d4
-        add.w   d3,d4
-        move.b  #158,d0                 ; blekit jonowy SOLARIS
-        cmp.b   #1,29(a4)
-        bne.s   .thg_c
-        move.b  #188,d0                 ; ognisty pomarancz Shivan
-.thg_c: move.b  #255,(a0,d4.l)
-        move.b  d0,-1(a0,d4.l)
-        move.b  d0,1(a0,d4.l)
-        move.b  d0,-640(a0,d4.l)
-        move.b  d0,640(a0,d4.l)
 .no_thg:
 
         cmp.w   fs2_locked_idx,d7
@@ -423,6 +401,24 @@ fs2_update_and_draw_world:
 ; ============================================================================
 ; Auto-namierzanie najblizszego zywego wroga (FACTION == 1) w przestrzeni 3D
 ; ============================================================================
+fs2_cycle_next_enemy:
+        movem.l d0-d1/a0,-(sp)
+        moveq   #FS2_MAX_SHIPS-1,d1
+.cn_lp: subq.w  #1,fs2_locked_idx
+        bpl.s   .cn_ck
+        move.w  #FS2_MAX_SHIPS-1,fs2_locked_idx
+.cn_ck: move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #5,d0
+        lea     fs2_ships,a0
+        tst.w   24(a0,d0.w)
+        ble.s   .cn_nx
+        cmp.b   #1,29(a0,d0.w)
+        beq.s   .cn_dn
+.cn_nx: dbf     d1,.cn_lp
+.cn_dn: movem.l (sp)+,d0-d1/a0
+        rts
+
 fs2_target_nearest_enemy:
         movem.l d0-d7/a0,-(sp)
         lea     fs2_ships,a0
@@ -591,19 +587,19 @@ fs2_update_shivan_ai:
         add.w   d4,d1
         add.w   d5,d3
 
-.ai_cap:; Ogranicz predkosc mysliwcow do plynnego tempa dogfightu (-18..+18)
-        cmp.w   #18,d1
+.ai_cap:; Dynamiczna predkosc mysliwcow w walce kolowej (-68..+68)
+        cmp.w   #68,d1
         ble.s   .ac_x1
-        moveq   #18,d1
-.ac_x1: cmp.w   #-18,d1
+        moveq   #68,d1
+.ac_x1: cmp.w   #-68,d1
         bge.s   .ac_x2
-        moveq   #-18,d1
-.ac_x2: cmp.w   #18,d3
+        move.w  #-68,d1
+.ac_x2: cmp.w   #68,d3
         ble.s   .ac_z1
-        moveq   #18,d3
-.ac_z1: cmp.w   #-18,d3
+        moveq   #68,d3
+.ac_z1: cmp.w   #-68,d3
         bge.s   .clamp_v
-        moveq   #-18,d3
+        move.w  #-68,d3
 
 .clamp_v:
         cmp.w   #TBL_MARA_MAX_VEL,d1
@@ -1180,7 +1176,7 @@ fs2_update_and_draw_bolts:
         rts
 
 fs2_draw_target_and_lead:
-        movem.l d0-d6/a0-a3,-(sp)
+        movem.l d0-d7/a0-a3,-(sp)
         move.l  (a4),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -1194,69 +1190,108 @@ fs2_draw_target_and_lead:
         asr.l   #8,d2
         asr.l   #6,d2
         bsr.w   fs2_project_pt_3d
-        cmp.w   #60,d5
+        cmp.w   #56,d5
         ble.w   .tl_dn
-        move.w  d3,d0
-        move.w  d4,d1
-        cmp.w   #32,d0
-        blt.w   .tl_dn
-        cmp.w   #608,d0
-        bgt.w   .tl_dn
-        cmp.w   #28,d1
-        blt.w   .tl_dn
-        cmp.w   #450,d1
-        bgt.w   .tl_dn
 
-        ; 4 narozniki czerwonej ramki namierzania FreeSpace 2 (+/-24 px)
+        ; Ogranicz wspolrzedne ramki do obszaru widoku (X=30..610, Y=26..406), zeby celownik byl ZAWSZE widoczny!
+        cmp.w   #30,d3
+        bge.s   .x_ok1
+        move.w  #30,d3
+.x_ok1: cmp.w   #610,d3
+        ble.s   .x_ok2
+        move.w  #610,d3
+.x_ok2: cmp.w   #26,d4
+        bge.s   .y_ok1
+        move.w  #26,d4
+.y_ok1: cmp.w   #406,d4
+        ble.s   .y_ok2
+        move.w  #406,d4
+.y_ok2: move.w  d3,d0
+        move.w  d4,d1
+
         lea     chunky_buf,a0
+        ; Gorne narozniki ramki (+/-20 px)
         move.w  d1,d3
-        sub.w   #24,d3
+        sub.w   #20,d3
         muls.w  #640,d3
         add.l   d0,d3
-        ; Gorny lewy i gorny prawy naroznik
-        moveq   #10,d4
-.tl_t:  move.b  #255,-26(a0,d3.l)
-        move.b  #255,640-26(a0,d3.l)
-        move.b  #255,16(a0,d3.l)
-        move.b  #255,640+16(a0,d3.l)
+        moveq   #8,d4
+.tl_t:  move.b  #255,-20(a0,d3.l)
+        move.b  #255,12(a0,d3.l)
         addq.l  #1,d3
         dbf     d4,.tl_t
 
+        ; Dolne narozniki ramki (+/-20 px)
         move.w  d1,d3
-        add.w   #24,d3
+        add.w   #20,d3
         muls.w  #640,d3
         add.l   d0,d3
-        moveq   #10,d4
-.tl_b:  move.b  #255,-26(a0,d3.l)
-        move.b  #255,-640-26(a0,d3.l)
-        move.b  #255,16(a0,d3.l)
-        move.b  #255,-640+16(a0,d3.l)
+        moveq   #8,d4
+.tl_b:  move.b  #255,-20(a0,d3.l)
+        move.b  #255,12(a0,d3.l)
         addq.l  #1,d3
         dbf     d4,.tl_b
 
-        ; Kolo wyprzedzenia celu (Lead Indicator) przesuniete o wektor predkosci celu
-        move.w  12(a4),d4
-        asr.w   #1,d4
-        add.w   d4,d0
-        move.w  16(a4),d4
-        asr.w   #1,d4
-        sub.w   d4,d1
-        cmp.w   #20,d0
+        ; Pionowe boki naroznikow
+        move.w  d1,d3
+        sub.w   #20,d3
+        muls.w  #640,d3
+        add.l   d0,d3
+        moveq   #7,d4
+.tl_v:  move.b  #255,-20(a0,d3.l)
+        move.b  #255,20(a0,d3.l)
+        move.b  #255,32*640-20(a0,d3.l)
+        move.b  #255,32*640+20(a0,d3.l)
+        add.l   #640,d3
+        dbf     d4,.tl_v
+
+        ; Wskaznik wyprzedzenia ognia (Lead Indicator) w 3D przed rzutowaniem
+        move.l  (a4),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.w  12(a4),d3
+        asr.w   #1,d3
+        add.w   d3,d0
+
+        move.l  4(a4),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.w  14(a4),d3
+        asr.w   #1,d3
+        add.w   d3,d1
+
+        move.l  8(a4),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        move.w  16(a4),d3
+        asr.w   #1,d3
+        add.w   d3,d2
+
+        bsr.w   fs2_project_pt_3d
+        cmp.w   #56,d5
+        ble.s   .tl_dn
+        cmp.w   #24,d3
         blt.s   .tl_dn
-        cmp.w   #620,d0
+        cmp.w   #616,d3
         bgt.s   .tl_dn
-        cmp.w   #20,d1
+        cmp.w   #24,d4
         blt.s   .tl_dn
-        cmp.w   #460,d1
+        cmp.w   #410,d4
         bgt.s   .tl_dn
-        muls.w  #640,d1
-        add.l   d0,d1
-        move.b  #62,-4(a0,d1.l)
-        move.b  #62,4(a0,d1.l)
-        move.b  #62,-4*640(a0,d1.l)
-        move.b  #62,4*640(a0,d1.l)
-        move.b  #255,(a0,d1.l)
-.tl_dn: movem.l (sp)+,d0-d6/a0-a3
+
+        lea     chunky_buf,a0
+        muls.w  #640,d4
+        add.l   d3,d4
+        move.b  #255,-4(a0,d4.l)
+        move.b  #255,4(a0,d4.l)
+        move.b  #255,-4*640(a0,d4.l)
+        move.b  #255,4*640(a0,d4.l)
+        move.b  #190,(a0,d4.l)
+
+.tl_dn: movem.l (sp)+,d0-d7/a0-a3
         rts
 
 fs2_draw_explosion_3d:
@@ -1386,6 +1421,7 @@ fs2_draw_explosion_3d:
 ; CIEZKIE DZIALA WIAZKOWE KRAZOWNIKOW 3D (BEAM CANNONS: TERSLASH & SRED)
 ; ============================================================================
 fs2_draw_capital_beams_3d:
+        rts
         move.w  vbl_tick+2,d0
         and.w   #127,d0
         cmp.w   #22,d0
@@ -1589,7 +1625,12 @@ fs2_init_campaign_mission:
         dbf     d0,.ic_cl
 
         lea     fs2_ships,a0
-        move.w  fs2_campaign_mission,d0
+        lea     fs2_disk_mis_buf,a1
+        cmp.l   #"SLRM",(a1)
+        bne.s   .use_fb
+        adda.w  #484,a1
+        bra.s   .vp_go
+.use_fb:move.w  fs2_campaign_mission,d0
         and.w   #15,d0
         cmp.w   #9,d0
         ble.s   .vpm_ok
@@ -1597,6 +1638,7 @@ fs2_init_campaign_mission:
 .vpm_ok:lsl.w   #2,d0
         lea     vp_camp_ships,a1
         move.l  (a1,d0.w),a1
+.vp_go:
         moveq   #13,d7
 .vplp:  move.w  (a1)+,d0
         ext.l   d0

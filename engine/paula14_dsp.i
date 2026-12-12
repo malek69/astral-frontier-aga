@@ -16,8 +16,13 @@ paula14_init:
         clr.l   (a0)+
         dbf     d0,.clr_c
 
+        lea     fs2_disk_mus_buf,a0
+        move.l  (a0)+,d0
+        cmp.l   #1024,d0
+        bgt.s   .mus_ok
         lea     fs2_music_adpcm,a0
         move.l  (a0)+,d0
+.mus_ok:
         move.l  d0,p14_mus_len
         move.l  a0,p14_mus_base
         move.l  a0,p14_mus_ptr
