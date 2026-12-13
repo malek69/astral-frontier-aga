@@ -2,6 +2,28 @@
 
 <p align="right"><strong>Polski</strong> | <a href="README_EN.md">English</a> | <a href="CHANGELOG.md">Changelog (PL)</a> | <a href="CHANGELOG_EN.md">Changelog (EN)</a></p>
 
+## O projekcie — Konwersja kampanii *Solaris* na THEA1200 / Amiga AGA
+
+**Astral Frontier: OpenSpace AGA** to dedykowany silnik 3D oraz konwersja fabularnej kampanii **Solaris** (znanej z silnika *FreeSpace 2 Open / SCP*) napisana od podstaw w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) — bez warstw pośrednich C++/SDL — z myślą o nowej konsoli **THEA1200 (Retro Games Ltd)** oraz rozbudowanych konfiguracjach **Amiga AGA (MC68040/060 + Fast RAM)** w pełnym trybie **`640×480` (256 kolorów, Non-Interlaced)**.
+
+### Na jakim etapie jesteśmy (`v2.0.1` — Grywalna wersja rozwojowa / Engine & Fleet Milestone)
+
+Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzającego i hangaru *FNS Artemis*, przez odprawę taktyczną, aż po bitwy 3D w przestrzeni kosmicznej i zapis postępów pilota.
+
+#### Co już działa i zostało przeniesione z *Solaris* / *FreeSpace 2 Open*:
+- **Natywny silnik 3D w czystym M68k ASM (`640×480` AGA):** pełny potok macierzowy `vm_angles_2_matrix` + `g3_start_instance_matrix`, teksturowanie UV `128×128`, 16-bitowy Z-Buffer (`614 400 B`), pełny `guard-band` ekranowy X/Y oraz 8-bitplanowy konwerter Chunky-to-Planar.
+- **Fizyka lotu 6DoF i mechanika walki:** bezwładnościowy wektor pędu (`ship_vx/vy/vz`) z naturalnym poślizgiem w zakrętach (*drift*), dopalacz (`Tab` / `PPM`), sprężysta sferyczna kolizja statek–statek ($d^2 < R^2$) zapobiegająca przenikaniu kadłubów, 4-kwadrantowe tarcze kierunkowe, zarządzanie energią `ETS`, rakiety samonaprowadzające, kamera zewnętrzna **3D Chase Cam (`F2`)** oraz obracający się **holoprojektor 3D celu** w lewym MFD.
+- **Autentyczne jednostki i tekstury *Solaris*:** 6 oryginalnych modeli `.pof` z paczki `slrs-assets` (*Viper Defender* `cwfighter.pof`, lotniskowiec flagowy *FNS Artemis* `cwcarrier.pof`, fregata *Sinarus* `cwfrigate.pof`, myśliwiec *Qahtadnan Raider* `hunter.pof`, bombowiec `bomber3.pof`, korweta `corvette2.pof`) z wielowarstwowym poszyciem pancernym i podziałem barw stron konfliktu.
+- **29 misji kampanii *Solaris* i interfejs PL/EN:** wyekstrahowany komplet 29 operacji (`data/m00.pak`..`m28.pak`) z celami `#Goals`, odprawą Visual Novel (*Cavill / Ramly*), wyborem uzbrojenia oraz zapisem stanu `data/pilot.sav` przez `dos.library`.
+- **Sprzętowe audio Paula 28 kHz:** mikser 6 kanałów SFX + strumieniowanie muzyki `.ogg` z dysku na przerwaniu Level 4 IRQ.
+
+#### Co jest w planach (Kolejne kamienie milowe):
+- Precyzyjna detekcja trafień pocisków metodą promień–sfera (`fvi_ray_sphere` z `fs2_open`).
+- Zaawansowane AI pościgu i stożka ognia myśliwców wroga (`ai_turn_towards_vector` z iloczynem skalarnym `rvec/uvec/fvec`) oraz stabilizacja kursu okrętów liniowych.
+- Gładkie obcinanie trójkątów przecinających płaszczyznę bliską kamery (`3D Near-Plane Frustum Clipping`).
+
+---
+
 ## Pobieranie (`v2.0.1` — THEA1200 / Amiga AGA)
 
 | Platforma | Paczka | Opis |
