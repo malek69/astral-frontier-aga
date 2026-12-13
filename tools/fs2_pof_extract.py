@@ -285,26 +285,26 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
             shade = max(2, min(14, int(round(7.5 + dot * 6.5))))
 
         cx_t, cy_t, cz_t = (x0+x1+x2)/3.0, (y0+y1+y2)/3.0, (z0+z1+z2)/3.0
-        # Wybor cwiartki mega-tekstury 64x64 na podstawie polozenia i normalnej sciany:
-        if target_radius < 650.0 and cy_t > target_radius * 0.04 and cz_t > -target_radius * 0.15 and abs(cx_t) < target_radius * 0.16 and ny > 0.35:
-            # Cwiartka B (32..63, 0..31): Ciemna szklana owiewka kabiny mysliwca
-            u_off, v_off = 32, 0
-        elif cz_t < -target_radius * 0.42 and nz < -0.35 and abs(cx_t) < target_radius * 0.52:
-            # Cwiartka C (0..31, 32..63): Dysze silnikow na rufie
-            u_off, v_off = 0, 32
+        # Wybor cwiartki mega-tekstury 128x128 na podstawie polozenia i normalnej sciany:
+        if target_radius < 650.0 and cy_t < -target_radius * 0.02 and cz_t > -target_radius * 0.15 and abs(cx_t) < target_radius * 0.18 and ny < -0.30:
+            # Cwiartka B (64..127, 0..63): Ciemna szklana owiewka kabiny mysliwca
+            u_off, v_off = 64, 0
+        elif cz_t < -target_radius * 0.65 and nz < -0.60 and abs(cx_t) < target_radius * 0.35:
+            # Cwiartka C (0..63, 64..127): Dysze silnikow na rufie
+            u_off, v_off = 0, 64
         elif target_radius >= 650.0 and abs(nx) > 0.55 and abs(cy_t) < target_radius * 0.35:
-            # Cwiartka D (32..63, 32..63): Burty okretow liniowych z iluminatorami okien
-            u_off, v_off = 32, 32
+            # Cwiartka D (64..127, 64..127): Burty okretow liniowych z iluminatorami okien
+            u_off, v_off = 64, 64
         else:
-            # Cwiartka A (0..31, 0..31): Glowny pancerz, blachy, spawy i pas taktyczny
+            # Cwiartka A (0..63, 0..63): Glowny pancerz, blachy, spawy i pas taktyczny
             u_off, v_off = 0, 0
 
-        u0 = u_off + max(1, min(30, int(((x0 + target_radius) / (2.0 * target_radius)) * 31.0)))
-        v0 = v_off + max(1, min(30, int(((z0 + target_radius) / (2.0 * target_radius)) * 31.0)))
-        u1 = u_off + max(1, min(30, int(((x1 + target_radius) / (2.0 * target_radius)) * 31.0)))
-        v1 = v_off + max(1, min(30, int(((z1 + target_radius) / (2.0 * target_radius)) * 31.0)))
-        u2 = u_off + max(1, min(30, int(((x2 + target_radius) / (2.0 * target_radius)) * 31.0)))
-        v2 = v_off + max(1, min(30, int(((z2 + target_radius) / (2.0 * target_radius)) * 31.0)))
+        u0 = u_off + max(1, min(62, int(((x0 + target_radius) / (2.0 * target_radius)) * 63.0)))
+        v0 = v_off + max(1, min(62, int(((z0 + target_radius) / (2.0 * target_radius)) * 63.0)))
+        u1 = u_off + max(1, min(62, int(((x1 + target_radius) / (2.0 * target_radius)) * 63.0)))
+        v1 = v_off + max(1, min(62, int(((z1 + target_radius) / (2.0 * target_radius)) * 63.0)))
+        u2 = u_off + max(1, min(62, int(((x2 + target_radius) / (2.0 * target_radius)) * 63.0)))
+        v2 = v_off + max(1, min(62, int(((z2 + target_radius) / (2.0 * target_radius)) * 63.0)))
         styled_tris.append((i0, i1, i2, (u0<<8)|v0, (u1<<8)|v1, (u2<<8)|v2, tex_id, shade))
 
     return s_verts, styled_tris

@@ -149,6 +149,7 @@ def main():
 
         tb = bytearray(open("fs2_game/fs2_texbank.bin", "rb").read())
         if False:
+            pass
         for sl in range(4):
             b = 128 if sl < 2 else 160
             for j in range(4096):

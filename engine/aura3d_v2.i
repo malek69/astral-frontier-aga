@@ -460,8 +460,11 @@ draw_mesh_v2:
     move.w  (a5),d3
     sub.w   (a3),d3                 ; x2 - x0
     muls.w  d3,d2
-    sub.l   d2,d0                   ; backface culling: odrzuc tylne i wewnetrzne sciany bryly!
-    ble.w   .dm_skip_tri
+    sub.l   d2,d0                   ; dwustronny Z-Buffer (pelne napompowane bryly, zero dziur!)
+    beq.w   .dm_skip_tri
+    bpl.s   .dm_pos_area
+    neg.l   d0
+.dm_pos_area:
 
     ; Zbuduj pakiet 3 wierzcholkow dla draw_uv_z_tri w v2_tri_pkt
     lea     v2_tri_pkt,a6
