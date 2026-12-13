@@ -118,7 +118,6 @@ def main():
             lut[lv*256+ix] = min(cd, key=lambda c: (tr-pt[c][0])**2*2 + (tg-pt[c][1])**2*3 + (tb-pt[c][2])**2)
     open("demo_v1/shade_lut_v2.bin", "wb").write(lut)
 
-    subprocess.run([sys.executable, "tools/build_fs2.py", "--profile", "cleanroom"], check=True)
     cr_zips = sorted(glob.glob("releases/*CLEANROOM*_FSUAE.zip"))
     zp_cr, lp_cr = build_thea1200_packages(next(iter(cr_zips)))
 
