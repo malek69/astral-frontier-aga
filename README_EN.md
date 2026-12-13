@@ -48,7 +48,7 @@ python3 tools/import_mod_pack.py           # converts assets & builds .lha and .
 
 ---
 
-## Milestone `v2.0.1` Gallery (`640×480` AGA — *Solaris Edition*)
+## Gallery `v2.0.1` (`640×480` Non-Interlaced AGA — *Solaris Edition*)
 
 <table>
   <tr>
@@ -56,18 +56,6 @@ python3 tools/import_mod_pack.py           # converts assets & builds .lha and .
     <td align="center"><img src="docs/v201_shot2.png" width="210"><br><b>2. 3D Hangar — <i>Viper Defender</i></b></td>
     <td align="center"><img src="docs/v201_shot3.png" width="210"><br><b>3. VN Briefing — <i>Task Force 55</i></b></td>
     <td align="center"><img src="docs/v201_shot4.png" width="210"><br><b>4. 360° Combat &amp; MFD Target Monitor</b></td>
-  </tr>
-</table>
-
----
-
-## Gallery `v2.0.1` (`640×480` Non-Interlaced AGA)
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/v2_shot1.png" width="280"><br><b>1. 3D Flyby — <i>FNS Artemis</i> &amp; <i>Viper Defender</i></b></td>
-    <td align="center"><img src="docs/v2_shot2.png" width="280"><br><b>2. 360° Dogfight — <i>Solaris</i> Squadron</b></td>
-    <td align="center"><img src="docs/v2_shot3.png" width="280"><br><b>3. 3D Cockpit &amp; Target Lock</b></td>
   </tr>
 </table>
 
