@@ -2,9 +2,14 @@
 
 <p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG.md">Changelog (PL)</a> | <a href="CHANGELOG_EN.md">Changelog (EN)</a></p>
 
-## About the Project — *Solaris* Campaign Port for THEA1200 / Amiga AGA
+## About the Project — *Solaris* Port for THEA1200 / Amiga AGA
 
-**Astral Frontier: OpenSpace AGA** is a dedicated 3D engine and native conversion of the **Solaris** story campaign (originally built on *FreeSpace 2 Open / SCP*), written from scratch in **pure Motorola M68k assembly** (`vasmm68k_mot`) — with zero C++/SDL wrapper overhead — targeting **THEA1200 (Retro Games Ltd)** and expanded **Amiga AGA (MC68040/060 + Fast RAM)** systems in full **`640×480` (256-color, Non-Interlaced)** resolution.
+**Astral Frontier: OpenSpace AGA** is a dedicated 3D engine and native port of the standalone space combat game **Solaris**, written from scratch in **pure Motorola M68k assembly** (`vasmm68k_mot`) — with zero C++/SDL wrapper overhead — targeting **THEA1200 (Retro Games Ltd)** and expanded **Amiga AGA (MC68040/060 + Fast RAM)** hardware in full **`640×480` (256-color, Non-Interlaced)** resolution.
+
+### What Is *Solaris* and Where Is It Hosted?
+- **What *Solaris* Is:** *Solaris* (created by *0rph3u5* and the *Hard Light Productions* community) is a critically acclaimed, free standalone total-conversion game built on the open-source **FreeSpace 2 Open (SCP)** engine. Set in the **25th century**, it follows Lieutenant Ross, a **Viper Defender** starfighter pilot serving aboard the carrier **FNS Artemis** (*Task Force 55*) in the Durius system during the conflict against the *Qahtadnan Union*.
+- **Where Original *Solaris* Is Located:** The official PC release of *Solaris* is freely distributed via the **FSNebula / KnossosNET** mod repository (`fsnebula.org`, package `solaris`) and the **Hard Light Productions** community (`hard-light.net`).
+- **How the Amiga Conversion Works:** This repository provides the 100% original M68k assembly engine and automated asset pipeline (`tools/fetch_open_pack.py`, `tools/import_mod_pack.py`) that fetches the open *Solaris* packages directly from **FSNebula**, converts `.pof` meshes, `.dds` textures, all 29 `.fs2` missions, Visual Novel scripts, and `.ogg` audio, and builds native Amiga AGA binaries.
 
 ### Current Development Status (`v2.0.1` — Playable Alpha / Engine & Fleet Milestone)
 
