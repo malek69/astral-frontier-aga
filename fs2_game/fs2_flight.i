@@ -69,8 +69,8 @@ fs2_flight_update_360:
         bra.w   .kbd_done
 .k_ctr: cmp.b   #$33,d0                 ; C = centrowanie drazka
         bne.s   .k_ets1
-        move.w  #160,mouse_x
-        move.w  #116,mouse_y
+        move.w  #320,mouse_x
+        move.w  #240,mouse_y
         bra.w   .kbd_done
 
         ; ETS: 1 ($01)=Bron, 2 ($02)=Tarcze, 3 ($03)=Silniki, 4 ($04)=Reset
@@ -92,22 +92,28 @@ fs2_flight_update_360:
         move.b  #1,ets_shd
         move.b  #2,ets_eng
         bra.w   .kbd_done
-.k_ets4:cmp.b   #$04,d0
+.k_ets4:cmp.b   #$51,d0         ; F2 = przelacz kamere Kokpit / Widok zewnetrzny 3D (Chase Cam)
+        beq.s   .tgl_cam
+        cmp.b   #$04,d0
         bne.s   .kbd_done
         move.b  #1,ets_gun
         move.b  #1,ets_shd
         move.b  #1,ets_eng
+        bra.s   .kbd_done
+.tgl_cam:
+        move.b  #$ff,kbd_held_raw
+        eor.b   #1,fs2_chase_cam
 .kbd_done:
 
-        ; 2. Precyzyjne sterowanie przyrostowe (Mysz delta + Pad USB + Strzalki)
+        ; 2. Bezposrednie sterowanie mysza 1:1 (wyważona czulosc)
         move.w  mouse_dx,d0
         beq.s   .no_mdx
         cmp.w   #28,d0
         ble.s   .mx_hi
-        moveq   #14,d0
+        moveq   #18,d0
 .mx_hi: cmp.w   #-28,d0
         bge.s   .mx_lo
-        moveq   #-14,d0
+        moveq   #-18,d0
 .mx_lo: add.w   d0,cam_yaw_10
         move.w  d0,ship_bank
         bra.s   .chk_mdy
@@ -123,10 +129,10 @@ fs2_flight_update_360:
         beq.s   .chk_pad
         cmp.w   #24,d0
         ble.s   .my_hi
-        moveq   #12,d0
+        moveq   #16,d0
 .my_hi: cmp.w   #-24,d0
         bge.s   .my_lo
-        moveq   #-12,d0
+        moveq   #-16,d0
 .my_lo: sub.w   d0,cam_pitch_10
 
 .chk_pad:
@@ -219,48 +225,56 @@ fs2_flight_update_360:
         move.w  #100,player_shield
 
 .calc_vec:
-        lea     sin_tab,a0
-        move.w  cam_pitch(pc),d0
-        add.w   d0,d0
-        move.w  (a0,d0.w),d4
-        neg.w   d4
-        add.w   #128,d0
-        and.w   #510,d0
-        move.w  (a0,d0.w),d5
-
-        move.w  cam_yaw(pc),d0
-        add.w   d0,d0
-        move.w  (a0,d0.w),d1
-        add.w   #128,d0
-        and.w   #510,d0
-        move.w  (a0,d0.w),d2
-
-        muls.w  d5,d1
-        asr.l   #8,d1
-        muls.w  d5,d2
-        asr.l   #8,d2
+        ; Pobierz wektor FORWARD (m20, m21, m22) z macierzy kamery
+        lea     cam_m00,a0
+        move.w  12(a0),d1       ; fvec.x
+        move.w  14(a0),d4       ; fvec.y
+        move.w  16(a0),d2       ; fvec.z
 
         moveq   #0,d3
         move.b  ship_throttle(pc),d3
         lsr.w   #3,d3
         tst.b   boost_held
         beq.s   .sp_ok
-        addq.w  #8,d3
+        add.w   #10,d3
 .sp_ok: move.w  d3,ship_speed_val
-        beq.s   .fl_dn
 
+        ; Predkosc zadana v_des = fvec * speed_val << 7
         muls.w  d3,d1
         muls.w  d3,d4
         muls.w  d3,d2
         asl.l   #7,d1
         asl.l   #7,d4
         asl.l   #7,d2
-        add.l   d1,cam_x
-        add.l   d4,cam_y
-        add.l   d2,cam_z
+
+        ; Bezwladnosc 6DoF (fs2_open physics_apply_physics): v += (v_des - v) / 4
+        move.l  ship_vx(pc),d0
+        sub.l   d0,d1
+        asr.l   #2,d1
+        add.l   d1,d0
+        move.l  d0,ship_vx
+        add.l   d0,cam_x
+
+        move.l  ship_vy(pc),d0
+        sub.l   d0,d4
+        asr.l   #2,d4
+        add.l   d4,d0
+        move.l  d0,ship_vy
+        add.l   d0,cam_y
+
+        move.l  ship_vz(pc),d0
+        sub.l   d0,d2
+        asr.l   #2,d2
+        add.l   d2,d0
+        move.l  d0,ship_vz
+        add.l   d0,cam_z
 
 .fl_dn: movem.l (sp)+,d0-d5/a0
         rts
+
+ship_vx: dc.l 0
+ship_vy: dc.l 0
+ship_vz: dc.l 0
 
         even
 cam_x:              dc.l 0
@@ -310,3 +324,7 @@ fs2_shd_q3:     dc.b 25                 ; Prawa (0..25)
 fs2_tgt_subsys: dc.b 0                  ; 0=Kadlub, 1=Silniki, 2=Wiezyczki, 3=Gen Tarcz
 fs2_wing_order: dc.b 0                  ; 0=Atakuj moj cel, 1=Oslaniaj mnie, 2=Niszcz bombowce
         even
+
+        section rom_p,data_p
+fs2_chase_cam: dc.b 0,0
+        section code,code

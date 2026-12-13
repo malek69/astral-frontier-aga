@@ -1,5 +1,14 @@
 # Changelog — Astral Frontier: OpenSpace AGA
 
+## [v2.0.1] — 2026-12-13 (Solaris 6DoF & Pure M68k 3D Math Update)
+
+- **Jednolity potok macierzowy `vm_angles_2_matrix` + `g3_start_instance_matrix` (`engine/aura3d_v2.i`):** przeniesiono transformację macierzy instancji z *FreeSpace 2 Open* do czystego asemblera M68k (`M_inst = M_cam · M_obj` obliczane raz na obiekt), naprawiono zakres tablicy odwrotności `recip_table_32` (`Z >= 512` przełączane na sprzętowe dzielenie 32-bitowe `divs.l`) oraz dodano pełny `guard-band` ekranowy `X/Y` eliminujący zniekształcenia siatki 3D.
+- **Fizyka bezwładnościowa 6DoF i sferyczna kolizja statek–statek (`fs2_game/fs2_flight.i`, `fs2_game/fs2_world.i`):** wprowadzono rzeczywisty wektor pędu statku (`ship_vx/vy/vz`) z poślizgiem w zakrętach (*drift*), sprężyste odbicie przy przekroczeniu promienia kolizji kadłubów oraz usunięto zatrzaskiwanie spustu (autofire) przy wychodzeniu z odprawy.
+- **Autentyczne jednostki i tekstury kampanii *Solaris* (`fs2_game/fs2_models.i`, `fs2_game/fs2_texbank.bin`, `data/m00.pak`..`m28.pak`):** zaimportowano 6 oryginalnych modeli `.pof` z paczki *Solaris* (`cwfighter`, `hunter`, `bomber3`, `cwfrigate`, `cwcarrier` jako flagowy *FNS Artemis*, `corvette2`) z filtrowaniem pod-obiektów, wielowarstwowym teksturowaniem płyt pancernych, wyraźnym podziałem barw stron konfliktu oraz kompletem 29 misji kampanii.
+- **Nowa plansza odprawy VN *Solaris*, kamera `F2` Chase Cam i holoprojektor MFD (`fs2_game/fs2_prologue.i`, `fs2_game/fs2_hud.i`):** przebudowano ekran odprawy komunikatora floty (*Cavill / Ramly*, cele `#Goals`, wybór uzbrojenia), dodano widok zewnętrzny 3D za myśliwcem *Viper Defender* pod klawiszem **`F2`** oraz obracający się model 3D namierzonego celu w lewym panelu MFD.
+
+---
+
 ## [v2.0.0-alpha.1] — 2026-12-12 (Generacja OpenSpace AGA / Solaris Edition)
 
 | <img src="docs/v2_shot1.png" width="240"> | <img src="docs/v2_shot2.png" width="240"> | <img src="docs/v2_shot3.png" width="240"> |

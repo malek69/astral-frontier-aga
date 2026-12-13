@@ -155,7 +155,7 @@ fs2_stage_intro_video:
         lea     chunky_buf+372*640+56,a3
         jsr     fs2_draw_mini_text
         bra.s   .tx_sk
-.tx_2:  cmp.w   #200,d3
+.tx_2:  cmp.w   #460,d3
         bge.s   .tx_3
         lea     fs2_iv_s2a(pc),a2
         lea     chunky_buf+350*640+56,a3
@@ -206,8 +206,23 @@ fs2_stage_main_hall:
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
-        bsr.w   ui_clear_zbuf
+        jsr     clear_zbuffer_v2
 
+        move.b  #1,cam_3d_active
+        clr.w   cam_ox
+        clr.w   cam_oy
+        clr.w   cam_oz
+        clr.w   user_zoom
+        lea     cam_m00,a0
+        move.w  #256,(a0)
+        clr.w   2(a0)
+        clr.w   4(a0)
+        clr.w   6(a0)
+        move.w  #256,8(a0)
+        clr.w   10(a0)
+        clr.w   12(a0)
+        clr.w   14(a0)
+        move.w  #256,16(a0)
         addq.w  #3,fs2_mh_ang
         move.w  fs2_mh_ang,d2
         bsr.w   ui_set_rot_y
@@ -216,7 +231,7 @@ fs2_stage_main_hall:
         lea     fs2_proj_verts,a1
         moveq   #0,d4
         move.w  #-35,d5
-        move.w  #1650,d6
+        move.w  #1450,d6
         jsr     transform_and_project_verts
         lea     fs2_hercules_mesh,a0
         lea     fs2_proj_verts,a1
@@ -301,7 +316,10 @@ fs2_stage_cmd_briefing:
         lea     fs2_vn_hdr(pc),a2
         lea     chunky_buf+36*640+40,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_disk_mis_buf,a2
+        lea     fs2_disk_mis_buf+36,a2
+        lea     chunky_buf+36*640+420,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_disk_mis_buf+4,a2
         lea     chunky_buf+56*640+40,a3
         jsr     fs2_draw_mini_text
 
@@ -398,7 +416,7 @@ fs2_stage_cmd_briefing:
 fs2_vn_page:     dc.w 0
 fs2_vn_hdr:      dc.b "KOMUNIKATOR FLOTY SOLARIS   TRANSKRYPT VN",0
 fs2_vn_goal_hdr: dc.b "CELE OPERACJI TASK FORCE 55",0
-fs2_vn_next:     dc.b "SPACJA  LPM   KOLEJNA STRONA DIALOGU VN",0
+fs2_vn_next:     dc.b "SPACJA  LPM   START MISJI BOJOWEJ TASK FORCE 55",0
 fs2_vn_launch:   dc.b "ENTER         NATYCHMIASTOWY START MISJI BOJOWEJ",0
         even
 
@@ -421,23 +439,37 @@ ui_clear_zbuf:
         rts
 
 ui_set_rot_y:
-        lea     sin_tab_1024,a0
-        and.w   #$3ff,d2
+        lea     sin_tab,a0
+        lsr.w   #2,d2
+        and.w   #$ff,d2
         move.w  (a0,d2.w*2),d3
-        add.w   #256,d2
-        and.w   #$3ff,d2
+        add.w   #64,d2
+        and.w   #$ff,d2
         move.w  (a0,d2.w*2),d1
         lea     rot_m00,a2
         move.w  d1,(a2)
         clr.w   2(a2)
         move.w  d3,4(a2)
-        clr.w   6(a2)
-        move.w  #256,8(a2)
-        clr.w   10(a2)
-        neg.w   d3
-        move.w  d3,12(a2)
-        clr.w   14(a2)
-        move.w  d1,16(a2)
+        move.w  d3,d0
+        muls.w  #96,d0
+        asr.l   #8,d0
+        move.w  d0,6(a2)
+        move.w  #237,8(a2)
+        move.w  d1,d0
+        neg.w   d0
+        muls.w  #96,d0
+        asr.l   #8,d0
+        move.w  d0,10(a2)
+        move.w  d3,d0
+        neg.w   d0
+        muls.w  #237,d0
+        asr.l   #8,d0
+        move.w  d0,12(a2)
+        move.w  #96,14(a2)
+        move.w  d1,d0
+        muls.w  #237,d0
+        asr.l   #8,d0
+        move.w  d0,16(a2)
         rts
 
 ui_draw_panel:

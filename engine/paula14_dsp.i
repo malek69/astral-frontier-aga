@@ -135,6 +135,7 @@ p14_render_block:
         move.w  (a5)+,d1
         move.l  a5,(a0)
         ext.l   d1
+        asr.l   #1,d1
         add.l   d1,d4
 .ch_nx: lea     16(a0),a0
         dbf     d2,.ch_lp

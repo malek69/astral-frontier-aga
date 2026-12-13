@@ -8,14 +8,6 @@ start:
     bsr.w   fs2_preload_disk_screens
     move.w  fs2_campaign_mission,d0
     bsr.w   fs2_load_disk_mission
-    lea     fs2_mus_intro_fn(pc),a0
-    lea     fs2_disk_mus_buf,a1
-    bsr.w   fs2_load_disk_music_buf
-    move.l  d0,fs2_intro_mus_len
-    lea     fs2_mus_battle_fn(pc),a0
-    lea     fs2_battle_mus_buf,a1
-    bsr.w   fs2_load_disk_music_buf
-    move.l  d0,fs2_battle_mus_len
     bsr.w   fs2_select_intro_music
     lea     fs2_hp_st_fn(pc),a0
     lea     fs2_hp_station_buf,a1
@@ -52,14 +44,19 @@ start:
     clr.l   cam_y
     clr.l   cam_z
     clr.b   cine_active
+    clr.b   fire_held
+    move.b  #$ff,kbd_held_raw
     jsr     fs2_play_voice_engage
 
 mainloop:
     jsr     wait_vbl
+    clr.b   fire_held
     jsr     input_update_controls
     jsr     thea1200_read_peripherals
     btst    #6,CIAAPRA
-    seq     fire_held
+    bne.s   .no_lmb
+    st      fire_held
+.no_lmb:
 
     jsr     fs2_flight_update_360
     jsr     fs2_update_camera_matrix
@@ -111,37 +108,37 @@ fs2_show_title_screen:
         jsr     fs2_render_space_skybox
 
         ; Ramka odprawy GTVA (X=24..296, Y=48..196)
-        lea     chunky_buf+48*320+24,a0
+        lea     chunky_buf+158*640+184,a0
         move.w  #271,d0
 .bx_h:  move.b  #158,(a0,d0.w)
-        move.b  #158,148*320(a0,d0.w)
-        move.b  #148,28*320(a0,d0.w)
+        move.b  #158,148*640(a0,d0.w)
+        move.b  #148,28*640(a0,d0.w)
         dbf     d0,.bx_h
         move.w  #148,d1
 .bx_v:  move.b  #158,(a0)
         move.b  #158,271(a0)
-        adda.w  #320,a0
+        adda.w  #640,a0
         dbf     d1,.bx_v
 
         ; Teksty ekranu tytulowego (czcionka 5x5)
         lea     fs2_ttl_1(pc),a2
-        lea     chunky_buf+58*320+74,a3
+        lea     chunky_buf+168*640+234,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_ttl_2(pc),a2
-        lea     chunky_buf+88*320+40,a3
+        lea     chunky_buf+198*640+200,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_ttl_3(pc),a2
-        lea     chunky_buf+104*320+40,a3
+        lea     chunky_buf+214*640+200,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_ttl_4(pc),a2
-        lea     chunky_buf+120*320+40,a3
+        lea     chunky_buf+230*640+200,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_ttl_5(pc),a2
-        lea     chunky_buf+168*320+66,a3
+        lea     chunky_buf+278*640+226,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -193,50 +190,50 @@ fs2_check_victory:
         dbf     d0,.cl_v
 
         ; Ramka podsumowania misji GTVA (X=24..296, Y=48..196)
-        lea     chunky_buf+48*320+24,a0
+        lea     chunky_buf+158*640+184,a0
         move.w  #271,d0
 .vh_lp: move.b  #158,(a0,d0.w)
-        move.b  #158,148*320(a0,d0.w)
-        move.b  #148,28*320(a0,d0.w)
+        move.b  #158,148*640(a0,d0.w)
+        move.b  #148,28*640(a0,d0.w)
         dbf     d0,.vh_lp
         move.w  #148,d1
 .vv_lp: move.b  #158,(a0)
         move.b  #158,271(a0)
-        adda.w  #320,a0
+        adda.w  #640,a0
         dbf     d1,.vv_lp
 
         lea     fs2_vic_1(pc),a2
-        lea     chunky_buf+58*320+68,a3
+        lea     chunky_buf+168*640+228,a3
         jsr     fs2_draw_mini_text
 
         move.w  fs2_campaign_mission,d0
         lsl.w   #2,d0
         lea     fs2_camp_vic_ptrs,a0
         move.l  (a0,d0.w),a2
-        lea     chunky_buf+88*320+40,a3
+        lea     chunky_buf+198*640+200,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_vic_3(pc),a2
-        lea     chunky_buf+106*320+40,a3
+        lea     chunky_buf+216*640+200,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_vic_4(pc),a2
-        lea     chunky_buf+124*320+40,a3
+        lea     chunky_buf+234*640+200,a3
         jsr     fs2_draw_mini_text
 
         move.w  fs2_kills,d0
         lea     fs2_num_buf,a2
         jsr     fs2_u16_to_3dec
         lea     fs2_num_buf,a2
-        lea     chunky_buf+124*320+194,a3
+        lea     chunky_buf+234*640+354,a3
         jsr     fs2_draw_mini_text
 
         jsr     fs2_get_pilot_rank_ptr
-        lea     chunky_buf+144*320+40,a3
+        lea     chunky_buf+254*640+200,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_vic_5(pc),a2
-        lea     chunky_buf+168*320+60,a3
+        lea     chunky_buf+278*640+220,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -309,32 +306,32 @@ fs2_check_defeat:
         jsr     fs2_render_space_skybox
 
         ; Czerwono-pomaranczowa ramka alarmowa (X=24..296, Y=48..196)
-        lea     chunky_buf+48*320+24,a0
+        lea     chunky_buf+158*640+184,a0
         move.w  #271,d0
 .dh_lp: move.b  #190,(a0,d0.w)
-        move.b  #190,148*320(a0,d0.w)
-        move.b  #186,28*320(a0,d0.w)
+        move.b  #190,148*640(a0,d0.w)
+        move.b  #186,28*640(a0,d0.w)
         dbf     d0,.dh_lp
         move.w  #148,d1
 .dv_lp: move.b  #190,(a0)
         move.b  #190,271(a0)
-        adda.w  #320,a0
+        adda.w  #640,a0
         dbf     d1,.dv_lp
 
         lea     fs2_def_1(pc),a2
-        lea     chunky_buf+58*320+68,a3
+        lea     chunky_buf+168*640+228,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_def_2(pc),a2
-        lea     chunky_buf+88*320+40,a3
+        lea     chunky_buf+198*640+200,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_def_3(pc),a2
-        lea     chunky_buf+106*320+40,a3
+        lea     chunky_buf+216*640+200,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_def_4(pc),a2
-        lea     chunky_buf+168*320+56,a3
+        lea     chunky_buf+278*640+216,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -355,8 +352,8 @@ fs2_check_defeat:
 .cd_dn: rts
 
 fs2_def_1:      dc.b "KADLUB PRZEBITY  KATAPULTOWANIE",0
-fs2_def_2:      dc.b "MYSLIWIEC GTF HERCULES ZNISZCZONY",0
-fs2_def_3:      dc.b "SEKTOR CAPELLA UTRACONY",0
+fs2_def_2:      dc.b "MYSLIWIEC VIPER DEFENDER ZNISZCZONY",0
+fs2_def_3:      dc.b "SEKTOR DURIUS UTRACONY",0
 fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
         even
 
@@ -536,9 +533,12 @@ fs2_load_disk_music_buf:
         rts
 
 fs2_select_intro_music:
-        move.l  fs2_intro_mus_len,d0
-        beq.s   .sim_dn
         clr.l   p14_mus_len
+        lea     fs2_mus_intro_fn(pc),a0
+        lea     fs2_disk_mus_buf,a1
+        bsr.w   fs2_load_disk_music_buf
+        tst.l   d0
+        beq.s   .sim_dn
         lea     fs2_disk_mus_buf+4,a0
         move.l  a0,p14_mus_base
         move.l  a0,p14_mus_ptr
@@ -547,10 +547,13 @@ fs2_select_intro_music:
 .sim_dn:rts
 
 fs2_select_battle_music:
-        move.l  fs2_battle_mus_len,d0
-        beq.s   .sbm_dn
         clr.l   p14_mus_len
-        lea     fs2_battle_mus_buf+4,a0
+        lea     fs2_mus_battle_fn(pc),a0
+        lea     fs2_disk_mus_buf,a1
+        bsr.w   fs2_load_disk_music_buf
+        tst.l   d0
+        beq.s   .sbm_dn
+        lea     fs2_disk_mus_buf+4,a0
         move.l  a0,p14_mus_base
         move.l  a0,p14_mus_ptr
         clr.l   p14_mus_pos
@@ -582,6 +585,7 @@ fs2_load_file_dos:
         move.l  a1,d6
         move.l  d0,d7
         moveq   #0,d4
+        move.w  #$8008,$dff09a          ; Wlacz PORTS IRQ dla sterownika dysku Amigi (IDE/FDD/WHDLoad)
         move.l  4.w,a6
         jsr     -138(a6)                ; Permit() na czas odczytu AmigaDOS
         lea     fs2_dos_name(pc),a1
@@ -608,7 +612,8 @@ fs2_load_file_dos:
         move.l  4.w,a6
         jsr     -414(a6)
 .lf_dn: move.l  4.w,a6
-        jsr     -132(a6)
+        jsr     -132(a6)                ; Forbid() po zakonczeniu odczytu z dysku
+        move.w  #$0008,$dff09a          ; Ponownie zablokuj PORTS IRQ dla Intuition
         move.l  d4,d0
         movem.l (sp)+,d1-d7/a0-a6
         rts
@@ -656,20 +661,22 @@ fs2_update_camera_matrix:
 
     move.w  cam_pitch_10,d1
     and.w   #$3ff,d1
-    move.w  (a0,d1.w*2),d5          ; sx = sin(pitch)
+    move.w  (a0,d1.w*2),d5          ; sp = sin(pitch)
     add.w   #256,d1
     and.w   #$3ff,d1
-    move.w  (a0,d1.w*2),d6          ; cx = cos(pitch)
+    move.w  (a0,d1.w*2),d6          ; cp = cos(pitch)
 
     move.w  ship_bank,d2
     and.w   #$3ff,d2
-    move.w  (a0,d2.w*2),d7          ; sz = sin(roll)
+    move.w  (a0,d2.w*2),d7          ; sb = sin(bank)
     add.w   #256,d2
     and.w   #$3ff,d2
-    move.w  (a0,d2.w*2),d2          ; cz = cos(roll)
+    move.w  (a0,d2.w*2),d2          ; cb = cos(bank)
 
     lea     cam_m00(pc),a1
-    ; m00 = cy*cz + sy*sx*sz
+
+    ; Wiersz 0: rvec (RIGHT: +X)
+    ; m00 = cy*cb + sy*sp*sb
     move.w  d4,d0
     muls.w  d2,d0
     asr.l   #8,d0
@@ -681,43 +688,14 @@ fs2_update_camera_matrix:
     add.w   d1,d0
     move.w  d0,(a1)
 
-    ; m10 = -cy*sz + sy*sx*cz
-    move.w  d4,d0
-    neg.w   d0
-    muls.w  d7,d0
-    asr.l   #8,d0
-    move.w  d3,d1
-    muls.w  d5,d1
-    asr.l   #8,d1
-    muls.w  d2,d1
-    asr.l   #8,d1
-    add.w   d1,d0
-    move.w  d0,6(a1)
-
-    ; m20 = sy*cx
-    move.w  d3,d0
-    muls.w  d6,d0
-    asr.l   #8,d0
-    move.w  d0,12(a1)
-
-    ; m01 = cx*sz
+    ; m01 = -cp*sb
     move.w  d6,d0
+    neg.w   d0
     muls.w  d7,d0
     asr.l   #8,d0
     move.w  d0,2(a1)
 
-    ; m11 = cx*cz
-    move.w  d6,d0
-    muls.w  d2,d0
-    asr.l   #8,d0
-    move.w  d0,8(a1)
-
-    ; m21 = -sx
-    move.w  d5,d0
-    neg.w   d0
-    move.w  d0,14(a1)
-
-    ; m02 = -sy*cz + cy*sx*sz
+    ; m02 = -sy*cb + cy*sp*sb
     move.w  d3,d0
     neg.w   d0
     muls.w  d2,d0
@@ -730,8 +708,28 @@ fs2_update_camera_matrix:
     add.w   d1,d0
     move.w  d0,4(a1)
 
-    ; m12 = sy*sz + cy*sx*cz
+    ; Wiersz 1: uvec (UP: +Y)
+    ; m10 = cy*sb - sy*sp*cb
+    move.w  d4,d0
+    muls.w  d7,d0
+    asr.l   #8,d0
+    move.w  d3,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d2,d1
+    asr.l   #8,d1
+    sub.w   d1,d0
+    move.w  d0,6(a1)
+
+    ; m11 = cp*cb
+    move.w  d6,d0
+    muls.w  d2,d0
+    asr.l   #8,d0
+    move.w  d0,8(a1)
+
+    ; m12 = -sy*sb - cy*sp*cb
     move.w  d3,d0
+    neg.w   d0
     muls.w  d7,d0
     asr.l   #8,d0
     move.w  d4,d1
@@ -739,10 +737,20 @@ fs2_update_camera_matrix:
     asr.l   #8,d1
     muls.w  d2,d1
     asr.l   #8,d1
-    add.w   d1,d0
+    sub.w   d1,d0
     move.w  d0,10(a1)
 
-    ; m22 = cy*cx
+    ; Wiersz 2: fvec (FORWARD: +Z, kierunek nosa i strzalow)
+    ; m20 = sy*cp
+    move.w  d3,d0
+    muls.w  d6,d0
+    asr.l   #8,d0
+    move.w  d0,12(a1)
+
+    ; m21 = sp (+Y w gore przy dodatnim pitch!)
+    move.w  d5,14(a1)
+
+    ; m22 = cy*cp
     move.w  d4,d0
     muls.w  d6,d0
     asr.l   #8,d0
@@ -764,6 +772,7 @@ fs2_update_camera_matrix:
     include "fs2_defs.i"
     include "fs2_tables.i"
     include "fs2_flight.i"
+    include "fs2_math_fso.i"
     include "fs2_world.i"
     include "fs2_hud.i"
     include "engine_ipc.i"
@@ -858,11 +867,7 @@ fs2_music_mute: dc.b 0,0
 
     section fastram_bss,bss_p
     even
-    ifd FULL_RES
 chunky_buf:     ds.b 640*480
-    else
-chunky_buf:     ds.b 320*128
-    endif
 edge_buf:       ds.b 256*8
 scroll_font:    ds.b 1024
 ptrail_pool:        ds.b 1024
@@ -871,4 +876,3 @@ fs2_hp_station_buf: ds.b 16384
 fs2_hp_artemis_buf: ds.b 20480
 fs2_hp_viper_buf:   ds.b 12288
 fs2_disk_mus_buf:   ds.b 1250000
-fs2_battle_mus_buf: ds.b 720000

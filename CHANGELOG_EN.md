@@ -1,5 +1,14 @@
 # Changelog — Astral Frontier: OpenSpace AGA
 
+## [v2.0.1] — 2026-12-13 (Solaris 6DoF & Pure M68k 3D Math Update)
+
+- **Unified Matrix Pipeline `vm_angles_2_matrix` + `g3_start_instance_matrix` (`engine/aura3d_v2.i`):** ported the *FreeSpace 2 Open* instance matrix math to pure M68k assembly (`M_inst = M_cam · M_obj` computed once per ship), fixed `recip_table_32` range handling (`Z >= 512` routed to 32-bit hardware `divs.l`), and added full `X/Y` screen guard-band culling.
+- **6DoF Inertial Flight Physics & Ship-to-Ship Sphere Collision (`fs2_game/fs2_flight.i`, `fs2_game/fs2_world.i`):** added momentum-based velocity (`ship_vx/vy/vz`) with natural turn drift, elastic spherical hull bounce on proximity collision, and eliminated post-briefing trigger autofire latch.
+- **Authentic *Solaris* Ships, Hull Textures & 29 Missions (`fs2_game/fs2_models.i`, `fs2_game/fs2_texbank.bin`, `data/m00.pak`..`m28.pak`):** imported 6 original `.pof` meshes from *Solaris* (`cwfighter`, `hunter`, `bomber3`, `cwfrigate`, `cwcarrier` flagship *FNS Artemis*, `corvette2`) with sub-object edge filtering, multi-panel armor plating textures, clear faction color separation, and all 29 campaign missions.
+- **Redesigned *Solaris* VN Briefing, `F2` Chase Cam & MFD Target Monitor (`fs2_game/fs2_prologue.i`, `fs2_game/fs2_hud.i`):** rebuilt the Fleet Communique briefing screen (*Cavill / Ramly*, `#Goals`, weapon loadout), added 3D third-person chase camera on **`F2`**, and added a rotating 3D target wireframe monitor in the lower-left MFD.
+
+---
+
 ## [v2.0.0-alpha.1] — 2026-12-12 (OpenSpace AGA / Solaris Edition)
 
 | <img src="docs/v2_shot1.png" width="240"> | <img src="docs/v2_shot2.png" width="240"> | <img src="docs/v2_shot3.png" width="240"> |

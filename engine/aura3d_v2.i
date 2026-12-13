@@ -49,43 +49,13 @@ build_rot_matrix_3d:
     add.w   d1,d0
     move.w  d0,rot_m00
 
-    ; m01 = -cy*sz + sy*sx*cz
-    move.w  d4,d0
-    neg.w   d0
+    ; m01 = cx*sz
+    move.w  d6,d0
     muls.w  d7,d0
     asr.l   #8,d0
-    move.w  d3,d1
-    muls.w  d5,d1
-    asr.l   #8,d1
-    muls.w  d2,d1
-    asr.l   #8,d1
-    add.w   d1,d0
     move.w  d0,rot_m01
 
-    ; m02 = sy*cx
-    move.w  d3,d0
-    muls.w  d6,d0
-    asr.l   #8,d0
-    move.w  d0,rot_m02
-
-    ; m10 = cx*sz
-    move.w  d6,d0
-    muls.w  d7,d0
-    asr.l   #8,d0
-    move.w  d0,rot_m10
-
-    ; m11 = cx*cz
-    move.w  d6,d0
-    muls.w  d2,d0
-    asr.l   #8,d0
-    move.w  d0,rot_m11
-
-    ; m12 = -sx
-    move.w  d5,d0
-    neg.w   d0
-    move.w  d0,rot_m12
-
-    ; m20 = -sy*cz + cy*sx*sz
+    ; m02 = -sy*cz + cy*sx*sz
     move.w  d3,d0
     neg.w   d0
     muls.w  d2,d0
@@ -96,9 +66,28 @@ build_rot_matrix_3d:
     muls.w  d7,d1
     asr.l   #8,d1
     add.w   d1,d0
-    move.w  d0,rot_m20
+    move.w  d0,rot_m02
 
-    ; m21 = sy*sz + cy*sx*cz
+    ; m10 = -cy*sz + sy*sx*cz
+    move.w  d4,d0
+    neg.w   d0
+    muls.w  d7,d0
+    asr.l   #8,d0
+    move.w  d3,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d2,d1
+    asr.l   #8,d1
+    add.w   d1,d0
+    move.w  d0,rot_m10
+
+    ; m11 = cx*cz
+    move.w  d6,d0
+    muls.w  d2,d0
+    asr.l   #8,d0
+    move.w  d0,rot_m11
+
+    ; m12 = sy*sz + cy*sx*cz
     move.w  d3,d0
     muls.w  d7,d0
     asr.l   #8,d0
@@ -108,6 +97,17 @@ build_rot_matrix_3d:
     muls.w  d2,d1
     asr.l   #8,d1
     add.w   d1,d0
+    move.w  d0,rot_m12
+
+    ; m20 = sy*cx
+    move.w  d3,d0
+    muls.w  d6,d0
+    asr.l   #8,d0
+    move.w  d0,rot_m20
+
+    ; m21 = -sx
+    move.w  d5,d0
+    neg.w   d0
     move.w  d0,rot_m21
 
     ; m22 = cy*cx
@@ -119,130 +119,183 @@ build_rot_matrix_3d:
     movem.l (sp)+,d0-d7/a0
     rts
 
-; ----------------------------------------------------------------------------
-; transform_and_project_verts
-; Obraca wierzcholki obiektu macierza rot_m00..m22, przesuwa o (tx, ty, tz),
-; stosuje kamere (cam_ox/oy/oz, cam_sin/cos) i rzutuje na ekran 160x128!
-; Input: a0 = zrodlowe wierzcholki [x.w, y.w, z.w]
-;        a1 = bufor zrzutowanych wierzcholkow [sx.w, sy.w, sz.w]
-;        d7.w = liczba wierzcholkow (> 0)
-;        d4.w = tx, d5.w = ty, d6.w = tz
-; ----------------------------------------------------------------------------
+; ============================================================================
+; transform_and_project_verts (algorytm g3_start_instance_matrix z fs2_open)
+; ============================================================================
 transform_and_project_verts:
-    movem.l d0-d7/a0-a2,-(sp)
+    movem.l d0-d7/a0-a4,-(sp)
     subq.w  #1,d7
     bmi.w   .tp_done
-    lea     rot_m00,a2
+
+    sub.w   cam_ox,d4
+    sub.w   cam_oy,d5
+    sub.w   cam_oz,d6
+    add.w   user_zoom,d6
+
+    tst.b   cam_3d_active
+    beq.w   .inst_y_only
+
+    ; Transformuj srodek obiektu (d4,d5,d6) do ukladu kamery
+    lea     cam_m00,a2
+    move.w  d4,d0
+    muls.w  (a2),d0
+    move.w  d5,d1
+    muls.w  2(a2),d1
+    add.l   d1,d0
+    move.w  d6,d1
+    muls.w  4(a2),d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cx
+
+    move.w  d4,d0
+    muls.w  6(a2),d0
+    move.w  d5,d1
+    muls.w  8(a2),d1
+    add.l   d1,d0
+    move.w  d6,d1
+    muls.w  10(a2),d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cy
+
+    move.w  d4,d0
+    muls.w  12(a2),d0
+    move.w  d5,d1
+    muls.w  14(a2),d1
+    add.l   d1,d0
+    move.w  d6,d1
+    muls.w  16(a2),d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cz
+
+    ; M_inst = M_cam * rot_m (27 mnozen raz na caly statek)
+    lea     rot_m00,a3
+    lea     inst_m00,a2
+    lea     cam_m00,a4
+    moveq   #2,d6
+.mm_row:
+    moveq   #2,d5
+.mm_col:
+    move.w  (a4),d0
+    muls.w  (a3),d0
+    move.w  2(a4),d1
+    muls.w  6(a3),d1
+    add.l   d1,d0
+    move.w  4(a4),d1
+    muls.w  12(a3),d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,(a2)+
+    addq.l  #2,a3
+    dbf     d5,.mm_col
+    subq.l  #6,a3
+    addq.l  #6,a4
+    dbf     d6,.mm_row
+    bra.w   .inst_ready
+
+.inst_y_only:
+    ; Szybka sciezka Y-yaw dla hangaru (cam_3d_active = 0)
+    move.w  d4,d0
+    muls.w  cam_cos,d0
+    move.w  d6,d1
+    muls.w  cam_sin,d1
+    sub.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cx
+    move.w  d5,inst_cy
+    move.w  d4,d0
+    muls.w  cam_sin,d0
+    move.w  d6,d1
+    muls.w  cam_cos,d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cz
+
+    lea     rot_m00,a3
+    lea     inst_m00,a2
+    moveq   #2,d5
+.my_col:
+    move.w  (a3),d0
+    muls.w  cam_cos,d0
+    move.w  12(a3),d1
+    muls.w  cam_sin,d1
+    sub.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,(a2)
+
+    move.w  6(a3),6(a2)
+
+    move.w  (a3),d0
+    muls.w  cam_sin,d0
+    move.w  12(a3),d1
+    muls.w  cam_cos,d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,12(a2)
+
+    addq.l  #2,a3
+    addq.l  #2,a2
+    dbf     d5,.my_col
+
+.inst_ready:
+    lea     inst_m00,a2
+    move.w  inst_cx,d4
+    move.w  inst_cy,d5
+    move.w  inst_cz,d6
+
 .tp_lp:
     move.w  (a0)+,d0                ; vx
     move.w  (a0)+,d1                ; vy
     move.w  (a0)+,d2                ; vz
 
-    ; wx = (vx*m00 + vy*m01 + vz*m02) >> 8 + tx
+    ; rx = (vx*im00 + vy*im01 + vz*im02) >> 8 + inst_cx
     move.w  d0,d3
     muls.w  (a2),d3
     move.w  d1,-(sp)
     muls.w  2(a2),d1
     add.l   d1,d3
-    move.w  d2,d1
-    muls.w  4(a2),d1
-    add.l   d1,d3
-    asr.l   #8,d3
-    add.w   d4,d3                   ; d3 = wx
     move.w  (sp)+,d1
+    move.w  d2,-(sp)
+    muls.w  4(a2),d2
+    add.l   d2,d3
+    move.w  (sp)+,d2
+    asr.l   #8,d3
+    add.w   d4,d3
+    move.w  d3,-(sp)                ; zachowaj rx na stosie
 
-    ; wy = (vx*m10 + vy*m11 + vz*m12) >> 8 + ty
-    move.w  d3,-(sp)                ; zachowaj wx
+    ; ry = (vx*im10 + vy*im11 + vz*im12) >> 8 + inst_cy
     move.w  d0,d3
     muls.w  6(a2),d3
     move.w  d1,-(sp)
     muls.w  8(a2),d1
     add.l   d1,d3
-    move.w  d2,d1
-    muls.w  10(a2),d1
-    add.l   d1,d3
-    asr.l   #8,d3
-    add.w   d5,d3                   ; d3 = wy
     move.w  (sp)+,d1
+    move.w  d2,-(sp)
+    muls.w  10(a2),d2
+    add.l   d2,d3
+    move.w  (sp)+,d2
+    asr.l   #8,d3
+    add.w   d5,d3                   ; d3 = ry
 
-    ; wz = (vx*m20 + vy*m21 + vz*m22) >> 8 + tz
+    ; rz = (vx*im20 + vy*im21 + vz*im22) >> 8 + inst_cz
     muls.w  12(a2),d0
     muls.w  14(a2),d1
     add.l   d1,d0
     muls.w  16(a2),d2
     add.l   d2,d0
     asr.l   #8,d0
-    add.w   d6,d0                   ; d0 = wz
-    move.w  d0,d2                   ; d2 = wz
-    move.w  d3,d1                   ; d1 = wy
-    move.w  (sp)+,d0                ; d0 = wx
+    add.w   d6,d0                   ; d0 = rz
 
-    ; Transformacja kamery (pelna 3D cam_m00..22 lub szybka Y cam_sin/cos)
-    sub.w   cam_ox,d0
-    sub.w   cam_oy,d1
-    sub.w   cam_oz,d2
-    add.w   user_zoom,d2
-
-    tst.b   cam_3d_active
-    beq.s   .cam_y_only
-
-    movem.l d4-d6/a2,-(sp)
-    lea     cam_m00,a2
-    ; rx = (dx*cm00 + dy*cm01 + dz*cm02) >> 8
-    move.w  d0,d3
-    muls.w  (a2),d3
-    move.w  d1,d4
-    muls.w  2(a2),d4
-    add.l   d4,d3
-    move.w  d2,d4
-    muls.w  4(a2),d4
-    add.l   d4,d3
-    asr.l   #8,d3                   ; d3 = rx
-
-    ; ry = (dx*cm10 + dy*cm11 + dz*cm12) >> 8
-    move.w  d0,d4
-    muls.w  6(a2),d4
-    move.w  d1,d5
-    muls.w  8(a2),d5
-    add.l   d5,d4
-    move.w  d2,d5
-    muls.w  10(a2),d5
-    add.l   d5,d4
-    asr.l   #8,d4                   ; d4 = ry
-
-    ; rz = (dx*cm20 + dy*cm21 + dz*cm22) >> 8
-    muls.w  12(a2),d0
-    muls.w  14(a2),d1
-    add.l   d1,d0
-    muls.w  16(a2),d2
-    add.l   d2,d0
-    asr.l   #8,d0
+    move.w  d3,d1                   ; d1 = ry
+    move.w  (sp)+,d3                ; d3 = rx
     move.w  d0,d2                   ; d2 = rz
-    move.w  d4,d1                   ; d1 = ry
-    movem.l (sp)+,d4-d6/a2
-    bra.s   .cam_done
 
-.cam_y_only:
-    move.w  d0,d3
-    muls.w  cam_cos,d3
-    move.l  d4,-(sp)
-    move.w  d2,d4
-    muls.w  cam_sin,d4
-    sub.l   d4,d3
-    asr.l   #8,d3                   ; rx
-
-    muls.w  cam_sin,d0
-    muls.w  cam_cos,d2
-    add.l   d0,d2
-    asr.l   #8,d2                   ; rz
-    move.l  (sp)+,d4
-.cam_done:
-
-    cmp.w   #420,d2
+    cmp.w   #110,d2
     bge.s   .z_clip_ok
-    ; Wierzcholek za lub zbyt blisko kamery -> zapisz znacznik $ffff (odrzucany w draw_mesh_v2!)
-    clr.l   (a1)+                   ; sx = 0, sy = 0
-    move.w  #$ffff,(a1)+            ; sz = -1 (znacznik Z-near cull)
+    clr.l   (a1)+
+    move.w  #$ffff,(a1)+
     dbf     d7,.tp_lp
     bra.w   .tp_done
 
@@ -251,36 +304,33 @@ transform_and_project_verts:
     ble.s   .z_max_ok
     move.w  #8190,d2
 .z_max_ok:
-    move.w  d2,-(sp)                ; zapisz sz (glebokosc Z do Z-Buffera)
-    cmp.w   #2048,d2
-    bgt.s   .pz_far
-
-    move.l  a0,-(sp)
-    lea     recip_table_32,a0
-    move.l  (a0,d2.w*4),d2          ; d2 = 1/Z w formacie 16.16 (zero divs.l!)
-    move.l  (sp)+,a0
+    move.w  d2,-(sp)
+    cmp.w   #512,d2
+    bge.s   .pz_div
     ext.l   d3
     ext.l   d1
-    muls.l  d2,d3
-    muls.l  d2,d1
+    lea     recip_table_32,a3
+    move.l  (a3,d2.w*4),d0
+    muls.l  d0,d3
     asr.l   #8,d3
+    asr.l   #8,d3
+    muls.l  d0,d1
+    asr.l   #8,d1
     asr.l   #8,d1
     bra.s   .pz_scr
-
-.pz_far:
-    ; Dokladna perspektywa dla dalekich obiektow (2049..8190) bez splaszczania na 2048!
+.pz_div:
+    ext.l   d2
     ext.l   d3
     asl.l   #8,d3
-    ext.l   d2
     divs.l  d2,d3
     ext.l   d1
     asl.l   #8,d1
     divs.l  d2,d1
-
 .pz_scr:
     asl.l   #1,d3
     asl.l   #1,d1
     add.w   #320,d3
+    neg.w   d1
     add.w   #240,d1
     move.w  d3,(a1)+                ; sx
     move.w  d1,(a1)+                ; sy
@@ -290,7 +340,7 @@ transform_and_project_verts:
 
     dbf     d7,.tp_lp
 .tp_done:
-    movem.l (sp)+,d0-d7/a0-a2
+    movem.l (sp)+,d0-d7/a0-a4
     rts
 
 ; ----------------------------------------------------------------------------
@@ -333,21 +383,69 @@ draw_mesh_v2:
     or.w    4(a5),d0
     bmi.w   .dm_skip_tri
 
-    ; Guard-band screen cull: odrzuc trojkaty wychodzace daleko poza ekran (zero przepelnien rasteryzera!)
+    ; Pelny Guard-band screen cull (X i Y) — zero rozciagnietych paskow przy krawedzi ekranu!
     move.w  (a3),d0
-    cmp.w   #-480,d0
+    cmp.w   #-320,d0
     blt.w   .dm_skip_tri
-    cmp.w   #1120,d0
+    cmp.w   #960,d0
+    bgt.w   .dm_skip_tri
+    move.w  2(a3),d0
+    cmp.w   #-240,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #720,d0
+    bgt.w   .dm_skip_tri
+
+    move.w  (a4),d0
+    cmp.w   #-320,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #960,d0
+    bgt.w   .dm_skip_tri
+    move.w  2(a4),d0
+    cmp.w   #-240,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #720,d0
+    bgt.w   .dm_skip_tri
+
+    move.w  (a5),d0
+    cmp.w   #-320,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #960,d0
+    bgt.w   .dm_skip_tri
+    move.w  2(a5),d0
+    cmp.w   #-240,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #720,d0
+    bgt.w   .dm_skip_tri
+
+    ; Odrzucenie nienaturalnie rozciagnietych trojkatow-igiel (rozpietosc ekranowa > 340 px)
+    move.w  (a3),d0
+    sub.w   (a4),d0
+    bpl.s   .dx01
+    neg.w   d0
+.dx01:
+    cmp.w   #340,d0
     bgt.w   .dm_skip_tri
     move.w  (a4),d0
-    cmp.w   #-480,d0
-    blt.w   .dm_skip_tri
-    cmp.w   #1120,d0
+    sub.w   (a5),d0
+    bpl.s   .dx12
+    neg.w   d0
+.dx12:
+    cmp.w   #340,d0
     bgt.w   .dm_skip_tri
-    move.w  (a5),d0
-    cmp.w   #-480,d0
-    blt.w   .dm_skip_tri
-    cmp.w   #1120,d0
+
+    move.w  2(a3),d0
+    sub.w   2(a4),d0
+    bpl.s   .dy01
+    neg.w   d0
+.dy01:
+    cmp.w   #260,d0
+    bgt.w   .dm_skip_tri
+    move.w  2(a4),d0
+    sub.w   2(a5),d0
+    bpl.s   .dy12
+    neg.w   d0
+.dy12:
+    cmp.w   #260,d0
     bgt.w   .dm_skip_tri
 
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
@@ -1074,13 +1172,8 @@ shade_lut_v2:
 
     section fastram_zbuf,bss_p
     even
-    ifd FULL_RES
 zbuf_3d:      ds.w 640*480
 v2_edge_buf:  ds.b 480*40
-    else
-zbuf_3d:      ds.w 320*128
-v2_edge_buf:  ds.b 480*32
-    endif
 v2_proj_buf:  ds.w 2048*3
 v2_env_buf:   ds.l 2048
 
@@ -1585,11 +1678,7 @@ g_verts:    ds.w 18
 v2_g_pkt:   ds.w 18
 
     section fastram_bss,bss_p
-    ifd FULL_RES
 v2_g_edge_buf: ds.b 480*40
-    else
-v2_g_edge_buf: ds.b 128*40
-    endif
 
     section code,code
 
@@ -1836,4 +1925,12 @@ morph_verts_3d:
 
     section fastram_bss,bss_p
 v2_morph_buf: ds.w 2048*3
+    section code,code
+
+    section rom_p,data_p
+    even
+inst_m00: ds.w 9
+inst_cx:  dc.w 0
+inst_cy:  dc.w 0
+inst_cz:  dc.w 0
     section code,code

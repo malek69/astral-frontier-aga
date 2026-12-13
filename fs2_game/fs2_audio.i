@@ -58,7 +58,7 @@ fs2_vox_timer:  ds.w 1
 
         section rom_p,data_p
         even
-fs2_music_adpcm: incbin "fs2_music_adpcm.bin"
+fs2_music_adpcm: dc.l 0
         even
 sfx16_laser:     incbin "sfx16_laser.bin"
         even
