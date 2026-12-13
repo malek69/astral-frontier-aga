@@ -1,5 +1,53 @@
         section code,code
 fs2_draw_cockpit_hud:
+        movem.l d0-d3/a0-a1,-(sp)
+        move.l  #$80808080,d2
+        ; 1. Lewy panel celu (wewnatrz ramki X=14..234 -> 220 px = 55 longwordow, Y=401..471 -> 71 linii)
+        lea     chunky_buf+408*640+16,a0
+        moveq   #65,d1
+.hb1_y: moveq   #12,d0
+        move.l  a0,a1
+.hb1_x: move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        dbf     d0,.hb1_x
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        lea     640(a0),a0
+        dbf     d1,.hb1_y
+
+        ; 2. Srodkowy radar (wewnatrz ramki X=242..398 -> 156 px = 39 longwordow, Y=385..475 -> 91 linii)
+        lea     chunky_buf+385*640+242,a0
+        moveq   #90,d1
+.hb2_y: moveq   #8,d0
+        move.l  a0,a1
+.hb2_x: move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        dbf     d0,.hb2_x
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        lea     640(a0),a0
+        dbf     d1,.hb2_y
+
+        ; 3. Prawy panel tarcz (wewnatrz ramki X=406..626 -> 220 px = 55 longwordow, Y=401..471 -> 71 linii)
+        lea     chunky_buf+408*640+408,a0
+        moveq   #65,d1
+.hb3_y: moveq   #12,d0
+        move.l  a0,a1
+.hb3_x: move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        dbf     d0,.hb3_x
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        lea     640(a0),a0
+        dbf     d1,.hb3_y
+        movem.l (sp)+,d0-d3/a0-a1
         movem.l d0-d7/a0-a5,-(sp)
         clr.w   cam_ox
         clr.w   cam_oy
@@ -18,48 +66,46 @@ fs2_draw_cockpit_hud:
 
         lea     chunky_buf,a5
 
-        ; --- Lekka, niezaslaniajaca rama owiewki (pelne 100% widocznosci pola walki + max FPS) ---
+
+        ; --- Sterylnie czysta rama owiewki i 3 zamkniete panele MFD konsoli ---
         move.w  ship_bank,d6
         asr.w   #1,d6
+
+        ; 1. Gorny lewy i prawy naroznik owiewki
         moveq   #0,d0
         move.w  #84,d1
         sub.w   d6,d1
         move.w  #112,d2
         moveq   #0,d3
         bsr.w   hud_draw_strut
+
         move.w  #527,d0
         moveq   #0,d1
         move.w  #639,d2
         move.w  #84,d3
         add.w   d6,d3
         bsr.w   hud_draw_strut
-        moveq   #0,d0
+
+        ; 2. Lewy panel MFD (X=8..238, Y=412..476) - idealny prostokat!
+        moveq   #8,d0
         move.w  #412,d1
-        sub.w   d6,d1
-        move.w  #244,d2
-        move.w  #418,d3
-        bsr.w   hud_draw_strut
-        move.w  #395,d0
-        move.w  #418,d1
-        move.w  #639,d2
-        move.w  #412,d3
-        add.w   d6,d3
-        bsr.w   hud_draw_strut
-        move.w  #244,d0
-        move.w  #418,d1
-        move.w  #248,d2
-        move.w  #386,d3
-        bsr.w   hud_draw_strut
-        move.w  #248,d0
+        move.w  #230,d2
+        moveq   #64,d3
+        bsr.w   hud_draw_rect
+
+        ; 3. Srodkowy panel radaru (X=246..394, Y=386..476) - idealny prostokat!
+        move.w  #246,d0
         move.w  #386,d1
-        move.w  #391,d2
-        move.w  #386,d3
-        bsr.w   hud_draw_strut
-        move.w  #391,d0
-        move.w  #386,d1
-        move.w  #395,d2
-        move.w  #418,d3
-        bsr.w   hud_draw_strut
+        move.w  #148,d2
+        moveq   #90,d3
+        bsr.w   hud_draw_rect
+
+        ; 4. Prawy panel MFD (X=402..631, Y=412..476) - idealny prostokat!
+        move.w  #402,d0
+        move.w  #412,d1
+        move.w  #229,d2
+        moveq   #64,d3
+        bsr.w   hud_draw_rect
 
         ; --- Przestrzenny wskaznik kierunku do celu poza ekranem (3D Offscreen Target Indicator) ---
         move.w  #FS2_MAX_SHIPS-1,d0
@@ -128,35 +174,6 @@ fs2_draw_cockpit_hud:
         move.b  #255,640(a5,d4.l)
 .no_off_ind:
 
-        move.w  #32,d0
-        move.w  #422,d1
-        move.w  #176,d2
-        move.w  #52,d3
-        bsr.w   hud_mfd_box
-        move.w  #246,d0
-        move.w  #388,d1
-        move.w  #148,d2
-        move.w  #88,d3
-        bsr.w   hud_mfd_box
-        move.w  #432,d0
-        move.w  #422,d1
-        move.w  #176,d2
-        move.w  #52,d3
-        bsr.w   hud_mfd_box
-
-        tst.w   fs2_fire_cd
-        beq.s   .no_fls
-        move.w  #88,d0
-        move.w  #416,d1
-        move.w  #116,d2
-        move.w  #398,d3
-        bsr.w   hud_draw_strut
-        move.w  #551,d0
-        move.w  #416,d1
-        move.w  #523,d2
-        move.w  #398,d3
-        bsr.w   hud_draw_strut
-.no_fls:
         ; 6. Celownik FreeSpace Open (320, 240)
         move.b  #62,d3
         tst.b   target_locked
@@ -254,72 +271,175 @@ fs2_draw_cockpit_hud:
 .hl_dei:lea     fs2_deimos_verts,a1
         move.w  #fs2_deimos_vert_count,d7
 .hl_go:
-        ; Kat obrotu holo-modelu z zegara VBL
-        lea     sin_tab,a2
+        ; Ramka okienka podgladu celu w lewym MFD (X=170..240, Y=418..474)
+        move.l  a5,a0
+        adda.l  #416*640+166,a0
+        moveq   #66,d0
+.bx_h:  move.b  #58,(a0,d0.w)
+        move.b  #58,56*640(a0,d0.w)
+        dbf     d0,.bx_h
+        moveq   #56,d0
+        move.l  a0,a2
+.bx_v:  move.b  #58,(a2)
+        move.b  #58,66(a2)
+        adda.w  #640,a2
+        dbf     d0,.bx_v
+
+        ; Pelny, cieniowany model 3D namierzonego wroga w okienku MFD (X=205, Y=446)
+        movem.l a4-a5,-(sp)
+        move.b  fs2_tgt_type,d0
+        cmp.b   #5,d0
+        beq.w   .m3_dei
+        cmp.b   #4,d0
+        beq.s   .m3_nep
+        cmp.b   #1,d0
+; Domyslnie Qahtadnan Raider
+.m3_mar:lea     fs2_mara_verts,a0
+        lea     fs2_mara_mesh,a3
+        move.w  #fs2_mara_vert_count,d7
+        move.w  #6200,d6
+        bra.s   .m3_go
+.m3_nep:lea     fs2_nephilim_verts,a0
+        lea     fs2_nephilim_mesh,a3
+        move.w  #fs2_nephilim_vert_count,d7
+        move.w  #6800,d6
+        bra.s   .m3_go
+.m3_dei:lea     fs2_deimos_verts,a0
+        lea     fs2_deimos_mesh,a3
+        move.w  #fs2_deimos_vert_count,d7
+        move.w  #8800,d6
+.m3_go:
+        ; Wyczysc tlo i Z-bufor dokladnie w prostokacie okienka MFD (X=171..239, Y=419..473)
+        lea     chunky_buf+417*640+167,a0
+        lea     zbuf_3d+417*1280+166*2,a1
+        moveq   #54,d1
+        move.l  #$7fff7fff,d2
+.m3_zb: moveq   #15,d0
+.m3_zc: clr.l   (a0)+
+        move.l  d2,(a1)+
+        move.l  d2,(a1)+
+        dbf     d0,.m3_zc
+        clr.b   (a0)+
+        lea     640-65(a0),a0
+        lea     1280-128(a1),a1
+        dbf     d1,.m3_zb
+
+        ; Tymczasowo wylacz kamere 3D gracza i zoom, zeby mini-model stal idealnie w ramce MFD!
+        move.b  cam_3d_active,-(sp)
+        move.w  user_zoom,-(sp)
+        clr.b   cam_3d_active
+        clr.w   user_zoom
+        clr.w   cam_ox
+        clr.w   cam_oy
+        clr.w   cam_oz
+        clr.w   cam_sin
+        move.w  #256,cam_cos
+
+        lea     sin_tab_1024,a0
         move.w  vbl_tick+2,d0
-        and.w   #255,d0
-        add.w   d0,d0
-        move.w  (a2,d0.w),d4    ; sin(a)
-        add.w   #128,d0
-        and.w   #510,d0
-        move.w  (a2,d0.w),d5    ; cos(a)
-
-        ; Rysuj co 2. wierzcholek obracajacego sie modelu 3D w oknie MFD (214, 434)
-        lsr.w   #1,d7
-        cmp.w   #90,d7
-        ble.s   .hl_cnt
-        moveq   #90,d7
-.hl_cnt:subq.w  #1,d7
-        bmi.s   .holo_dn
-.hl_lp: move.w  (a1),d0         ; vx
-        move.w  2(a1),d1        ; vy
-        move.w  4(a1),d2        ; vz
-        adda.w  #12,a1
-
-        ; rx = (vx*cos - vz*sin) >> 8
-        move.w  d0,d3
-        muls.w  d5,d3
-        move.w  d2,d6
-        muls.w  d4,d6
-        sub.l   d6,d3
-        asr.l   #8,d3
-
-        asr.w   #5,d3           ; skala pozioma
-        asr.w   #5,d1           ; skala pionowa
-        cmp.w   #-18,d3
-        blt.s   .hl_nx
-        cmp.w   #18,d3
-        bgt.s   .hl_nx
-        cmp.w   #-16,d1
-        blt.s   .hl_nx
-        cmp.w   #16,d1
-        bgt.s   .hl_nx
-
+        lsl.w   #2,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d1          ; sin(a)
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a0,d0.w*2),d2          ; cos(a)
+        lea     rot_m00,a0
+        move.w  d2,(a0)
+        clr.w   2(a0)
+        move.w  d1,4(a0)
+        clr.w   6(a0)
+        move.w  #256,8(a0)
+        clr.w   10(a0)
         neg.w   d1
-        add.w   #434,d1
-        add.w   #206,d3
-        muls.w  #640,d1
-        ext.l   d3
-        add.l   d3,d1
-        move.b  #190,(a5,d1.l)
-.hl_nx: dbf     d7,.hl_lp
+        move.w  d1,12(a0)
+        clr.w   14(a0)
+        move.w  d2,16(a0)
+
+        ; Matematycznie dokladny srodek okienka MFD (X=205, Y=446) dla d6=6400 (20 * 320):
+        move.w  #6400,d6
+        move.w  #-1512,d4               ; sx = 320 + (-1512 * 512 / 6400) = 199 (srodek ramki 166..232)!
+        move.w  #-2575,d5               ; sy = 240 - (-2575 * 512 / 6400) = 446!
+
+        ; Przywroc wskaznik wierzcholkow przed transformacja
+        move.b  fs2_tgt_type,d0
+        cmp.b   #5,d0
+        beq.s   .v_dei
+        cmp.b   #4,d0
+        beq.s   .v_nep
+        lea     fs2_mara_verts,a0
+        bra.s   .v_prj
+.v_nep: lea     fs2_nephilim_verts,a0
+        bra.s   .v_prj
+.v_dei: lea     fs2_deimos_verts,a0
+.v_prj: lea     v2_proj_buf,a1
+        jsr     transform_and_project_verts
+        move.l  a3,a0
+        lea     v2_proj_buf,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+        move.w  (sp)+,user_zoom
+        move.b  (sp)+,cam_3d_active
+        movem.l (sp)+,a4-a5
 .holo_dn:
         movem.l (sp)+,d0-d7/a0-a4
 
-        ; 7. Okragly radar 3D na srodku konsoli (X=320, Y=432)
+        ; 6b. Zakrzywione luki taktyczne FreeSpace 2 po bokach celownika (Energia broni + Ciag)
+        lea     hud_arc_offsets(pc),a1
+        move.w  weapon_energy,d2
+        cmp.w   #63,d2
+        ble.s   .wa_ok
+        moveq   #63,d2
+.wa_ok: moveq   #63,d3
+.wa_lp: move.b  (a1)+,d0
+        ext.w   d0
+        move.w  #208,d1
+        add.w   d3,d1
+        muls.w  #640,d1
+        add.l   #244,d1
+        sub.w   d0,d1
+        move.b  #58,(a5,d1.l)
+        cmp.w   d2,d3
+        bge.s   .wa_nx
+        move.b  #159,1(a5,d1.l)
+        move.b  #159,2(a5,d1.l)
+.wa_nx: dbf     d3,.wa_lp
+
+        lea     hud_arc_offsets(pc),a1
+        moveq   #0,d2
+        move.b  ship_throttle,d2
+        lsr.w   #1,d2
+        cmp.w   #63,d2
+        ble.s   .ta_ok
+        moveq   #63,d2
+.ta_ok: moveq   #63,d3
+.ta_lp: move.b  (a1)+,d0
+        ext.w   d0
+        move.w  #208,d1
+        add.w   d3,d1
+        muls.w  #640,d1
+        add.l   #396,d1
+        add.w   d0,d1
+        move.b  #58,(a5,d1.l)
+        cmp.w   d2,d3
+        bge.s   .ta_nx
+        move.b  #62,-1(a5,d1.l)
+        move.b  #62,-2(a5,d1.l)
+.ta_nx: dbf     d3,.ta_lp
+
+        ; 7. Okragly radar 3D z podwojna ramka na srodku konsoli (X=320, Y=436)
         move.l  a5,a0
-        adda.l  #432*640+320,a0
-        move.w  #-44,d0
+        adda.l  #436*640+320,a0
+        move.w  #-48,d0
 .rax:   move.b  #58,(a0,d0.w)
         addq.w  #2,d0
-        cmp.w   #44,d0
+        cmp.w   #48,d0
         ble.s   .rax
-        move.w  #-38,d0
+        move.w  #-36,d0
 .ray:   move.w  d0,d1
         muls.w  #640,d1
         move.b  #58,(a0,d1.l)
         addq.w  #2,d0
-        cmp.w   #38,d0
+        cmp.w   #36,d0
         ble.s   .ray
 
         lea     hud_rpts(pc),a1
@@ -334,7 +454,7 @@ fs2_draw_cockpit_hud:
         move.b  #62,640(a0,d1.l)
         dbf     d7,.rcp
 
-        ; 8. Teksty MFD (Lewy panel)
+        ; 8. Teksty MFD (Lewy panel X=18..166 ->zero kolizji z oknem 3D celu!)
         moveq   #0,d0
         move.b  fs2_tgt_type,d0
         cmp.w   #5,d0
@@ -344,7 +464,7 @@ fs2_draw_cockpit_hud:
         lea     hud_tgt_ptrs(pc),a0
         move.l  (a0,d0.w),a2
         move.l  a5,a3
-        adda.l  #428*640+40,a3
+        adda.l  #422*640+18,a3
         bsr.w   fs2_draw_mini_text
 
         moveq   #0,d0
@@ -354,34 +474,58 @@ fs2_draw_cockpit_hud:
         lea     hud_sub_ptrs(pc),a0
         move.l  (a0,d0.w),a2
         move.l  a5,a3
-        adda.l  #439*640+40,a3
+        adda.l  #436*640+18,a3
         bsr.w   fs2_draw_mini_text
 
         lea     hud_t_dst(pc),a2
         move.l  a5,a3
-        adda.l  #450*640+40,a3
+        adda.l  #450*640+18,a3
         bsr.w   fs2_draw_mini_text
         move.w  fs2_tgt_dist,d0
         lea     fs2_num_buf,a2
         bsr.w   fs2_u16_to_3dec
         lea     fs2_num_buf,a2
         move.l  a5,a3
-        adda.l  #450*640+164,a3
+        adda.l  #450*640+114,a3
         bsr.w   fs2_draw_mini_text
 
         move.l  a5,a0
-        adda.l  #463*640+40,a0
+        adda.l  #465*640+18,a0
         move.w  fs2_tgt_hull,d2
-        cmp.w   #156,d2
+        cmp.w   #144,d2
         ble.s   .hc_ok
-        move.w  #156,d2
+        move.w  #144,d2
 .hc_ok: move.b  #190,d3
         bsr.w   .hbar
 
-        ; 9. Teksty MFD (Prawy panel)
+        ; 9. Prawy panel MFD: Ikona tarcz 4-kwadrantowych (X=402..454) + telemetria (X=464)
+        move.l  a5,a0
+        adda.l  #420*640+402,a0
+        moveq   #48,d0
+.sh_bx: move.b  #158,10(a0,d0.w)          ; przedni luk tarczy
+        move.b  #158,52*640+10(a0,d0.w)   ; tylny luk tarczy
+        dbf     d0,.sh_bx
+        moveq   #40,d0
+        move.l  a0,a2
+        adda.w  #6*640,a2
+.sh_sd: move.b  #159,4(a2)                ; lewa burta tarczy
+        move.b  #159,5(a2)
+        move.b  #159,62(a2)               ; prawa burta tarczy
+        move.b  #159,63(a2)
+        adda.w  #640,a2
+        dbf     d0,.sh_sd
+        ; Sylwetka wlasnego mysliwca wewnatrz tarcz
+        move.b  #62,20*640+33(a0)
+        move.b  #62,21*640+33(a0)
+        move.l  #$3e3e3e3e,24*640+32(a0)
+        move.l  #$3e3e3e3e,27*640+28(a0)
+        move.l  #$3e3e3e3e,27*640+36(a0)
+        move.l  #$3e3e3e3e,31*640+24(a0)
+        move.l  #$3e3e3e3e,31*640+40(a0)
+
         lea     hud_t_shd(pc),a2
         move.l  a5,a3
-        adda.l  #428*640+440,a3
+        adda.l  #422*640+474,a3
         bsr.w   fs2_draw_mini_text
 
         moveq   #0,d0
@@ -393,31 +537,31 @@ fs2_draw_cockpit_hud:
         lea     hud_wng_ptrs(pc),a0
         move.l  (a0,d0.w),a2
         move.l  a5,a3
-        adda.l  #439*640+440,a3
+        adda.l  #436*640+474,a3
         bsr.w   fs2_draw_mini_text
 
         lea     hud_t_kls(pc),a2
         move.l  a5,a3
-        adda.l  #450*640+440,a3
+        adda.l  #450*640+474,a3
         bsr.w   fs2_draw_mini_text
         move.w  fs2_kills,d0
         lea     fs2_num_buf,a2
         bsr.w   fs2_u16_to_3dec
         lea     fs2_num_buf,a2
         move.l  a5,a3
-        adda.l  #450*640+564,a3
+        adda.l  #450*640+588,a3
         bsr.w   fs2_draw_mini_text
 
         move.l  a5,a0
-        adda.l  #463*640+440,a0
+        adda.l  #465*640+474,a0
         move.w  player_shield,d2
-        cmp.w   #72,d2
+        cmp.w   #68,d2
         ble.s   .sc_ok
-        moveq   #72,d2
+        moveq   #68,d2
 .sc_ok: move.b  #159,d3
         bsr.w   .hbar
         move.l  a5,a0
-        adda.l  #463*640+522,a0
+        adda.l  #465*640+548,a0
         move.w  weapon_energy,d2
         cmp.w   #72,d2
         ble.s   .wc_ok
@@ -579,6 +723,34 @@ fs2_draw_cockpit_hud:
         dbf     d2,.hb_l
 .hb_d:  rts
 
+hud_draw_rect:
+        ; Input: d0=x, d1=y, d2=width, d3=height (rysuje idealny prostokat 2px w chunky_buf)
+        movem.l d0-d5/a0-a2,-(sp)
+        lea     chunky_buf,a0
+        move.w  d1,d4
+        mulu.w  #640,d4
+        add.l   d0,d4
+        lea     (a0,d4.l),a0
+        move.w  d3,d4
+        mulu.w  #640,d4
+        lea     (a0,d4.l),a1            ; dolna krawedz
+        move.w  d2,d4
+.hr_x:  move.b  #158,(a0,d4.w)
+        move.b  #154,640(a0,d4.w)
+        move.b  #158,(a1,d4.w)
+        move.b  #154,-640(a1,d4.w)
+        dbf     d4,.hr_x
+        move.w  d3,d4
+        move.l  a0,a2
+.hr_y:  move.b  #158,(a2)
+        move.b  #154,1(a2)
+        move.b  #158,(a2,d2.w)
+        move.b  #154,-1(a2,d2.w)
+        adda.w  #640,a2
+        dbf     d4,.hr_y
+        movem.l (sp)+,d0-d5/a0-a2
+        rts
+
 hud_draw_strut:
         ; Czysty, bezbledny Bresenham od (d0,d1) do (d2,d3) z gruboscia 3x3 px
         movem.l d0-d7/a0-a2,-(sp)
@@ -720,15 +892,21 @@ hud_ady:   dc.w -24,-20,-16,-12,-8,-4,0,4,8,12,16,20,24
 hud_adx:   dc.w 26,30,33,36,38,39,40,39,38,36,33,30,26
 hud_rpts:  dc.w 42,0, 40,11, 36,21, 30,30, 21,36, 11,40, 0,42, -11,40, -21,36, -30,30, -36,21, -40,11
         dc.w -42,0, -40,-11, -36,-21, -30,-30, -21,-36, -11,-40, 0,-42, 11,-40, 21,-36, 30,-30, 36,-21, 40,-11
+hud_arc_offsets:
+        dc.b 14,13,12,11,10,9,8,7,6,6,5,5,4,4,3,3
+        dc.b 2,2,2,1,1,1,1,0,0,0,0,0,0,0,0,0
+        dc.b 0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2
+        dc.b 3,3,4,4,5,5,6,6,7,8,9,10,11,12,13,14
+        even
 hud_tgt_ptrs: dc.l hud_tgt0,hud_tgt1,hud_tgt2,hud_tgt3,hud_tgt4,hud_tgt5
-hud_tgt0:     dc.b "CEL  VIPER DEFENDER",0
-hud_tgt1:     dc.b "CEL  QAHTADNAN RAIDER",0
-hud_tgt2:     dc.b "CEL  SINARUS CRUISER",0
-hud_tgt3:     dc.b "CEL  SINARUS DESTROYER",0
-hud_tgt4:     dc.b "CEL  QAHTADNAN BOMBER",0
-hud_tgt5:     dc.b "CEL  SINARUS CORVETTE",0
+hud_tgt0:     dc.b "QAHTADNAN RAIDER",0
+hud_tgt1:     dc.b "QAHTADNAN RAIDER",0
+hud_tgt2:     dc.b "QAHTADNAN DESTROYER",0
+hud_tgt3:     dc.b "QAHTADNAN DESTROYER",0
+hud_tgt4:     dc.b "QAHTADNAN BOMBER",0
+hud_tgt5:     dc.b "QAHTADNAN DESTROYER",0
 hud_sub_ptrs: dc.l hud_sub0,hud_sub1,hud_sub2,hud_sub3
-hud_sub0:     dc.b "PODSYS  KADLUB GLOWNY",0
+hud_sub0:     dc.b "SYS: KADLUB GLOWNY",0
 hud_sub1:     dc.b "PODSYS  SILNIKI NAPEDOWE",0
 hud_sub2:     dc.b "PODSYS  WIEZYCZKI LASER",0
 hud_sub3:     dc.b "PODSYS  GENERATOR TARCZ",0
@@ -736,12 +914,12 @@ hud_wng_ptrs: dc.l hud_wng0,hud_wng1,hud_wng2
 hud_wng0:     dc.b "ALPHA  ATAKUJ MOJ CEL",0
 hud_wng1:     dc.b "ALPHA  OSLANIAJ MNIE",0
 hud_wng2:     dc.b "ALPHA  FORMACJA ESKADRY",0
-hud_t_dst:    dc.b "DYSTANS CELU",0
+hud_t_dst:  dc.b "DYSTANS",0
 hud_t_kls:    dc.b "ZESTRZELENIA",0
 hud_t_spd:    dc.b "CIAG SILNIKA",0
 hud_t_ets:    dc.b "ETS",0
 fs2_ets_buf:  dc.b "B 1 T 1 S 1",0
-hud_t_sub: dc.b "PODSYS  KADLUB GLOWNY",0
+hud_t_sub: dc.b "SYS: KADLUB GLOWNY",0
 hud_t_shd: dc.b "TARCZE VIPER DEFENDER",0
 hud_t_alp: dc.b "ESKADRA ALPHA  1 2 3 4",0
 hud_t_cmd: dc.b "DOWODZTWO SOLARIS  OPERACJA SOLARIS",0

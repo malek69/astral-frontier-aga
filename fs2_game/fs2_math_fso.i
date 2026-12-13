@@ -205,42 +205,77 @@ fso_calc_bolt_vectors:
         asr.l   #8,d0
         move.w  d0,fso_l_oz
 
-        ; Zbieznosc w punkcie 1024 * fvec (vel = 256*fvec - offset/4)
+        ; Daleka, symetryczna zbieznosc obu dzialek (1/16 offsetu -> rownolegle impulsy)
         move.w  fso_r_ox,d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         move.w  12(a0),d1
         sub.w   d0,d1
         move.w  d1,fso_r_vx
 
         move.w  fso_r_oy,d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         move.w  14(a0),d1
         sub.w   d0,d1
         move.w  d1,fso_r_vy
 
         move.w  fso_r_oz,d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         move.w  16(a0),d1
         sub.w   d0,d1
         move.w  d1,fso_r_vz
 
         move.w  fso_l_ox,d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         move.w  12(a0),d1
         sub.w   d0,d1
         move.w  d1,fso_l_vx
 
         move.w  fso_l_oy,d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         move.w  14(a0),d1
         sub.w   d0,d1
         move.w  d1,fso_l_vy
 
         move.w  fso_l_oz,d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         move.w  16(a0),d1
         sub.w   d0,d1
         move.w  d1,fso_l_vz
+
+        ; Jesli widok 3. osoby (F2 / fs2_chase_cam != 0), wylot broni z gondoli mysliwca przed kamera!
+        tst.b   fs2_chase_cam
+        beq.s   .cc_w_dn
+        lea     cam_m00,a0
+        move.w  12(a0),d0
+        muls.w  #1150,d0
+        asr.l   #8,d0
+        move.w  6(a0),d1
+        muls.w  #220,d1
+        asr.l   #8,d1
+        sub.w   d1,d0
+        add.w   d0,fso_r_ox
+        add.w   d0,fso_l_ox
+
+        move.w  14(a0),d0
+        muls.w  #1150,d0
+        asr.l   #8,d0
+        move.w  8(a0),d1
+        muls.w  #220,d1
+        asr.l   #8,d1
+        sub.w   d1,d0
+        add.w   d0,fso_r_oy
+        add.w   d0,fso_l_oy
+
+        move.w  16(a0),d0
+        muls.w  #1150,d0
+        asr.l   #8,d0
+        move.w  10(a0),d1
+        muls.w  #220,d1
+        asr.l   #8,d1
+        sub.w   d1,d0
+        add.w   d0,fso_r_oz
+        add.w   d0,fso_l_oz
+.cc_w_dn:
         rts
 
         section rom_p,data_p

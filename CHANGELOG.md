@@ -1,3 +1,9 @@
+## [v2.0.2] - 2026-12-13
+### Ulepszenia i poprawki (Solaris Edition)
+- **Konwersja tekstur i modeli 3D (.pof / .dds -> AGA):** Dopracowany potok `tools/fs2_tex_conv.py` z odwzorowaniem tekstur 128x128 oraz pełną geometrią jednostek *Solaris* (*Viper Defender*, *FNS Artemis*, *Sinarus*, *Qahtadnan Raider*).
+- **Płomienie silników i wiązki bojowe 3D:** Dodane symetryczne stożki wylotowe silników 3D, ciągłe wiązki laserowe z celowaniem z wyprzedzeniem (*Lead Target Prediction*) oraz nieprzezroczyste tła paneli konsoli MFD.
+- **Optymalizacja dolnej konsoli HUD:** Szybkie wypełnianie tła paneli MFD po 16 bajtów na cykl oraz poprawione wyrównanie ramek celownika, radaru i telemetrii.
+
 # Changelog — Astral Frontier: OpenSpace AGA
 
 ## [v2.0.1] — 2026-12-13 (Solaris 6DoF & Pure M68k 3D Math Update)

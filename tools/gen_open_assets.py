@@ -36,7 +36,7 @@ def gen_textures():
             dist = math.sqrt(dx * dx + dy * dy)
             val = max(195, min(223, int(220 - dist * 0.7)))
             bank.append(val)
-    open(os.path.join(GD, "fs2_texbank.bin"), "wb").write(bank)
+    # keep custom texbank
 
 def gen_nebula():
     neb = bytearray()

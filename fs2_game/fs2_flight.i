@@ -250,21 +250,21 @@ fs2_flight_update_360:
         ; Bezwladnosc 6DoF (fs2_open physics_apply_physics): v += (v_des - v) / 4
         move.l  ship_vx(pc),d0
         sub.l   d0,d1
-        asr.l   #2,d1
+        asr.l   #4,d1
         add.l   d1,d0
         move.l  d0,ship_vx
         add.l   d0,cam_x
 
         move.l  ship_vy(pc),d0
         sub.l   d0,d4
-        asr.l   #2,d4
+        asr.l   #4,d4
         add.l   d4,d0
         move.l  d0,ship_vy
         add.l   d0,cam_y
 
         move.l  ship_vz(pc),d0
         sub.l   d0,d2
-        asr.l   #2,d2
+        asr.l   #4,d2
         add.l   d2,d0
         move.l  d0,ship_vz
         add.l   d0,cam_z

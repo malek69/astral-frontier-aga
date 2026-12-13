@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.1"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.2"></p>
 
 <p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG.md">Changelog (PL)</a> | <a href="CHANGELOG_EN.md">Changelog (EN)</a></p>
 
@@ -11,7 +11,7 @@
 - **Where Original *Solaris* Is Located:** The official PC release of *Solaris* is freely distributed via the **FSNebula / KnossosNET** mod repository (`fsnebula.org`, package `solaris`) and the **Hard Light Productions** community (`hard-light.net`).
 - **How the Amiga Conversion Works:** This repository provides the 100% original M68k assembly engine and automated asset pipeline (`tools/fetch_open_pack.py`, `tools/import_mod_pack.py`) that fetches the open *Solaris* packages directly from **FSNebula**, converts `.pof` meshes, `.dds` textures, all 29 `.fs2` missions, Visual Novel scripts, and `.ogg` audio, and builds native Amiga AGA binaries.
 
-### Current Development Status (`v2.0.1` — Playable Alpha / Engine & Fleet Milestone)
+### Current Development Status (`v2.0.2` — Playable Alpha / Engine & Fleet Milestone)
 
 The game features a complete playable loop from the 3D *FNS Artemis* flyby and hangar, through tactical VN mission briefings, to 360° 3D space dogfights and pilot save persistence.
 
@@ -29,7 +29,7 @@ The game features a complete playable loop from the 3D *FNS Artemis* flyby and h
 
 ---
 
-## Downloads (`v2.0.1` — THEA1200 / Amiga AGA)
+## Downloads (`v2.0.2` — THEA1200 / Amiga AGA)
 
 | Platform | Package | Description |
 | :--- | :--- | :--- |
@@ -48,7 +48,7 @@ python3 tools/import_mod_pack.py           # converts assets & builds .lha and .
 
 ---
 
-## Gallery `v2.0.1` (`640×480` Non-Interlaced AGA — *Solaris Edition*)
+## Gallery `v2.0.2` (`640×480` Non-Interlaced AGA — *Solaris Edition*)
 
 <table>
   <tr>

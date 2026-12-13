@@ -112,10 +112,7 @@ fs2_stage_intro_video:
         move.w  #-110,d5
         move.w  #1550,d6
         jsr     vec_transform_hp_mesh
-        lea     g_fs2_fenris_tris,a0
-        move.b  #128,vec_base_col
-        move.b  #128,d5
-        jsr     vec_draw_gouraud_mesh
+        ; Pominieto splaszczony obiekt wektorowy fenris
 
         ; 3. Mysliwiec Viper Defender leci dziobem po przekatnej nad kadlubem FNS Artemis
         move.w  #650,d0
@@ -301,84 +298,148 @@ fs2_stage_main_hall:
 
 fs2_stage_cmd_briefing:
         bsr.w   ui_reset_cam
+        clr.w   cam_ox
+        clr.w   cam_oy
+        clr.w   cam_oz
+        clr.w   user_zoom
+        move.b  #1,cam_3d_active
+        lea     cam_m00,a0
+        move.w  #256,(a0)
+        clr.w   2(a0)
+        clr.w   4(a0)
+        clr.w   6(a0)
+        move.w  #256,8(a0)
+        clr.w   10(a0)
+        clr.w   12(a0)
+        clr.w   14(a0)
+        move.w  #256,16(a0)
         clr.w   fs2_vn_page
 .cb_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
+        ; Szybkie czyszczenie Z-bufora tylko dla okienka podgladu 3D (X=434..624, Y=70..266 -> 8x szybciej!)
+        lea     zbuf_3d+70*1280+434*2,a0
+        move.w  #195,d1
+        move.l  #$7fff7fff,d2
+.zb_box:moveq   #47,d0
+.zb_col:move.l  d2,(a0)+
+        move.l  d2,(a0)+
+        dbf     d0,.zb_col
+        lea     1280-384(a0),a0
+        dbf     d1,.zb_box
 
-        move.w  #20,d0
-        move.w  #20,d1
-        move.w  #600,d2
-        move.w  #440,d3
+        ; 1. Gorny pasek operacji (X=16, Y=14, W=608, H=48)
+        move.w  #16,d0
+        move.w  #14,d1
+        move.w  #608,d2
+        move.w  #48,d3
         bsr.w   ui_draw_panel
 
         lea     fs2_vn_hdr(pc),a2
-        lea     chunky_buf+36*640+40,a3
+        lea     chunky_buf+24*640+30,a3
         jsr     fs2_draw_mini_text
         lea     fs2_disk_mis_buf+36,a2
-        lea     chunky_buf+36*640+420,a3
+        lea     chunky_buf+24*640+434,a3
         jsr     fs2_draw_mini_text
         lea     fs2_disk_mis_buf+4,a2
-        lea     chunky_buf+56*640+40,a3
+        lea     chunky_buf+44*640+30,a3
         jsr     fs2_draw_mini_text
 
-        ; 6 linii bogatego dialogu Visual Novel (324 + page * 384)
+        ; 2. Szeroka sciana tekstu odprawy (X=16, Y=70, W=408, H=224 -> 10 pelnych linii na strone!)
+        move.w  #16,d0
+        move.w  #70,d1
+        move.w  #408,d2
+        move.w  #224,d3
+        bsr.w   ui_draw_panel
+
         move.w  fs2_vn_page,d0
-        mulu.w  #384,d0
+        mulu.w  #640,d0                 ; 10 linii x 64 bajty na strone
         lea     fs2_disk_mis_buf+324,a4
         add.l   d0,a4
 
-        move.l  a4,a2
-        lea     chunky_buf+88*640+40,a3
+        moveq   #9,d5
+        lea     chunky_buf+84*640+28,a5
+.txt_lp:move.l  a4,a2
+        move.l  a5,a3
         jsr     fs2_draw_mini_text
-        lea     64(a4),a2
-        lea     chunky_buf+108*640+40,a3
-        jsr     fs2_draw_mini_text
-        lea     128(a4),a2
-        lea     chunky_buf+128*640+40,a3
-        jsr     fs2_draw_mini_text
-        lea     192(a4),a2
-        lea     chunky_buf+148*640+40,a3
-        jsr     fs2_draw_mini_text
-        lea     256(a4),a2
-        lea     chunky_buf+168*640+40,a3
-        jsr     fs2_draw_mini_text
-        lea     320(a4),a2
-        lea     chunky_buf+188*640+40,a3
-        jsr     fs2_draw_mini_text
+        lea     64(a4),a4
+        lea     20*640(a5),a5
+        dbf     d5,.txt_lp
 
-        ; Prawdziwe cele misji z sekcji #Goals (+64 i +128)
+        ; 3. Lewy dolny panel celow operacji #Goals (X=16, Y=302, W=408, H=78)
+        move.w  #16,d0
+        move.w  #302,d1
+        move.w  #408,d2
+        move.w  #78,d3
+        bsr.w   ui_draw_panel
+
         lea     fs2_vn_goal_hdr(pc),a2
-        lea     chunky_buf+224*640+40,a3
+        lea     chunky_buf+314*640+28,a3
         jsr     fs2_draw_mini_text
         lea     fs2_disk_mis_buf+64,a2
-        lea     chunky_buf+244*640+40,a3
+        lea     chunky_buf+336*640+28,a3
         jsr     fs2_draw_mini_text
         lea     fs2_disk_mis_buf+128,a2
-        lea     chunky_buf+264*640+40,a3
+        lea     chunky_buf+356*640+28,a3
         jsr     fs2_draw_mini_text
 
-        ; Wybor uzbrojenia (Klawisz 1 / 2)
+        ; 4. Prawy gorny panel podgladu 3D jednostki (X=434, Y=70, W=190, H=196)
+        move.w  #434,d0
+        move.w  #70,d1
+        move.w  #190,d2
+        move.w  #196,d3
+        bsr.w   ui_draw_panel
+
+        ; Wycentrowany obracajacy sie model 3D Viper Defender (d4=+1460, d5=+460, d6=2850 -> srodek X=529, Y=168)
+        addq.w  #4,fs2_mh_ang
+        move.w  fs2_mh_ang,d2
+        bsr.w   ui_set_rot_y
+        lea     fs2_hercules_verts,a0
+        move.w  #fs2_hercules_vert_count,d7
+        lea     fs2_proj_verts,a1
+        move.w  #1720,d4
+        move.w  #660,d5
+        move.w  #4150,d6
+        jsr     transform_and_project_verts
+        lea     fs2_hercules_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; 5. Prawy srodkowy panel wyboru uzbrojenia (X=434, Y=274, W=190, H=106)
+        move.w  #434,d0
+        move.w  #274,d1
+        move.w  #190,d2
+        move.w  #106,d3
+        bsr.w   ui_draw_panel
+
         lea     fs2_mb_eqp_p0(pc),a2
         tst.b   fs2_loadout_pri
         beq.s   .cb_p
         lea     fs2_mb_eqp_p1(pc),a2
-.cb_p:  lea     chunky_buf+304*640+40,a3
+.cb_p:  lea     chunky_buf+296*640+444,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp_s0(pc),a2
         tst.b   fs2_loadout_sec
         beq.s   .cb_s
         lea     fs2_mb_eqp_s1(pc),a2
-.cb_s:  lea     chunky_buf+326*640+40,a3
+.cb_s:  lea     chunky_buf+334*640+444,a3
         jsr     fs2_draw_mini_text
 
+        ; 6. Dolny pasek startu misji bojowej (X=16, Y=388, W=608, H=62)
+        move.w  #16,d0
+        move.w  #388,d1
+        move.w  #608,d2
+        move.w  #62,d3
+        bsr.w   ui_draw_panel
+
         lea     fs2_vn_next(pc),a2
-        lea     chunky_buf+372*640+40,a3
+        lea     chunky_buf+402*640+30,a3
         jsr     fs2_draw_mini_text
         lea     fs2_vn_launch(pc),a2
-        lea     chunky_buf+396*640+40,a3
+        lea     chunky_buf+424*640+30,a3
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_draw_mouse_cursor
@@ -404,6 +465,7 @@ fs2_stage_cmd_briefing:
 .cb_pg: bsr.w   fs2_wait_release
         addq.w  #1,fs2_vn_page
         move.w  fs2_disk_mis_buf+320,d1
+        lsr.w   #1,d1                   ; po 10 linii na strone
         bne.s   .pg_ck
         moveq   #1,d1
 .pg_ck: cmp.w   fs2_vn_page,d1
@@ -439,37 +501,25 @@ ui_clear_zbuf:
         rts
 
 ui_set_rot_y:
-        lea     sin_tab,a0
-        lsr.w   #2,d2
-        and.w   #$ff,d2
-        move.w  (a0,d2.w*2),d3
-        add.w   #64,d2
-        and.w   #$ff,d2
-        move.w  (a0,d2.w*2),d1
+        lea     sin_tab_1024,a0
+        and.w   #$3ff,d2
+        move.w  (a0,d2.w*2),d3          ; sin(theta) w skali +-256
+        add.w   #256,d2
+        and.w   #$3ff,d2
+        move.w  (a0,d2.w*2),d1          ; cos(theta) w skali +-256
         lea     rot_m00,a2
-        move.w  d1,(a2)
-        clr.w   2(a2)
-        move.w  d3,4(a2)
-        move.w  d3,d0
-        muls.w  #96,d0
-        asr.l   #8,d0
-        move.w  d0,6(a2)
-        move.w  #237,8(a2)
-        move.w  d1,d0
-        neg.w   d0
-        muls.w  #96,d0
-        asr.l   #8,d0
-        move.w  d0,10(a2)
+        ; Prawidlowa macierz obrotu 3D z zachowaniem skali 256 na wszystkich 3 osiach
+        move.w  d1,(a2)                 ; m00 = cos
+        clr.w   2(a2)                   ; m01 = 0
+        move.w  d3,4(a2)                ; m02 = sin
+        clr.w   6(a2)                   ; m10 = 0
+        move.w  #256,8(a2)              ; m11 = 256
+        clr.w   10(a2)                  ; m12 = 0
         move.w  d3,d0
         neg.w   d0
-        muls.w  #237,d0
-        asr.l   #8,d0
-        move.w  d0,12(a2)
-        move.w  #96,14(a2)
-        move.w  d1,d0
-        muls.w  #237,d0
-        asr.l   #8,d0
-        move.w  d0,16(a2)
+        move.w  d0,12(a2)               ; m20 = -sin
+        clr.w   14(a2)                  ; m21 = 0
+        move.w  d1,16(a2)               ; m22 = cos
         rts
 
 ui_draw_panel:
@@ -558,9 +608,9 @@ fs2_hz_deck:     dc.b "SPACJA  LPM   ODPRAWA KOMUNIKATORA FLOTY",0
 fs2_hz_camp:     dc.b "KLAWISZ 1     ZMIEN OPERACJE KAMPANII SOLARIS",0
 fs2_hz_arch:     dc.b "KLAWISZ 3     POWTORZ PRZELOT NAD FNS ARTEMIS",0
 fs2_cb_hdr:      dc.b "FLEET COMMUNIQUE   FNS ARTEMIS   KPT CAVILL",0
-fs2_mb_eqp_p0:   dc.b "KLAWISZ 1   DZIALKA   MAXIM CANNON",0
+fs2_mb_eqp_p0:   dc.b "1: DZIALKA  MAXIM",0
 fs2_mb_eqp_p1:   dc.b "KLAWISZ 1   DZIALKA   VULCAN GATTLER",0
-fs2_mb_eqp_s0:   dc.b "KLAWISZ 2   RAKIETY   RAPIER MSL",0
+fs2_mb_eqp_s0:   dc.b "2: RAKIETY  RAPIER",0
 fs2_mb_eqp_s1:   dc.b "KLAWISZ 2   RAKIETY   PHALANX TORP",0
 fs2_mb_go:       dc.b "SPACJA  LPM   START MISJI BOJOWEJ",0
         even

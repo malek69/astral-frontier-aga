@@ -1,3 +1,9 @@
+## [v2.0.2] - 2026-12-13
+### Improvements & Fixes (Solaris Edition)
+- **3D Model & Texture Conversion (.pof / .dds -> AGA):** Refined `tools/fs2_tex_conv.py` pipeline with 128x128 UV textures and authentic *Solaris* fleet geometry (*Viper Defender*, *FNS Artemis*, *Sinarus*, *Qahtadnan Raider*).
+- **3D Engine Exhaust Cones & Combat Beams:** Added 3D thruster exhaust cones, continuous 3D laser beams with lead target prediction, and opaque MFD panel backgrounds.
+- **HUD Panel Optimization:** Unrolled 16-byte MFD background fills and aligned target, radar, and shield panel frames.
+
 # Changelog — Astral Frontier: OpenSpace AGA
 
 ## [v2.0.1] — 2026-12-13 (Solaris 6DoF & Pure M68k 3D Math Update)

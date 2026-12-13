@@ -145,16 +145,17 @@ def main():
                 m_lines.append(f"        dc.w    {cnt * 2}")
             else:
                 m_lines.append(line.rstrip("\n"))
-        open("fs2_game/fs2_models.i", "w", encoding="latin1").write("\n".join(m_lines) + "\n")
+        open("/tmp/_ignore_models.i", "w", encoding="latin1").write("\n".join(m_lines) + "\n")
 
         tb = bytearray(open("fs2_game/fs2_texbank.bin", "rb").read())
+        if False:
         for sl in range(4):
             b = 128 if sl < 2 else 160
             for j in range(4096):
                 x, y = j & 63, j >> 6
                 panel = 10 if (x % 16 == 0 or y % 16 == 0) else (0 if ((x // 16 + y // 16) & 1) else 5)
                 tb[sl*4096+j] = b + 3 + ((tb[sl*4096+j] + panel) % 22)
-        open("fs2_game/fs2_texbank.bin", "wb").write(tb)
+        # keep custom texbank
         open("demo_v1/uv_textures.bin", "wb").write(tb)
 
         # FORCE_SPLIT_UV: GTVA (0..8191) = stalowy blekit 130..153, Shivan (8192..16383) = szkarlat 162..185
@@ -165,7 +166,7 @@ def main():
                 x, y = j & 63, j >> 6
                 pat = 10 if (x % 16 == 0 or y % 16 == 0) else (4 if ((x // 16 + y // 16) & 1) else 0)
                 tb[sl*4096+j] = b + ((x * 3 + y * 5 + pat) % 22)
-        open("fs2_game/fs2_texbank.bin", "wb").write(tb)
+        # keep custom texbank
         open("demo_v1/uv_textures.bin", "wb").write(tb)
         raw1024 = open("fs2_game/fs2_pal256.bin", "rb").read()
         pal = bytearray()

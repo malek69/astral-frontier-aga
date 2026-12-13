@@ -460,11 +460,8 @@ draw_mesh_v2:
     move.w  (a5),d3
     sub.w   (a3),d3                 ; x2 - x0
     muls.w  d3,d2
-    sub.l   d2,d0                   ; dwustronny Z-Buffer (zero dziur w cienkich platach pancerza!)
-    beq.w   .dm_skip_tri
-    bpl.s   .dm_pos_area
-    neg.l   d0
-.dm_pos_area:
+    sub.l   d2,d0                   ; backface culling: odrzuc tylne i wewnetrzne sciany bryly!
+    ble.w   .dm_skip_tri
 
     ; Zbuduj pakiet 3 wierzcholkow dla draw_uv_z_tri w v2_tri_pkt
     lea     v2_tri_pkt,a6
@@ -499,21 +496,7 @@ draw_mesh_v2:
     lsl.l   #6,d1
     lea     (a2,d1.l),a5
 
-    move.w  (a0)+,d2                ; base_shade
-    asr.l   #6,d0                   ; skaluj pole cross na przyrost jasnosci 0..11
-    cmp.l   #11,d0
-    ble.s   .sh_cap
-    moveq   #11,d0
-.sh_cap:
-    add.w   d2,d0
-    cmp.w   #6,d0
-    bge.s   .sh_min
-    moveq   #6,d0
-.sh_min:
-    cmp.w   #15,d0
-    ble.s   .sh_ok
-    moveq   #15,d0
-.sh_ok:
+    move.w  (a0)+,d0                ; gladki shade z usrednionych normalnych wierzcholkow (6..15)
     move.w  d7,-(sp)
     move.w  d0,d7                   ; poziom jasnosci 0..15
     lea     v2_tri_pkt,a4

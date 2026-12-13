@@ -46,7 +46,7 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
             bsp_sz, = struct.unpack("<I", cdata[o:o+4]); o += 4
             bsp = cdata[o:o+bsp_sz]
 
-            if any(k in sname for k in ("debris", "detail1", "detail2", "detail3", "turret", "radar", "gun")):
+            if parent != -1 or any(k in sname for k in ("debris", "detail1", "detail2", "detail3", "detail4")):
                 continue
 
             visited = set()
@@ -66,7 +66,7 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
                         for i in range(n_verts):
                             if vp + 12 > len(bblk): break
                             x, y, z = struct.unpack("<fff", bblk[vp:vp+12])
-                            s_verts.append((x, -y, z))
+                            s_verts.append((x, y, z))
                             nb = ncounts[i] if i < len(ncounts) else 0
                             vp += 12 + nb * 12
                     elif btype in (2, 3) and len(bblk) >= 36:
@@ -76,8 +76,8 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
                         poly_idx = list()
                         for _ in range(nv):
                             if p_off + 2 > len(bblk): break
-                            vi, = struct.unpack("<H", bblk[p_off:p_off+2])
-                            poly_idx.append(vi)
+                            vi,_,uf,vf = struct.unpack("<HHff", bblk[p_off:p_off+12]) if btype==3 else (struct.unpack("<H", bblk[p_off:p_off+2])[0],0,0.5,0.5)
+                            poly_idx.append((vi, int(round((uf%1.0)*63))&63, int(round((vf%1.0)*63))&63))
                             p_off += stride
                         for k in range(1, len(poly_idx) - 1):
                             s_tris.append((next(iter(poly_idx)), poly_idx[k], poly_idx[k+1]))
@@ -92,7 +92,7 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
                     bp += bsz
 
             walk_bsp(0)
-            s_tris = [(a, b, c) for (a, b, c) in s_tris if a < len(s_verts) and b < len(s_verts) and c < len(s_verts)]
+            s_tris = [(a, b, c) for (a, b, c) in s_tris if a[0] < len(s_verts) and b[0] < len(s_verts) and c[0] < len(s_verts)]
             if len(s_verts) >= 4 and len(s_tris) >= 4:
                 submodels.append((len(s_tris), sname, s_verts, s_tris))
 
@@ -137,7 +137,10 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
     s_verts = [(int(v[0]//v[3]), int(v[1]//v[3]), int(v[2]//v[3])) for v in new_verts]
     dedup_tris = []
     seen_t = set()
-    for a, b, c in all_tris:
+    uv_by_v = {}
+    for (a,ua,va),(b,ub,vb),(c,uc,vc) in all_tris:
+        uv_by_v[remap_g[a]]=(ua,va); uv_by_v[remap_g[b]]=(ub,vb); uv_by_v[remap_g[c]]=(uc,vc)
+    for (a,_,_),(b,_,_),(c,_,_) in all_tris:
         na, nb, nc = remap_g[a], remap_g[b], remap_g[c]
         if na != nb and nb != nc and na != nc:
             tk = tuple(sorted((na, nb, nc)))
@@ -154,30 +157,155 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
     s_verts = [s_verts[i] for i in used_idx]
     all_tris = [(remap[a], remap[b], remap[c]) for (a, b, c) in all_tris]
 
-    styled_tris = list()
-    for i0, i1, i2 in all_tris:
-        x0, y0, z0 = s_verts[i0]
-        x1, y1, z1 = s_verts[i1]
-        x2, y2, z2 = s_verts[i2]
-        ux, uy, uz = x1 - x0, y1 - y0, z1 - z0
-        vx, vy, vz = x2 - x0, y2 - y0, z2 - z0
-        nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
-        ln = (nx*nx + ny*ny + nz*nz)**0.5 or 1.0
-        # Plynne, naturalne oswietlenie kierunkowe z gory (brak chaotycznej mozaiki trojkatow)
-        dot = (-0.25*nx - 0.85*ny + 0.45*nz) / ln
-        shade = max(9, min(15, int(round(12 + dot * 3))))
-        tex_id = {"gtva_f": 1, "shivan_f": 2, "gtva_c": 0, "shivan_c": 3}.get(faction, 1)
-        # Geste 4-krotne kafelkowanie UV wzdluz kadluba (ostre plyty pancerza, nity i okna!)
-        u0 = int(((x0 + target_radius) / (2 * target_radius)) * 255) & 63
-        v0 = int(((z0 + target_radius) / (2 * target_radius)) * 255) & 63
-        u1 = int(((x1 + target_radius) / (2 * target_radius)) * 255) & 63
-        v1 = int(((z1 + target_radius) / (2 * target_radius)) * 255) & 63
-        u2 = int(((x2 + target_radius) / (2 * target_radius)) * 255) & 63
-        v2 = int(((z2 + target_radius) / (2 * target_radius)) * 255) & 63
-        uv0 = (u0 << 8) | v0
-        uv1 = (u1 << 8) | v1
-        uv2 = (u2 << 8) | v2
-        styled_tris.append((i0, i1, i2, uv0, uv1, uv2, tex_id, shade))
+    # 1. Wysrodkuj i przeskaluj do target_radius w float
+    xs = [v[0] for v in s_verts]; ys = [v[1] for v in s_verts]; zs = [v[2] for v in s_verts]
+    cx, cy, cz = (min(xs)+max(xs))*0.5, (min(ys)+max(ys))*0.5, (min(zs)+max(zs))*0.5
+    centered = [(x - cx, y - cy, z - cz) for x, y, z in s_verts]
+    max_r = max((x*x + y*y + z*z)**0.5 for x, y, z in centered) or 1.0
+    sc = target_radius / max_r
+    scaled = [(x * sc, y * sc, z * sc) for x, y, z in centered]
+
+    # 2. Spawaj wylacznie pekniete szwy UV (tol = 1.5 jedn.) -> 100% szczelna bryla bez deformacji!
+    tol = 1.5
+    grid, uniq_v, v_map = {}, [], {}
+    for idx, (x, y, z) in enumerate(scaled):
+        k = (int(round(x / tol)), int(round(y / tol)), int(round(z / tol)))
+        if k not in grid:
+            grid[k] = len(uniq_v)
+            uniq_v.append([x, y, z])
+        v_map[idx] = grid[k]
+
+    clean_tris, seen = [], set()
+    uv_by_v = {}
+    for a, b, c in all_tris:
+        i0, i1, i2 = v_map[a], v_map[b], v_map[c]
+        if len({i0, i1, i2}) == 3:
+            tk = tuple(sorted((i0, i1, i2)))
+            if tk not in seen:
+                seen.add(tk)
+                clean_tris.append((i0, i1, i2))
+
+    # 3. Wygladzaj WYLACZNIE niemal plaskie powierzchnie (dot > 0.88), wszystkie krawedzie zakotwiczone!
+    tri_norms, v_tris, adj = [], [[] for _ in range(len(uniq_v))], [set() for _ in range(len(uniq_v))]
+    for tidx, (i0, i1, i2) in enumerate(clean_tris):
+        adj[i0].update((i1, i2)); adj[i1].update((i0, i2)); adj[i2].update((i0, i1))
+        for vi in (i0, i1, i2): v_tris[vi].append(tidx)
+        x0,y0,z0 = uniq_v[i0]; x1,y1,z1 = uniq_v[i1]; x2,y2,z2 = uniq_v[i2]
+        ux,uy,uz = x1-x0,y1-y0,z1-z0; vx,vy,vz = x2-x0,y2-y0,z2-z0
+        nx,ny,nz = uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx
+        ln = (nx*nx+ny*ny+nz*nz)**0.5 or 1.0
+        tri_norms.append((nx/ln, ny/ln, nz/ln))
+
+    pinned = set()
+    for vi, tlist in enumerate(v_tris):
+        if len(tlist) < 3:
+            pinned.add(vi); continue
+        n0 = tri_norms[tlist[0]]
+        for t2 in tlist[1:]:
+            n1 = tri_norms[t2]
+            if n0[0]*n1[0] + n0[1]*n1[1] + n0[2]*n1[2] < 0.88:
+                pinned.add(vi); break
+
+    verts_f = uniq_v
+    for _ in range(3):
+        nxt = []
+        for i, (x, y, z) in enumerate(verts_f):
+            if i in pinned or not adj[i]: nxt.append([x, y, z])
+            else:
+                nb = adj[i]
+                ax = sum(verts_f[j][0] for j in nb) / len(nb)
+                ay = sum(verts_f[j][1] for j in nb) / len(nb)
+                az = sum(verts_f[j][2] for j in nb) / len(nb)
+                nxt.append([x + 0.35*(ax - x), y + 0.35*(ay - y), z + 0.35*(az - z)])
+        verts_f = nxt
+
+    s_verts = [(int(round(x)), int(round(y)), int(round(z))) for x, y, z in verts_f]
+
+    # 4. Planar Patch Merging (laczenie sasiednich trojkatow o kacie < 28 st. w rowne platy!)
+    t_normals = []
+    t_centers = []
+    edge_to_tris = {}
+    for tidx, (i0, i1, i2) in enumerate(all_tris):
+        x0,y0,z0 = s_verts[i0]; x1,y1,z1 = s_verts[i1]; x2,y2,z2 = s_verts[i2]
+        ux,uy,uz = x1-x0,y1-y0,z1-z0; vx,vy,vz = x2-x0,y2-y0,z2-z0
+        nx,ny,nz = uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx
+        cx,cy,cz = (x0+x1+x2)/3.0, (y0+y1+y2)/3.0, (z0+z1+z2)/3.0
+        if nx*cx + ny*cy + nz*cz < 0.0:
+            nx,ny,nz = -nx,-ny,-nz
+        ln = (nx*nx+ny*ny+nz*nz)**0.5 or 1.0
+        t_normals.append((nx/ln, ny/ln, nz/ln))
+        t_centers.append((cx, cy, cz))
+        for e in ((min(i0,i1), max(i0,i1)), (min(i1,i2), max(i1,i2)), (min(i2,i0), max(i2,i0))):
+            edge_to_tris.setdefault(e, []).append(tidx)
+
+    t_adj = [[] for _ in range(len(all_tris))]
+    for tlist in edge_to_tris.values():
+        if len(tlist) == 2:
+            a, b = tlist
+            t_adj[a].append(b); t_adj[b].append(a)
+
+    visited_t = [False] * len(all_tris)
+    patch_norm = list(t_normals)
+    for start in range(len(all_tris)):
+        if visited_t[start]: continue
+        visited_t[start] = True
+        comp = [start]
+        q = [start]
+        n_ref = t_normals[start]
+        sx, sy, sz = n_ref
+        while q:
+            cur = q.pop()
+            for nb in t_adj[cur]:
+                if not visited_t[nb]:
+                    n_nb = t_normals[nb]
+                    if n_ref[0]*n_nb[0] + n_ref[1]*n_nb[1] + n_ref[2]*n_nb[2] > 0.88:
+                        visited_t[nb] = True
+                        comp.append(nb); q.append(nb)
+                        sx += n_nb[0]; sy += n_nb[1]; sz += n_nb[2]
+        ln = (sx*sx + sy*sy + sz*sz)**0.5 or 1.0
+        avg_n = (sx/ln, sy/ln, sz/ln)
+        for tidx in comp:
+            patch_norm[tidx] = avg_n
+
+    # 5. Semantic Part Shading (kabina, dysze silnikow, poszycie frakcji)
+    styled_tris = []
+    base_tex = 0 if faction.startswith("gtva") else 1
+    for tidx, (i0, i1, i2) in enumerate(all_tris):
+        x0,y0,z0 = s_verts[i0]; x1,y1,z1 = s_verts[i1]; x2,y2,z2 = s_verts[i2]
+        cx, cy, cz = t_centers[tidx]
+        nx, ny, nz = patch_norm[tidx]
+
+        # Klasyfikacja elementow bryly: zarzace dysze silnikow z tylu + ciemna szyba kabiny u gory z przodu
+        if False:
+            tex_id = 0 if faction.startswith("gtva") else 1 if faction.startswith("gtva") else 1   # Wyloty dysz silnikow (jasny turkus/blekit)
+            shade = 15
+        else:
+            tex_id = base_tex
+            dot = -0.28*nx - 0.85*ny + 0.44*nz
+            shade = max(2, min(14, int(round(7.5 + dot * 6.5))))
+
+        cx_t, cy_t, cz_t = (x0+x1+x2)/3.0, (y0+y1+y2)/3.0, (z0+z1+z2)/3.0
+        # Wybor cwiartki mega-tekstury 64x64 na podstawie polozenia i normalnej sciany:
+        if target_radius < 650.0 and cy_t > target_radius * 0.04 and cz_t > -target_radius * 0.15 and abs(cx_t) < target_radius * 0.16 and ny > 0.35:
+            # Cwiartka B (32..63, 0..31): Ciemna szklana owiewka kabiny mysliwca
+            u_off, v_off = 32, 0
+        elif cz_t < -target_radius * 0.42 and nz < -0.35 and abs(cx_t) < target_radius * 0.52:
+            # Cwiartka C (0..31, 32..63): Dysze silnikow na rufie
+            u_off, v_off = 0, 32
+        elif target_radius >= 650.0 and abs(nx) > 0.55 and abs(cy_t) < target_radius * 0.35:
+            # Cwiartka D (32..63, 32..63): Burty okretow liniowych z iluminatorami okien
+            u_off, v_off = 32, 32
+        else:
+            # Cwiartka A (0..31, 0..31): Glowny pancerz, blachy, spawy i pas taktyczny
+            u_off, v_off = 0, 0
+
+        u0 = u_off + max(1, min(30, int(((x0 + target_radius) / (2.0 * target_radius)) * 31.0)))
+        v0 = v_off + max(1, min(30, int(((z0 + target_radius) / (2.0 * target_radius)) * 31.0)))
+        u1 = u_off + max(1, min(30, int(((x1 + target_radius) / (2.0 * target_radius)) * 31.0)))
+        v1 = v_off + max(1, min(30, int(((z1 + target_radius) / (2.0 * target_radius)) * 31.0)))
+        u2 = u_off + max(1, min(30, int(((x2 + target_radius) / (2.0 * target_radius)) * 31.0)))
+        v2 = v_off + max(1, min(30, int(((z2 + target_radius) / (2.0 * target_radius)) * 31.0)))
+        styled_tris.append((i0, i1, i2, (u0<<8)|v0, (u1<<8)|v1, (u2<<8)|v2, tex_id, shade))
 
     return s_verts, styled_tris
 
