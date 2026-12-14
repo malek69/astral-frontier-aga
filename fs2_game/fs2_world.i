@@ -972,14 +972,23 @@ fs2_spawn_enemy_bolt:
 .eb_ok: move.l  (a4),(a1)
         move.l  4(a4),4(a1)
         move.l  8(a4),8(a1)
-        move.w  d1,d0
-        asr.w   #5,d0
+        move.l  fs2_ai_tx,d0
+        sub.l   (a4),d0
+        asr.l   #8,d0
+        asr.l   #8,d0
+        asr.l   #3,d0
         move.w  d0,12(a1)
-        move.w  d2,d0
-        asr.w   #5,d0
+        move.l  fs2_ai_ty,d0
+        sub.l   4(a4),d0
+        asr.l   #8,d0
+        asr.l   #8,d0
+        asr.l   #3,d0
         move.w  d0,14(a1)
-        move.w  d3,d0
-        asr.w   #5,d0
+        move.l  fs2_ai_tz,d0
+        sub.l   8(a4),d0
+        asr.l   #8,d0
+        asr.l   #8,d0
+        asr.l   #3,d0
         move.w  d0,16(a1)
         move.w  #160,18(a1)
         move.b  29(a4),20(a1)
@@ -1319,6 +1328,20 @@ fs2_update_and_draw_bolts:
         ; Jesli glowa pocisku jest blisko lub za kamera (fs2_cam_z1 <= 95), odrzuc caly pocisk!
         cmp.w   #280,fs2_cam_z1
         ble.w   .bl_nx
+        ; Guard przed przepelnieniem divs.l (kat > 60 st. -> odrzuc pocisk zamiast zostawiac 320,240!)
+        move.w  fs2_cam_z1,d6
+        add.w   d6,d6
+        move.w  fs2_cam_x1,d3
+        bpl.s   .gx_p
+        neg.w   d3
+.gx_p:  cmp.w   d6,d3
+        bge.w   .bl_nx
+        move.w  fs2_cam_y1,d3
+        bpl.s   .gy_p
+        neg.w   d3
+.gy_p:  cmp.w   d6,d3
+        bge.w   .bl_nx
+
         ; Rzutuj glowe (fs2_cam_x1, fs2_cam_y1, fs2_cam_z1) -> fs2_bx1, fs2_by1
         move.w  fs2_cam_x1,d3
         ext.l   d3
