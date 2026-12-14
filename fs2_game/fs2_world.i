@@ -1621,22 +1621,22 @@ fs2_draw_capital_beams:
         move.w  fs2_by1,d1
         move.w  fs2_bx2,d2
         move.w  fs2_by2,d3
-        moveq   #63,d7
+        move.w  #255,d7
 .bm_seg:move.w  d0,d4
         muls.w  d7,d4
-        moveq   #63,d6
+        move.w  #255,d6
         sub.w   d7,d6
         move.w  d2,d5
         muls.w  d6,d5
         add.l   d5,d4
-        asr.l   #6,d4                   ; x_i
+        asr.l   #8,d4                   ; x_i (256 segmentow = lity promien!)
 
         move.w  d1,d5
         muls.w  d7,d5
         move.w  fs2_by2,d3
         muls.w  d6,d3
         add.l   d3,d5
-        asr.l   #6,d5                   ; y_i
+        asr.l   #8,d5                   ; y_i
         move.w  fs2_by2,d3
 
         muls.w  #640,d5
