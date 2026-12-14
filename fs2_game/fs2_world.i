@@ -420,7 +420,7 @@ fs2_update_and_draw_world:
 
         bsr.w   fs2_update_and_draw_bolts
         bsr.w   fs2_draw_explosion_3d
-        bsr.w   fs2_draw_subspace_vortex
+        ; vortex on wave arrival only
         bsr.w   fs2_mission_director
         movem.l (sp)+,d0-d7/a0-a5
         rts
@@ -1424,7 +1424,7 @@ fs2_draw_target_and_lead:
 .tl_t2:
         move.w  12(a4),d0
         muls.w  d5,d0
-        asl.l   #8,d0
+        asl.l   #6,d0
         add.l   (a4),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -1432,7 +1432,7 @@ fs2_draw_target_and_lead:
 
         move.w  14(a4),d1
         muls.w  d5,d1
-        asl.l   #8,d1
+        asl.l   #6,d1
         add.l   4(a4),d1
         sub.l   cam_y,d1
         asr.l   #8,d1
@@ -1440,7 +1440,7 @@ fs2_draw_target_and_lead:
 
         move.w  16(a4),d2
         muls.w  d5,d2
-        asl.l   #8,d2
+        asl.l   #6,d2
         add.l   8(a4),d2
         sub.l   cam_z,d2
         asr.l   #8,d2
