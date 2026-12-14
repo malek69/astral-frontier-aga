@@ -39,10 +39,10 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     os.makedirs(rd, exist_ok=True)
     tmp_w = f"/tmp/_fs2_{profile}"
     shutil.rmtree(tmp_w, ignore_errors=True)
-    gd, ed, dd = os.path.join(tmp_w, "fs2_game"), os.path.join(tmp_w, "engine"), os.path.join(tmp_w, "demo_v1")
+    gd, ed, dd = os.path.join(tmp_w, "fs2_game"), os.path.join(tmp_w, "engine"), os.path.join(tmp_w, "engine/sys_amiga")
     shutil.copytree(os.path.join(root, "fs2_game"), gd)
     shutil.copytree(os.path.join(root, "engine"), ed)
-    shutil.copytree(os.path.join(root, "demo_v1"), dd)
+    shutil.copytree(os.path.join(root, "engine/sys_amiga"), dd, dirs_exist_ok=True)
 
     sl_p = os.path.join(ed, "whdload_slave.s")
     sl = open(sl_p).read().replace("dc.w 17,$0024", "dc.w 17,$0026").replace("dc.l $00400000", "dc.l $00780000")
