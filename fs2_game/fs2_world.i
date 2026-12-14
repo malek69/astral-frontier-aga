@@ -1053,11 +1053,6 @@ fs2_update_and_draw_bolts:
         beq.s   .no_subd
         sub.w   #12,24(a2)              ; obrazenia krytyczne wybranego podsystemu!
 .no_subd:
-        move.w  #12,fs2_boom_timer
-        jsr     fs2_play_boom_sfx
-        move.l  (a1),fs2_boom_x
-        move.l  4(a1),fs2_boom_y
-        move.l  8(a1),fs2_boom_z
         cmp.b   #2,20(a1)
         bne.s   .no_mbm
         move.w  #10,fs2_boom_timer
@@ -1079,7 +1074,11 @@ fs2_update_and_draw_bolts:
         moveq   #45,d0                  ; Rakieta Hornet (szybka salwa)
 .ap_dmg:sub.w   d0,24(a2)
         bgt.w   .bl_nx
-        move.w  #12,fs2_boom_timer
+        move.w  #16,fs2_boom_timer
+        move.l  (a2),fs2_boom_x
+        move.l  4(a2),fs2_boom_y
+        move.l  8(a2),fs2_boom_z
+        jsr     fs2_play_boom_sfx
         addq.w  #1,fs2_kills
         move.w  #3,fs2_msg_id
         jsr     fs2_play_voice_kill
