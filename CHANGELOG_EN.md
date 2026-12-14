@@ -1,3 +1,14 @@
+## v2.0.3 — 2026-12-14 (Universal FS2 Open Engine + Solaris 3D Workbench)
+
+### Added
+* **Browser-Based 3D & Texture Editor (`tools/solaris_workbench.py` / `start_workbench.sh`):** live 256-color AGA UV rasterizer, canopy (`Bank 2`) & hull painting with mirror symmetry `X ↔ -X`, `PILOT (EYE)` & `GPNT` gunpoint markers, 3D auto-lighting, hole patching, mesh smoothing, and live engine cone placement (`Bank 3`).
+* **Universal Mod Pipeline (`tools/fs2_mod_builder.py` + `MODDING.md`):** automated extraction of `ai.tbl` parameters (`tools/fs2_ai_extract.py`), `.pof` meshes with `FUEL` thrusters & gunpoints (`tools/solaris_pof_exporter.py`), `.ogg` audio conversion to 14-bit Paula (`tools/solaris_audio_import.py`), and `.fs2` / `.fc2` mission parsing.
+* **Full PL/EN Localization & *Solaris* Audio:** Polish VN briefings, mission objectives, and radio chatter preserving proper names, plus original weapon SFX (`cwlaser`, `maxim`), music tracks, and pilot voiceovers.
+
+### Fixed
+* **Player Laser Hardpoints (`fs2_math_fso.i`):** fixed wingtip cannon vectors so *Subach HL-7* bolts fire cleanly from the lower-left and lower-right wings toward the crosshair.
+* **3D AI Combat & Disk Mission Loader (`fs2_world.i`, `freespace2.s`):** separated faction laser colors (cyan vs crimson), added squadron formation spread, fixed disk mission packet offset (`data/m00.pak .. m28.pak`), and checked `player_hull` before triggering ejection.
+
 ## [v2.0.2] - 2026-12-13
 ### Improvements & Fixes (Solaris Edition)
 - **3D Model & Texture Conversion (.pof / .dds -> AGA):** Refined `tools/fs2_tex_conv.py` pipeline with 128x128 UV textures and authentic *Solaris* fleet geometry (*Viper Defender*, *FNS Artemis*, *Sinarus*, *Qahtadnan Raider*).

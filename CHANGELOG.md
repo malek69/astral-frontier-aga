@@ -1,3 +1,14 @@
+## v2.0.3 — 2026-12-14 (Uniwersalny silnik FS2 Open + Solaris 3D Workbench)
+
+### Dodano
+* **Przeglądarkowy edytor 3D i tekstur (`tools/solaris_workbench.py` / `start_workbench.sh`):** rasteryzer UV w palecie AGA 256 kolorów, malowanie owiewek kabin (`Bank 2`) i poszycia z symetrią lustrzaną `X ↔ -X`, znaczniki pozycji pilota `PILOT (EYE)` oraz luf działek `GPNT`, automatyczne przeliczanie światłocienia 3D, łatanie dziur i wygładzanie siatki oraz edycja stożków silników (`Bank 3`) na żywo.
+* **Uniwersalny potok modowania (`tools/fs2_mod_builder.py` + `MODDING.md`):** automatyczny eksport parametrów AI z tabel `ai.tbl` (`tools/fs2_ai_extract.py`), modeli `.pof` wraz z dyszami `FUEL` i punktami działek (`tools/solaris_pof_exporter.py`), konwersja audio `.ogg` na 14-bitowy mikser Paula (`tools/solaris_audio_import.py`) oraz parser misji `.fs2` i kampanii `.fc2` (`tools/fs2_mission_parser.py`).
+* **Pełna lokalizacja PL i audio z moda *Solaris*:** polskie tłumaczenie odpraw VN, celów operacji i komunikatów radiowych z zachowaniem nazw własnych oraz oryginalne odgłosy broni (`cwlaser`, `maxim`), muzyka i nagrania głosowe pilotów.
+
+### Naprawiono
+* **Wyloty laserów gracza (`fs2_math_fso.i`):** skorygowano wektory gondol działek, dzięki czemu wiązki *Subach HL-7* wychodzą z dolnego lewego i dolnego prawego skrzydła wprost do celownika.
+* **Walka 3D AI i balans starć (`fs2_world.i`, `freespace2.s`):** rozdzielono kolory laserów (cyjan *Solaris* vs karmazyn *Qahtadnan*), dodano rozproszenie szyku bojowego eskadr, poprawiono odczyt pakietów dyskowych misji (`data/m00.pak .. m28.pak`) oraz wyeliminowano przedwczesne katapultowanie po spadku samych tarcz.
+
 ## [v2.0.2] - 2026-12-13
 ### Ulepszenia i poprawki (Solaris Edition)
 - **Konwersja tekstur i modeli 3D (.pof / .dds -> AGA):** Dopracowany potok `tools/fs2_tex_conv.py` z odwzorowaniem tekstur 128x128 oraz pełną geometrią jednostek *Solaris* (*Viper Defender*, *FNS Artemis*, *Sinarus*, *Qahtadnan Raider*).
