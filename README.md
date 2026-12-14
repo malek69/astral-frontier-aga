@@ -1,4 +1,4 @@
-**Polski** | [English](README_EN.md) | [Changelog (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (PL)](MODDING.md) | [Modding (EN)](MODDING_EN.md)
+**Polski** | [English](README_EN.md) | [Changelog (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (PL)](MODDING.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (PL)](ROADMAP.md) | [Roadmap (EN)](ROADMAP_EN.md)
 
 <p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.3"></p>
 
