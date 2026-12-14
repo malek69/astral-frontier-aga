@@ -1,3 +1,5 @@
+[Polski](README.md) | **English** | [Changelog (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (PL)](MODDING.md) | [Modding (EN)](MODDING_EN.md)
+
 <p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.3"></p>
 
 <p align="right"><a href="README.md">Polski</a> | <strong>English</strong> | <a href="CHANGELOG.md">Changelog (PL)</a> | <a href="CHANGELOG_EN.md">Changelog (EN)</a></p>

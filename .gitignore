@@ -10,3 +10,7 @@ releases/*.zip
 packs/
 *.bak
 /tmp/
+.aider*
+.zed/
+.clinerules
+.kilocoderules
