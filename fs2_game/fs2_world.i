@@ -941,31 +941,15 @@ fs2_spawn_enemy_bolt:
 .eb_ok: move.l  (a4),(a1)
         move.l  4(a4),4(a1)
         move.l  8(a4),8(a1)
-        move.l  fs2_ai_tx,d0
-        sub.l   (a4),d0
-        asr.l   #8,d0
-        asr.l   #6,d0
+        move.w  d1,d0
         asr.w   #2,d0
-        move.w  vbl_tick+2,d3
-        muls.w  #13,d3
-        and.w   #15,d3
-        sub.w   #TBL_AI_ACCURACY_SPREAD,d3
-        add.w   d3,d0
         move.w  d0,12(a1)
-        move.l  fs2_ai_ty,d1
-        sub.l   4(a4),d1
-        asr.l   #8,d1
-        asr.l   #6,d1
-        asr.w   #2,d1
-        asr.w   #1,d3
-        add.w   d3,d1
-        move.w  d1,14(a1)
-        move.l  fs2_ai_tz,d2
-        sub.l   8(a4),d2
-        asr.l   #8,d2
-        asr.l   #6,d2
-        asr.w   #2,d2
-        move.w  d2,16(a1)
+        move.w  d2,d0
+        asr.w   #2,d0
+        move.w  d0,14(a1)
+        move.w  d3,d0
+        asr.w   #2,d0
+        move.w  d0,16(a1)
         move.w  #160,18(a1)
         move.b  29(a4),20(a1)
 .eb_dn: movem.l (sp)+,d0-d3/a1
