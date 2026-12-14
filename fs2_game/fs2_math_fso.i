@@ -278,6 +278,148 @@ fso_calc_bolt_vectors:
 .cc_w_dn:
         rts
 
+
+; ----------------------------------------------------------------------------
+; fso_vm_vec_dot:
+;   Iloczyn skalarny 3D dwoch wektorow: (d0,d1,d2) . (d3,d4,d5) -> d0.l
+; ----------------------------------------------------------------------------
+fso_vm_vec_dot:
+        muls.w  d3,d0
+        muls.w  d4,d1
+        add.l   d1,d0
+        muls.w  d5,d2
+        add.l   d2,d0
+        rts
+
+; ----------------------------------------------------------------------------
+; fso_fvi_ray_sphere:
+;   Prawdziwy test przeciecia odcinka lotu pocisku P0->P1 ze sfera statku (C, R)
+;   Wejscie:
+;     (d0.w, d1.w, d2.w) = wektor C - P0 (srodek statku minus pozycja pocisku)
+;     (d3.w, d4.w, d5.w) = wektor ruchu pocisku V = P1 - P0 w tej klatce
+;     d6.w = promien sfery kolizji R (140 mysliwiec, 320 korweta, 540 krazownik)
+;   Wyjscie:
+;     d0.l = 1 jesli odcinek przecina sfere (TRAFIENIE!), 0 jesli pudlo
+; ----------------------------------------------------------------------------
+fso_fvi_ray_sphere:
+        movem.l d1-d7,-(sp)
+        ; Najpierw szybki odrzut po promieniu R + |V| (guard-band)
+        move.w  d6,d7
+        add.w   #180,d7
+        move.w  d0,a3
+        bpl.s   .rs_ax
+        neg.w   d0
+.rs_ax: cmp.w   d7,d0
+        bgt.w   .rs_miss
+        move.w  a3,d0
+
+        move.w  d1,a3
+        bpl.s   .rs_ay
+        neg.w   d1
+.rs_ay: cmp.w   d7,d1
+        bgt.w   .rs_miss
+        move.w  a3,d1
+
+        move.w  d2,a3
+        bpl.s   .rs_az
+        neg.w   d2
+.rs_az: cmp.w   d7,d2
+        bgt.w   .rs_miss
+        move.w  a3,d2
+
+        ; Oblicz |V|^2 = d3^2 + d4^2 + d5^2 -> d7.l
+        move.w  d3,d7
+        muls.w  d7,d7
+        move.w  d4,a3
+        muls.w  d4,d4
+        add.l   d4,d7
+        move.w  a3,d4
+        move.w  d5,a3
+        muls.w  d5,d5
+        add.l   d5,d7
+        move.w  a3,d5
+        tst.l   d7
+        ble.s   .rs_pt_only
+
+        ; t_num = (C - P0) . V -> a3 (32-bit)
+        move.w  d0,-(sp)
+        move.w  d1,-(sp)
+        move.w  d2,-(sp)
+        bsr.w   fso_vm_vec_dot          ; d0.l = (C - P0) . V
+        move.l  d0,a3                   ; a3 = t_num
+        move.w  (sp)+,d2
+        move.w  (sp)+,d1
+        move.w  (sp)+,d0
+
+        ; Przytnij rzut t do odcinka [0, |V|^2]
+        move.l  a3,d6
+        ble.s   .rs_pt_only             ; najblizszy punkt to P0 (t=0)
+        cmp.l   d7,d6
+        bge.s   .rs_end_p1              ; najblizszy punkt to P1 (t=1)
+
+        ; Punkt najblizszy Q = P0 + (t_num / |V|^2) * V (skala przesuniecia 8-bit)
+        asl.l   #8,d6
+        divs.l  d7,d6                   ; d6.w = t_256 (0..256)
+        muls.w  d6,d3
+        asr.l   #8,d3
+        sub.w   d3,d0                   ; dx_min = (Cx - P0x) - t*Vx
+        muls.w  d6,d4
+        asr.l   #8,d4
+        sub.w   d4,d1                   ; dy_min
+        muls.w  d6,d5
+        asr.l   #8,d5
+        sub.w   d5,d2                   ; dz_min
+        bra.s   .rs_pt_only
+
+.rs_end_p1:
+        sub.w   d3,d0
+        sub.w   d4,d1
+        sub.w   d5,d2
+
+.rs_pt_only:
+        ; Sprawdz czy dx_min^2 + dy_min^2 + dz_min^2 <= R^2
+        muls.w  d0,d0
+        muls.w  d1,d1
+        add.l   d1,d0
+        muls.w  d2,d2
+        add.l   d2,d0                   ; d0.l = dist_sq
+        movem.l (sp)+,d1-d7
+        move.w  d6,d7
+        muls.w  d7,d7                   ; d7.l = R^2
+        cmp.l   d7,d0
+        bgt.s   .rs_zero
+        moveq   #1,d0
+        rts
+.rs_miss:
+        movem.l (sp)+,d1-d7
+.rs_zero:
+        moveq   #0,d0
+        rts
+
+; ----------------------------------------------------------------------------
+; fso_ai_check_firing_cone:
+;   Sprawdza czy cel (dx=d1.w, dy=d2.w, dz=d3.w) znajduje sie w przednim stozku
+;   ognia statku o wektorze predkosci (vx=12(a4), vy=14(a4), vz=16(a4)).
+;   Wyjscie: d0.l = 1 jesli cel jest przed dziobem (dot > 0), 0 jesli z boku/tylu
+; ----------------------------------------------------------------------------
+fso_ai_check_firing_cone:
+        movem.l d1-d5,-(sp)
+        move.w  d1,d0
+        move.w  d2,d1
+        move.w  d3,d2
+        move.w  12(a4),d3
+        move.w  14(a4),d4
+        move.w  16(a4),d5
+        bsr.w   fso_vm_vec_dot          ; d0.l = to_target . nose_vel
+        tst.l   d0
+        ble.s   .fc_no
+        movem.l (sp)+,d1-d5
+        moveq   #1,d0
+        rts
+.fc_no: movem.l (sp)+,d1-d5
+        moveq   #0,d0
+        rts
+
         section rom_p,data_p
         even
 fso_cx_i:   dc.w 0

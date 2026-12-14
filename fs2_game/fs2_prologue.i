@@ -245,53 +245,112 @@ fs2_stage_main_hall:
         lea     chunky_buf+26*640+28,a3
         jsr     fs2_draw_mini_text
 
+        ; Wyswietl tytul aktywnie wczytanej misji z dysku (fs2_disk_mis_buf+4) lub fallback z tablicy
+        lea     fs2_disk_mis_buf,a2
+        cmp.l   #"SLRM",(a2)+
+        beq.s   .mh_t_ok
         move.w  fs2_campaign_mission,d0
-        lsl.w   #2,d0
+        cmp.w   #28,d0
+        ble.s   .mh_t_fb
+        moveq   #0,d0
+.mh_t_fb:lsl.w   #2,d0
         lea     vp_camp_titles,a0
         move.l  (a0,d0.w),a2
-        lea     chunky_buf+26*640+240,a3
+.mh_t_ok:lea     chunky_buf+26*640+210,a3
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_get_pilot_rank_ptr
-        lea     chunky_buf+26*640+460,a3
+        lea     chunky_buf+26*640+468,a3
         jsr     fs2_draw_mini_text
 
         move.w  #16,d0
         move.w  #386,d1
         move.w  #608,d2
-        move.w  #76,d3
+        move.w  #78,d3
         bsr.w   ui_draw_panel
 
-        lea     fs2_hz_deck(pc),a2
-        lea     chunky_buf+404*640+36,a3
+        ; Podswietl aktywny wiersz pod kursorem myszy (Mainhall FS2 Open)
+        move.w  mouse_y,d0
+        cmp.w   #390,d0
+        blt.s   .mh_txt
+        cmp.w   #458,d0
+        bgt.s   .mh_txt
+        sub.w   #392,d0
+        lsr.w   #4,d0
+        cmp.w   #3,d0
+        ble.s   .mh_hl_ok
+        moveq   #3,d0
+.mh_hl_ok:
+        lsl.w   #4,d0
+        add.w   #394,d0
+        mulu.w  #640,d0
+        lea     chunky_buf+24,a0
+        adda.l  d0,a0
+        moveq   #12,d1
+.mh_hl_y:move.w  #591,d2
+.mh_hl_x:move.b  #150,(a0,d2.w)
+        dbf     d2,.mh_hl_x
+        adda.w  #640,a0
+        dbf     d1,.mh_hl_y
+
+.mh_txt:lea     fs2_hz_deck(pc),a2
+        lea     chunky_buf+396*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_hz_camp(pc),a2
-        lea     chunky_buf+422*640+36,a3
+        lea     chunky_buf+412*640+36,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hz_test(pc),a2
+        lea     chunky_buf+428*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_hz_arch(pc),a2
-        lea     chunky_buf+440*640+36,a3
+        lea     chunky_buf+444*640+36,a3
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_draw_mouse_cursor
         jsr     c2p_160x128_to_aga
 
-        move.b  kbd_held_raw(pc),d0
+        ; Sprawdz klikniecie LPM w menu Mainhall (mouse_y dzieli panel na 4 opcje)
+        btst    #6,CIAAPRA
+        bne.s   .mh_kbd
+        move.w  mouse_y,d1
+        cmp.w   #408,d1
+        blt.w   .mh_ok                  ; Wiersz 0 (390..407): Odprawa / Start misji
+        cmp.w   #424,d1
+        blt.s   .mh_act1                ; Wiersz 1 (408..423): Zmien operacje kampanii
+        cmp.w   #440,d1
+        blt.s   .mh_act2                ; Wiersz 2 (424..439): Poligon testowy (3D Gauntlet)
+        cmp.w   #462,d1
+        blt.s   .mh_act3                ; Wiersz 3 (440..461): Powtorz przelot
+        bra.w   .mh_ok
+
+.mh_kbd:move.b  kbd_held_raw(pc),d0
         cmp.b   #$01,d0
-        bne.s   .mh_k2
-        bsr.w   fs2_cycle_mission
-        bsr.w   fs2_wait_release
-        bra.w   .mh_lp
-.mh_k2: cmp.b   #$03,d0
-        bne.s   .mh_go
-        bsr.w   fs2_wait_release
-        moveq   #2,d0
-        rts
-.mh_go: btst    #6,CIAAPRA
-        beq.s   .mh_ok
+        beq.s   .mh_act1
+        cmp.b   #$02,d0
+        beq.s   .mh_act2
+        cmp.b   #$3e,d0
+        beq.s   .mh_act2
+        cmp.b   #$03,d0
+        beq.s   .mh_act3
         cmp.b   #$40,d0
         beq.s   .mh_ok
         cmp.b   #$44,d0
-        bne.w   .mh_lp
+        beq.s   .mh_ok
+        bra.w   .mh_lp
+
+.mh_act1:
+        bsr.w   fs2_cycle_mission
+        bsr.w   fs2_wait_release
+        bra.w   .mh_lp
+.mh_act2:
+        move.w  #29,fs2_campaign_mission
+        moveq   #29,d0
+        jsr     fs2_load_disk_mission
+        bra.w   .mh_ok
+.mh_act3:
+        bsr.w   fs2_wait_release
+        moveq   #2,d0
+        rts
 .mh_ok: bsr.w   fs2_wait_release
         moveq   #1,d0
         rts
@@ -603,6 +662,7 @@ fs2_in_a2_2:     dc.b "PRZYGOTUJ SIE DO OPERACJI EYES IN THE DARK",0
 fs2_pr_skip:     dc.b "SPACJA  LPM   PRZEJDZ DO HANGARU FNS ARTEMIS",0
 fs2_hz_deck:     dc.b "SPACJA  LPM   ODPRAWA KOMUNIKATORA FLOTY",0
 fs2_hz_camp:     dc.b "KLAWISZ 1     ZMIEN OPERACJE KAMPANII SOLARIS",0
+fs2_hz_test:     dc.b "KLAWISZ 2     URUCHOM POLIGON TESTOWY (3D GAUNTLET)",0
 fs2_hz_arch:     dc.b "KLAWISZ 3     POWTORZ PRZELOT NAD FNS ARTEMIS",0
 fs2_cb_hdr:      dc.b "FLEET COMMUNIQUE   FNS ARTEMIS   KPT CAVILL",0
 fs2_mb_eqp_p0:   dc.b "1: DZIALKA  MAXIM",0

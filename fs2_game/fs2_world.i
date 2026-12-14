@@ -759,11 +759,17 @@ fs2_update_shivan_ai:
         and.w   #TBL_AI_HOSTILE_MASK,d0
         cmp.w   #20,d0
         bne.s   .ai_dn
+        bsr.w   fso_ai_check_firing_cone
+        tst.l   d0
+        beq.s   .ai_dn
         bsr.w   fs2_spawn_enemy_bolt
         bra.s   .ai_dn
 .fr_f:  and.w   #TBL_AI_FRIENDLY_MASK,d0
         cmp.w   #38,d0
         bne.s   .ai_dn
+        bsr.w   fso_ai_check_firing_cone
+        tst.l   d0
+        beq.s   .ai_dn
         bsr.w   fs2_spawn_enemy_bolt
 .ai_dn: rts
 
@@ -803,7 +809,7 @@ fs2_spawn_player_bolts:
         move.w  fso_l_vx,12(a1)
         move.w  fso_l_vy,14(a1)
         move.w  fso_l_vz,16(a1)
-        move.w  #240,18(a1)
+        move.w  #420,18(a1)
         clr.b   20(a1)
 
         ; Prawy laser (wylot z prawej dolnej gondoli -> zbieznosc na celownik 320,240)
@@ -838,7 +844,7 @@ fs2_spawn_player_bolts:
         move.w  fso_r_vx,12(a1)
         move.w  fso_r_vy,14(a1)
         move.w  fso_r_vz,16(a1)
-        move.w  #240,18(a1)
+        move.w  #420,18(a1)
         clr.b   20(a1)
 .sb_dn: movem.l (sp)+,d0-d6/a0-a2
         rts
@@ -908,7 +914,7 @@ fs2_spawn_enemy_bolt:
         asr.l   #6,d2
         asr.w   #2,d2
         move.w  d2,16(a1)
-        move.w  #85,18(a1)
+        move.w  #160,18(a1)
         move.b  29(a4),20(a1)
 .eb_dn: movem.l (sp)+,d0-d3/a1
         rts
@@ -994,30 +1000,49 @@ fs2_update_and_draw_bolts:
         move.b  20(a1),d0
         cmp.b   29(a2),d0
         beq.w   .ht_nx                  ; nie trafiamy statkow wlasnej frakcji!
-        move.l  (a1),d0
-        sub.l   (a2),d0
+
+        ; Wektor C - P0 (srodek statku (a2) minus pozycja pocisku (a1))
+        move.l  (a2),d0
+        sub.l   (a1),d0
         asr.l   #8,d0
         asr.l   #6,d0
-        bpl.s   .dxp
-        neg.w   d0
-.dxp:   cmp.w   #160,d0
-        bgt.w   .ht_nx
-        move.l  4(a1),d1
-        sub.l   4(a2),d1
+        move.l  4(a2),d1
+        sub.l   4(a1),d1
         asr.l   #8,d1
         asr.l   #6,d1
-        bpl.s   .dyp
-        neg.w   d1
-.dyp:   cmp.w   #160,d1
-        bgt.w   .ht_nx
-        move.l  8(a1),d2
-        sub.l   8(a2),d2
+        move.l  8(a2),d2
+        sub.l   8(a1),d2
         asr.l   #8,d2
         asr.l   #6,d2
-        bpl.s   .dzp
-        neg.w   d2
-.dzp:   cmp.w   #160,d2
-        bgt.w   .ht_nx
+
+        ; Wektor ruchu pocisku w tej klatce V = (12(a1), 14(a1), 16(a1)) / 2
+        move.w  12(a1),d3
+        asr.w   #1,d3
+        move.w  14(a1),d4
+        asr.w   #1,d4
+        move.w  16(a1),d5
+        asr.w   #1,d5
+
+        ; Promien sfery kolizji R zalezny od klasy statku 28(a2):
+        ; 0,1,4 (mysliwiec/bombowiec) = 140 | 2,5 (korweta/fregata) = 320 | 3 (krazownik/stacja) = 540
+        move.w  #140,d6
+        move.w  d0,-(sp)
+        move.b  28(a2),d0
+        cmp.b   #2,d0
+        beq.s   .r_med
+        cmp.b   #5,d0
+        beq.s   .r_med
+        cmp.b   #3,d0
+        bne.s   .r_go
+        move.w  #540,d6
+        bra.s   .r_go
+.r_med: move.w  #320,d6
+.r_go:  move.w  (sp)+,d0
+        movem.l d6-d7/a1-a2,-(sp)
+        bsr.w   fso_fvi_ray_sphere
+        movem.l (sp)+,d6-d7/a1-a2
+        tst.l   d0
+        beq.w   .ht_nx
 
         clr.w   18(a1)
         move.w  #6,hit_marker_timer
@@ -1987,7 +2012,7 @@ fs2_init_campaign_mission:
         move.l  #1580<<16,(a1)
         move.l  #-360<<16,4(a1)
         move.l  #3100<<16,8(a1)
-        move.w  #240,18(a1)
+        move.w  #420,18(a1)
         move.w  #520,24(a1)
         move.w  #520,26(a1)
         move.b  #5,28(a1)
@@ -2061,7 +2086,7 @@ fs2_init_campaign_mission:
         move.l  #320<<16,(a1)
         move.l  #130<<16,4(a1)
         move.l  #780<<16,8(a1)
-        move.w  #240,18(a1)
+        move.w  #420,18(a1)
         move.w  #200,24(a1)
         move.w  #200,26(a1)
         move.b  #1,28(a1)
@@ -2130,7 +2155,7 @@ fs2_init_campaign_mission:
         move.l  #340<<16,(a1)
         move.l  #120<<16,4(a1)
         move.l  #760<<16,8(a1)
-        move.w  #240,18(a1)
+        move.w  #420,18(a1)
         move.w  #210,24(a1)
         move.w  #210,26(a1)
         move.b  #1,28(a1)
@@ -2203,7 +2228,7 @@ fs2_init_campaign_mission:
         move.l  #360<<16,(a1)
         move.l  #120<<16,4(a1)
         move.l  #740<<16,8(a1)
-        move.w  #240,18(a1)
+        move.w  #420,18(a1)
         move.w  #230,24(a1)
         move.w  #230,26(a1)
         move.b  #1,28(a1)

@@ -145,9 +145,9 @@ def parse_ships(text):
         cls = (mc.group(1) if mc else "").lower()
         team = (mt.group(1) if mt else "Hostile").lower()
         if mp:
-            x = int(max(-4200, min(4200, (float(mp.group(1)) - p0[0]) * 0.9)))
-            y = int(max(-650, min(650, (float(mp.group(2)) - p0[1]) * 0.75)))
-            z = int(max(-4500, min(5500, (float(mp.group(3)) - p0[2]) * 0.9)))
+            x = int(max(-9500, min(9500, (float(mp.group(1)) - p0[0]) * 2.2)))
+            y = int(max(-650, min(650, (float(mp.group(2)) - p0[1]) * 1.4)))
+            z = int(max(-9500, min(11500, (float(mp.group(3)) - p0[2]) * 2.2)))
             if abs(x) < 650 and abs(z) < 1100:
                 z = 1250 + len(ships) * 180
         else:
@@ -171,7 +171,7 @@ def parse_ships(text):
     if not hostiles:
         for w_i in range(4):
             stype = 4 if w_i == 3 else 1
-            ships.append((-900 + w_i * 600, ((w_i % 2) * 2 - 1) * 160, 1850 + w_i * 220, stype, 1, 760))
+            ships.append((-900 + w_i * 600, ((w_i % 2) * 2 - 1) * 160, 3200 + w_i * 550, stype, 1, 760))
 
     while len(ships) < 14:
         ships.append((0, 0, 0, 0, 0, 0))
@@ -219,8 +219,8 @@ def export_missions(lang="pl"):
         pkt = bytearray(b"SLRM")
         pkt += pad_cstr(title, 32)
         pkt += pad_cstr(act, 32)
-        for line in brief: pkt += pad_cstr(line, 64)
         for line in debrief: pkt += pad_cstr(line, 64)
+        for line in brief: pkt += pad_cstr(line, 64)
         pkt += pad_cstr(radio, 32)
         for x, y, z, stype, fac, hp in ships:
             pkt += struct.pack(">hhhhhh", x, y, z, stype, fac, hp)
