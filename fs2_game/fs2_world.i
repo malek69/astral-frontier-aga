@@ -1394,7 +1394,33 @@ fs2_update_and_draw_bolts:
         bne.s   .sc_ok
         move.b  #190,d2                 ; Ognista rakieta MX-50
 
-.sc_ok: move.w  d7,-(sp)
+.sc_ok: tst.b   20(a1)
+        beq.s   .sc_go                  ; wlasne lasery gracza moga wychodzic w strone celownika
+        move.w  fs2_bx1,d0
+        sub.w   #320,d0
+        bpl.s   .c1x
+        neg.w   d0
+.c1x:   cmp.w   #28,d0
+        bge.s   .c2_chk
+        move.w  fs2_by1,d0
+        sub.w   #240,d0
+        bpl.s   .c1y
+        neg.w   d0
+.c1y:   cmp.w   #28,d0
+        blt.w   .bl_nx
+.c2_chk:move.w  fs2_bx2,d0
+        sub.w   #320,d0
+        bpl.s   .c2x
+        neg.w   d0
+.c2x:   cmp.w   #28,d0
+        bge.s   .sc_go
+        move.w  fs2_by2,d0
+        sub.w   #240,d0
+        bpl.s   .c2y
+        neg.w   d0
+.c2y:   cmp.w   #28,d0
+        blt.w   .bl_nx
+.sc_go: move.w  d7,-(sp)
         move.w  fs2_bx1,d0              ; x0
         move.w  fs2_by1,d1              ; y0
         move.w  fs2_bx2,d3              ; x1
