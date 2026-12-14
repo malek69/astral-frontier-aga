@@ -1557,7 +1557,8 @@ fs2_draw_capital_beams:
         cmpa.l  a2,a3
         beq.w   .cb_dn                  ; nigdy nie strzelaj w siebie ani w pusty celownik!
 
-        ; Rzutuj poczatek wiazki (a2) -> (fs2_bx1, fs2_by1)
+        ; Rzutuj poczatek wiazki (a2) -> (fs2_bx1, fs2_by1), chroniac a2/a3 na stosie!
+        movem.l a2-a3,-(sp)
         move.l  (a2),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -1571,6 +1572,7 @@ fs2_draw_capital_beams:
         asr.l   #8,d2
         asr.l   #6,d2
         bsr.w   fs2_project_pt_3d
+        movem.l (sp)+,a2-a3
         cmp.w   #90,d5
         ble.w   .cb_dn
         cmp.w   #12,d3
@@ -1585,6 +1587,7 @@ fs2_draw_capital_beams:
         move.w  d4,fs2_by1
 
         ; Rzutuj cel wiazki (a3) -> (fs2_bx2, fs2_by2)
+        movem.l a2-a3,-(sp)
         move.l  (a3),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -1598,6 +1601,7 @@ fs2_draw_capital_beams:
         asr.l   #8,d2
         asr.l   #6,d2
         bsr.w   fs2_project_pt_3d
+        movem.l (sp)+,a2-a3
         cmp.w   #90,d5
         ble.w   .cb_dn
         cmp.w   #12,d3
