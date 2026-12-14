@@ -967,29 +967,50 @@ fs2_spawn_enemy_bolt:
         ble.s   .eb_ok
         lea     FS2_BOLT_SIZE(a1),a1
         dbf     d3,.eb_lp
-        bra.s   .eb_dn
+        bra.w   .eb_dn
 
 .eb_ok: move.l  (a4),(a1)
         move.l  4(a4),4(a1)
         move.l  8(a4),8(a1)
+        ; Wylicz kierunek do celu (fs2_ai_tx/ty/tz) z ograniczeniem kroku do +/-36 jedn./klatke
         move.l  fs2_ai_tx,d0
         sub.l   (a4),d0
         asr.l   #8,d0
         asr.l   #8,d0
-        asr.l   #3,d0
-        move.w  d0,12(a1)
+        asr.l   #4,d0
+        cmp.w   #36,d0
+        ble.s   .eb_x1
+        move.w  #36,d0
+.eb_x1: cmp.w   #-36,d0
+        bge.s   .eb_x2
+        move.w  #-36,d0
+.eb_x2: move.w  d0,12(a1)
+
         move.l  fs2_ai_ty,d0
         sub.l   4(a4),d0
         asr.l   #8,d0
         asr.l   #8,d0
-        asr.l   #3,d0
-        move.w  d0,14(a1)
+        asr.l   #4,d0
+        cmp.w   #36,d0
+        ble.s   .eb_y1
+        move.w  #36,d0
+.eb_y1: cmp.w   #-36,d0
+        bge.s   .eb_y2
+        move.w  #-36,d0
+.eb_y2: move.w  d0,14(a1)
+
         move.l  fs2_ai_tz,d0
         sub.l   8(a4),d0
         asr.l   #8,d0
         asr.l   #8,d0
-        asr.l   #3,d0
-        move.w  d0,16(a1)
+        asr.l   #4,d0
+        cmp.w   #36,d0
+        ble.s   .eb_z1
+        move.w  #36,d0
+.eb_z1: cmp.w   #-36,d0
+        bge.s   .eb_z2
+        move.w  #-36,d0
+.eb_z2: move.w  d0,16(a1)
         move.w  #160,18(a1)
         move.b  29(a4),20(a1)
 .eb_dn: movem.l (sp)+,d0-d3/a1
@@ -1267,6 +1288,9 @@ fs2_update_and_draw_bolts:
         cmp.b   #2,20(a1)
         beq.s   .t_len
         ; Pelna dlugosc wiazki laserowej (256 jedn. swiata) dla wyraznego efektu 3D
+        asl.w   #1,d6
+        asl.w   #1,d3
+        asl.w   #1,d4
 .t_len: move.l  (a1),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
