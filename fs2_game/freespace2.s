@@ -73,11 +73,16 @@ mainloop:
     ;jsr     hud_draw_overlay
 
     move.b  kbd_held_raw(pc),d0
-    cmp.b   #$37,d0
+    cmp.b   #$59,d0                 ; F10 = wycisz / wlacz muzyke (nie koliduje z M = rakieta!)
     bne.s   .chk_esc
     move.b  #$ff,kbd_held_raw
     eor.b   #1,fs2_music_mute
-    beq.s   .chk_esc
+    bne.s   .mute_off
+    move.w  #64,$dff0a8
+    move.w  #64,$dff0b8
+    move.w  #$8203,$dff096
+    bra.s   .chk_esc
+.mute_off:
     move.w  #$0003,$dff096
     clr.w   $dff0a8
     clr.w   $dff0b8
