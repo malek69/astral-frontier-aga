@@ -520,7 +520,9 @@ fs2_update_shivan_ai:
         ; Uniwersalny wybor celu AI: szukaj najblizszego statku przeciwnej frakcji (lub gracza dla frakcji 1)
         move.l  #$7fffffff,d5           ; d5 = najlepszy dystans
         move.l  cam_x,d1
+        add.l   #90<<14,d1
         move.l  cam_y,d2
+        sub.l   #160<<14,d2
         move.l  cam_z,d3
         btst    #0,d7
         beq.s   .use_pl_t
