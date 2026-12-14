@@ -578,7 +578,7 @@ fs2_update_shivan_ai:
 .az:    add.w   d0,d6
 
         ; Manewr odejscia 3D (Break-off Maneuver jak w fs2_open): gdy mysliwiec < 820 jedn., odskakuje w bok i w gore!
-        cmp.w   #820,d6
+        cmp.w   #950,d6
         bge.s   .no_breakoff
         cmp.b   #2,28(a4)
         beq.s   .no_breakoff
@@ -586,11 +586,12 @@ fs2_update_shivan_ai:
         beq.s   .no_breakoff
         btst    #0,d7
         beq.s   .bo_left
-        add.w   #560,d1
+        add.w   #780,d1
         bra.s   .bo_up
 .bo_left:
-        sub.w   #560,d1
-.bo_up: add.w   #280,d2
+        sub.w   #780,d1
+.bo_up: add.w   #360,d2
+        neg.w   d3
 .no_breakoff:
 
         ; --- FIZYCZNA KOLIZJA SFERYCZNA STATEK-STATEK (d^2 = dx^2 + dy^2 + dz^2 < 520^2) ---
@@ -779,26 +780,26 @@ fs2_update_shivan_ai:
         cmp.w   #20,d0
         bne.s   .ai_dn
         cmp.b   #2,28(a4)
-        beq.s   .tgun_fire_a              ; Wiezyczki obrony punktowej (TGUN) fregaty/krazownika
+        beq.s   .tgun_a              ; Wiezyczki obrony punktowej (TGUN) fregaty/krazownika
         cmp.b   #3,28(a4)
-        beq.s   .tgun_fire_a
+        beq.s   .tgun_a
         bsr.w   fso_ai_check_firing_cone
         tst.l   d0
         beq.s   .ai_dn
-.tgun_fire_a:
+.tgun_a:
         bsr.w   fs2_spawn_enemy_bolt
         bra.s   .ai_dn
 .fr_f:  and.w   #TBL_AI_FRIENDLY_MASK,d0
         cmp.w   #38,d0
         bne.s   .ai_dn
         cmp.b   #2,28(a4)
-        beq.s   .tgun_fire_b              ; Wiezyczki obrony punktowej (TGUN) fregaty/krazownika
+        beq.s   .tgun_b              ; Wiezyczki obrony punktowej (TGUN) fregaty/krazownika
         cmp.b   #3,28(a4)
-        beq.s   .tgun_fire_b
+        beq.s   .tgun_b
         bsr.w   fso_ai_check_firing_cone
         tst.l   d0
         beq.s   .ai_dn
-.tgun_fire_b:
+.tgun_b:
         bsr.w   fs2_spawn_enemy_bolt
 .ai_dn: rts
 
@@ -1469,80 +1470,7 @@ fs2_draw_target_and_lead:
         move.b  #255,32*640+20(a0,d3.l)
         add.l   #640,d3
         dbf     d4,.tl_v
-        ; Czas dolotu pocisku t_lead = clamp(fs2_tgt_dist / 64, 4, 24) w skali pozycji (asl.l #8)
-        move.w  fs2_tgt_dist,d5
-        lsr.w   #6,d5
-        cmp.w   #4,d5
-        bge.s   .tl_t1
-        moveq   #4,d5
-.tl_t1: cmp.w   #24,d5
-        ble.s   .tl_t2
-        moveq   #24,d5
-.tl_t2:
-        move.w  12(a4),d0
-        muls.w  d5,d0
-        asl.l   #6,d0
-        add.l   (a4),d0
-        sub.l   cam_x,d0
-        asr.l   #8,d0
-        asr.l   #6,d0
-
-        move.w  14(a4),d1
-        muls.w  d5,d1
-        asl.l   #6,d1
-        add.l   4(a4),d1
-        sub.l   cam_y,d1
-        asr.l   #8,d1
-        asr.l   #6,d1
-
-        move.w  16(a4),d2
-        muls.w  d5,d2
-        asl.l   #6,d2
-        add.l   8(a4),d2
-        sub.l   cam_z,d2
-        asr.l   #8,d2
-        asr.l   #6,d2
-        bsr.w   fs2_project_pt_3d
-        cmp.w   #80,d5
-        ble.w   .tl_dn
-        cmp.w   #16,d3
-        blt.w   .tl_dn
-        cmp.w   #624,d3
-        bgt.w   .tl_dn
-        cmp.w   #16,d4
-        blt.w   .tl_dn
-        cmp.w   #464,d4
-        bgt.w   .tl_dn
-        lea     chunky_buf,a0
-        ; Zapisz wspolrzedne ekranowe celu (d0, d1) -> narysuj 2 kropki prowadzace do punktu wyprzedzenia (d3, d4)
-        move.w  d0,d5
-        add.w   d3,d5
-        asr.w   #1,d5
-        move.w  d1,d6
-        add.w   d4,d6
-        asr.w   #1,d6
-        muls.w  #640,d6
-        add.l   d5,d6
-        move.b  #159,(a0,d6.l)
-        move.b  #159,1(a0,d6.l)
-
-        ; Wyrazny celownik wyprzedzenia (+) w punkcie (d3, d4)
-        muls.w  #640,d4
-        add.l   d3,d4
-        move.b  #255,(a0,d4.l)
-        move.b  #255,-1(a0,d4.l)
-        move.b  #255,1(a0,d4.l)
-        move.b  #255,-640(a0,d4.l)
-        move.b  #255,640(a0,d4.l)
-        move.b  #190,-6(a0,d4.l)
-        move.b  #190,-5(a0,d4.l)
-        move.b  #190,5(a0,d4.l)
-        move.b  #190,6(a0,d4.l)
-        move.b  #190,-6*640(a0,d4.l)
-        move.b  #190,-5*640(a0,d4.l)
-        move.b  #190,5*640(a0,d4.l)
-        move.b  #190,6*640(a0,d4.l)
-.tl_dn: movem.l (sp)+,d0-d7/a0-a3
+        .tl_dn: movem.l (sp)+,d0-d7/a0-a3
         rts
 
 fs2_draw_explosion_3d:
