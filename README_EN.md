@@ -44,18 +44,15 @@ The game features a complete playable loop from the 3D *FNS Artemis* flyby and h
 
 ---
 
-## Download (v2.0.3 — THEA1200 / Amiga AGA)
+## Download — English Version (`EN`) (v2.0.3 — THEA1200 / Amiga AGA)
 
-> **Language of this document: English (`EN`)** — original English briefings, objectives, HUD, and radio chatter. For the Polish translation (`PL`), see [README.md](README.md) or download the `PL` packages below.
+| Platform | Package (`EN` — English Version) | Description |
+| :--- | :--- | :--- |
+| **THEA1200 / WHDLoad** | [`AstralFrontier_Solaris_AGA_EN.lha`](https://github.com/AstralFrontier_Solaris_AGA_EN.lha) | **English version (`EN`)** for USB drive (FAT32/exFAT) on THEA1200 / AmigaOS |
+| **FS-UAE / WinUAE** | [`AstralFrontier_Solaris_AGA_EN_THEA1200.zip`](https://github.com/AstralFrontier_Solaris_AGA_EN_THEA1200.zip) | **English version (`EN`)** — ready-to-run `DH0:` hard drive for emulators (MC68040 + AGA) |
 
-| Platform | Language | Download Package (`v2.0.3`) | Description |
-| :--- | :---: | :--- | :--- |
-| **THEA1200 / WHDLoad** | **EN** | [`AstralFrontier_Solaris_AGA_EN.lha`](https://github.com) | **English version** for USB drive (FAT32/exFAT) on THEA1200 / AmigaOS |
-| **FS-UAE / WinUAE** | **EN** | [`AstralFrontier_Solaris_AGA_EN_THEA1200.zip`](https://github.com) | **English version** — ready-to-run `DH0:` hard drive for emulators (MC68040 + AGA) |
-| **THEA1200 / WHDLoad** | **PL** | [`AstralFrontier_Solaris_AGA_PL.lha`](https://github.com) | **Polish version (`PL`)** for USB drive / AmigaOS |
-| **FS-UAE / WinUAE** | **PL** | [`AstralFrontier_Solaris_AGA_PL_THEA1200.zip`](https://github.com) | **Polish version (`PL`)** — ready-to-run `DH0:` hard drive for emulators |
-
-📖 **Porting Other FS2 Open Mods:** see [Modding Guide (EN)](MODDING_EN.md) | [Przewodnik Modowania (PL)](MODDING.md) and run `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
+> Looking for the Polish version (`PL`)? See [README.md](README.md).  
+> 📖 **Porting Other FS2 Open Mods:** see [Modding Guide (EN)](MODDING_EN.md) | [Przewodnik Modowania (PL)](MODDING.md) and run `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
 
 ## Quick Start (Import Any Open Mod from FSNebula)
 

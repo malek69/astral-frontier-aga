@@ -30,18 +30,15 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 
 ---
 
-## Pobieranie (v2.0.3 — THEA1200 / Amiga AGA)
+## Pobieranie — Wersja Polska (`PL`) (v2.0.3 — THEA1200 / Amiga AGA)
 
-> **Wersja językowa tego dokumentu: Polski (`PL`)** — pełne tłumaczenie odpraw VN, celów misji, HUD oraz komunikatów radiowych. Jeśli szukasz wersji angielskiej (`EN`), zobacz [README_EN.md](README_EN.md) lub pobierz paczki oznaczone jako `EN` poniżej.
+| Platforma | Paczka (`PL` — Wersja Polska) | Opis |
+| :--- | :--- | :--- |
+| **THEA1200 / WHDLoad** | [`AstralFrontier_Solaris_AGA_PL.lha`](https://github.com/AstralFrontier_Solaris_AGA_PL.lha) | **Polska wersja (`PL`)** na pendrive USB (FAT32/exFAT) do karuzeli THEA1200 / AmigaOS |
+| **FS-UAE / WinUAE** | [`AstralFrontier_Solaris_AGA_PL_THEA1200.zip`](https://github.com/AstralFrontier_Solaris_AGA_PL_THEA1200.zip) | **Polska wersja (`PL`)** — gotowy dysk twardy `DH0:` pod emulator (MC68040 + AGA) |
 
-| Platforma | Wersja | Paczka do pobrania (`v2.0.3`) | Opis |
-| :--- | :---: | :--- | :--- |
-| **THEA1200 / WHDLoad** | **PL** | [`AstralFrontier_Solaris_AGA_PL.lha`](https://github.com) | **Polska wersja** na pendrive USB (FAT32/exFAT) do karuzeli THEA1200 / AmigaOS |
-| **FS-UAE / WinUAE** | **PL** | [`AstralFrontier_Solaris_AGA_PL_THEA1200.zip`](https://github.com) | **Polska wersja** — gotowy dysk twardy `DH0:` pod emulator (MC68040 + AGA) |
-| **THEA1200 / WHDLoad** | **EN** | [`AstralFrontier_Solaris_AGA_EN.lha`](https://github.com) | **Wersja angielska (EN)** na pendrive USB / AmigaOS |
-| **FS-UAE / WinUAE** | **EN** | [`AstralFrontier_Solaris_AGA_EN_THEA1200.zip`](https://github.com) | **Wersja angielska (EN)** — gotowy dysk `DH0:` pod emulator |
-
-📖 **Tworzenie własnych konwersji modów:** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md) oraz uruchom `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
+> Szukasz wersji angielskiej (`EN`)? Przejdź do [README_EN.md](README_EN.md).  
+> 📖 **Tworzenie własnych konwersji modów:** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md) oraz uruchom `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
 
 ## Szybki start (Import dowolnego moda z FSNebula)
 
