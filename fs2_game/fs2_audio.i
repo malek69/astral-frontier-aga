@@ -84,6 +84,34 @@ fs2_vox_timer:  ds.w 1
         even
 fs2_music_adpcm: dc.l 0
         even
+
+fs2_play_betty_hull:
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_b_hull,a0
+        move.l  #16000,d0
+        moveq   #4,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
+        rts
+
+fs2_play_betty_subspace:
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_b_sub,a0
+        move.l  #18000,d0
+        moveq   #5,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
+        rts
+
+fs2_play_betty_comms:
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_b_com,a0
+        move.l  #14000,d0
+        moveq   #5,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
+        rts
+
 sfx16_laser:     incbin "sfx16_laser.bin"
         even
 sfx16_prom:      incbin "sfx16_prom.bin"
@@ -103,3 +131,10 @@ sfx16_v_kil:    incbin "sfx16_v_kil.bin"
 sfx16_v_alr:    incbin "sfx16_v_alr.bin"
         even
 sfx16_v_vic:    incbin "sfx16_v_vic.bin"
+
+        even
+sfx16_b_hull:   incbin "sfx16_b_hull.bin"
+        even
+sfx16_b_sub:    incbin "sfx16_b_sub.bin"
+        even
+sfx16_b_com:    incbin "sfx16_b_com.bin"
