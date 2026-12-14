@@ -108,7 +108,7 @@ fs2_update_and_draw_world:
 .chk_valid_t:
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
-        lsl.w   #5,d0
+        mulu.w  #FS2_SHIP_SIZE,d0
         lea     fs2_ships,a0
         tst.w   24(a0,d0.w)
         bgt.s   .no_tgt
