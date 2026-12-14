@@ -578,7 +578,7 @@ fs2_update_shivan_ai:
 .az:    add.w   d0,d6
 
         ; Manewr odejscia 3D (Break-off Maneuver jak w fs2_open): gdy mysliwiec < 820 jedn., odskakuje w bok i w gore!
-        cmp.w   #950,d6
+        cmp.w   #1350,d6
         bge.s   .no_breakoff
         cmp.b   #2,28(a4)
         beq.s   .no_breakoff
@@ -607,7 +607,7 @@ fs2_update_shivan_ai:
         move.w  d3,d4
         muls.w  d4,d4
         add.l   d4,d0                   ; d0.l = dx^2 + dy^2 + dz^2
-        cmp.l   #129600,d0              ; 520^2 = 270400 (promien sfery kolizji)
+        cmp.l   #336400,d0              ; 520^2 = 270400 (promien sfery kolizji)
         bge.w   .no_ship_col
 
         ; Odbicie sprezyste w pelnej skali jednostek swiata (<< 14): zero przecinania kadlubow!
