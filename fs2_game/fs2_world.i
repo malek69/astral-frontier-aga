@@ -1516,16 +1516,26 @@ fs2_draw_capital_beams:
 .cb_find:
         tst.w   24(a4)
         ble.s   .cb_fnx
-        tst.b   29(a4)
-        bne.s   .cb_foe
+        cmp.b   #2,28(a4)
+        beq.s   .cb_cap_cand
         cmp.b   #3,28(a4)
-        beq.s   .cb_set_a2
+        beq.s   .cb_cap_cand
+        cmp.b   #5,28(a4)
+        beq.s   .cb_cap_cand
         cmp.b   #6,28(a4)
-        bne.s   .cb_fnx
-.cb_set_a2:
-        move.l  a4,a2
+        bne.s   .cb_tgt_cand
+.cb_cap_cand:
+        move.l  a2,d0
+        bne.s   .cb_tgt_cand
+        move.l  a4,a2                   ; dowolny okret liniowy / korweta / stacja jako emiter wiazki!
         bra.s   .cb_fnx
-.cb_foe:move.l  a3,d0
+.cb_tgt_cand:
+        move.l  a2,d0
+        beq.s   .cb_fnx
+        move.b  29(a2),d0
+        cmp.b   29(a4),d0
+        beq.s   .cb_fnx                  ; szukaj celu przeciwnej frakcji!
+        move.l  a3,d0
         bne.s   .cb_fnx
         move.l  a4,a3
 .cb_fnx:lea     FS2_SHIP_SIZE(a4),a4
