@@ -1201,6 +1201,13 @@ fs2_update_and_draw_bolts:
 .q_bleed:
         movem.l (sp)+,d0-d5/a0
         subq.w  #2,player_hull
+        cmp.w   #35,player_hull
+        bgt.s   .bh_ok
+        tst.b   fs2_betty_hull_warned
+        bne.s   .bh_ok
+        move.b  #1,fs2_betty_hull_warned
+        jsr     fs2_play_betty_hull
+.bh_ok:
         bpl.w   .bl_nx
         move.w  #100,player_hull
         move.w  #100,player_hull
@@ -1530,6 +1537,8 @@ fs2_draw_capital_beams:
         move.l  a4,a2                   ; dowolny okret liniowy / korweta / stacja jako emiter wiazki!
         bra.s   .cb_fnx
 .cb_tgt_cand:
+        tst.w   24(a4)
+        ble.s   .cb_fnx                  ; cel musi byc zywy (HP > 0)!
         move.l  a2,d0
         beq.s   .cb_fnx
         move.b  29(a2),d0
@@ -1545,6 +1554,8 @@ fs2_draw_capital_beams:
         beq.w   .cb_dn
         move.l  a3,d0
         beq.w   .cb_dn
+        cmpa.l  a2,a3
+        beq.w   .cb_dn                  ; nigdy nie strzelaj w siebie ani w pusty celownik!
 
         ; Rzutuj poczatek wiazki (a2) -> (fs2_bx1, fs2_by1)
         move.l  (a2),d0
@@ -1966,6 +1977,7 @@ fs2_init_campaign_mission:
         movem.l d0-d1/a0,-(sp)
         clr.w   fs2_kills
         clr.w   fs2_boom_timer
+        clr.b   fs2_betty_hull_warned
         clr.w   fs2_stage
         move.w  #100,player_shield
         move.b  #75,ship_throttle
@@ -2578,7 +2590,7 @@ fs2_mission_director:
         move.l  4*FS2_SHIP_SIZE+4(a0),fs2_boom_y
         move.l  4*FS2_SHIP_SIZE+8(a0),fs2_boom_z
         jsr     fs2_play_boom_sfx
-        jsr     fs2_play_voice_alert
+        jsr     fs2_play_betty_subspace
         move.w  #90,fs2_vortex_timer
         move.l  (a0),fs2_vortex_x
         move.l  4(a0),fs2_vortex_y
@@ -2712,6 +2724,7 @@ fs2_tgt_hull:   ds.w 1
 fs2_tgt_dist:   ds.w 1
 fs2_tgt_type:   ds.b 1
 fs2_tgt_onscreen: ds.b 1
+fs2_betty_hull_warned: ds.b 1
         even
         section code,code
 
