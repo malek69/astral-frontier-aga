@@ -519,11 +519,11 @@ fs2_target_nearest_enemy:
 fs2_update_shivan_ai:
         ; Uniwersalny wybor celu AI: szukaj najblizszego statku przeciwnej frakcji (lub gracza dla frakcji 1)
         move.l  #$7fffffff,d5           ; d5 = najlepszy dystans
-        ; Celuj w sojusznicza fregate TF-55 (slot 0) lub skrzydlowego Vipera (slot 1) w przestrzeni 3D!
+        ; Sojusznik (FAC==0) celuje w korwete wroga (slot 2), a Wrog (FAC==1) w fregate TF-55 (slot 0)!
         lea     fs2_ships,a0
-        btst    #0,d7
-        beq.s   .t_s0
-        lea     FS2_SHIP_SIZE(a0),a0
+        tst.b   29(a4)
+        bne.s   .t_s0
+        lea     2*FS2_SHIP_SIZE(a0),a0
 .t_s0:  tst.w   24(a0)
         ble.s   .t_fb
         move.l  (a0),d1
