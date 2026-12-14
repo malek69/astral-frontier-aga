@@ -519,21 +519,78 @@ fs2_target_nearest_enemy:
 fs2_update_shivan_ai:
         ; Uniwersalny wybor celu AI: szukaj najblizszego statku przeciwnej frakcji (lub gracza dla frakcji 1)
         move.l  #$7fffffff,d5           ; d5 = najlepszy dystans
-        ; Sojusznik (FAC==0) celuje w korwete wroga (slot 2), a Wrog (FAC==1) w fregate TF-55 (slot 0)!
-        lea     fs2_ships,a0
+        ; Prawdziwe dynamiczne AI (jak ai_chase w fs2_open):
+        ; 1. Jesli statek jest sojusznikiem (FAC==0) i rozkaz V == 0 (ATAKUJ MOJ CEL), bierze cel gracza (fs2_locked_idx)!
         tst.b   29(a4)
-        bne.s   .t_s0
-        lea     2*FS2_SHIP_SIZE(a0),a0
-.t_s0:  tst.w   24(a0)
-        ble.s   .t_fb
+        bne.s   .ai_enemy_pick
+        tst.b   fs2_wing_order
+        bne.s   .ai_scan_nearest
+        move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #5,d0
+        lea     fs2_ships,a0
+        adda.w  d0,a0
+        tst.w   24(a0)
+        ble.s   .ai_scan_nearest
+        tst.b   29(a0)
+        beq.s   .ai_scan_nearest
         move.l  (a0),d1
         move.l  4(a0),d2
         move.l  8(a0),d3
-        bra.s   .t_ok_ai
-.t_fb:  move.l  cam_x,d1
-        add.l   #220<<14,d1
+        bra.w   .t_ok_ai
+
+.ai_enemy_pick:
+        ; Wrog (FAC==1): co drugi mysliwiec sciga gracza, pozostali szukaja najblizszego sojusznika!
+        btst    #0,d7
+        bne.s   .ai_scan_nearest
+        move.l  cam_x,d1
         move.l  cam_y,d2
-        sub.l   #240<<14,d2
+        move.l  cam_z,d3
+        bra.s   .t_ok_ai
+
+.ai_scan_nearest:
+        ; Skanuj wszystkie zywe jednostki przeciwnej frakcji i wybierz najblizsza!
+        move.l  #$7fffffff,d5
+        lea     fs2_ships,a0
+        moveq   #FS2_MAX_SHIPS-1,d6
+.sn_lp: tst.w   24(a0)
+        ble.s   .sn_nx
+        move.b  29(a4),d0
+        cmp.b   29(a0),d0
+        beq.s   .sn_nx                  ; pomijamy wlasna frakcje
+        move.l  (a0),d0
+        sub.l   (a4),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        bpl.s   .sx_p
+        neg.w   d0
+.sx_p:  move.l  4(a0),d4
+        sub.l   4(a4),d4
+        asr.l   #8,d4
+        asr.l   #6,d4
+        bpl.s   .sy_p
+        neg.w   d4
+.sy_p:  add.w   d4,d0
+        move.l  8(a0),d4
+        sub.l   8(a4),d4
+        asr.l   #8,d4
+        asr.l   #6,d4
+        bpl.s   .sz_p
+        neg.w   d4
+.sz_p:  add.w   d4,d0
+        ext.l   d0
+        cmp.l   d5,d0
+        bge.s   .sn_nx
+        move.l  d0,d5
+        move.l  (a0),d1
+        move.l  4(a0),d2
+        move.l  8(a0),d3
+.sn_nx: lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d6,.sn_lp
+        cmp.l   #$7fffffff,d5
+        bne.s   .t_ok_ai
+        move.l  cam_x,d1
+        move.l  cam_y,d2
         move.l  cam_z,d3
 .t_ok_ai:
         btst    #0,d7
