@@ -204,7 +204,7 @@ fs2_update_and_draw_world:
         muls.w  #1950,d4
         asr.l   #8,d4
         move.w  6(a0),d0
-        muls.w  #140,d0
+        muls.w  #360,d0
         asr.l   #8,d0
         sub.w   d0,d4
 
@@ -217,7 +217,7 @@ fs2_update_and_draw_world:
         sub.w   d0,d5
 
         move.w  16(a0),d6
-        muls.w  #1950,d6
+        muls.w  #2150,d6
         asr.l   #8,d6
         move.w  10(a0),d0
         muls.w  #140,d0
@@ -519,11 +519,23 @@ fs2_target_nearest_enemy:
 fs2_update_shivan_ai:
         ; Uniwersalny wybor celu AI: szukaj najblizszego statku przeciwnej frakcji (lub gracza dla frakcji 1)
         move.l  #$7fffffff,d5           ; d5 = najlepszy dystans
-        move.l  cam_x,d1
-        add.l   #90<<14,d1
+        ; Celuj w sojusznicza fregate TF-55 (slot 0) lub skrzydlowego Vipera (slot 1) w przestrzeni 3D!
+        lea     fs2_ships,a0
+        btst    #0,d7
+        beq.s   .t_s0
+        lea     FS2_SHIP_SIZE(a0),a0
+.t_s0:  tst.w   24(a0)
+        ble.s   .t_fb
+        move.l  (a0),d1
+        move.l  4(a0),d2
+        move.l  8(a0),d3
+        bra.s   .t_ok_ai
+.t_fb:  move.l  cam_x,d1
+        add.l   #220<<14,d1
         move.l  cam_y,d2
-        sub.l   #160<<14,d2
+        sub.l   #240<<14,d2
         move.l  cam_z,d3
+.t_ok_ai:
         btst    #0,d7
         beq.s   .use_pl_t
         ; Nieparzysty wrog atakuje sojusznicza fregate TF-55 (slot 0) lub skrzydlowego Vipera (slot 1)!
@@ -961,13 +973,13 @@ fs2_spawn_enemy_bolt:
         move.l  4(a4),4(a1)
         move.l  8(a4),8(a1)
         move.w  d1,d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         move.w  d0,12(a1)
         move.w  d2,d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         move.w  d0,14(a1)
         move.w  d3,d0
-        asr.w   #2,d0
+        asr.w   #4,d0
         move.w  d0,16(a1)
         move.w  #160,18(a1)
         move.b  29(a4),20(a1)
@@ -1266,7 +1278,7 @@ fs2_update_and_draw_bolts:
         bsr.w   .to_cam_3d
 
         ; Jesli ogon pocisku jest blisko lub za kamera (Z <= 65), odrzuc pocisk (nigdy nie zawijaj do celownika!)
-        cmp.w   #65,d5
+        cmp.w   #240,d5
         ble.w   .bl_nx
         bra.s   .t_ok
         move.w  fs2_cam_z1,d6
@@ -1304,6 +1316,9 @@ fs2_update_and_draw_bolts:
         move.w  d3,fs2_bx2
         move.w  d4,fs2_by2
 
+        ; Jesli glowa pocisku jest blisko lub za kamera (fs2_cam_z1 <= 95), odrzuc caly pocisk!
+        cmp.w   #240,fs2_cam_z1
+        ble.w   .bl_nx
         ; Rzutuj glowe (fs2_cam_x1, fs2_cam_y1, fs2_cam_z1) -> fs2_bx1, fs2_by1
         move.w  fs2_cam_x1,d3
         ext.l   d3
