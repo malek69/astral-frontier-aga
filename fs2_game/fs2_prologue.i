@@ -464,10 +464,7 @@ fs2_stage_cmd_briefing:
         bne.w   .cb_lp
 .cb_pg: bsr.w   fs2_wait_release
         addq.w  #1,fs2_vn_page
-        move.w  fs2_disk_mis_buf+320,d1
-        lsr.w   #1,d1                   ; po 10 linii na strone
-        bne.s   .pg_ck
-        moveq   #1,d1
+        moveq   #1,d1                   ; 1 strona odprawy -> natychmiastowy start po SPACJA/LPM
 .pg_ck: cmp.w   fs2_vn_page,d1
         bgt.w   .cb_lp
 

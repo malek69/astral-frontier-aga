@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+import math, os, sys
+
+BASE = os.path.expanduser("~/freespace2-thea1200")
+TOOLS_DIR = os.path.join(BASE, "tools")
+sys.path.insert(0, TOOLS_DIR)
+
+import fs2_pof_extract
+from pof_reader import read_pof_metadata
+from texbank_builder import build_texbank_128
+
+UNITS = [
+    ("fs2_hercules", "cwfighter.pof", 540.0, 1800, 0),
+    ("fs2_mara",     "hunter.pof",    520.0, 1800, 1),
+    ("fs2_fenris",   "cwfrigate.pof", 920.0, 1600, 0),
+    ("fs2_capital",  "cwcarrier.pof", 1200.0, 1600, 0),
+    ("fs2_nephilim", "bomber3.pof",   620.0, 1600, 1),
+    ("fs2_deimos",   "corvette2.pof", 960.0, 1600, 1),
+]
+
+FALLBACK_NOZZLES = {
+    "fs2_nephilim": [(-165, 58, -425, 36, 120), (165, 58, -425, 36, 120)],
+}
+
+def export_all():
+    pof_map = {
+        fn.lower(): os.path.join(r, fn)
+        for r, _, fs in os.walk(os.path.join(BASE, "packs/slrs-assets"))
+        for fn in fs if fn.lower().endswith(".pof")
+    }
+    build_texbank_128(os.path.join(BASE, "fs2_game/fs2_texbank.bin"))
+
+    out = ["; SOLARIS 3D FLEET — wygenerowano przez tools/solaris_pof_exporter.py", "        section fs2_meshes,data_p", "        even"]
+    guns_tbl = ["fs2_ship_guns:"]
+    eyes_tbl = ["fs2_ship_eyes:"]
+
+    for lbl, fn, rad, max_tris, bank_id in UNITS:
+        data = open(pof_map[fn], "rb").read()
+        verts, tris = fs2_pof_extract.parse_pof_full(data, rad, max_tris, "gtva_f" if bank_id == 0 else "shivan_f")
+        meta = read_pof_metadata(data)
+        min_z, max_z = min(v[2] for v in verts), max(v[2] for v in verts)
+
+        fixed_tris = []
+        for i0, i1, i2, _, _, _, _, shade in tris:
+            x0, y0, z0 = verts[i0]
+            x1, y1, z1 = verts[i1]
+            x2, y2, z2 = verts[i2]
+            ux, uy, uz = x1 - x0, y1 - y0, z1 - z0
+            vx, vy, vz = x2 - x0, y2 - y0, z2 - z0
+            nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
+            nl = math.sqrt(nx*nx + ny*ny + nz*nz) or 1.0
+            nx, ny, nz = nx/nl, ny/nl, nz/nl
+            cx, cy, cz = (x0+x1+x2)/3.0, (y0+y1+y2)/3.0, (z0+z1+z2)/3.0
+
+            u_min, u_max, v_min, v_max, slot = 1, 62, 1, 62, bank_id
+            if abs(cx) > rad * 0.38:
+                u_min, u_max = 65, 126  # pasy taktyczne TF-55 / bojowe na skrzydlach
+            if lbl in ("fs2_fenris", "fs2_capital", "fs2_deimos") and abs(nx) > 0.55 and abs(cy) < rad * 0.25:
+                v_min, v_max = 65, 126  # iluminatory okienne na burtach okretow
+
+            if lbl == "fs2_hercules" and abs(cx) < 34 and cy > 44 and 15 < cz < 140: slot = 2
+            elif lbl == "fs2_mara" and abs(cx) < 40 and cy > 38 and 40 < cz < 200: slot = 2
+            elif lbl == "fs2_nephilim" and abs(cx) < 52 and cy > 55 and 60 < cz < 230: slot = 2
+
+            u0 = u_min + max(0, min(u_max - u_min, int(((x0 + rad) / (2.0 * rad)) * (u_max - u_min))))
+            v0 = v_min + max(0, min(v_max - v_min, int(((z0 + rad) / (2.0 * rad)) * (v_max - v_min))))
+            u1 = u_min + max(0, min(u_max - u_min, int(((x1 + rad) / (2.0 * rad)) * (u_max - u_min))))
+            v1 = v_min + max(0, min(v_max - v_min, int(((z1 + rad) / (2.0 * rad)) * (v_max - v_min))))
+            u2 = u_min + max(0, min(u_max - u_min, int(((x2 + rad) / (2.0 * rad)) * (u_max - u_min))))
+            v2 = v_min + max(0, min(v_max - v_min, int(((z2 + rad) / (2.0 * rad)) * (v_max - v_min))))
+            fixed_tris.append((i0, i2, i1, (u0<<8)|v0, (u2<<8)|v2, (u1<<8)|v1, slot, shade))
+
+        if meta["fuel"]:
+            f_min_z = min(t[2] for t in meta["fuel"])
+            sc = (min_z * 0.96) / f_min_z if abs(f_min_z) > 1e-4 else 1.0
+            nozzles = [(round(gx*sc), round(gy*sc), round(gz*sc), max(14, min(46, round(gr*sc*0.55))), max(75, min(200, round(gr*sc*2.3)))) for gx, gy, gz, gr in meta["fuel"]]
+        else:
+            sc = 1.0
+            nozzles = FALLBACK_NOZZLES.get(lbl, [])
+
+        base_v = len(verts)
+        for nx, ny, nz, rc, lc in nozzles:
+            verts += [(nx-rc, ny, nz), (nx+rc, ny, nz), (nx, ny+rc, nz), (nx, ny-rc, nz), (nx, ny, nz-lc)]
+        for k in range(len(nozzles)):
+            b = base_v + k * 5
+            for a, c in ((0, 2), (2, 1), (1, 3), (3, 0)):
+                fixed_tris.append((b+a, b+c, b+4, 0x1010, 0x1010, 0x1010, 3, 15))
+                fixed_tris.append((b+c, b+a, b+4, 0x1010, 0x1010, 0x1010, 3, 15))
+
+        sg = [(round(gx*sc), round(gy*sc), round(gz*sc)) for gx, gy, gz in meta["guns"][:4]] or [(0, 0, int(max_z*0.85))]
+        while len(sg) < 4: sg.append(sg[len(sg) % len(sg)])
+        for gx, gy, gz in sg[:4]: guns_tbl.append(f"        dc.w    {gx},{gy},{gz}")
+
+        ex, ey, ez = meta["eye"] or (0.0, 0.0, 0.0)
+        eyes_tbl.append(f"        dc.w    {round(ex*sc)},{round(ey*sc)},{round(ez*sc)}")
+
+        out += [f"{lbl}_vert_count equ {len(verts)}", f"{lbl}_verts:"] + [f"        dc.w    {x},{y},{z}" for x, y, z in verts]
+        out += [f"{lbl}_mesh:", f"        dc.w    {len(fixed_tris)}"] + [f"        dc.w    {t[0]},{t[1]},{t[2]},${t[3]:04X},${t[4]:04X},${t[5]:04X},{t[6]},{t[7]}" for t in fixed_tris]
+        print(f"[EXPORT] {lbl:13s}: verts={len(verts):4d}, tris={len(fixed_tris):4d}, FUEL={len(nozzles)}, GUNS={len(meta['guns'])}")
+
+    out += ["fs2_type_fuel_pts:", "        dcb.w   36,0"] + guns_tbl + eyes_tbl
+    open(os.path.join(BASE, "fs2_game/fs2_models.i"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+    print("[OK] Zapisano fs2_models.i!")
+
+if __name__ == "__main__":
+    export_all()

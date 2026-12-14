@@ -139,9 +139,9 @@ fso_calc_bolt_vectors:
         lea     cam_m00,a0
         ; Prawa gondola: +48*rvec - 24*uvec + 52*fvec
         move.w  (a0),d0
-        muls.w  #48,d0
+        muls.w  #84,d0
         move.w  6(a0),d1
-        muls.w  #24,d1
+        muls.w  #56,d1
         sub.l   d1,d0
         move.w  12(a0),d1
         muls.w  #52,d1
@@ -150,9 +150,9 @@ fso_calc_bolt_vectors:
         move.w  d0,fso_r_ox
 
         move.w  2(a0),d0
-        muls.w  #48,d0
+        muls.w  #84,d0
         move.w  8(a0),d1
-        muls.w  #24,d1
+        muls.w  #56,d1
         sub.l   d1,d0
         move.w  14(a0),d1
         muls.w  #52,d1
@@ -161,9 +161,9 @@ fso_calc_bolt_vectors:
         move.w  d0,fso_r_oy
 
         move.w  4(a0),d0
-        muls.w  #48,d0
+        muls.w  #84,d0
         move.w  10(a0),d1
-        muls.w  #24,d1
+        muls.w  #56,d1
         sub.l   d1,d0
         move.w  16(a0),d1
         muls.w  #52,d1
@@ -173,9 +173,9 @@ fso_calc_bolt_vectors:
 
         ; Lewa gondola: -48*rvec - 24*uvec + 52*fvec
         move.w  (a0),d0
-        muls.w  #-48,d0
+        muls.w  #-84,d0
         move.w  6(a0),d1
-        muls.w  #24,d1
+        muls.w  #56,d1
         sub.l   d1,d0
         move.w  12(a0),d1
         muls.w  #52,d1
@@ -184,9 +184,9 @@ fso_calc_bolt_vectors:
         move.w  d0,fso_l_ox
 
         move.w  2(a0),d0
-        muls.w  #-48,d0
+        muls.w  #-84,d0
         move.w  8(a0),d1
-        muls.w  #24,d1
+        muls.w  #56,d1
         sub.l   d1,d0
         move.w  14(a0),d1
         muls.w  #52,d1
@@ -195,9 +195,9 @@ fso_calc_bolt_vectors:
         move.w  d0,fso_l_oy
 
         move.w  4(a0),d0
-        muls.w  #-48,d0
+        muls.w  #-84,d0
         move.w  10(a0),d1
-        muls.w  #24,d1
+        muls.w  #56,d1
         sub.l   d1,d0
         move.w  16(a0),d1
         muls.w  #52,d1

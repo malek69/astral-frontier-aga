@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Solaris 3D & Texture Workbench</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:#0b0f19; color:#e2e8f0; display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+  header { background:#131b2e; padding:8px 14px; display:flex; align-items:center; gap:8px; border-bottom:1px solid #263452; flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0; color:#38bdf8; }
+  select, button, input { background:#090d16; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:5px 8px; font-size:12px; }
+  button { cursor:pointer; font-weight:600; transition:0.12s; }
+  button:hover { filter:brightness(1.18); }
+  button.active { outline:2px solid #38bdf8; background:#1e3a5f; }
+  .btn-green { background:#0d9488; border-color:#14b8a6; }
+  .btn-blue { background:#2563eb; border-color:#3b82f6; }
+  .btn-orange { background:#d97706; border-color:#f59e0b; }
+  .btn-red { background:#dc2626; border-color:#ef4444; }
+  .workspace { display:flex; flex:1; gap:10px; padding:10px; overflow:hidden; }
+  .panel { width:390px; display:flex; flex-direction:column; gap:10px; background:#131b2e; padding:10px; border-radius:8px; border:1px solid #22304c; overflow-y:auto; }
+  .viewport { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#131b2e; padding:10px; border-radius:8px; border:1px solid #22304c; }
+  .card { background:#090d16; border:1px solid #1e293b; border-radius:7px; padding:9px; }
+  .card h3 { margin:0 0 7px 0; font-size:12px; color:#7dd3fc; text-transform:uppercase; }
+  .row { display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap; }
+  .cone-item { background:#111827; border:1px solid #293548; border-radius:5px; padding:6px; margin-bottom:6px; font-size:11px; }
+  .cone-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; margin-top:4px; }
+  .cone-grid label { display:flex; flex-direction:column; font-size:10px; color:#94a3b8; }
+  .cone-grid input { width:100%; padding:3px 5px; font-size:11px; }
+  #view3d { background:#05070d; border-radius:6px; border:1px solid #263452; cursor:crosshair; }
+  #texCv { border-radius:6px; border:1px solid #263452; cursor:crosshair; image-rendering:pixelated; }
+  .hint { font-size:11px; color:#94a3b8; line-height:1.35; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Solaris 3D &amp; Texture Workbench</h1>
+  <select id="shipSel" onchange="selectShip()"></select>
+  <button onclick="undo()" data-i18n="undo">Cofnij (Ctrl+Z)</button>
+  <button class="btn-green" onclick="saveOnly()" data-i18n="save">Zapisz</button>
+  <button class="btn-blue" onclick="saveAndBuild()" data-i18n="build">Zapisz + Kompiluj + FS-UAE</button>
+  <button onclick="toggleLang()" id="langBtn">PL / EN</button>
+  <span id="status" style="font-size:12px;color:#34d399;margin-left:auto;">Ładowanie...</span>
+</header>
+
+<div class="workspace">
+  <div class="panel">
+    <div class="card">
+      <h3 data-i18n="sec1">1. Tryb pracy &amp; Pędzel UV</h3>
+      <div class="row">
+        <button id="mPaint" class="active" onclick="setTool('paint')" data-i18n="paint">Maluj ściany (LPM)</button>
+        <button id="mShade" onclick="setTool('shade')" data-i18n="shade">Maluj Światło/Cień</button>
+        <button id="mOrbit" onclick="setTool('orbit')" data-i18n="orbit">Obracaj 3D (LPM)</button>
+      </div>
+      <div class="row">
+        <label style="font-size:12px;"><input type="checkbox" id="symChk" checked> <span data-i18n="sym">Symetria lustrzana X ↔ -X</span></label>
+        <label style="font-size:11px;"><span data-i18n="bright">Jasność:</span> <input type="number" id="shadeVal" value="14" min="0" max="15" style="width:48px;"></label>
+      </div>
+      <div class="row">
+        <button id="bk0" class="active" onclick="selectBank(0)">Bank 0 (Solaris)</button>
+        <button id="bk1" onclick="selectBank(1)">Bank 1 (Qahtadnan)</button>
+        <button id="bk2" onclick="selectBank(2)">Bank 2 (Szyba)</button>
+      </div>
+      <div class="row">
+        <button onclick="setPresetUV(1,1,62,62)" data-i18n="uvArmor">Blachy</button>
+        <button onclick="setPresetUV(65,1,126,62)" data-i18n="uvStripes">Pasy TF-55</button>
+        <button onclick="setPresetUV(1,65,126,126)" data-i18n="uvWin">Iluminatory</button>
+        <button class="btn-blue" onclick="autoLighting()" data-i18n="autoLight">Auto-Światłocień 3D</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="sec2">2. Mapa tekstury 128×128 (zaznacz UV)</h3>
+      <div class="row">
+        <canvas id="texCv" width="220" height="220"></canvas>
+        <div style="flex:1;" class="hint">
+          <div data-i18n="uvBox">Wybrany obszar UV:</div>
+          <b id="uvReadout" style="color:#38bdf8;">U: 1..62, V: 1..62</b>
+          <div style="margin-top:8px;" data-i18n="viewModeLbl">Tryb widoku 3D:</div>
+          <select id="viewMode" onchange="render3D()" style="width:100%;margin-top:3px;">
+            <option value="tex">Teksturowany AGA</option>
+            <option value="wire">Tekstura + Siatka</option>
+            <option value="xray">X-Ray (dziury)</option>
+          </select>
+          <div style="margin-top:8px;" data-i18n="thrCol">Kolor dysz (Bank 3):</div>
+          <div class="row" style="margin-top:4px;">
+            <button onclick="setThrusterColor(188,190)" style="background:#c2410c;padding:3px 6px;">Ogień</button>
+            <button onclick="setThrusterColor(148,155)" style="background:#0369a1;padding:3px 6px;">Plazma</button>
+            <button onclick="setThrusterColor(172,184)" style="background:#991b1b;padding:3px 6px;">Karmazyn</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="sec3">3. Łatanie dziur &amp; Wygładzanie siatki</h3>
+      <div class="row">
+        <label style="font-size:11px;"><span data-i18n="weldLbl">Próg:</span> <input type="number" id="weldEps" value="8" min="1" max="40" style="width:46px;"></label>
+        <button class="btn-green" onclick="patchHoles()" data-i18n="patchBtn">Załataj dziury</button>
+        <button class="btn-blue" onclick="smoothGeometry()" data-i18n="smoothG">Wygładź bryłę</button>
+        <button class="btn-orange" onclick="smoothShading()" data-i18n="smoothS">Wygładź cienie</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="sec4">4. Ekstraktor z paczki moda (packs/)</h3>
+      <div class="row">
+        <input type="text" id="pofFilter" placeholder="Szukaj .pof (np. fighter, cruiser, bomber)..." oninput="filterPofs()" style="width:100%;">
+      </div>
+      <div class="row">
+        <select id="pofSel" style="width:100%;"></select>
+      </div>
+      <div class="row">
+        <label style="font-size:11px;">R: <input type="number" id="impRad" value="560" style="width:60px;"></label>
+        <label style="font-size:11px;">Max: <input type="number" id="impTris" value="1800" style="width:60px;"></label>
+        <button class="btn-green" onclick="importSelectedPof()" data-i18n="impPofBtn">Importuj .POF -> slot</button>
+      </div>
+      <div class="row" style="margin-top:4px;">
+        <select id="imgSel" style="width:100%;"></select>
+        <button class="btn-orange" onclick="importSelectedImg()" data-i18n="impImgBtn">Importuj teksturę -> Bank</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="sec5">5. Dysze silników 3D (Bank 3)</h3>
+      <div class="row">
+        <button class="btn-orange" onclick="addConePair()">+ Para dysz (X / -X)</button>
+        <button onclick="addSingleCone()">+ 1 dysza (środek)</button>
+      </div>
+      <div id="conesList"></div>
+    </div>
+  </div>
+
+  <div class="viewport">
+    <div class="row" style="width:100%;justify-content:space-between;margin-bottom:6px;">
+      <div class="row" style="margin:0;">
+        <button onclick="setCam(0,0)">[1] Przód</button>
+        <button onclick="setCam(3.1416,0)">[2] Rufa (Dysze)</button>
+        <button onclick="setCam(1.5708,0)">[3] Bok</button>
+        <button onclick="setCam(0,1.52)">[4] Góra</button>
+        <button onclick="setCam(0.72,0.34)">[5] Izometria</button>
+        <button id="spinBtn" onclick="toggleSpin()">[R] Auto-obrót</button>
+      </div>
+      <div class="row" style="margin:0;">
+        <button class="btn-orange" onclick="paintWholeHull()">Wypełnij cały kadłub</button>
+      </div>
+    </div>
+    <canvas id="view3d" style="width:100%;flex:1;min-height:420px;"></canvas>
+    <div id="hudInfo" style="margin-top:6px;font-size:12px;color:#94a3b8;"></div>
+  </div>
+</div>
+<script>
+const I18N = {
+  pl: {
+    undo:"Cofnij (Ctrl+Z)", save:"Zapisz", build:"Zapisz + Kompiluj + FS-UAE",
+    sec1:"1. Tryb pracy & Pędzel UV", paint:"Maluj ściany (LPM)", shade:"Maluj Światło/Cień", orbit:"Obracaj 3D (LPM)",
+    sym:"Symetria lustrzana X ↔ -X", bright:"Jasność:", uvArmor:"Blachy", uvStripes:"Pasy TF-55", uvWin:"Iluminatory",
+    autoLight:"Auto-Światłocień 3D", sec2:"2. Mapa tekstury 128×128 (zaznacz UV)", uvBox:"Wybrany obszar UV:",
+    viewModeLbl:"Tryb widoku 3D:", thrCol:"Kolor dysz (Bank 3):", sec3:"3. Łatanie dziur & Wygładzanie",
+    weldLbl:"Próg:", patchBtn:"Załataj dziury", smoothG:"Wygładź bryłę", smoothS:"Wygładź cienie",
+    sec4:"4. Ekstraktor z paczki moda (packs/)", impPofBtn:"Importuj .POF -> slot", impImgBtn:"Importuj teksturę -> Bank",
+    sec5:"5. Dysze silników 3D (Bank 3)"
+  },
+  en: {
+    undo:"Undo (Ctrl+Z)", save:"Save", build:"Save + Compile + FS-UAE",
+    sec1:"1. Work Mode & UV Brush", paint:"Paint Faces (LMB)", shade:"Paint Light/Shade", orbit:"Orbit 3D (LMB)",
+    sym:"Mirror Symmetry X ↔ -X", bright:"Shade:", uvArmor:"Hull Plates", uvStripes:"TF-55 Stripes", uvWin:"Hull Windows",
+    autoLight:"Auto 3D Lighting", sec2:"2. 128×128 Texture Map (select UV)", uvBox:"Selected UV Box:",
+    viewModeLbl:"3D View Mode:", thrCol:"Thruster Color (Bank 3):", sec3:"3. Hole Patching & Mesh Smoothing",
+    weldLbl:"Weld:", patchBtn:"Patch Holes", smoothG:"Smooth Mesh", smoothS:"Smooth Shading",
+    sec4:"4. Mod Pack Extractor (packs/)", impPofBtn:"Import .POF -> Slot", impImgBtn:"Import Texture -> Bank",
+    sec5:"5. 3D Engine Nozzles (Bank 3)"
+  }
+};
+let LANG = "pl";
+function toggleLang() {
+  LANG = LANG === "pl" ? "en" : "pl";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (I18N[LANG][k]) el.textContent = I18N[LANG][k];
+  });
+}
+
+let STATE = null, UNDO_STACK = [];
+let curShip = "fs2_hercules", tool = "paint";
+let yaw = 0.72, pitch = 0.34, zoom = 0.44;
+let selBank = 0, uvBox = new Array(1, 1, 62, 62);
+let projTris = [], texCanvases = [];
+
+function setStatus(msg) { document.getElementById("status").textContent = msg; }
+function pushUndo() {
+  UNDO_STACK.push(JSON.stringify(STATE.models[curShip]));
+  if (UNDO_STACK.length > 30) UNDO_STACK.shift();
+}
+function undo() {
+  if (!UNDO_STACK.length) return;
+  STATE.models[curShip] = JSON.parse(UNDO_STACK.pop());
+  refreshConesUI(); render3D(); setStatus(LANG === "pl" ? "Cofnięto zmianę" : "Undone");
+}
+
+function buildTexCanvases() {
+  texCanvases = [];
+  for (let b = 0; b < 4; b++) {
+    const c = document.createElement("canvas");
+    c.width = 128; c.height = 128; c._bank = b;
+    const ctx = c.getContext("2d");
+    const img = ctx.createImageData(128, 128);
+    for (let i = 0; i < 16384; i++) {
+      const idx = STATE.tex[b * 16384 + i];
+      img.data[i*4]   = STATE.pal[idx*3];
+      img.data[i*4+1] = STATE.pal[idx*3+1];
+      img.data[i*4+2] = STATE.pal[idx*3+2];
+      img.data[i*4+3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    texCanvases.push(c);
+  }
+}
+
+function drawTexSelector() {
+  const cv = document.getElementById("texCv"), ctx = cv.getContext("2d");
+  const scale = cv.width / 128;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (texCanvases[selBank]) ctx.drawImage(texCanvases[selBank], 0, 0, cv.width, cv.height);
+  const [u0, v0, u1, v1] = uvBox;
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+  ctx.strokeRect(u0*scale, v0*scale, (u1 - u0)*scale, (v1 - v0)*scale);
+  document.getElementById("uvReadout").textContent = `U: ${u0}..${u1}, V: ${v0}..${v1}`;
+}
+
+function selectBank(b) {
+  selBank = b;
+  [0,1,2].forEach(i => document.getElementById("bk"+i).classList.toggle("active", i === b));
+  drawTexSelector();
+}
+function setPresetUV(u0, v0, u1, v1) { uvBox = [u0, v0, u1, v1]; drawTexSelector(); }
+function setTool(t) {
+  tool = t;
+  ["mPaint","mShade","mOrbit"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("active", id === "m" + t[0].toUpperCase() + t.slice(1));
+  });
+}
+
+function setThrusterColor(cA, cB) {
+  for (let y = 0; y < 128; y++) {
+    for (let x = 0; x < 128; x++) {
+      STATE.tex[3 * 16384 + y * 128 + x] = ((x + y) & 1) ? cB : cA;
+    }
+  }
+  buildTexCanvases(); render3D();
+  setStatus(LANG === "pl" ? "Zmieniono kolor dysz (Bank 3)" : "Updated thruster color (Bank 3)");
+}
+
+function autoLighting() {
+  pushUndo();
+  const m = STATE.models[curShip];
+  const lx = 0.35, ly = 0.78, lz = 0.52;
+  for (const t of m.tris) {
+    if (t[9] === 3) { t[10] = 15; continue; }
+    const [x0,y0,z0] = m.verts[t[0]], [x1,y1,z1] = m.verts[t[1]], [x2,y2,z2] = m.verts[t[2]];
+    const ux = x1-x0, uy = y1-y0, uz = z1-z0, vx = x2-x0, vy = y2-y0, vz = z2-z0;
+    let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    t[10] = Math.max(3, Math.min(15, Math.round(9 + (nx*lx + ny*ly + nz*lz) * 6)));
+  }
+  render3D();
+  setStatus(LANG === "pl" ? "Przeliczono światłocień 3D" : "3D lighting recalculated");
+}
+
+function drawTexturedTri(ctx, img, p0, p1, p2, uv0, uv1, uv2, shade) {
+  const denom = (uv1[0] - uv0[0])*(uv2[1] - uv0[1]) - (uv2[0] - uv0[0])*(uv1[1] - uv0[1]);
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.closePath();
+  ctx.clip();
+  if (Math.abs(denom) > 0.001) {
+    const m11 = ((p1[0] - p0[0])*(uv2[1] - uv0[1]) - (p2[0] - p0[0])*(uv1[1] - uv0[1])) / denom;
+    const m12 = ((p1[1] - p0[1])*(uv2[1] - uv0[1]) - (p2[1] - p0[1])*(uv1[1] - uv0[1])) / denom;
+    const m21 = ((p2[0] - p0[0])*(uv1[0] - uv0[0]) - (p1[0] - p0[0])*(uv2[0] - uv0[0])) / denom;
+    const m22 = ((p2[1] - p0[1])*(uv1[0] - uv0[0]) - (p1[1] - p0[1])*(uv2[0] - uv0[0])) / denom;
+    ctx.transform(m11, m12, m21, m22, p0[0] - m11*uv0[0] - m21*uv0[1], p0[1] - m12*uv0[0] - m22*uv0[1]);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0);
+  } else {
+    const u = ((uv0[0]+uv1[0]+uv2[0])/3)|0, v = ((uv0[1]+uv1[1]+uv2[1])/3)|0;
+    const bank = img._bank || 0;
+    const idx = STATE.tex[bank * 16384 + (v & 127) * 128 + (u & 127)];
+    ctx.fillStyle = `rgb(${STATE.pal[idx*3]},${STATE.pal[idx*3+1]},${STATE.pal[idx*3+2]})`;
+    ctx.fill();
+  }
+  const dark = Math.max(0, (15 - shade) * 0.045);
+  if (dark > 0.01) { ctx.fillStyle = `rgba(4,8,18,${dark.toFixed(2)})`; ctx.fillRect(-2000,-2000,4000,4000); }
+  ctx.restore();
+}
+
+function render3D() {
+  if (!STATE) return;
+  const cv = document.getElementById("view3d"), ctx = cv.getContext("2d"), mode = document.getElementById("viewMode").value;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const m = STATE.models[curShip], cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const proj = m.verts.map(([x, y, z]) => {
+    const x1 = x*cy - z*sy, z1 = x*sy + z*cy, y2 = y*cp - z1*sp, z2 = y*sp + z1*cp + 1850;
+    const s = (580 * zoom) / Math.max(120, z2);
+    return [cv.width/2 + x1*s, cv.height/2 - y2*s, z2];
+  });
+  projTris = m.tris.map((t, idx) => ({ idx, t, pa:proj[t[0]], pb:proj[t[1]], pc:proj[t[2]], z:(proj[t[0]][2]+proj[t[1]][2]+proj[t[2]][2])/3 })).sort((a,b) => b.z - a.z);
+  for (const item of projTris) {
+    const { t, pa, pb, pc } = item;
+    if (mode === "xray") {
+      ctx.beginPath(); ctx.moveTo(pa[0],pa[1]); ctx.lineTo(pb[0],pb[1]); ctx.lineTo(pc[0],pc[1]); ctx.closePath();
+      ctx.fillStyle = t[9]===3 ? "rgba(255,120,0,0.65)" : "rgba(56,189,248,0.16)"; ctx.fill();
+      ctx.strokeStyle = t[9]===3 ? "#fb923c" : "#38bdf8"; ctx.stroke();
+    } else {
+      drawTexturedTri(ctx, texCanvases[t[9]], pa, pb, pc, [t[3],t[4]], [t[5],t[6]], [t[7],t[8]], t[10]);
+      if (mode === "wire") {
+        ctx.beginPath(); ctx.moveTo(pa[0],pa[1]); ctx.lineTo(pb[0],pb[1]); ctx.lineTo(pc[0],pc[1]); ctx.closePath();
+        ctx.strokeStyle = "rgba(15,23,42,0.55)"; ctx.stroke();
+      }
+    }
+  }
+
+  // Rysuj znacznik miejsca pilota (EYE - zielony) i dzialek (GPNT - czerwone)
+  const projPt = ([x, y, z]) => {
+    const x1 = x*cy - z*sy, z1 = x*sy + z*cy, y2 = y*cp - z1*sp, z2 = y*sp + z1*cp + 1850;
+    const s = (580 * zoom) / Math.max(120, z2);
+    return [cv.width/2 + x1*s, cv.height/2 - y2*s];
+  };
+  const eye = STATE.eyes?.[curShip];
+  if (eye && (eye[0] || eye[1] || eye[2])) {
+    const [ex, ey] = projPt(eye);
+    ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI*2);
+    ctx.fillStyle = "#22c55e"; ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = "#86efac"; ctx.font = "bold 11px sans-serif";
+    ctx.fillText("PILOT (EYE)", ex + 9, ey + 4);
+  }
+  for (const g of (STATE.guns?.[curShip] || [])) {
+    const [gx, gy] = projPt(g);
+    ctx.beginPath(); ctx.arc(gx, gy, 3.5, 0, Math.PI*2);
+    ctx.fillStyle = "#ef4444"; ctx.fill();
+  }
+
+  if (hoverTri !== -1) {
+    const h = projTris.find(it => it.idx === hoverTri);
+    if (h) {
+      ctx.beginPath(); ctx.moveTo(h.pa[0],h.pa[1]); ctx.lineTo(h.pb[0],h.pb[1]); ctx.lineTo(h.pc[0],h.pc[1]); ctx.closePath();
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1;
+    }
+  }
+  document.getElementById("hudInfo").textContent = `${curShip} | Verts: ${m.verts.length} | Tris: ${m.tris.length} | Skróty: [1-5] Widoki | [B] Maluj | [S] Cień | [O] Obrót | [R] Spin | [Alt+Klik] Pipeta`;
+}
+
+function paintTriangle(triIdx) {
+  const m = STATE.models[curShip], t = m.tris[triIdx];
+  if (!t || t[9] === 3) return;
+  const apply = (tr) => {
+    if (tool === "shade") { tr[10] = Math.max(0, Math.min(15, parseInt(document.getElementById("shadeVal").value)||12)); return; }
+    tr[9] = selBank;
+    const [u0, v0, u1, v1] = uvBox;
+    tr[3]=u0; tr[4]=v0; tr[5]=u1; tr[6]=v0; tr[7]=Math.round((u0+u1)/2); tr[8]=v1;
+  };
+  apply(t);
+  if (document.getElementById("symChk").checked) {
+    const c = [0,1,2].map(k => m.verts[t[k]]);
+    const cx = (c[0][0]+c[1][0]+c[2][0])/3, cy = (c[0][1]+c[1][1]+c[2][1])/3, cz = (c[0][2]+c[1][2]+c[2][2])/3;
+    let best = -1, bestD = 900;
+    for (let i = 0; i < m.tris.length; i++) {
+      if (i === triIdx || m.tris[i][9] === 3) continue;
+      const o = [0,1,2].map(k => m.verts[m.tris[i][k]]);
+      const d = ((o[0][0]+o[1][0]+o[2][0])/3 + cx)**2 + ((o[0][1]+o[1][1]+o[2][1])/3 - cy)**2 + ((o[0][2]+o[1][2]+o[2][2])/3 - cz)**2;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    if (best !== -1) apply(m.tris[best]);
+  }
+}
+
+function patchHoles() {
+  pushUndo();
+  const m = STATE.models[curShip], eps = parseFloat(document.getElementById("weldEps").value)||8, eps2 = eps*eps;
+  const remap = new Array(m.verts.length), nv = [];
+  for (let i = 0; i < m.verts.length; i++) {
+    const [x,y,z] = m.verts[i]; let f = -1;
+    for (let j = 0; j < nv.length; j++) if ((nv[j][0]-x)**2 + (nv[j][1]-y)**2 + (nv[j][2]-z)**2 <= eps2) { f = j; break; }
+    if (f === -1) { remap[i] = nv.length; nv.push([x,y,z]); } else remap[i] = f;
+  }
+  m.verts = nv;
+  m.tris = m.tris.map(t => [remap[t[0]],remap[t[1]],remap[t[2]],t[3],t[4],t[5],t[6],t[7],t[8],t[9],t[10]]).filter(t => t[0]!==t[1] && t[1]!==t[2] && t[0]!==t[2]);
+  refreshConesUI(); render3D(); setStatus("Zespawano wierzchołki / usunięto mikroszczeliny!");
+}
+
+function smoothGeometry() {
+  pushUndo();
+  const m = STATE.models[curShip], cv = new Set(), adj = Array.from({length:m.verts.length}, () => new Set());
+  for (const t of m.tris) {
+    if (t[9]===3) { cv.add(t[0]); cv.add(t[1]); cv.add(t[2]); continue; }
+    adj[t[0]].add(t[1]); adj[t[0]].add(t[2]); adj[t[1]].add(t[0]); adj[t[1]].add(t[2]); adj[t[2]].add(t[0]); adj[t[2]].add(t[1]);
+  }
+  m.verts = m.verts.map((v, i) => {
+    if (cv.has(i) || !adj[i].size) return [...v];
+    let sx=0, sy=0, sz=0; adj[i].forEach(n => { sx+=m.verts[n][0]; sy+=m.verts[n][1]; sz+=m.verts[n][2]; });
+    const k = adj[i].size;
+    return [Math.round(v[0]*0.72+(sx/k)*0.28), Math.round(v[1]*0.72+(sy/k)*0.28), Math.round(v[2]*0.72+(sz/k)*0.28)];
+  });
+  render3D(); setStatus("Wygładzono bryłę 3D");
+}
+
+function smoothShading() {
+  pushUndo();
+  const m = STATE.models[curShip], vs = new Float32Array(m.verts.length), vc = new Uint16Array(m.verts.length);
+  for (const t of m.tris) if (t[9]!==3) for (let k=0;k<3;k++) { vs[t[k]]+=t[10]; vc[t[k]]++; }
+  for (const t of m.tris) if (t[9]!==3) t[10] = Math.max(3, Math.min(15, Math.round(((vs[t[0]]/(vc[t[0]]||1))+(vs[t[1]]/(vc[t[1]]||1))+(vs[t[2]]/(vc[t[2]]||1)))/3)));
+  render3D(); setStatus("Wygładzono cieniowanie");
+}
+
+function extractCones() {
+  const m = STATE.models[curShip], ct = m.tris.filter(t => t[9]===3), cones = [];
+  for (let i = 0; i < ct.length; i += 8) {
+    const g = ct.slice(i, i+8), vi = [...new Set(g.flatMap(t => [t[0],t[1],t[2]]))];
+    if (vi.length < 5) continue;
+    const pts = vi.map(id => m.verts[id]).sort((a,b) => a[2]-b[2]), tip = pts[0], ring = pts.slice(1);
+    const nx = Math.round(ring.reduce((s,p)=>s+p[0],0)/ring.length), ny = Math.round(ring.reduce((s,p)=>s+p[1],0)/ring.length), nz = Math.round(ring.reduce((s,p)=>s+p[2],0)/ring.length);
+    cones.push({ nx, ny, nz, rc: Math.max(8, Math.round(Math.max(...ring.map(p=>Math.abs(p[0]-nx))))), lc: Math.max(20, Math.round(nz-tip[2])) });
+  }
+  return cones;
+}
+
+function rebuildCones(cones) {
+  pushUndo();
+  const m = STATE.models[curShip], bt = m.tris.filter(t => t[9]!==3);
+  let mv = -1; for (const t of bt) mv = Math.max(mv, t[0], t[1], t[2]);
+  m.verts = m.verts.slice(0, mv+1); m.tris = bt;
+  for (const c of cones) {
+    const b = m.verts.length;
+    m.verts.push([c.nx-c.rc,c.ny,c.nz],[c.nx+c.rc,c.ny,c.nz],[c.nx,c.ny+c.rc,c.nz],[c.nx,c.ny-c.rc,c.nz],[c.nx,c.ny,c.nz-c.lc]);
+    for (const [a,d] of [[0,2],[2,1],[1,3],[3,0]]) { m.tris.push([b+a,b+d,b+4,16,16,16,16,16,16,3,15],[b+d,b+a,b+4,16,16,16,16,16,16,3,15]); }
+  }
+  refreshConesUI(); render3D();
+}
+
+function refreshConesUI() {
+  const list = document.getElementById("conesList"); list.innerHTML = "";
+  extractCones().forEach((c, idx) => {
+    const d = document.createElement("div"); d.className = "cone-item";
+    d.innerHTML = `<div style="display:flex;justify-content:space-between;"><b>Dysza #${idx+1}</b><button class="btn-red" style="padding:1px 6px;font-size:10px;" onclick="delCone(${idx})">Usuń</button></div>
+      <div class="cone-grid"><label>X<input type="number" value="${c.nx}" onchange="updCone(${idx},'nx',this.value)"></label><label>Y<input type="number" value="${c.ny}" onchange="updCone(${idx},'ny',this.value)"></label><label>Z<input type="number" value="${c.nz}" onchange="updCone(${idx},'nz',this.value)"></label><label>R<input type="number" value="${c.rc}" onchange="updCone(${idx},'rc',this.value)"></label><label>L<input type="number" value="${c.lc}" onchange="updCone(${idx},'lc',this.value)"></label></div>`;
+    list.appendChild(d);
+  });
+}
+function updCone(i,k,v){const c=extractCones();c[i][k]=parseInt(v)||0;rebuildCones(c);}
+function delCone(i){const c=extractCones();c.splice(i,1);rebuildCones(c);}
+function addConePair(){const c=extractCones();c.push({nx:-150,ny:0,nz:-420,rc:22,lc:95},{nx:150,ny:0,nz:-420,rc:22,lc:95});rebuildCones(c);}
+function addSingleCone(){const c=extractCones();c.push({nx:0,ny:0,nz:-420,rc:24,lc:100});rebuildCones(c);}
+
+function filterPofs() {
+  const q = document.getElementById("pofFilter").value.toLowerCase(), sel = document.getElementById("pofSel"); sel.innerHTML = "";
+  (STATE.packs?.pofs || []).filter(p => p.toLowerCase().includes(q)).forEach(p => { const o=document.createElement("option"); o.value=p; o.textContent=p; sel.appendChild(o); });
+}
+async function importSelectedPof() {
+  const pof = document.getElementById("pofSel").value; if (!pof) return;
+  pushUndo(); setStatus("Importowanie " + pof + "...");
+  const res = await fetch("/api/import_pof", { method:"POST", body:JSON.stringify({ pof, slot:curShip, rad:parseFloat(document.getElementById("impRad").value)||560, max_tris:parseInt(document.getElementById("impTris").value)||1800, bank:selBank===1?1:0 }) });
+  STATE.models[curShip] = (await res.json()).model; refreshConesUI(); render3D(); setStatus("Zaimportowano: " + pof);
+}
+async function importSelectedImg() {
+  const img = document.getElementById("imgSel").value; if (!img) return;
+  setStatus("Kwantyzacja tekstury...");
+  const res = await fetch("/api/import_img", { method:"POST", body:JSON.stringify({ img, bank:selBank }) });
+  STATE.tex = (await res.json()).tex; buildTexCanvases(); drawTexSelector(); render3D(); setStatus("Zaimportowano teksturę!");
+}
+
+function ptInTri(px,py,a,b,c){const d1=(px-b[0])*(a[1]-b[1])-(a[0]-b[0])*(py-b[1]),d2=(px-c[0])*(b[1]-c[1])-(b[0]-c[0])*(py-c[1]),d3=(px-a[0])*(c[1]-a[1])-(c[0]-a[0])*(py-a[1]);return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0));}
+function hitPaint(e){const r=document.getElementById("view3d").getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;for(let i=projTris.length-1;i>=0;i--)if(ptInTri(mx,my,projTris[i].pa,projTris[i].pb,projTris[i].pc)){paintTriangle(projTris[i].idx);render3D();break;}}
+
+const cv3 = document.getElementById("view3d"); let dragMode=null, lx=0, ly=0;
+cv3.addEventListener("contextmenu", e => e.preventDefault());
+cv3.addEventListener("mousedown", e => {
+  lx=e.clientX; ly=e.clientY;
+  if (e.altKey && hoverTri !== -1) {
+    const t = STATE.models[curShip].tris[hoverTri];
+    if (t && t[9] !== 3) {
+      selectBank(t[9]);
+      uvBox = new Array(Math.min(t[3],t[5],t[7]), Math.min(t[4],t[6],t[8]), Math.max(t[3],t[5],t[7])+1, Math.max(t[4],t[6],t[8])+1);
+      document.getElementById("shadeVal").value = t[10];
+      drawTexSelector(); setStatus("Pobrano materiał i UV (Pipeta)");
+    }
+    return;
+  }
+  if (e.button===2 || tool==="orbit") dragMode="orbit";
+  else if (e.button===0) { pushUndo(); dragMode="paint"; hitPaint(e); }
+});
+window.addEventListener("mouseup", () => dragMode=null);
+window.addEventListener("mousemove", e => {
+  if (dragMode === "orbit") { yaw+=(e.clientX-lx)*0.01; pitch+=(e.clientY-ly)*0.01; lx=e.clientX; ly=e.clientY; render3D(); return; }
+  if (dragMode === "paint") { hitPaint(e); return; }
+  const r = cv3.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  if (mx >= 0 && my >= 0 && mx <= r.width && my <= r.height) {
+    let found = -1;
+    for (let i = projTris.length - 1; i >= 0; i--) {
+      if (ptInTri(mx, my, projTris[i].pa, projTris[i].pb, projTris[i].pc)) { found = projTris[i].idx; break; }
+    }
+    if (found !== hoverTri) { hoverTri = found; render3D(); }
+  }
+});
+cv3.addEventListener("wheel", e => { e.preventDefault(); zoom *= e.deltaY<0?1.12:0.89; render3D(); });
+
+const texCv = document.getElementById("texCv"); let texDrag=false, tx0=0, ty0=0;
+texCv.addEventListener("mousedown", e => { const r=texCv.getBoundingClientRect(),sc=texCv.width/128; texDrag=true; tx0=Math.max(0,Math.min(127,((e.clientX-r.left)/sc)|0)); ty0=Math.max(0,Math.min(127,((e.clientY-r.top)/sc)|0)); uvBox=new Array(tx0,ty0,Math.min(127,tx0+4),Math.min(127,ty0+4)); drawTexSelector(); });
+window.addEventListener("mouseup", () => texDrag=false);
+texCv.addEventListener("mousemove", e => { if(!texDrag)return; const r=texCv.getBoundingClientRect(),sc=texCv.width/128,tx1=Math.max(0,Math.min(127,((e.clientX-r.left)/sc)|0)),ty1=Math.max(0,Math.min(127,((e.clientY-r.top)/sc)|0)); uvBox=new Array(Math.min(tx0,tx1),Math.min(ty0,ty1),Math.max(tx0,tx1)+1,Math.max(ty0,ty1)+1); drawTexSelector(); });
+window.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z") { undo(); return; }
+  const k = e.key.toLowerCase();
+  if (k === "1") setCam(0, 0);
+  else if (k === "2") setCam(3.1416, 0);
+  else if (k === "3") setCam(1.5708, 0);
+  else if (k === "4") setCam(0, 1.52);
+  else if (k === "5") setCam(0.72, 0.34);
+  else if (k === "r") toggleSpin();
+  else if (k === "f") fitView();
+  else if (k === "b") setTool("paint");
+  else if (k === "s") setTool("shade");
+  else if (k === "o") setTool("orbit");
+  else if (k === "w") {
+    const vm = document.getElementById("viewMode");
+    vm.value = vm.value === "tex" ? "wire" : (vm.value === "wire" ? "xray" : "tex");
+    render3D();
+  }
+});
+
+function selectShip(){ curShip=document.getElementById("shipSel").value; UNDO_STACK=[]; refreshConesUI(); fitView(); }
+async function saveOnly(){ setStatus("Zapisywanie..."); await fetch("/api/save",{method:"POST",body:JSON.stringify(STATE)}); setStatus("Zapisano fs2_models.i!"); }
+async function saveAndBuild(){ setStatus("Kompilacja PL/EN + FS-UAE..."); await fetch("/api/build",{method:"POST",body:JSON.stringify(STATE)}); setStatus("Uruchomiono FS-UAE!"); }
+
+async function init() {
+  STATE = await (await fetch("/api/state")).json();
+  buildTexCanvases();
+  const sel = document.getElementById("shipSel");
+  Object.keys(STATE.models).forEach(k => { const o=document.createElement("option"); o.value=k; o.textContent=k; sel.appendChild(o); });
+  filterPofs();
+  const isel = document.getElementById("imgSel");
+  (STATE.packs?.imgs || []).forEach(im => { const o=document.createElement("option"); o.value=im; o.textContent=im; isel.appendChild(o); });
+  drawTexSelector(); refreshConesUI(); render3D(); setStatus("Gotowy do pracy");
+}
+
+let hoverTri = -1, autoSpin = false;
+
+
+function fitView() {
+  if (!STATE) return;
+  const m = STATE.models[curShip];
+  let maxR = 100;
+  for (const [x,y,z] of m.verts) maxR = Math.max(maxR, Math.hypot(x, y, z));
+  zoom = 580 / Math.max(250, maxR);
+  render3D();
+}
+
+function setCam(y, p) { yaw = y; pitch = p; render3D(); }
+function toggleSpin() {
+  autoSpin = !autoSpin;
+  document.getElementById("spinBtn").classList.toggle("active", autoSpin);
+}
+setInterval(() => { if (autoSpin && STATE) { yaw += 0.025; render3D(); } }, 35);
+
+function paintWholeHull() {
+  pushUndo();
+  const m = STATE.models[curShip];
+  const [u0, v0, u1, v1] = uvBox;
+  for (const t of m.tris) {
+    if (t[9] === 3) continue;
+    if (tool === "shade") {
+      t[10] = Math.max(0, Math.min(15, parseInt(document.getElementById("shadeVal").value)||12));
+    } else {
+      t[9] = selBank;
+      t[3]=u0; t[4]=v0; t[5]=u1; t[6]=v0; t[7]=Math.round((u0+u1)/2); t[8]=v1;
+    }
+  }
+  render3D();
+  setStatus("Zastosowano na całym kadłubie!");
+}
+
+function resizeCanvas3D() {
+  const cv = document.getElementById("view3d");
+  const r = cv.getBoundingClientRect();
+  if (r.width > 100 && r.height > 100) {
+    cv.width = Math.floor(r.width);
+    cv.height = Math.floor(r.height);
+    render3D();
+  }
+}
+window.addEventListener("resize", resizeCanvas3D);
+
+init().then(() => { resizeCanvas3D(); fitView(); });
+</script>
+</body>
+</html>

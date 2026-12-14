@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Astral Frontier — Solaris 3D & Texture Studio</title>
+<style>
+  body { margin:0; font-family:system-ui,sans-serif; background:#0f131f; color:#e2e8f0; display:flex; flex-direction:column; height:100vh; }
+  header { background:#182035; padding:10px 18px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #2b3a5e; }
+  header h1 { font-size:16px; margin:0; color:#38bdf8; }
+  select, button, input { background:#0b0f19; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:6px 10px; font-size:13px; }
+  button { cursor:pointer; font-weight:600; }
+  button:hover { filter:brightness(1.15); }
+  .btn-green { background:#0d9488; border-color:#14b8a6; }
+  .btn-blue { background:#2563eb; border-color:#3b82f6; }
+  .btn-orange { background:#d97706; border-color:#f59e0b; }
+  .main { display:flex; flex:1; gap:14px; padding:14px; overflow:hidden; }
+  .left { width:380px; display:flex; flex-direction:column; gap:12px; background:#161d2f; padding:14px; border-radius:10px; border:1px solid #26324d; overflow-y:auto; }
+  .right { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#161d2f; padding:12px; border-radius:10px; border:1px solid #26324d; position:relative; }
+  canvas { background:#070a12; border:1px solid #2b3a5e; border-radius:8px; cursor:grab; }
+  .box { background:#0b0f19; border:1px solid #293548; border-radius:8px; padding:10px; }
+  .box h3 { margin:0 0 8px 0; font-size:13px; color:#93c5fd; }
+  .row { display:flex; gap:8px; align-items:center; margin-bottom:6px; flex-wrap:wrap; }
+  .swatch { width:24px; height:24px; border-radius:4px; border:2px solid #475569; cursor:pointer; }
+  .swatch.active { border-color:#38bdf8; transform:scale(1.1); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Astral Frontier — Solaris 3D &amp; Texture Studio</h1>
+  <select id="shipSel" onchange="selectShip()"></select>
+  <button class="btn-green" onclick="saveOnly()">Zapisz fs2_models.i</button>
+  <button class="btn-blue" onclick="saveAndBuild()">Zapisz + Kompiluj + FS-UAE</button>
+  <span id="status" style="font-size:12px;color:#34d399;margin-left:auto;">Gotowy</span>
+</header>
+<div class="main">
+  <div class="left">
+    <div class="box">
+      <h3>1. Pędzel materiału / tekstury (kliknij trójkąt na modelu)</h3>
+      <div class="row">
+        <button id="b0" class="btn-blue" onclick="setBrush(0,0)">Stal Solaris (Bank 0)</button>
+        <button id="b1" onclick="setBrush(1,0)">Karmazyn Qahtadnan (Bank 1)</button>
+      </div>
+      <div class="row">
+        <button id="b2" onclick="setBrush(2,0)">Szyba kabiny (Bank 2)</button>
+        <button id="b3" onclick="setBrush(0,1)">Iluminatory / Pasy TF-55</button>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;">LPM na płótnie: przeciągnij = obrót 3D | Kliknięcie = pomaluj ścianę | Kółko = zoom</div>
+    </div>
+
+    <div class="box">
+      <h3>2. Szybkie akcje na wybranym modelu</h3>
+      <div class="row">
+        <button onclick="fillAllHull(0)">Cały kadłub: Solaris</button>
+        <button onclick="fillAllHull(1)">Cały kadłub: Qahtadnan</button>
+      </div>
+      <div class="row">
+        <button class="btn-orange" onclick="mirrorCones()">Odbij stożki symetrycznie (X / -X)</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>3. Podgląd banku tekstur 128×128 (paleta AGA)</h3>
+      <canvas id="texPreview" width="256" height="256"></canvas>
+      <div class="row" style="margin-top:6px;">
+        <button onclick="drawTexPreview(0)">Bank 0</button>
+        <button onclick="drawTexPreview(1)">Bank 1</button>
+        <button onclick="drawTexPreview(2)">Bank 2</button>
+        <button onclick="drawTexPreview(3)">Bank 3</button>
+      </div>
+    </div>
+  </div>
+  <div class="right">
+    <canvas id="view3d" width="760" height="580"></canvas>
+    <div id="info" style="margin-top:8px;font-size:12px;color:#94a3b8;"></div>
+  </div>
+</div>
+<script>
+let STATE = null, curShip = "fs2_hercules";
+let yaw = 0.7, pitch = 0.35, zoom = 0.42;
+let brushBank = 0, brushZone = 0;
+let projectedTris = [];
+
+async function init() {
+  const res = await fetch("/api/state");
+  STATE = await res.json();
+  const sel = document.getElementById("shipSel");
+  Object.keys(STATE.models).forEach(k => {
+    const o = document.createElement("option");
+    o.value = k; o.textContent = k;
+    sel.appendChild(o);
+  });
+  drawTexPreview(0);
+  render3D();
+}
+
+function selectShip() {
+  curShip = document.getElementById("shipSel").value;
+  render3D();
+}
+
+function setBrush(bank, zone) {
+  brushBank = bank; brushZone = zone;
+  document.getElementById("status").textContent = `Aktywny pędzel: Bank ${bank} (strefa ${zone})`;
+}
+
+function rgbFor(idx, shade) {
+  const r = STATE.pal[idx*3] || 100;
+  const g = STATE.pal[idx*3+1] || 120;
+  const b = STATE.pal[idx*3+2] || 150;
+  const k = 0.45 + (shade / 15.0) * 0.65;
+  return `rgb(${Math.min(255,r*k)|0},${Math.min(255,g*k)|0},${Math.min(255,b*k)|0})`;
+}
+
+function drawTexPreview(bank) {
+  const cv = document.getElementById("texPreview");
+  const ctx = cv.getContext("2d");
+  const img = ctx.createImageData(256, 256);
+  for (let y = 0; y < 256; y++) {
+    for (let x = 0; x < 256; x++) {
+      const idx = STATE.tex[bank * 16384 + (y >> 1) * 128 + (x >> 1)];
+      const p = (y * 256 + x) * 4;
+      img.data[p] = STATE.pal[idx*3];
+      img.data[p+1] = STATE.pal[idx*3+1];
+      img.data[p+2] = STATE.pal[idx*3+2];
+      img.data[p+3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function render3D() {
+  if (!STATE) return;
+  const cv = document.getElementById("view3d");
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const m = STATE.models[curShip];
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+  const proj = m.verts.map(([x, y, z]) => {
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp + 1800;
+    const s = (560 * zoom) / Math.max(120, z2);
+    return [cv.width/2 + x1 * s, cv.height/2 - y2 * s, z2];
+  });
+
+  projectedTris = m.tris.map((t, idx) => {
+    const pa = proj[t[0]], pb = proj[t[1]], pc = proj[t[2]];
+    return { idx, t, pa, pb, pc, z: (pa[2] + pb[2] + pc[2]) / 3 };
+  }).sort((a, b) => b.z - a.z);
+
+  for (const item of projectedTris) {
+    const { t, pa, pb, pc } = item;
+    const u = ((t[3] + t[5] + t[7]) / 3) | 0;
+    const v = ((t[4] + t[6] + t[8]) / 3) | 0;
+    const texIdx = STATE.tex[t[9] * 16384 + (v & 127) * 128 + (u & 127)];
+    ctx.beginPath();
+    ctx.moveTo(pa[0], pa[1]);
+    ctx.lineTo(pb[0], pb[1]);
+    ctx.lineTo(pc[0], pc[1]);
+    ctx.closePath();
+    ctx.fillStyle = rgbFor(texIdx, t[10]);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(15,23,42,0.45)";
+    ctx.stroke();
+  }
+  document.getElementById("info").textContent = `${curShip}: ${m.verts.length} wierzchołków | ${m.tris.length} trójkątów`;
+}
+
+function fillAllHull(bank) {
+  const m = STATE.models[curShip];
+  for (const t of m.tris) {
+    if (t[9] !== 3) t[9] = bank;
+  }
+  render3D();
+}
+
+function ptInTri(px, py, a, b, c) {
+  const d1 = (px - b[0])*(a[1] - b[1]) - (a[0] - b[0])*(py - b[1]);
+  const d2 = (px - c[0])*(b[1] - c[1]) - (b[0] - c[0])*(py - c[1]);
+  const d3 = (px - a[0])*(c[1] - a[1]) - (c[0] - a[0])*(py - a[1]);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+
+const cv3 = document.getElementById("view3d");
+let dragging = false, moved = false, lx = 0, ly = 0;
+cv3.addEventListener("mousedown", e => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; });
+window.addEventListener("mouseup", () => dragging = false);
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  const dx = e.clientX - lx, dy = e.clientY - ly;
+  if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+  yaw += dx * 0.01; pitch += dy * 0.01;
+  lx = e.clientX; ly = e.clientY;
+  render3D();
+});
+cv3.addEventListener("wheel", e => { e.preventDefault(); zoom *= e.deltaY < 0 ? 1.12 : 0.89; render3D(); });
+cv3.addEventListener("click", e => {
+  if (moved) return;
+  const r = cv3.getBoundingClientRect();
+  const mx = e.clientX - r.left, my = e.clientY - r.top;
+  for (let i = projectedTris.length - 1; i >= 0; i--) {
+    const it = projectedTris[i];
+    if (ptInTri(mx, my, it.pa, it.pb, it.pc)) {
+      it.t[9] = brushBank;
+      if (brushZone === 1) { it.t[3]=90; it.t[4]=90; it.t[5]=110; it.t[6]=90; it.t[7]=100; it.t[8]=110; }
+      render3D();
+      break;
+    }
+  }
+});
+
+async function saveOnly() {
+  document.getElementById("status").textContent = "Zapisywanie...";
+  await fetch("/api/save", { method:"POST", body: JSON.stringify(STATE) });
+  document.getElementById("status").textContent = "Zapisano fs2_models.i!";
+}
+
+async function saveAndBuild() {
+  document.getElementById("status").textContent = "Kompilacja i uruchamianie FS-UAE...";
+  await fetch("/api/build", { method:"POST", body: JSON.stringify(STATE) });
+  document.getElementById("status").textContent = "Uruchomiono FS-UAE!";
+}
+
+init();
+</script>
+</body>
+</html>

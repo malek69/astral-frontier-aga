@@ -286,7 +286,7 @@ fs2_vic_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY GRAC",0
 ; EKRAN PORAZKI / KATAPULTOWANIA GTVA (GDY TARCZE GRACZA SPADNA DO ZERA)
 ; ============================================================================
 fs2_check_defeat:
-        tst.w   player_shield
+        tst.w   player_hull
         bgt.w   .cd_dn
         movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_boom_sfx

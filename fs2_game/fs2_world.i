@@ -492,19 +492,74 @@ fs2_target_nearest_enemy:
         rts
 
 fs2_update_shivan_ai:
-        ; Wektor od statku (a4) do gracza (cam_x, cam_y, cam_z) w jednostkach swiata
+        ; Uniwersalny wybor celu AI: szukaj najblizszego statku przeciwnej frakcji (lub gracza dla frakcji 1)
+        move.l  #$7fffffff,d5           ; d5 = najlepszy dystans
         move.l  cam_x,d1
+        move.l  cam_y,d2
+        move.l  cam_z,d3
+        tst.b   29(a4)
+        beq.s   .scan_s
+        ; Dla wroga (frakcja 1): dystans poczatkowy do gracza
+        move.l  cam_x,d0
+        sub.l   (a4),d0
+        bpl.s   .gx0
+        neg.l   d0
+.gx0:   move.l  cam_z,d4
+        sub.l   8(a4),d4
+        bpl.s   .gz0
+        neg.l   d4
+.gz0:   add.l   d4,d0
+        move.l  d0,d5
+
+.scan_s:lea     fs2_ships,a0
+        moveq   #FS2_MAX_SHIPS-1,d6
+.fnd_e: cmpa.l  a0,a4
+        beq.s   .nxt_e
+        tst.w   24(a0)
+        ble.s   .nxt_e
+        move.b  29(a0),d0
+        cmp.b   29(a4),d0
+        beq.s   .nxt_e                  ; pomijamy wlasna frakcje
+        move.l  (a0),d0
+        sub.l   (a4),d0
+        bpl.s   .sx0
+        neg.l   d0
+.sx0:   move.l  8(a0),d4
+        sub.l   8(a4),d4
+        bpl.s   .sz0
+        neg.l   d4
+.sz0:   add.l   d4,d0
+        cmp.l   d5,d0
+        bge.s   .nxt_e
+        move.l  d0,d5
+        move.l  (a0),d1
+        move.l  4(a0),d2
+        move.l  8(a0),d3
+.nxt_e: lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d6,.fnd_e
+        move.l  d1,fs2_ai_tx
+        move.l  d2,fs2_ai_ty
+        move.l  d3,fs2_ai_tz
         sub.l   (a4),d1
         asr.l   #8,d1
         asr.l   #6,d1
-        move.l  cam_y,d2
         sub.l   4(a4),d2
         asr.l   #8,d2
         asr.l   #6,d2
-        move.l  cam_z,d3
         sub.l   8(a4),d3
         asr.l   #8,d3
         asr.l   #6,d3
+        ; Offset formacji z indeksu statku d7 (zapobiega zbijaniu sie wszystkich w jeden punkt!)
+        move.w  d7,d0
+        and.w   #3,d0
+        subq.w  #1,d0
+        muls.w  #210,d0
+        add.w   d0,d1
+        move.w  d7,d0
+        and.w   #1,d0
+        muls.w  #160,d0
+        sub.w   #80,d0
+        add.w   d0,d2
 
         ; Dystans przyblizony d6 = |dx| + |dy| + |dz|
         move.w  d1,d6
@@ -532,7 +587,7 @@ fs2_update_shivan_ai:
         move.w  d3,d4
         muls.w  d4,d4
         add.l   d4,d0                   ; d0.l = dx^2 + dy^2 + dz^2
-        cmp.l   #1102500,d0              ; 520^2 = 270400 (promien sfery kolizji)
+        cmp.l   #129600,d0              ; 520^2 = 270400 (promien sfery kolizji)
         bge.w   .no_ship_col
 
         ; Odbicie sprezyste w pelnej skali jednostek swiata (<< 14): zero przecinania kadlubow!
@@ -577,18 +632,21 @@ fs2_update_shivan_ai:
         asl.l   #5,d0
         sub.l   d0,8(a4)
 
-        ; Wstrzas i uderzenie o tarcze przy kolizji
+        ; Wstrzas i obrazenia tylko przy kolizji z WROGIEM (frakcja 1), z cooldownem
+        cmp.b   #1,29(a4)
+        bne.s   .no_ship_col
         tst.w   fs2_boom_timer
         bne.s   .no_ship_col
-        move.w  #6,fs2_boom_timer
+        move.w  #18,fs2_boom_timer
         jsr     fs2_play_boom_sfx
         subq.w  #4,player_shield
         bpl.s   .no_ship_col
         clr.w   player_shield
+        subq.w  #4,player_hull
 .no_ship_col:
 
         ; Jesli statek jest bardzo blisko (< 650), wykonuje unik w gore/bok (przelot obok gracza!)
-        cmp.w   #650,d6
+        cmp.w   #TBL_AI_EVASION_DIST,d6
         bge.s   .ai_pursue
         neg.w   d1
         neg.w   d3
@@ -694,12 +752,17 @@ fs2_update_shivan_ai:
         move.w  d2,14(a4)
         move.w  d3,16(a4)
 
-        ; Ostrzal Shivan co ~1.3s z widocznymi wiazkami
-        cmp.b   #1,29(a4)
-        bne.s   .ai_dn
+        ; Ostrzal obu frakcji wg masek TBL_AI_FRIENDLY_MASK / TBL_AI_HOSTILE_MASK
         move.w  30(a4),d0
-        and.w   #63,d0
+        tst.b   29(a4)
+        beq.s   .fr_f
+        and.w   #TBL_AI_HOSTILE_MASK,d0
         cmp.w   #20,d0
+        bne.s   .ai_dn
+        bsr.w   fs2_spawn_enemy_bolt
+        bra.s   .ai_dn
+.fr_f:  and.w   #TBL_AI_FRIENDLY_MASK,d0
+        cmp.w   #38,d0
         bne.s   .ai_dn
         bsr.w   fs2_spawn_enemy_bolt
 .ai_dn: rts
@@ -820,26 +883,33 @@ fs2_spawn_enemy_bolt:
 .eb_ok: move.l  (a4),(a1)
         move.l  4(a4),4(a1)
         move.l  8(a4),8(a1)
-        move.l  cam_x,d0
+        move.l  fs2_ai_tx,d0
         sub.l   (a4),d0
         asr.l   #8,d0
         asr.l   #6,d0
-        asr.w   #3,d0
+        asr.w   #2,d0
+        move.w  vbl_tick+2,d3
+        muls.w  #13,d3
+        and.w   #15,d3
+        sub.w   #TBL_AI_ACCURACY_SPREAD,d3
+        add.w   d3,d0
         move.w  d0,12(a1)
-        move.l  cam_y,d1
+        move.l  fs2_ai_ty,d1
         sub.l   4(a4),d1
         asr.l   #8,d1
         asr.l   #6,d1
-        asr.w   #3,d1
+        asr.w   #2,d1
+        asr.w   #1,d3
+        add.w   d3,d1
         move.w  d1,14(a1)
-        move.l  cam_z,d2
+        move.l  fs2_ai_tz,d2
         sub.l   8(a4),d2
         asr.l   #8,d2
         asr.l   #6,d2
-        asr.w   #3,d2
+        asr.w   #2,d2
         move.w  d2,16(a1)
-        move.w  #50,18(a1)
-        move.b  #1,20(a1)
+        move.w  #85,18(a1)
+        move.b  29(a4),20(a1)
 .eb_dn: movem.l (sp)+,d0-d3/a1
         rts
 
@@ -917,13 +987,13 @@ fs2_update_and_draw_bolts:
         asl.l   #5,d0
         add.l   d0,8(a1)
 
-        cmp.b   #1,20(a1)
-        beq.w   .chk_hit_pl
-
         lea     fs2_ships,a2
         moveq   #FS2_MAX_SHIPS-1,d6
 .ht_lp: tst.w   24(a2)
         ble.w   .ht_nx
+        move.b  20(a1),d0
+        cmp.b   29(a2),d0
+        beq.w   .ht_nx                  ; nie trafiamy statkow wlasnej frakcji!
         move.l  (a1),d0
         sub.l   (a2),d0
         asr.l   #8,d0
@@ -996,9 +1066,12 @@ fs2_update_and_draw_bolts:
 
 .ht_nx: lea     FS2_SHIP_SIZE(a2),a2
         dbf     d6,.ht_lp
-        bra.s   .proj_bolt
+        cmp.b   #1,20(a1)
+        bne.s   .proj_bolt
 
 .chk_hit_pl:
+        cmp.w   #72,18(a1)
+        bgt.s   .proj_bolt              ; ochrona przed samostrzalem przy wylocie z lufy!
         move.l  (a1),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -1014,11 +1087,12 @@ fs2_update_and_draw_bolts:
 .pzp:   cmp.w   #110,d2
         bgt.s   .proj_bolt
         clr.w   18(a1)
-        subq.w  #8,player_shield
+        subq.w  #2,player_shield
         bpl.w   .bl_nx
         clr.w   player_shield
-        subq.w  #8,player_hull
+        subq.w  #2,player_hull
         bpl.w   .bl_nx
+        move.w  #100,player_hull
         move.w  #100,player_hull
         move.w  #100,player_shield
         move.b  #75,ship_throttle
@@ -1129,13 +1203,13 @@ fs2_update_and_draw_bolts:
 
                 ; Rysuj ciagla, lita wiazke plazmowa (algorytm Bresenhama - zero przerw i kropek!)
         lea     chunky_buf,a0
-        move.b  #159,d2                 ; Cyjanowy laser Subach HL-7
+        move.b  #154,d2                 ; Cyjanowy laser SOLARIS
         tst.b   20(a1)
         beq.s   .sc_ok
-        move.b  #255,d2                 ; Czerwony laser Shivan
+        move.b  #188,d2                 ; Karmazynowy laser QAHTADNAN
         cmp.b   #2,20(a1)
         bne.s   .sc_ok
-        move.b  #188,d2                 ; Ognista rakieta MX-50
+        move.b  #190,d2                 ; Ognista rakieta MX-50
 
 .sc_ok: move.w  d7,-(sp)
         move.w  fs2_bx1,d0              ; x0
@@ -1176,11 +1250,11 @@ fs2_update_and_draw_bolts:
         add.w   d4,d0                   ; err = dx + (-dy)
 
 .br_lp: move.b  d2,-1(a2)
-        move.b  #255,(a2)
+        move.b  #155,(a2)
         move.b  d2,1(a2)
         move.b  d2,-640(a2)
-        move.b  #255,640(a2)
-        move.b  d2,641(a2)            ; jasny rdzen wiazki
+        move.b  #155,640(a2)
+        move.b  d2,641(a2)            ; jednolity kolor wiazki (cyjan vs karmazyn)
         cmp.b   #2,20(a1)
         bne.s   .br_st
         move.b  #255,-1(a2)             ; grubsza smuga spalinowa dla rakiety MX-50
@@ -1511,7 +1585,6 @@ fs2_draw_explosion_3d:
 ; CIEZKIE DZIALA WIAZKOWE KRAZOWNIKOW 3D (BEAM CANNONS: TERSLASH & SRED)
 ; ============================================================================
 fs2_draw_capital_beams_3d:
-        rts
         move.w  vbl_tick+2,d0
         and.w   #127,d0
         cmp.w   #22,d0
@@ -1539,7 +1612,7 @@ fs2_draw_capital_beams_3d:
         ble.s   .chk_sh_bm
 
 .fen_fr:lea     1*FS2_SHIP_SIZE(a1),a0
-        move.b  #159,d7                 ; kolor cyjanowy SOLARIS
+        move.b  #154,d7                 ; kolor cyjanowy SOLARIS
         bsr.w   fs2_render_beam_segment
 
 .chk_sh_bm:
@@ -1550,7 +1623,7 @@ fs2_draw_capital_beams_3d:
         lea     1*FS2_SHIP_SIZE(a1),a2
         tst.w   24(a2)
         ble.s   .cbm_pop
-        move.b  #255,d7                 ; kolor karmazynowy Shivan
+        move.b  #188,d7                 ; kolor karmazynowy QAHTADNAN
         bsr.w   fs2_render_beam_segment
 
 .cbm_pop:
@@ -1677,7 +1750,7 @@ fs2_init_campaign_mission:
         lea     fs2_disk_mis_buf,a1
         cmp.l   #"SLRM",(a1)
         bne.s   .use_fb
-        adda.w  #2640,a1
+        adda.w  #484,a1
         bra.s   .vp_go
 .use_fb:move.w  fs2_campaign_mission,d0
         and.w   #15,d0
@@ -1690,38 +1763,20 @@ fs2_init_campaign_mission:
 .vp_go:
         moveq   #13,d7
 .vplp:  move.w  (a1)+,d0
-        ; Rozrzuc statki w pelnym 3D po X, Y, Z wedlug indeksu d7 (zero plaskiego rzedu!)
-        move.w  d7,d1
-        muls.w  #190,d1
-        sub.w   #1200,d1
-        add.w   d1,d0
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #1,d0
         asl.l   #6,d0
         move.l  d0,(a0)
 
         move.w  (a1)+,d0
-        move.w  d7,d1
-        and.w   #3,d1
-        muls.w  #340,d1
-        sub.w   #510,d1
-        add.w   d1,d0                   ; rozne wysokosci Y (-240..+240)
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #1,d0
         asl.l   #6,d0
         move.l  d0,4(a0)
 
         move.w  (a1)+,d0
-        asr.w   #2,d0                   ; 4x blizszy dystans startowy (prawdziwy bliski przelot 3D!)
-        move.w  d7,d1
-        muls.w  #55,d1
-        add.w   #220,d1
-        add.w   d1,d0
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #1,d0
         asl.l   #6,d0
         move.l  d0,8(a0)
         clr.l   12(a0)
@@ -2415,3 +2470,7 @@ fs2_tgt_hull:   ds.w 1
 fs2_tgt_dist:   ds.w 1
 fs2_tgt_type:   ds.b 1
         section code,code
+
+fs2_ai_tx:      ds.l 1
+fs2_ai_ty:      ds.l 1
+fs2_ai_tz:      ds.l 1

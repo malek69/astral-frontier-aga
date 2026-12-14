@@ -40,12 +40,36 @@ fs2_play_boom_sfx:
         rts
 
 fs2_play_voice_engage:
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_v_eng,a0
+        move.l  #7200,d0
+        moveq   #0,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
+        rts
+
 fs2_play_voice_kill:
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_v_kil,a0
+        move.l  #7200,d0
+        moveq   #0,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
+        rts
+
 fs2_play_voice_alert:
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_v_alr,a0
+        move.l  #7200,d0
+        moveq   #0,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
+        rts
+
 fs2_play_voice_victory:
         movem.l d0-d1/a0,-(sp)
-        lea     sfx16_radio,a0
-        move.l  #5600,d0
+        lea     sfx16_v_vic,a0
+        move.l  #7200,d0
         moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -70,3 +94,12 @@ sfx16_boom:      incbin "sfx16_boom.bin"
         even
 sfx16_radio:     incbin "sfx16_radio.bin"
         section code,code
+
+        even
+sfx16_v_eng:    incbin "sfx16_v_eng.bin"
+        even
+sfx16_v_kil:    incbin "sfx16_v_kil.bin"
+        even
+sfx16_v_alr:    incbin "sfx16_v_alr.bin"
+        even
+sfx16_v_vic:    incbin "sfx16_v_vic.bin"
