@@ -1748,6 +1748,7 @@ fs2_project_pt_3d:
 fs2_init_campaign_mission:
         movem.l d0-d1/a0,-(sp)
         clr.w   fs2_kills
+        clr.w   fs2_boom_timer
         clr.w   fs2_stage
         move.w  #100,player_shield
         move.b  #75,ship_throttle
