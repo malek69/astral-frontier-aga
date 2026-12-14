@@ -1,6 +1,7 @@
+**Polski** | [English](README_EN.md) | [Changelog (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (PL)](MODDING.md) | [Modding (EN)](MODDING_EN.md)
+
 <p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.3"></p>
 
-<p align="right"><strong>Polski</strong> | <a href="README_EN.md">English</a> | <a href="CHANGELOG.md">Changelog (PL)</a> | <a href="CHANGELOG_EN.md">Changelog (EN) | [Modding (PL)](MODDING.md) | [Modding (EN)](MODDING_EN.md)</a></p>
 
 ## O projekcie — Konwersja gry *Solaris* na THEA1200 / Amiga AGA
 
@@ -29,14 +30,18 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 
 ---
 
-## Pobieranie (`v2.0.3` — THEA1200 / Amiga AGA)
+## Pobieranie (v2.0.3 — THEA1200 / Amiga AGA)
 
-| Platforma | Paczka | Opis |
-| :--- | :--- | :--- |
-| **THEA1200 / WHDLoad** | [AstralFrontier_OpenSpace_AGA.lha](releases/AstralFrontier_OpenSpace_AGA.lha) | Gotowe archiwum na pendrive USB (FAT32/exFAT) do karuzeli THEA1200 oraz AmigaOS |
-| **FS-UAE / WinUAE** | [AstralFrontier_OpenSpace_AGA_THEA1200.zip](releases/AstralFrontier_OpenSpace_AGA_THEA1200.zip) | Gotowy dysk twardy `DH0:` pod emulator z profilem `MC68040 + AGA` |
+> **Wersja językowa tego dokumentu: Polski (`PL`)** — pełne tłumaczenie odpraw VN, celów misji, HUD oraz komunikatów radiowych. Jeśli szukasz wersji angielskiej (`EN`), zobacz [README_EN.md](README_EN.md) lub pobierz paczki oznaczone jako `EN` poniżej.
 
----
+| Platforma | Wersja | Paczka do pobrania (`v2.0.3`) | Opis |
+| :--- | :---: | :--- | :--- |
+| **THEA1200 / WHDLoad** | **PL** | [`AstralFrontier_Solaris_AGA_PL.lha`](https://github.com) | **Polska wersja** na pendrive USB (FAT32/exFAT) do karuzeli THEA1200 / AmigaOS |
+| **FS-UAE / WinUAE** | **PL** | [`AstralFrontier_Solaris_AGA_PL_THEA1200.zip`](https://github.com) | **Polska wersja** — gotowy dysk twardy `DH0:` pod emulator (MC68040 + AGA) |
+| **THEA1200 / WHDLoad** | **EN** | [`AstralFrontier_Solaris_AGA_EN.lha`](https://github.com) | **Wersja angielska (EN)** na pendrive USB / AmigaOS |
+| **FS-UAE / WinUAE** | **EN** | [`AstralFrontier_Solaris_AGA_EN_THEA1200.zip`](https://github.com) | **Wersja angielska (EN)** — gotowy dysk `DH0:` pod emulator |
+
+📖 **Tworzenie własnych konwersji modów:** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md) oraz uruchom `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
 
 ## Szybki start (Import dowolnego moda z FSNebula)
 

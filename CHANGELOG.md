@@ -9,6 +9,12 @@
 * **Wyloty laserów gracza (`fs2_math_fso.i`):** skorygowano wektory gondol działek, dzięki czemu wiązki *Subach HL-7* wychodzą z dolnego lewego i dolnego prawego skrzydła wprost do celownika.
 * **Walka 3D AI i balans starć (`fs2_world.i`, `freespace2.s`):** rozdzielono kolory laserów (cyjan *Solaris* vs karmazyn *Qahtadnan*), dodano rozproszenie szyku bojowego eskadr, poprawiono odczyt pakietów dyskowych misji (`data/m00.pak .. m28.pak`) oraz wyeliminowano przedwczesne katapultowanie po spadku samych tarcz.
 
+### Galeria v2.0.3 — Nowe sceny & Solaris 3D Workbench
+
+| Hangar *Viper Defender* | Polska odprawa VN | Walka 3D & Działka *Subach HL-7* | Solaris 3D & Texture Workbench |
+| :---: | :---: | :---: | :---: |
+| ![Hangar](docs/v203_shot1.png) | ![Odprawa PL](docs/v203_shot2.png) | ![Walka 3D](docs/v203_shot3.png) | ![Workbench](docs/v203_workbench.png) |
+
 ## [v2.0.2] - 2026-12-13
 ### Ulepszenia i poprawki (Solaris Edition)
 - **Konwersja tekstur i modeli 3D (.pof / .dds -> AGA):** Dopracowany potok `tools/fs2_tex_conv.py` z odwzorowaniem tekstur 128x128 oraz pełną geometrią jednostek *Solaris* (*Viper Defender*, *FNS Artemis*, *Sinarus*, *Qahtadnan Raider*).

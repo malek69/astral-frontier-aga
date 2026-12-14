@@ -9,6 +9,12 @@
 * **Player Laser Hardpoints (`fs2_math_fso.i`):** fixed wingtip cannon vectors so *Subach HL-7* bolts fire cleanly from the lower-left and lower-right wings toward the crosshair.
 * **3D AI Combat & Disk Mission Loader (`fs2_world.i`, `freespace2.s`):** separated faction laser colors (cyan vs crimson), added squadron formation spread, fixed disk mission packet offset (`data/m00.pak .. m28.pak`), and checked `player_hull` before triggering ejection.
 
+### Gallery v2.0.3 — New Scenes & Solaris 3D Workbench
+
+| *Viper Defender* Hangar | Briefing Room | 3D Combat & *Subach HL-7* Lasers | Solaris 3D & Texture Workbench |
+| :---: | :---: | :---: | :---: |
+| ![Hangar](docs/v203_shot1.png) | ![Briefing](docs/v203_shot2.png) | ![3D Combat](docs/v203_shot3.png) | ![Workbench](docs/v203_workbench.png) |
+
 ## [v2.0.2] - 2026-12-13
 ### Improvements & Fixes (Solaris Edition)
 - **3D Model & Texture Conversion (.pof / .dds -> AGA):** Refined `tools/fs2_tex_conv.py` pipeline with 128x128 UV textures and authentic *Solaris* fleet geometry (*Viper Defender*, *FNS Artemis*, *Sinarus*, *Qahtadnan Raider*).
