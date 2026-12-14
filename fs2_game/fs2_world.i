@@ -973,13 +973,13 @@ fs2_spawn_enemy_bolt:
         move.l  4(a4),4(a1)
         move.l  8(a4),8(a1)
         move.w  d1,d0
-        asr.w   #4,d0
+        asr.w   #5,d0
         move.w  d0,12(a1)
         move.w  d2,d0
-        asr.w   #4,d0
+        asr.w   #5,d0
         move.w  d0,14(a1)
         move.w  d3,d0
-        asr.w   #4,d0
+        asr.w   #5,d0
         move.w  d0,16(a1)
         move.w  #160,18(a1)
         move.b  29(a4),20(a1)
@@ -1245,8 +1245,8 @@ fs2_update_and_draw_bolts:
         asr.l   #8,d2
         asr.l   #6,d2
         bsr.w   .to_cam_3d
-        cmp.w   #44,d5
-        blt.w   .bl_nx                  ; glowa za kamera -> nie rysuj
+        cmp.w   #280,d5
+        blt.w   .bl_nx                  ; odrzuc bliskie pociski zanim przetna pl. kamery
         move.w  d3,fs2_cam_x1
         move.w  d4,fs2_cam_y1
         move.w  d5,fs2_cam_z1
@@ -1278,7 +1278,7 @@ fs2_update_and_draw_bolts:
         bsr.w   .to_cam_3d
 
         ; Jesli ogon pocisku jest blisko lub za kamera (Z <= 65), odrzuc pocisk (nigdy nie zawijaj do celownika!)
-        cmp.w   #240,d5
+        cmp.w   #280,d5
         ble.w   .bl_nx
         bra.s   .t_ok
         move.w  fs2_cam_z1,d6
@@ -1317,7 +1317,7 @@ fs2_update_and_draw_bolts:
         move.w  d4,fs2_by2
 
         ; Jesli glowa pocisku jest blisko lub za kamera (fs2_cam_z1 <= 95), odrzuc caly pocisk!
-        cmp.w   #240,fs2_cam_z1
+        cmp.w   #280,fs2_cam_z1
         ble.w   .bl_nx
         ; Rzutuj glowe (fs2_cam_x1, fs2_cam_y1, fs2_cam_z1) -> fs2_bx1, fs2_by1
         move.w  fs2_cam_x1,d3
