@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.2"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.3"></p>
 
 <p align="right"><strong>Polski</strong> | <a href="README_EN.md">English</a> | <a href="CHANGELOG.md">Changelog (PL)</a> | <a href="CHANGELOG_EN.md">Changelog (EN)</a></p>
 
@@ -11,7 +11,7 @@
 - **Gdzie znajduje się oryginalny *Solaris*:** Oficjalna wersja PC gry *Solaris* jest dystrybuowana za darmo poprzez platformę **FSNebula / KnossosNET** (`fsnebula.org` — pakiet `solaris`) oraz społeczność **Hard Light Productions** (`hard-light.net`).
 - **Jak działa konwersja na Amigę:** Repo zawiera w 100% autorski kod silnika M68k oraz narzędzia konwertujące (`tools/fetch_open_pack.py`, `tools/import_mod_pack.py`), które automatycznie pobierają oryginalne paczki z repozytorium **FSNebula**, ekstrahują modele `.pof`, tekstury `.dds`, 29 misji `.fs2`, dialogi Visual Novel oraz ścieżkę dźwiękową `.ogg` i kompilują je do natywnych plików Amiga AGA.
 
-### Na jakim etapie jesteśmy (`v2.0.2` — Grywalna wersja rozwojowa / Engine & Fleet Milestone)
+### Na jakim etapie jesteśmy (`v2.0.3` — Grywalna wersja rozwojowa / Engine & Fleet Milestone)
 
 Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzającego i hangaru *FNS Artemis*, przez odprawę taktyczną, aż po bitwy 3D w przestrzeni kosmicznej i zapis postępów pilota.
 
@@ -29,7 +29,7 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 
 ---
 
-## Pobieranie (`v2.0.2` — THEA1200 / Amiga AGA)
+## Pobieranie (`v2.0.3` — THEA1200 / Amiga AGA)
 
 | Platforma | Paczka | Opis |
 | :--- | :--- | :--- |
@@ -48,7 +48,7 @@ python3 tools/import_mod_pack.py           # konwertuje zasoby i buduje paczki .
 
 ---
 
-## Galeria `v2.0.2` (`640×480` Non-Interlaced AGA — *Solaris Edition*)
+## Galeria `v2.0.3` (`640×480` Non-Interlaced AGA — *Solaris Edition*)
 
 <table>
   <tr>
