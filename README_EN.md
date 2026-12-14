@@ -11,7 +11,7 @@
 
 ## Gallery v2.0.3 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
 
-| ![1](https://github.com/v203_shot1.png) | ![2](https://github.com/v203_shot2.png) | ![3](https://github.com/v203_shot3.png) | ![4](https://github.com/v203_workbench.png) |
+| ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
 | :---: | :---: | :---: | :---: |
 | **1. 3D Hangar — *Viper Defender*** | **2. VN Briefing — *Task Force 55*** | **3. 360° Combat — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
 
