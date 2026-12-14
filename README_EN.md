@@ -9,13 +9,11 @@
 * **Browser-Based 3D & Texture Editor (`tools/solaris_workbench.py` / `start_workbench.sh`):** live 256-color AGA UV rasterizer, mirror-symmetry painting (`X ↔ -X`), `PILOT (EYE)` & `GPNT` markers, 3D auto-lighting, hole patching, and live engine cone placement.
 * **Full PL/EN Localization & Mod Audio:** translated VN briefings and objectives alongside original *Solaris* weapon SFX, music tracks, and pilot voiceovers.
 
-## Gallery v2.0.3 (640×480 AGA Scenes & Solaris 3D Workbench)
+## Gallery v2.0.3 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
 
-| 3D Flyby — *FNS Artemis* | Hangar — *Viper Defender* |
-| :---: | :---: |
-| ![3D Flyby](docs/v203_shot1.png) | ![Hangar 3D](docs/v203_shot2.png) |
-| **3D Combat & Subach HL-7 Lasers** | **Solaris 3D & Texture Workbench** |
-| ![3D Combat](docs/v203_shot3.png) | ![Workbench 3D](docs/v203_workbench.png) |
+| ![1](https://github.com/v203_shot1.png) | ![2](https://github.com/v203_shot2.png) | ![3](https://github.com/v203_shot3.png) | ![4](https://github.com/v203_workbench.png) |
+| :---: | :---: | :---: | :---: |
+| **1. 3D Hangar — *Viper Defender*** | **2. VN Briefing — *Task Force 55*** | **3. 360° Combat — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
 
 ## About the Project — *Solaris* Port for THEA1200 / Amiga AGA
 

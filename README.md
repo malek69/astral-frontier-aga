@@ -50,18 +50,11 @@ python3 tools/fs2_mod_builder.py --profile thea1200           # konwertuje zasob
 
 ---
 
-## Galeria `v2.0.3` (`640×480` Non-Interlaced AGA — *Solaris Edition*)
+## Galeria v2.0.3 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/v203_shot1.png" width="210"><br><b>1. Przelot 3D — <i>FNS Artemis</i></b></td>
-    <td align="center"><img src="docs/v203_shot2.png" width="210"><br><b>2. Hangar 3D — <i>Viper Defender</i></b></td>
-    <td align="center"><img src="docs/v203_shot3.png" width="210"><br><b>3. Odprawa VN — <i>Task Force 55</i></b></td>
-    <td align="center"><img src="docs/v203_workbench.png" width="210"><br><b>4. Walka 360° &amp; Holoprojektor MFD</b></td>
-  </tr>
-</table>
-
----
+| ![1](https://github.com/v203_shot1.png) | ![2](https://github.com/v203_shot2.png) | ![3](https://github.com/v203_shot3.png) | ![4](https://github.com/v203_workbench.png) |
+| :---: | :---: | :---: | :---: |
+| **1. Hangar 3D — *Viper Defender*** | **2. Odprawa VN — *Task Force 55*** | **3. Walka 360° — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
 
 ## Architektura silnika i narzędzi
 
