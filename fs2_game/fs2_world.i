@@ -291,6 +291,10 @@ fs2_update_and_draw_world:
         beq.w   .m_dei
         cmp.b   #3,d0
         beq.w   .m_cap
+        cmp.b   #6,d0
+        beq.w   .m_dsk6
+        cmp.b   #7,d0
+        beq.w   .m_dsk7
         cmp.b   #2,d0
         beq.w   .m_fen
         cmp.b   #1,29(a4)
@@ -300,30 +304,48 @@ fs2_update_and_draw_world:
         lea     fs2_mara_verts,a0
         move.w  #fs2_mara_vert_count,d0
         lea     fs2_mara_mesh,a3
-        bra.s   .m_go
+        bra.w   .m_go
 .m_fed: lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d0
         lea     fs2_hercules_mesh,a3
-        bra.s   .m_go
+        bra.w   .m_go
 .m_herc:lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d0
         lea     fs2_hercules_mesh,a3
-        bra.s   .m_go
+        bra.w   .m_go
 .m_fen: lea     fs2_fenris_verts,a0
         move.w  #fs2_fenris_vert_count,d0
         lea     fs2_fenris_mesh,a3
-        bra.s   .m_go
+        bra.w   .m_go
 .m_cap: lea     fs2_capital_verts,a0
         move.w  #fs2_capital_vert_count,d0
         lea     fs2_capital_mesh,a3
-        bra.s   .m_go
+        bra.w   .m_go
 .m_nep: lea     fs2_nephilim_verts,a0
         move.w  #fs2_nephilim_vert_count,d0
         lea     fs2_nephilim_mesh,a3
-        bra.s   .m_go
+        bra.w   .m_go
 .m_dei: lea     fs2_deimos_verts,a0
         move.w  #fs2_deimos_vert_count,d0
         lea     fs2_deimos_mesh,a3
+        bra.w   .m_go
+.m_dsk6:lea     fs2_disk_msh6_buf,a0
+        cmp.l   #"MSH1",(a0)
+        bne.s   .m_cap
+        move.w  4(a0),d0
+        addq.l  #8,a0
+        move.w  d0,d1
+        mulu.w  #6,d1
+        lea     (a0,d1.l),a3
+        bra.w   .m_go
+.m_dsk7:lea     fs2_disk_msh7_buf,a0
+        cmp.l   #"MSH1",(a0)
+        bne.w   .m_herc
+        move.w  4(a0),d0
+        addq.l  #8,a0
+        move.w  d0,d1
+        mulu.w  #6,d1
+        lea     (a0,d1.l),a3
 
 .m_go:  movem.l d0-d3/a2,-(sp)
         move.l  (a4),d0
@@ -1063,8 +1085,10 @@ fs2_update_and_draw_bolts:
         cmp.b   #5,d0
         beq.s   .r_med
         cmp.b   #3,d0
+        beq.s   .r_big
+        cmp.b   #6,d0
         bne.s   .r_go
-        move.w  #540,d6
+.r_big: move.w  #620,d6
         bra.s   .r_go
 .r_med: move.w  #320,d6
 .r_go:  move.w  (sp)+,d0
