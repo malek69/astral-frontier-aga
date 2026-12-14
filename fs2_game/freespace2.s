@@ -8,6 +8,7 @@ start:
     bsr.w   fs2_preload_disk_screens
     move.w  fs2_campaign_mission,d0
     bsr.w   fs2_load_disk_mission
+    bsr.w   fs2_load_disk_meshes
     bsr.w   fs2_select_intro_music
     lea     fs2_hp_st_fn(pc),a0
     lea     fs2_hp_station_buf,a1
@@ -623,6 +624,24 @@ fs2_load_file_dos:
         movem.l (sp)+,d1-d7/a0-a6
         rts
 
+
+fs2_load_disk_meshes:
+        movem.l d0/a0-a1,-(sp)
+        lea     fs2_msh6_fn(pc),a0
+        lea     fs2_disk_msh6_buf,a1
+        move.l  #32768,d0
+        bsr.w   fs2_load_file_dos
+        lea     fs2_msh7_fn(pc),a0
+        lea     fs2_disk_msh7_buf,a1
+        move.l  #32768,d0
+        bsr.w   fs2_load_file_dos
+        movem.l (sp)+,d0/a0-a1
+        rts
+
+fs2_msh6_fn:    dc.b "data/shp_6.msh",0
+fs2_msh7_fn:    dc.b "data/shp_7.msh",0
+        even
+
 fs2_mis_fname:      dc.b "data/m00.pak",0
 fs2_mus_intro_fn:   dc.b "data/mus_intro.adp",0
 fs2_mus_battle_fn:  dc.b "data/mus_battle.adp",0
@@ -877,6 +896,8 @@ edge_buf:       ds.b 256*8
 scroll_font:    ds.b 1024
 ptrail_pool:        ds.b 1024
 fs2_disk_mis_buf:   ds.b 4096
+fs2_disk_msh6_buf:  ds.b 32768
+fs2_disk_msh7_buf:  ds.b 32768
 fs2_hp_station_buf: ds.b 16384
 fs2_hp_artemis_buf: ds.b 20480
 fs2_hp_viper_buf:   ds.b 12288
