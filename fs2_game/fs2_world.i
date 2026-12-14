@@ -1265,9 +1265,10 @@ fs2_update_and_draw_bolts:
         sub.w   d4,d2
         bsr.w   .to_cam_3d
 
-        ; Przytnij ogon 3D do plaszczyzny bliskiej z_near = 44 (eliminuje linie na lewej krawedzi!)
-        cmp.w   #44,d5
-        bge.s   .t_ok
+        ; Jesli ogon pocisku jest blisko lub za kamera (Z <= 65), odrzuc pocisk (nigdy nie zawijaj do celownika!)
+        cmp.w   #65,d5
+        ble.w   .bl_nx
+        bra.s   .t_ok
         move.w  fs2_cam_z1,d6
         sub.w   d5,d6                   ; denom = z1 - z2 (> 0)
         ble.w   .bl_nx
