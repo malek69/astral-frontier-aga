@@ -12,10 +12,10 @@ fs2_play_laser_sfx:
         tst.w   fs2_wpn_primary
         bne.s   .pl_prm
         lea     sfx16_laser,a0
-        move.l  #4200,d0
+        move.l  #10500,d0
         bra.s   .pl_go
 .pl_prm:lea     sfx16_prom,a0
-        move.l  #4800,d0
+        move.l  #12000,d0
 .pl_go: moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -24,7 +24,7 @@ fs2_play_laser_sfx:
 fs2_play_msl_sfx:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_msl,a0
-        move.l  #6400,d0
+        move.l  #16000,d0
         moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -33,7 +33,7 @@ fs2_play_msl_sfx:
 fs2_play_boom_sfx:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_boom,a0
-        move.l  #9000,d0
+        move.l  #22000,d0
         moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -42,7 +42,7 @@ fs2_play_boom_sfx:
 fs2_play_voice_engage:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_eng,a0
-        move.l  #7200,d0
+        move.l  #18000,d0
         moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -51,7 +51,7 @@ fs2_play_voice_engage:
 fs2_play_voice_kill:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_kil,a0
-        move.l  #7200,d0
+        move.l  #18000,d0
         moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -60,7 +60,7 @@ fs2_play_voice_kill:
 fs2_play_voice_alert:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_alr,a0
-        move.l  #7200,d0
+        move.l  #18000,d0
         moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -69,7 +69,7 @@ fs2_play_voice_alert:
 fs2_play_voice_victory:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_vic,a0
-        move.l  #7200,d0
+        move.l  #18000,d0
         moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0

@@ -21,7 +21,7 @@ def find_ogg(folder, keywords):
                 return fp
     return all_files[0] if all_files else None
 
-def ogg_to_s16be(ogg_path, out_bin, n_samples, sr=11025):
+def ogg_to_s16be(ogg_path, out_bin, n_samples, sr=28000):
     if not ogg_path:
         return
     tmp_raw = "/tmp/_paula_s16.raw"
@@ -49,7 +49,7 @@ def ogg_to_adp(ogg_path, out_adp, target_bytes):
     tmp_u8 = "/tmp/_paula_s8.raw"
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", ogg_path,
-        "-ac", "1", "-ar", "11025", "-f", "s8",
+        "-ac", "1", "-ar", "28000", "-f", "s8",
         "-af", "acompressor=threshold=-16dB:ratio=2.5:makeup=3dB",
         tmp_u8
     ], check=True)
@@ -67,17 +67,17 @@ def run():
         return
 
     # 1. Efekty broni i wybuchow z moda
-    ogg_to_s16be(find_ogg("sounds", ["subach", "laser", "alienbeam"]), os.path.join(GAME_DIR, "sfx16_laser.bin"), 4200)
-    ogg_to_s16be(find_ogg("sounds", ["maxim", "prom", "mass"]),        os.path.join(GAME_DIR, "sfx16_prom.bin"),  4800)
-    ogg_to_s16be(find_ogg("sounds", ["missile", "rocket", "m_"]),     os.path.join(GAME_DIR, "sfx16_msl.bin"),   6400)
-    ogg_to_s16be(find_ogg("sounds", ["boom", "exp", "destroy"]),      os.path.join(GAME_DIR, "sfx16_boom.bin"),  9000)
+    ogg_to_s16be(find_ogg("sounds", ["subach", "laser", "alienbeam"]), os.path.join(GAME_DIR, "sfx16_laser.bin"), 10500)
+    ogg_to_s16be(find_ogg("sounds", ["maxim", "prom", "mass"]),        os.path.join(GAME_DIR, "sfx16_prom.bin"),  12000)
+    ogg_to_s16be(find_ogg("sounds", ["missile", "rocket", "m_"]),     os.path.join(GAME_DIR, "sfx16_msl.bin"),   16000)
+    ogg_to_s16be(find_ogg("sounds", ["boom", "exp", "destroy"]),      os.path.join(GAME_DIR, "sfx16_boom.bin"),  22000)
 
     # 2. Gadki glosowe pilotow z voice/personas/ (4 rozne odzywki: walka, zestrzelenie, alarm, zwyciestwo!)
-    ogg_to_s16be(find_ogg("voice/personas", ["engage", "attack"]),    os.path.join(GAME_DIR, "sfx16_v_eng.bin"), 7200)
-    ogg_to_s16be(find_ogg("voice/personas", ["allclear", "death"]),   os.path.join(GAME_DIR, "sfx16_v_kil.bin"), 7200)
-    ogg_to_s16be(find_ogg("voice/personas", ["incoming", "help"]),    os.path.join(GAME_DIR, "sfx16_v_alr.bin"), 7200)
-    ogg_to_s16be(find_ogg("voice/personas", ["allclear", "backup"]),  os.path.join(GAME_DIR, "sfx16_v_vic.bin"), 7200)
-    ogg_to_s16be(find_ogg("voice/personas", ["engage"]),              os.path.join(GAME_DIR, "sfx16_radio.bin"), 5600)
+    ogg_to_s16be(find_ogg("voice/personas", ["engage", "attack"]),    os.path.join(GAME_DIR, "sfx16_v_eng.bin"), 18000)
+    ogg_to_s16be(find_ogg("voice/personas", ["allclear", "death"]),   os.path.join(GAME_DIR, "sfx16_v_kil.bin"), 18000)
+    ogg_to_s16be(find_ogg("voice/personas", ["incoming", "help"]),    os.path.join(GAME_DIR, "sfx16_v_alr.bin"), 18000)
+    ogg_to_s16be(find_ogg("voice/personas", ["allclear", "backup"]),  os.path.join(GAME_DIR, "sfx16_v_vic.bin"), 18000)
+    ogg_to_s16be(find_ogg("voice/personas", ["engage"]),              os.path.join(GAME_DIR, "sfx16_radio.bin"), 14000)
 
     # 3. Oryginalna muzyka z moda Solaris (Intro, Hangar, Walka, Bitwa)
     ogg_to_adp(find_ogg("music", ["openingtheme", "hikariprime"]), os.path.join(DATA_DIR, "mus_intro.adp"),  1540004)

@@ -107,7 +107,9 @@ fs2_draw_cockpit_hud:
         moveq   #64,d3
         bsr.w   hud_draw_rect
 
-        ; --- Przestrzenny wskaznik kierunku do celu poza ekranem (3D Offscreen Target Indicator) ---
+        ; --- Przestrzenny wskaznik kierunku do celu poza ekranem (ukryj gdy cel jest na ekranie!) ---
+        tst.b   fs2_tgt_onscreen
+        bne.w   .no_off_ind
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
         lsl.w   #5,d0

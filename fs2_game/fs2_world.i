@@ -409,7 +409,10 @@ fs2_update_and_draw_world:
         bpl.s   .dz_p
         neg.w   d0
 .dz_p:  lsr.w   #2,d0
-        move.w  d0,fs2_tgt_dist
+        cmp.w   #999,d0
+        ble.s   .dz_ok
+        move.w  #999,d0
+.dz_ok: move.w  d0,fs2_tgt_dist
         bsr.w   fs2_draw_target_and_lead
 
 .sh_nx: lea     FS2_SHIP_SIZE(a4),a4
@@ -809,7 +812,7 @@ fs2_spawn_player_bolts:
         move.w  fso_l_vx,12(a1)
         move.w  fso_l_vy,14(a1)
         move.w  fso_l_vz,16(a1)
-        move.w  #420,18(a1)
+        move.w  #110,18(a1)
         clr.b   20(a1)
 
         ; Prawy laser (wylot z prawej dolnej gondoli -> zbieznosc na celownik 320,240)
@@ -844,7 +847,7 @@ fs2_spawn_player_bolts:
         move.w  fso_r_vx,12(a1)
         move.w  fso_r_vy,14(a1)
         move.w  fso_r_vz,16(a1)
-        move.w  #420,18(a1)
+        move.w  #110,18(a1)
         clr.b   20(a1)
 .sb_dn: movem.l (sp)+,d0-d6/a0-a2
         rts
@@ -1352,6 +1355,7 @@ fs2_update_and_draw_bolts:
 
 fs2_draw_target_and_lead:
         movem.l d0-d7/a0-a3,-(sp)
+        clr.b   fs2_tgt_onscreen
         move.l  (a4),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -1375,6 +1379,7 @@ fs2_draw_target_and_lead:
         blt.w   .tl_dn
         cmp.w   #452,d4
         bgt.w   .tl_dn
+        move.b  #1,fs2_tgt_onscreen
         move.w  d3,d0
         move.w  d4,d1
         lea     chunky_buf,a0
@@ -1407,26 +1412,35 @@ fs2_draw_target_and_lead:
         move.b  #255,32*640+20(a0,d3.l)
         add.l   #640,d3
         dbf     d4,.tl_v
+        ; Czas dolotu pocisku t_lead = clamp(fs2_tgt_dist / 64, 4, 24) w skali pozycji (asl.l #8)
+        move.w  fs2_tgt_dist,d5
+        lsr.w   #6,d5
+        cmp.w   #4,d5
+        bge.s   .tl_t1
+        moveq   #4,d5
+.tl_t1: cmp.w   #24,d5
+        ble.s   .tl_t2
+        moveq   #24,d5
+.tl_t2:
         move.w  12(a4),d0
-        muls.w  #28,d0
+        muls.w  d5,d0
         asl.l   #8,d0
-        asl.l   #4,d0
         add.l   (a4),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
         asr.l   #6,d0
+
         move.w  14(a4),d1
-        muls.w  #28,d1
+        muls.w  d5,d1
         asl.l   #8,d1
-        asl.l   #4,d1
         add.l   4(a4),d1
         sub.l   cam_y,d1
         asr.l   #8,d1
         asr.l   #6,d1
+
         move.w  16(a4),d2
-        muls.w  #28,d2
+        muls.w  d5,d2
         asl.l   #8,d2
-        asl.l   #4,d2
         add.l   8(a4),d2
         sub.l   cam_z,d2
         asr.l   #8,d2
@@ -1570,7 +1584,7 @@ fs2_draw_explosion_3d:
         sub.w   fs2_boom_timer,d5       ; d5 = 1..14
         asl.w   #1,d5                   ; promien 2..28 px
         lea     sin_tab_1024,a1
-        moveq   #15,d7
+        moveq   #63,d7
         moveq   #0,d6
 .sw_lp: move.w  d6,d0
         and.w   #$3ff,d0
@@ -2012,7 +2026,7 @@ fs2_init_campaign_mission:
         move.l  #1580<<16,(a1)
         move.l  #-360<<16,4(a1)
         move.l  #3100<<16,8(a1)
-        move.w  #420,18(a1)
+        move.w  #110,18(a1)
         move.w  #520,24(a1)
         move.w  #520,26(a1)
         move.b  #5,28(a1)
@@ -2086,7 +2100,7 @@ fs2_init_campaign_mission:
         move.l  #320<<16,(a1)
         move.l  #130<<16,4(a1)
         move.l  #780<<16,8(a1)
-        move.w  #420,18(a1)
+        move.w  #110,18(a1)
         move.w  #200,24(a1)
         move.w  #200,26(a1)
         move.b  #1,28(a1)
@@ -2155,7 +2169,7 @@ fs2_init_campaign_mission:
         move.l  #340<<16,(a1)
         move.l  #120<<16,4(a1)
         move.l  #760<<16,8(a1)
-        move.w  #420,18(a1)
+        move.w  #110,18(a1)
         move.w  #210,24(a1)
         move.w  #210,26(a1)
         move.b  #1,28(a1)
@@ -2228,7 +2242,7 @@ fs2_init_campaign_mission:
         move.l  #360<<16,(a1)
         move.l  #120<<16,4(a1)
         move.l  #740<<16,8(a1)
-        move.w  #420,18(a1)
+        move.w  #110,18(a1)
         move.w  #230,24(a1)
         move.w  #230,26(a1)
         move.b  #1,28(a1)
@@ -2466,7 +2480,7 @@ fs2_draw_subspace_vortex:
         section fs2_bss,bss_p
         even
 fs2_ships:      ds.b 14*32
-fs2_bolts:      ds.b 16*24
+fs2_bolts:      ds.b 64*24
 fs2_proj_verts: ds.w 4096
 fs2_fire_cd:    ds.w 1
 fs2_msl_cd:     ds.w 1
@@ -2494,6 +2508,8 @@ fs2_by2:        ds.w 1
 fs2_tgt_hull:   ds.w 1
 fs2_tgt_dist:   ds.w 1
 fs2_tgt_type:   ds.b 1
+fs2_tgt_onscreen: ds.b 1
+        even
         section code,code
 
 fs2_ai_tx:      ds.l 1
