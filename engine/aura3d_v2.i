@@ -292,18 +292,12 @@ transform_and_project_verts:
     move.w  (sp)+,d3                ; d3 = rx
     move.w  d0,d2                   ; d2 = rz
 
-    ; Prawdziwy 3D Near-Plane Clamping: odrzuc tylko wierzcholki ZA kamera (d2 <= 0),
-    ; a bliskie (1..27) przytnij gladko do plaszczyzny bliskiej Z_near = 28!
-    tst.w   d2
-    bgt.s   .z_in_front
+    cmp.w   #140,d2
+    bge.s   .z_clip_ok
     clr.l   (a1)+
     move.w  #$ffff,(a1)+
     dbf     d7,.tp_lp
     bra.w   .tp_done
-.z_in_front:
-    cmp.w   #28,d2
-    bge.s   .z_clip_ok
-    moveq   #28,d2
 
 .z_clip_ok:
     cmp.w   #8190,d2
@@ -429,14 +423,14 @@ draw_mesh_v2:
     bpl.s   .dx01
     neg.w   d0
 .dx01:
-    cmp.w   #580,d0
+    cmp.w   #320,d0
     bgt.w   .dm_skip_tri
     move.w  (a4),d0
     sub.w   (a5),d0
     bpl.s   .dx12
     neg.w   d0
 .dx12:
-    cmp.w   #580,d0
+    cmp.w   #320,d0
     bgt.w   .dm_skip_tri
 
     move.w  2(a3),d0
@@ -444,14 +438,14 @@ draw_mesh_v2:
     bpl.s   .dy01
     neg.w   d0
 .dy01:
-    cmp.w   #440,d0
+    cmp.w   #240,d0
     bgt.w   .dm_skip_tri
     move.w  2(a4),d0
     sub.w   2(a5),d0
     bpl.s   .dy12
     neg.w   d0
 .dy12:
-    cmp.w   #440,d0
+    cmp.w   #240,d0
     bgt.w   .dm_skip_tri
 
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
