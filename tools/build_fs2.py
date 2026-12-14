@@ -32,7 +32,14 @@ def write_lha_archive(lha_path, base_dir):
     open(lha_path, "wb").write(out)
 
 import argparse, os, re, shutil, subprocess, zipfile
-from build_demo import write_whdload_info
+def write_whdload_info(path, slave_name="AstralFrontier.slave"):
+    # Minimalna ikona WHDLoad .info dla AmigaOS / THEA1200
+    hdr = bytearray(78)
+    hdr[0:2] = b"\xe3\x10"
+    hdr[2:4] = b"\x00\x01"
+    hdr[48] = 4  # WBDISK/WBPROJECT
+    open(path, "wb").write(hdr)
+
 
 def build_fs2(root, profile="thea1200", lang="pl"):
     rd = os.path.join(root, "releases")

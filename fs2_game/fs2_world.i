@@ -1360,11 +1360,13 @@ fs2_update_and_draw_bolts:
         add.w   d4,d0                   ; err = dx + (-dy)
 
 .br_lp: move.b  d2,-1(a2)
-        move.b  #155,(a2)
+        move.b  #255,(a2)
         move.b  d2,1(a2)
         move.b  d2,-640(a2)
-        move.b  #155,640(a2)
-        move.b  d2,641(a2)            ; jednolity kolor wiazki (cyjan vs karmazyn)
+        move.b  #255,640(a2)
+        move.b  d2,641(a2)
+        move.b  d2,-641(a2)
+        move.b  d2,642(a2)
         cmp.b   #2,20(a1)
         bne.s   .br_st
         move.b  #255,-1(a2)             ; grubsza smuga spalinowa dla rakiety MX-50
@@ -1497,8 +1499,149 @@ fs2_draw_target_and_lead:
         .tl_dn: movem.l (sp)+,d0-d7/a0-a3
         rts
 
+fs2_frame_cnt:  dc.w 0
+fs2_draw_capital_beams:
+        addq.w  #1,fs2_frame_cnt
+        movem.l d0-d7/a0-a5,-(sp)
+        ; Szukaj pary walczacych okretow (np. krazownik/stacja vs okret/mysliwiec wroga) i rysuj pulsacyjna wiazke energetyczna!
+        move.w  fs2_frame_cnt,d0
+        and.w   #$7f,d0
+        cmp.w   #36,d0
+        bgt.w   .cb_dn                  ; wiazka strzela przez 36 klatek co ~2.5 sekundy
+
+        lea     fs2_ships,a4
+        moveq   #FS2_MAX_SHIPS-1,d7
+        suba.l  a2,a2                   ; a2 = krazownik/stacja sojusznika (STYPE 3 lub 6, FAC 0)
+        suba.l  a3,a3                   ; a3 = pierwszy zywy cel wroga (FAC 1)
+.cb_find:
+        tst.w   24(a4)
+        ble.s   .cb_fnx
+        tst.b   29(a4)
+        bne.s   .cb_foe
+        cmp.b   #3,28(a4)
+        beq.s   .cb_set_a2
+        cmp.b   #6,28(a4)
+        bne.s   .cb_fnx
+.cb_set_a2:
+        move.l  a4,a2
+        bra.s   .cb_fnx
+.cb_foe:move.l  a3,d0
+        bne.s   .cb_fnx
+        move.l  a4,a3
+.cb_fnx:lea     FS2_SHIP_SIZE(a4),a4
+        dbf     d7,.cb_find
+
+        move.l  a2,d0
+        beq.w   .cb_dn
+        move.l  a3,d0
+        beq.w   .cb_dn
+
+        ; Rzutuj poczatek wiazki (a2) -> (fs2_bx1, fs2_by1)
+        move.l  (a2),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a2),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a2),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bsr.w   fs2_project_pt_3d
+        cmp.w   #90,d5
+        ble.w   .cb_dn
+        cmp.w   #12,d3
+        blt.w   .cb_dn
+        cmp.w   #628,d3
+        bgt.w   .cb_dn
+        cmp.w   #12,d4
+        blt.w   .cb_dn
+        cmp.w   #468,d4
+        bgt.w   .cb_dn
+        move.w  d3,fs2_bx1
+        move.w  d4,fs2_by1
+
+        ; Rzutuj cel wiazki (a3) -> (fs2_bx2, fs2_by2)
+        move.l  (a3),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a3),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a3),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bsr.w   fs2_project_pt_3d
+        cmp.w   #90,d5
+        ble.w   .cb_dn
+        cmp.w   #12,d3
+        blt.w   .cb_dn
+        cmp.w   #628,d3
+        bgt.w   .cb_dn
+        cmp.w   #12,d4
+        blt.w   .cb_dn
+        cmp.w   #468,d4
+        bgt.w   .cb_dn
+        move.w  d3,fs2_bx2
+        move.w  d4,fs2_by2
+
+        ; Rysuj 5-pikselowa, pulsujaca wiazke energetyczna (Beam Cannon) z rozblyskiem na obu koncach!
+        lea     chunky_buf,a0
+        move.w  fs2_bx1,d0
+        move.w  fs2_by1,d1
+        move.w  fs2_bx2,d2
+        move.w  fs2_by2,d3
+        moveq   #63,d7
+.bm_seg:move.w  d0,d4
+        muls.w  d7,d4
+        moveq   #63,d6
+        sub.w   d7,d6
+        move.w  d2,d5
+        muls.w  d6,d5
+        add.l   d5,d4
+        asr.l   #6,d4                   ; x_i
+
+        move.w  d1,d5
+        muls.w  d7,d5
+        move.w  fs2_by2,d3
+        muls.w  d6,d3
+        add.l   d3,d5
+        asr.l   #6,d5                   ; y_i
+        move.w  fs2_by2,d3
+
+        muls.w  #640,d5
+        add.l   d4,d5
+        move.b  #158,-2(a0,d5.l)
+        move.b  #159,-1(a0,d5.l)
+        move.b  #255,(a0,d5.l)
+        move.b  #159,1(a0,d5.l)
+        move.b  #158,2(a0,d5.l)
+        move.b  #159,-640(a0,d5.l)
+        move.b  #159,640(a0,d5.l)
+        dbf     d7,.bm_seg
+
+        ; Zadaj niewielkie obrazenia ciagle od wiazki + iskry na celu!
+        move.w  fs2_frame_cnt,d0
+        and.w   #3,d0
+        bne.s   .cb_dn
+        subq.w  #3,24(a3)
+        bgt.s   .cb_dn
+        move.w  #18,fs2_boom_timer
+        move.l  (a3),fs2_boom_x
+        move.l  4(a3),fs2_boom_y
+        move.l  8(a3),fs2_boom_z
+        jsr     fs2_play_boom_sfx
+        addq.w  #1,fs2_kills
+.cb_dn: movem.l (sp)+,d0-d7/a0-a5
+        rts
+
 fs2_draw_explosion_3d:
-        ; capital beams disabled
+        bsr.w   fs2_draw_capital_beams
         tst.w   fs2_boom_timer
         ble.w   .bm_dn
         subq.w  #1,fs2_boom_timer
@@ -1587,6 +1730,46 @@ fs2_draw_explosion_3d:
         move.b  #190,-1278(a0,d0.l)
         move.b  #190,1278(a0,d0.l)
         move.b  #190,1282(a0,d0.l)
+
+        ; Ogniste odlamki 3D rozlatujace sie promieniscie z kuli ognia (16 odlamkow)
+        move.w  #18,d5
+        sub.w   fs2_boom_timer,d5
+        muls.w  #3,d5                   ; promien odlamkow 3..54 px
+        lea     sin_tab_1024,a1
+        moveq   #15,d7
+        moveq   #0,d6
+.deb_lp:move.w  d6,d1
+        and.w   #$3ff,d1
+        add.w   d1,d1
+        move.w  (a1,d1.w),d2
+        muls.w  d5,d2
+        asr.l   #8,d2
+        asr.l   #2,d2
+        add.w   d3,d2
+        move.w  d6,d1
+        add.w   #256,d1
+        and.w   #$3ff,d1
+        add.w   d1,d1
+        move.w  (a1,d1.w),d0
+        muls.w  d5,d0
+        asr.l   #8,d0
+        asr.l   #2,d0
+        add.w   d4,d0
+        cmp.w   #14,d2
+        blt.s   .deb_nx
+        cmp.w   #626,d2
+        bgt.s   .deb_nx
+        cmp.w   #14,d0
+        blt.s   .deb_nx
+        cmp.w   #466,d0
+        bgt.s   .deb_nx
+        muls.w  #640,d0
+        add.l   d2,d0
+        move.b  #255,(a0,d0.l)
+        move.b  #190,1(a0,d0.l)
+        move.b  #190,640(a0,d0.l)
+.deb_nx:add.w   #64,d6
+        dbf     d7,.deb_lp
 
         ; Rozszerzajacy sie pierscien fali uderzeniowej (Shockwave Ring - 16 punktow)
         move.w  #15,d5
