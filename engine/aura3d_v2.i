@@ -499,10 +499,43 @@ draw_mesh_v2:
     lsl.l   #6,d1
     lea     (a2,d1.l),a5
 
-    move.w  (a0)+,d0                ; gladki shade z usrednionych normalnych wierzcholkow (6..15)
-    move.w  d7,-(sp)
-    move.w  d0,d7                   ; poziom jasnosci 0..15
+    move.w  (a0)+,d0                ; gladki shade bazowy (6..15)
+    ; Dynamiczne swiatlo kierunkowe 3D od slonca sektora (gorny-lewy kwadrant) + zanik w mglawicy (Z-falloff)
     lea     v2_tri_pkt,a4
+    move.w  10(a4),d1               ; sx1
+    sub.w   (a4),d1                 ; sx1 - sx0
+    move.w  22(a4),d2               ; sy2
+    sub.w   2(a4),d2                ; sy2 - sy0
+    sub.w   d2,d1                   ; rzut normalnej wzgledem wektora slonca
+    asr.w   #4,d1
+    cmp.w   #3,d1
+    ble.s   .sh_s1
+    moveq   #3,d1
+.sh_s1:
+    cmp.w   #-3,d1
+    bge.s   .sh_s2
+    moveq   #-3,d1
+.sh_s2:
+    add.w   d1,d0
+    ; Przyciemnianie odleglosciowe w mglawicy (sz0 > 2200 -> -1..-2 poziomy)
+    move.w  4(a4),d1                ; sz0
+    cmp.w   #2200,d1
+    blt.s   .sh_z1
+    subq.w  #1,d0
+    cmp.w   #4500,d1
+    blt.s   .sh_z1
+    subq.w  #1,d0
+.sh_z1:
+    cmp.w   #3,d0
+    bge.s   .sh_c1
+    moveq   #3,d0
+.sh_c1:
+    cmp.w   #15,d0
+    ble.s   .sh_c2
+    moveq   #15,d0
+.sh_c2:
+    move.w  d7,-(sp)
+    move.w  d0,d7                   ; dynamiczny poziom jasnosci 3..15
     jsr     draw_uv_z_tri
     move.w  (sp)+,d7
 
