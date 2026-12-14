@@ -16,19 +16,22 @@
 
 Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzającego i hangaru *FNS Artemis*, przez odprawę taktyczną, aż po bitwy 3D w przestrzeni kosmicznej i zapis postępów pilota.
 
-#### Co już działa i zostało przeniesione z *Solaris* / *FreeSpace 2 Open*:
-- **Natywny silnik 3D w czystym M68k ASM (`640×480` AGA):** pełny potok macierzowy `vm_angles_2_matrix` + `g3_start_instance_matrix`, teksturowanie UV `128×128`, 16-bitowy Z-Buffer (`614 400 B`), pełny `guard-band` ekranowy X/Y oraz 8-bitplanowy konwerter Chunky-to-Planar.
-- **Fizyka lotu 6DoF i mechanika walki:** bezwładnościowy wektor pędu (`ship_vx/vy/vz`) z naturalnym poślizgiem w zakrętach (*drift*), dopalacz (`Tab` / `PPM`), sprężysta sferyczna kolizja statek–statek ($d^2 < R^2$) zapobiegająca przenikaniu kadłubów, 4-kwadrantowe tarcze kierunkowe, zarządzanie energią `ETS`, rakiety samonaprowadzające, kamera zewnętrzna **3D Chase Cam (`F2`)** oraz obracający się **holoprojektor 3D celu** w lewym MFD.
-- **Autentyczne jednostki i tekstury *Solaris*:** 6 oryginalnych modeli `.pof` z paczki `slrs-assets` (*Viper Defender* `cwfighter.pof`, lotniskowiec flagowy *FNS Artemis* `cwcarrier.pof`, fregata *Sinarus* `cwfrigate.pof`, myśliwiec *Qahtadnan Raider* `hunter.pof`, bombowiec `bomber3.pof`, korweta `corvette2.pof`) z wielowarstwowym poszyciem pancernym i podziałem barw stron konfliktu.
-- **29 misji kampanii *Solaris* i interfejs PL/EN:** wyekstrahowany komplet 29 operacji (`data/m00.pak`..`m28.pak`) z celami `#Goals`, odprawą Visual Novel (*Cavill / Ramly*), wyborem uzbrojenia oraz zapisem stanu `data/pilot.sav` przez `dos.library`.
-- **Sprzętowe audio Paula 28 kHz:** mikser 6 kanałów SFX + strumieniowanie muzyki `.ogg` z dysku na przerwaniu Level 4 IRQ.
+#### Co jest faktycznie zweryfikowane w praktyce (`[x]`):
 
-#### Co jest w planach (Kolejne kamienie milowe):
-- Precyzyjna detekcja trafień pocisków metodą promień–sfera (`fvi_ray_sphere` z `fs2_open`).
-- Zaawansowane AI pościgu i stożka ognia myśliwców wroga (`ai_turn_towards_vector` z iloczynem skalarnym `rvec/uvec/fvec`) oraz stabilizacja kursu okrętów liniowych.
-- Gładkie obcinanie trójkątów przecinających płaszczyznę bliską kamery (`3D Near-Plane Frustum Clipping`).
+- [x] **Natywny rasteryzer 3D `640×480` AGA (256 kolorów):** teksturowanie UV `128×128`, 16-bitowy Z-Buffer (`614 KB`), pełny *guard-band* ekranowy i konwerter Chunky-to-Planar (`engine/aura3d_v2.i`).
+- [x] **Dynamiczne oświetlenie kierunkowe 3D i zanik w mgławicy:** rozjaśnianie ścianek bryły od strony słońca oraz przyciemnianie odległościowe (`engine/aura3d_v2.i`).
+- [x] **6 modeli 3D floty *Solaris*:** *Viper Defender*, lotniskowiec *FNS Artemis*, fregata *Sinarus*, myśliwiec *Qahtadnan Raider*, bombowiec i korweta (`fs2_models.i`, `fs2_texbank.bin`).
+- [x] **Własne lasery Subach HL-7, rakiety MX-50 oraz wiązki okrętów liniowych (`Capital Beams`):** detekcja trafień promień–sfera (`fso_fvi_ray_sphere`), iskrzenie na pancerzu i zliczanie zestrzeleń (`fs2_world.i`).
+- [x] **Interaktywny Hangar (`Mainhall`), 29 misji kampanii i Poligon Testowy:** klikalne menu wyboru operacji (`data/m00.pak .. m29.pak`), odprawa VN, zapis stanu pilota i edytor **Solaris 3D Workbench** (`./start_workbench.sh`).
+- [x] **Mikser audio Paula `28 000 Hz`:** wielokanałowe SFX i strumieniowanie muzyki `.adp` z dysku (`paula14_dsp.i`).
 
----
+#### Co wymaga przebudowy i jest w trakcie prac (`[?]`):
+
+- [?] **AI walki kołowej i manewrów przestrzennych (`fs2_update_shivan_ai`):** statki AI nadal kręcą się wokół siebie w jednym punkcie zamiast latać po szerokich łukach z własną orientacją wektorową `Forward/Up/Right`.
+- [?] **Tor lotu i rzutowanie pocisków AI / skrzydłowych (`fs2_update_and_draw_bolts`):** pojedyncze wiązki laserowe skrzydłowego/wroga nadal potrafią zbiegać się w punkcie celownika `(320, 240)` przy rzutowaniu perspektywicznym.
+- [?] **Fizyka lotu 6DoF i kamera zewnętrzna `F2` (`fs2_flight.i`):** sterowanie obrotem w przestrzeni 3D oraz pełne cofnięcie kamery za rufę myśliwca w widoku `F2` wymagają poprawy.
+- [?] **Gładka geometria modeli doczytywanych z dysku (`data/shp_6.msh`):** automatyczny parser `.pof` wymaga lepszego łączenia wielokątów dla dużych stacji orbitalnych.
+- [?] **Komunikaty głosowe komputera pokładowego *Betty* (`28 kHz`) i zdarzenia misji (`#Events`):** podpięte w kodzie, wymagają weryfikacji odsłuchowej i testów w misjach.
 
 ## Pobieranie — Wersja Polska (`PL`) (v2.0.3 — THEA1200 / Amiga AGA)
 
