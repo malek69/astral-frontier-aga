@@ -52,16 +52,6 @@ The game features a complete playable loop from the 3D *FNS Artemis* flyby and h
 > Looking for the Polish version (`PL`)? See [README.md](README.md).  
 > 📖 **Porting Other FS2 Open Mods:** see [Modding Guide (EN)](MODDING_EN.md) | [Przewodnik Modowania (PL)](MODDING.md) and run `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
 
-## Quick Start (Import Any Open Mod from FSNebula)
-
-```bash
-python3 tools/fetch_open_pack.py solaris   # fetches campaigns, .pof models & .ogg audio from FSNebula
-python3 tools/fs2_mod_builder.py --profile thea1200           # converts assets & builds .lha and .zip releases
-./run_fs2.sh                               # launches the game in FS-UAE (THEA1200 profile)
-```
-
----
-
 ## Gallery `v2.0.3` (`640×480` Non-Interlaced AGA — *Solaris Edition*)
 
 <table>
@@ -75,24 +65,11 @@ python3 tools/fs2_mod_builder.py --profile thea1200           # converts assets 
 
 ---
 
-## Engine & Tools Architecture
+## Engine Architecture & Modding
 
-| File | Role | Technical Details |
-| :--- | :--- | :--- |
-| `engine/aura3d_v2.i` | 3D UV Rasterizer | `640×480` (256 colors), `128×128` textures, `divs.l` projection, 16-bit Z-Buffer (`614,400 B`) |
-| `engine/c2p_chunky.i` | AGA C2P Converter | 8-bitplane Chunky-to-Planar pipeline tuned for THEA1200 720p HDMI output |
-| `engine/paula14_dsp.i` | Paula Audio Engine | `28 kHz`, ChipRAM double-buffering on **Audio Level 4 IRQ**, 6 SFX channels + music |
-| `fs2_game/fs2_prologue.i` | Prologue & Save | 3D *FNS Artemis* flyby, 3D hangar, *Fleet Communique*, `data/pilot.sav` (`dos.library`) |
-| `fs2_game/fs2_world.i` | 360° Space Combat | 14-ship squadrons, AI, target lock brackets + lead reticle, homing missiles |
-| `tools/fetch_open_pack.py` | FSNebula Importer | Automated downloading of open campaign packs, `.pof` models & `.ogg` audio |
-| `tools/fs2_pof_extract.py` | `.pof` Converter | Vertex welding producing gap-free closed 3D hulls (`1,000–1,150` triangles) |
-| `tools/import_mod_pack.py` | Main Mod Converter | Scans `.7z`/`.vp` packs, maps `.pof` ships, converts `.ogg` audio via `ffmpeg`, and triggers build |
-| `tools/fs2_vp_convert.py` | `.vp` / `.fc2` / `.fs2` Parser | Extracts campaign trees, squadron coordinates, ship classes, and mission briefings |
-| `tools/build_fs2.py` | Build & Release Packager | Assembles M68k code (`vasmm68k_mot`) and packages `.lha` (THEA1200 / WHDLoad) & `.zip` (FS-UAE) |
-| `tools/fs2_gfx_extract.py` | AGA Graphics Converter | Converts artwork and palettes into 256-color planar / chunky AGA assets |
-| `tools/blender_obj2vec.py` | Blender -> 68k Exporter | Exports `.obj` meshes from Blender for vector cutscenes (`cutscenes_vec3d/`) |
-
----
+* **Pure Motorola 68k ASM (`640×480` AGA, 256 colors):** `128×128` UV rasterizer, 16-bit Z-Buffer, 8-bitplane C2P, and 14-bit Paula audio mixer (28 kHz).
+* **Universal FS2 Open Engine:** streamed `.fs2`/`.fc2` missions and `.ogg` music, 6DoF flight physics, squadron AI, 3D MFD holoprojector, and browser-based **Solaris 3D Workbench**.
+* **Full technical architecture, quick start & tools list (`tools/`):** see [Modding Guide (EN)](MODDING_EN.md) or [Przewodnik Modowania (PL)](MODDING.md).
 
 ## Controls
 

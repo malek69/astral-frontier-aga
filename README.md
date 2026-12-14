@@ -40,40 +40,17 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 > Szukasz wersji angielskiej (`EN`)? Przejdź do [README_EN.md](README_EN.md).  
 > 📖 **Tworzenie własnych konwersji modów:** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md) oraz uruchom `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
 
-## Szybki start (Import dowolnego moda z FSNebula)
-
-```bash
-python3 tools/fetch_open_pack.py solaris   # pobiera kampanie, modele .pof i audio .ogg z FSNebula
-python3 tools/fs2_mod_builder.py --profile thea1200           # konwertuje zasoby i buduje paczki .lha oraz .zip
-./run_fs2.sh                               # uruchamia gre w FS-UAE (profil THEA1200)
-```
-
----
-
 ## Galeria v2.0.3 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
 
 | ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
 | :---: | :---: | :---: | :---: |
 | **1. Hangar 3D — *Viper Defender*** | **2. Odprawa VN — *Task Force 55*** | **3. Walka 360° — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
 
-## Architektura silnika i narzędzi
+## Architektura silnika i modowanie
 
-| Plik | Rola | Szczegóły techniczne |
-| :--- | :--- | :--- |
-| `engine/aura3d_v2.i` | Rasteryzer 3D UV | `640×480` (256 kolorów), tekstury `128×128`, rzutowanie `divs.l`, 16-bitowy Z-Buffer (`614 400 B`) |
-| `engine/c2p_chunky.i` | Konwerter C2P AGA | 8-bitplanowy potok Chunky-to-Planar zoptymalizowany pod 720p HDMI w THEA1200 |
-| `engine/paula14_dsp.i` | Silnik audio Paula | `28 kHz`, podwójne buforowanie w ChipRAM na przerwaniu **Audio Level 4 IRQ**, 6 kanałów SFX + muzyka |
-| `fs2_game/fs2_prologue.i` | Prolog i zapis stanu | Przelot 3D nad *FNS Artemis*, hangar 3D, *Fleet Communique*, zapis `data/pilot.sav` (`dos.library`) |
-| `fs2_game/fs2_world.i` | Bitwa kosmiczna 360° | Eskadry 14 okrętów, AI, ramka namierzania celu + wskaźnik wyprzedzenia, rakiety samonaprowadzające |
-| `tools/fetch_open_pack.py` | Importer FSNebula | Automatyczne pobieranie otwartych paczek kampanii, modeli `.pof` i dźwięku `.ogg` |
-| `tools/fs2_pof_extract.py` | Konwerter `.pof` | Spawanie wierzchołków (*vertex welding*) dające zamknięte, lite bryły 3D (`1000–1150` trójkątów) |
-| `tools/import_mod_pack.py` | Główny konwerter modów | Skanuje paczki `.7z`/`.vp`, dopasowuje statki `.pof`, konwertuje audio `.ogg` przez `ffmpeg` i buduje grę |
-| `tools/fs2_vp_convert.py` | Parser `.vp` / `.fc2` / `.fs2` | Wyciąga strukturę kampanii, pozycje eskadr, typy jednostek oraz odprawy tekstowe misji |
-| `tools/build_fs2.py` | Skrypt budujący i pakujący | Kompiluje asembler M68k (`vasmm68k_mot`) i tworzy paczki `.lha` (THEA1200 / WHDLoad) oraz `.zip` (FS-UAE) |
-| `tools/fs2_gfx_extract.py` | Konwerter grafiki AGA | Konwertuje obrazy i palety do 256-kolorowego formatu planarnego / chunky AGA |
-| `tools/blender_obj2vec.py` | Eksporter Blender -> 68k | Eksportuje modele `.obj` z Blendera do wektorowych przerywników filmowych (`cutscenes_vec3d/`) |
-
----
+* **Czysty Motorola 68k ASM (`640×480` AGA, 256 kolorów):** rasteryzer UV `128×128`, 16-bitowy Z-Buffer, 8-bitplanowy C2P oraz 14-bitowy mikser dźwięku Paula (28 kHz).
+* **Uniwersalny silnik modów FS2 Open:** doczyt misji `.fs2`/`.fc2` i muzyki `.ogg` z dysku, fizyka 6DoF, AI eskadr, holoprojektor 3D MFD oraz przeglądarkowy edytor **Solaris 3D Workbench**.
+* **Pełny opis techniczny, szybki start i lista narzędzi (`tools/`):** przejdź do [Przewodnika Modowania (PL)](MODDING.md) lub [Modding Guide (EN)](MODDING_EN.md).
 
 ## Sterowanie
 

@@ -1,26 +1,41 @@
-# OpenSpace AGA Engine — Modding Guide (FS2 Open -> Amiga AGA)
+[Polski](MODDING.md) | **English** | [README (PL)](README.md) | [README (EN)](README_EN.md)
 
-The **OpenSpace AGA** engine (`engine/` + `fs2_game/`) is a universal bare-metal Motorola 68k platform designed to convert and run **FreeSpace 2 Open** total conversions on Commodore Amiga 1200 (030/060) and **THEA1200**.
+# Modding Guide & OpenSpace AGA Engine Architecture
 
-## 1. Repository Layout
-* `engine/` — 16-bit Z-buffered UV rasterizer (`aura3d_v2.i`), 8-bitplane Chunky-to-Planar converter (`c2p_160x128.i`), and 14-bit Paula audio mixer (`paula14.i`).
-* `fs2_game/` — flight physics, 3D AI, HUD/MFD, VN briefings, and streamed disk campaign packets (`data/m00.pak` .. `m28.pak`, `data/mus_*.adp`).
-* `packs/` — drop folder for source FS2 Open mod assets (`data/models/*.pof`, `data/tables/*.tbl`, `data/missions/*.fs2`, `data/music/*.ogg`, `data/sounds/*.ogg`, `data/voice/*.ogg`).
-* `tools/` — automated conversion pipeline and browser-based 3D workbench.
+**OpenSpace AGA** is a universal bare-metal Motorola M68k (`vasmm68k_mot`) 3D engine designed to port campaigns and total conversions from **FreeSpace 2 Open** to Commodore Amiga 1200 (030/060) and **THEA1200**.
 
-## 2. Automated Mod Compilation (`tools/fs2_mod_builder.py`)
-Build a complete campaign release (PL + EN, `.zip` and `.lha` archives) from `packs/`:
+## 1. Quick Start — Importing Any Mod
+
 ```bash
-python3 tools/fs2_mod_builder.py --profile thea1200
+python3 tools/fetch_open_pack.py solaris              # fetches mod assets from repository
+python3 tools/fs2_mod_builder.py --profile thea1200   # converts AI, meshes, audio, missions & builds PL/EN
+./run_fs2.sh                                          # launches the compiled game in FS-UAE
 ```
-Flags:
-* `--skip-models` — keep manual 3D mesh, canopy, and thruster edits saved in `fs2_game/fs2_models.i`.
-* `--skip-audio` — skip `.ogg` re-encoding via `ffmpeg`.
-* `--profile a1200` — target classic Amiga 1200 hardware.
 
-## 3. Browser 3D & Texture Workbench (`tools/solaris_workbench.py`)
+`tools/fs2_mod_builder.py` flags:
+* `--skip-models` — keeps manual mesh, canopy, and thruster edits saved in `fs2_game/fs2_models.i`.
+* `--skip-audio` — skips `.ogg` re-encoding via `ffmpeg`.
+* `--profile a1200` — builds for classic Amiga 1200 hardware.
+
+## 2. Browser 3D & Texture Workbench (`tools/solaris_workbench.py`)
+
 Launch via `./start_workbench.sh` (or the desktop shortcut):
-```bash
-python3 tools/solaris_workbench.py
-```
-Features a live 256-color AGA UV rasterizer, mirror-symmetry painting (`X <-> -X`), `PILOT (EYE)` and `GPNT` gunpoint overlays, 3D auto-lighting, mesh hole patching, Laplacian smoothing, live engine cone placement (`Bank 3`), and direct `.pof` import from `packs/`.
+* Live 256-color AGA 3D viewport with camera presets (`[1]–[5]`, `[F]`, `[R]`).
+* Hull and canopy (`Bank 2`) UV painting with `X <-> -X` mirror symmetry and eyedropper (`Alt + click`).
+* Visual overlays for `PILOT (EYE)` cockpit viewpoint and `GPNT` weapon hardpoints from `.pof` files.
+* 3D auto-lighting, mesh hole patching, Laplacian smoothing, and live thruster cone editing (`Bank 3`).
+* Direct `.pof` and texture import from `packs/` and `assets_raw/`.
+
+## 3. Engine & Toolchain Architecture
+
+* `engine/aura3d_v2.i` — `640×480` 256-color UV 3D rasterizer (`128×128` textures, 16-bit Z-Buffer).
+* `engine/c2p_160x128.i` — 8-bitplane Chunky-to-Planar converter tuned for AGA / THEA1200.
+* `engine/paula14.i` — 14-bit Paula audio mixer on Audio IRQ (SFX + streamed disk music).
+* `fs2_game/fs2_prologue.i` — intro flyby, 3D hangar, VN briefings, and `data/pilot.sav` persistence.
+* `fs2_game/fs2_world.i` — 3D squadron combat, AI, homing missiles, MFD, and `data/mXX.pak` streaming.
+* `tools/fs2_mod_builder.py` — master build pipeline orchestrating full mod conversion.
+* `tools/fs2_ai_extract.py` — parses `ai.tbl` and `ai_profiles.tbl` into 68k engine constants.
+* `tools/solaris_pof_exporter.py` + `tools/pof_reader.py` — `.pof` mesh converter extracting `FUEL`, `GPNT`, and `EYE`.
+* `tools/export_solaris_disk.py` + `tools/fs2_mission_parser.py` — `.fs2` / `.fc2` campaign exporter with PL/EN localization.
+* `tools/solaris_audio_import.py` — converts weapon SFX, pilot voiceovers, and `.ogg` music to Paula format.
+* `tools/build_fs2.py` — M68k assembler driver and `.zip` / `.lha` release packager.
