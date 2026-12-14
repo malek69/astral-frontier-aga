@@ -44,7 +44,7 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 
 ```bash
 python3 tools/fetch_open_pack.py solaris   # pobiera kampanie, modele .pof i audio .ogg z FSNebula
-python3 tools/import_mod_pack.py           # konwertuje zasoby i buduje paczki .lha oraz .zip
+python3 tools/fs2_mod_builder.py --profile thea1200           # konwertuje zasoby i buduje paczki .lha oraz .zip
 ./run_fs2.sh                               # uruchamia gre w FS-UAE (profil THEA1200)
 ```
 
@@ -54,10 +54,10 @@ python3 tools/import_mod_pack.py           # konwertuje zasoby i buduje paczki .
 
 <table>
   <tr>
-    <td align="center"><img src="docs/v201_shot1.png" width="210"><br><b>1. Przelot 3D — <i>FNS Artemis</i></b></td>
-    <td align="center"><img src="docs/v201_shot2.png" width="210"><br><b>2. Hangar 3D — <i>Viper Defender</i></b></td>
-    <td align="center"><img src="docs/v201_shot3.png" width="210"><br><b>3. Odprawa VN — <i>Task Force 55</i></b></td>
-    <td align="center"><img src="docs/v201_shot4.png" width="210"><br><b>4. Walka 360° &amp; Holoprojektor MFD</b></td>
+    <td align="center"><img src="docs/v203_shot1.png" width="210"><br><b>1. Przelot 3D — <i>FNS Artemis</i></b></td>
+    <td align="center"><img src="docs/v203_shot2.png" width="210"><br><b>2. Hangar 3D — <i>Viper Defender</i></b></td>
+    <td align="center"><img src="docs/v203_shot3.png" width="210"><br><b>3. Odprawa VN — <i>Task Force 55</i></b></td>
+    <td align="center"><img src="docs/v203_workbench.png" width="210"><br><b>4. Walka 360° &amp; Holoprojektor MFD</b></td>
   </tr>
 </table>
 

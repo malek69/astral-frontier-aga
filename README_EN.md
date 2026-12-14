@@ -58,7 +58,7 @@ The game features a complete playable loop from the 3D *FNS Artemis* flyby and h
 
 ```bash
 python3 tools/fetch_open_pack.py solaris   # fetches campaigns, .pof models & .ogg audio from FSNebula
-python3 tools/import_mod_pack.py           # converts assets & builds .lha and .zip releases
+python3 tools/fs2_mod_builder.py --profile thea1200           # converts assets & builds .lha and .zip releases
 ./run_fs2.sh                               # launches the game in FS-UAE (THEA1200 profile)
 ```
 
@@ -68,10 +68,10 @@ python3 tools/import_mod_pack.py           # converts assets & builds .lha and .
 
 <table>
   <tr>
-    <td align="center"><img src="docs/v201_shot1.png" width="210"><br><b>1. 3D Flyby — <i>FNS Artemis</i></b></td>
-    <td align="center"><img src="docs/v201_shot2.png" width="210"><br><b>2. 3D Hangar — <i>Viper Defender</i></b></td>
-    <td align="center"><img src="docs/v201_shot3.png" width="210"><br><b>3. VN Briefing — <i>Task Force 55</i></b></td>
-    <td align="center"><img src="docs/v201_shot4.png" width="210"><br><b>4. 360° Combat &amp; MFD Target Monitor</b></td>
+    <td align="center"><img src="docs/v203_shot1.png" width="210"><br><b>1. 3D Flyby — <i>FNS Artemis</i></b></td>
+    <td align="center"><img src="docs/v203_shot2.png" width="210"><br><b>2. 3D Hangar — <i>Viper Defender</i></b></td>
+    <td align="center"><img src="docs/v203_shot3.png" width="210"><br><b>3. VN Briefing — <i>Task Force 55</i></b></td>
+    <td align="center"><img src="docs/v203_workbench.png" width="210"><br><b>4. 360° Combat &amp; MFD Target Monitor</b></td>
   </tr>
 </table>
 
