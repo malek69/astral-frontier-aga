@@ -1,5 +1,4 @@
 | Wersja językowa | Opis projektu | Historia zmian | Modowanie | Mapa drogowa |
-
 | :---: | :---: | :---: | :---: | :---: |
 | **Polski (PL)** | **README (PL)** | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
 | **English (EN)** | [README (EN)](README_EN.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |
