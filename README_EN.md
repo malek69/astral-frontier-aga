@@ -50,11 +50,16 @@ The game features a complete playable loop from the 3D *FNS Artemis* flyby and h
 
 ---
 
-## Engine Architecture & Modding
+## Custom OpenSpace AGA 3D Engine & Toolchain
 
-* **Pure Motorola 68k ASM (`640×480` AGA, 256 colors):** `128×128` UV rasterizer, 16-bit Z-Buffer, 8-bitplane C2P, and 14-bit Paula audio mixer (28 kHz).
-* **Universal FS2 Open Engine:** streamed `.fs2`/`.fc2` missions and `.ogg` music, 6DoF flight physics, squadron AI, 3D MFD holoprojector, and browser-based **Solaris 3D Workbench**.
-* **Full technical architecture, quick start & tools list (`tools/`):** see [Modding Guide (EN)](MODDING_EN.md) or [Przewodnik Modowania (PL)](MODDING.md).
+**Astral Frontier: OpenSpace AGA** is built 100% from scratch in pure **Motorola M68k assembly (`vasmm68k_mot`)**, powered by our own custom bare-metal subsystems with zero C/C++ overhead or external libraries:
+
+* **Custom Aura3D Rasterizer (`640×480` AGA, 256 Colors):** full 3D matrix pipeline, `128×128` UV texture mapping, 16-bit Z-Buffer (`614 KB`) for artifact-free solid geometry, full screen guard-band clipping, and a high-speed 8-bitplane **Chunky-to-Planar (C2P)** converter tuned for THEA1200 and 030/060 accelerators.
+* **Custom 14-bit Paula Audio Engine (`28 kHz`):** real-time multi-channel software mixer running on Audio IRQ with double-buffered ChipRAM DMA — mixing weapon SFX, pilot voiceovers, and disk-streamed `.ogg` / `.adp` soundtracks simultaneously.
+* **6DoF Inertial Flight & 3D Space Combat:** Newtonian momentum with drift, afterburners, elastic sphere-to-sphere ship collisions, 4-quadrant shields, **ETS** power management, homing missiles, **3D Chase Cam (`F2`)**, and a live rotating **3D Target Holoprojector** in the MFD.
+* **Universal FreeSpace 2 Open Mod Platform:** streams `.fc2` campaigns, `.fs2` missions (`data/m00.pak .. m28.pak`), `ai.tbl` behaviors, and `.pof` meshes with thrusters and hardpoints directly from disk, backed by our browser-based **Solaris 3D & Texture Workbench**.
+
+📖 **Full technical architecture, quick start & complete toolchain (`tools/`):** see [Modding Guide (EN)](MODDING_EN.md) | [Przewodnik Modowania (PL)](MODDING.md).
 
 ## Controls
 

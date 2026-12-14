@@ -46,11 +46,16 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 | :---: | :---: | :---: | :---: |
 | **1. Hangar 3D — *Viper Defender*** | **2. Odprawa VN — *Task Force 55*** | **3. Walka 360° — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
 
-## Architektura silnika i modowanie
+## Autorski Silnik 3D OpenSpace AGA & Narzędzia
 
-* **Czysty Motorola 68k ASM (`640×480` AGA, 256 kolorów):** rasteryzer UV `128×128`, 16-bitowy Z-Buffer, 8-bitplanowy C2P oraz 14-bitowy mikser dźwięku Paula (28 kHz).
-* **Uniwersalny silnik modów FS2 Open:** doczyt misji `.fs2`/`.fc2` i muzyki `.ogg` z dysku, fizyka 6DoF, AI eskadr, holoprojektor 3D MFD oraz przeglądarkowy edytor **Solaris 3D Workbench**.
-* **Pełny opis techniczny, szybki start i lista narzędzi (`tools/`):** przejdź do [Przewodnika Modowania (PL)](MODDING.md) lub [Modding Guide (EN)](MODDING_EN.md).
+**Astral Frontier: OpenSpace AGA** powstał w 100% od zera w czystym asemblerze **Motorola M68k (`vasmm68k_mot`)** na bazie naszych własnych, autorskich podsystemów napisanych bez żadnych zewnętrznych bibliotek ani narzutu C/C++:
+
+* **Autorski Rasteryzer 3D Aura3D (`640×480` AGA, 256 kolorów):** pełny potok macierzowy 3D, mapowanie tekstur UV `128×128` z obsługą przezroczystości, 16-bitowy Z-Buffer (`614 KB`) eliminujący błędy sortowania brył, pełne przycinanie ekranowe *guard-band* oraz superszybki 8-bitplanowy konwerter **Chunky-to-Planar (C2P)** zoptymalizowany pod THEA1200 i procesory 030/060.
+* **Autorski Silnik Dźwięku Paula 14-bit (`28 kHz`):** wielokanałowy mikser programowy w czasie rzeczywistym na przerwaniu Audio IRQ z podwójnym buforowaniem w ChipRAM — odtwarza jednocześnie efekty broni, komunikaty głosowe pilotów oraz strumieniowaną z dysku ścieżkę muzyczną `.ogg` / `.adp`.
+* **Zaawansowana Fizyka Lotu 6DoF i Walka Kosmiczna:** bezwładnościowy model lotu z dryfem w zakrętach, dopalaczem, sprężystymi kolizjami sferycznymi statek–statek, 4-kwadrantowymi tarczami, systemem zarządzania energią **ETS**, rakietami samonaprowadzającymi, kamerą zewnętrzną **3D Chase Cam (`F2`)** oraz obracającym się **holoprojektorem 3D celu** w kokpicie MFD.
+* **Uniwersalna Platforma pod Mody FreeSpace 2 Open:** silnik dynamicznie doczytuje z dysku kampanie `.fc2`, misje `.fs2` (`data/m00.pak .. m28.pak`), tabele AI (`ai.tbl`), geometrię `.pof` wraz z dyszami silników i punktami działek oraz udostępnia własny przeglądarkowy edytor **Solaris 3D & Texture Workbench**.
+
+📖 **Szczegółowa specyfikacja techniczna, szybki start i opis wszystkich narzędzi (`tools/`):** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md).
 
 ## Sterowanie
 
