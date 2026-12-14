@@ -1,4 +1,8 @@
-**Polski** | [English](README_EN.md) | [Changelog (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (PL)](MODDING.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (PL)](ROADMAP.md) | [Roadmap (EN)](ROADMAP_EN.md)
+| Wersja językowa | Opis projektu | Historia zmian | Modowanie | Mapa drogowa |
+
+| :---: | :---: | :---: | :---: | :---: |
+| **Polski (PL)** | **README (PL)** | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
+| **English (EN)** | [README (EN)](README_EN.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |
 
 <p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.3"></p>
 

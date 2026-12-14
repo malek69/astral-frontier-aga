@@ -1,4 +1,8 @@
-[Polski](README.md) | **English** | [Changelog (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (PL)](MODDING.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (PL)](ROADMAP.md) | [Roadmap (EN)](ROADMAP_EN.md)
+| Language | Project Overview | Changelog | Modding Guide | Roadmap & Status |
+
+| :---: | :---: | :---: | :---: | :---: |
+| **English (EN)** | **README (EN)** | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |
+| **Polski (PL)** | [README (PL)](README.md) | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
 
 ## About the Project — *Solaris* Port for THEA1200 / Amiga AGA
 
