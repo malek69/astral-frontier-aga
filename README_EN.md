@@ -1,20 +1,5 @@
 [Polski](README.md) | **English** | [Changelog (PL)](CHANGELOG.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (PL)](MODDING.md) | [Modding (EN)](MODDING_EN.md)
 
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.3"></p>
-
-
-## What's New in v2.0.3 (Universal FS2 Open Pipeline + Solaris 3D Workbench)
-
-* **Universal Mod Pipeline (`tools/fs2_mod_builder.py` + `MODDING.md`):** automated extraction of AI tables (`ai.tbl`), 3D meshes (`.pof` with `FUEL` thrusters and `GPNT` gunpoints), audio (`.ogg` -> 14-bit Paula), and missions (`.fs2` / `.fc2`) for any FreeSpace 2 Open total conversion.
-* **Browser-Based 3D & Texture Editor (`tools/solaris_workbench.py` / `start_workbench.sh`):** live 256-color AGA UV rasterizer, mirror-symmetry painting (`X ↔ -X`), `PILOT (EYE)` & `GPNT` markers, 3D auto-lighting, hole patching, and live engine cone placement.
-* **Full PL/EN Localization & Mod Audio:** translated VN briefings and objectives alongside original *Solaris* weapon SFX, music tracks, and pilot voiceovers.
-
-## Gallery v2.0.3 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
-
-| ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
-| :---: | :---: | :---: | :---: |
-| **1. 3D Hangar — *Viper Defender*** | **2. VN Briefing — *Task Force 55*** | **3. 360° Combat — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
-
 ## About the Project — *Solaris* Port for THEA1200 / Amiga AGA
 
 **Astral Frontier: OpenSpace AGA** is a dedicated 3D engine and native port of the standalone space combat game **Solaris**, written from scratch in **pure Motorola M68k assembly** (`vasmm68k_mot`) — with zero C++/SDL wrapper overhead — targeting **THEA1200 (Retro Games Ltd)** and expanded **Amiga AGA (MC68040/060 + Fast RAM)** hardware in full **`640×480` (256-color, Non-Interlaced)** resolution.
