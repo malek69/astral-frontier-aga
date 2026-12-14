@@ -37,6 +37,7 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
         pos += 8 + clen
         if cid == b"OBJ2" and len(cdata) > 64:
             sub_id, rad, parent = struct.unpack("<iii", cdata[:12])
+            ox, oy, oz = struct.unpack("<fff", cdata[12:24])
             o = 60
             nlen, = struct.unpack("<I", cdata[o:o+4])
             sname = next(iter(cdata[o+4:o+4+nlen].split(b"\x00"))).decode("ascii", "ignore").lower()
@@ -46,7 +47,7 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
             bsp_sz, = struct.unpack("<I", cdata[o:o+4]); o += 4
             bsp = cdata[o:o+bsp_sz]
 
-            if parent != -1 or any(k in sname for k in ("debris", "detail1", "detail2", "detail3", "detail4")):
+            if any(k in sname for k in ("debris", "detail1", "detail2", "detail3", "detail4", "destroyed", "shard")):
                 continue
 
             visited = set()
@@ -66,7 +67,7 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
                         for i in range(n_verts):
                             if vp + 12 > len(bblk): break
                             x, y, z = struct.unpack("<fff", bblk[vp:vp+12])
-                            s_verts.append((x, y, z))
+                            s_verts.append((x + ox, y + oy, z + oz))
                             nb = ncounts[i] if i < len(ncounts) else 0
                             vp += 12 + nb * 12
                     elif btype in (2, 3) and len(bblk) >= 36:
@@ -96,8 +97,12 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
             if len(s_verts) >= 4 and len(s_tris) >= 4:
                 submodels.append((len(s_tris), sname, s_verts, s_tris))
 
-    submodels.sort(key=lambda item: (1 if "detail0" in item[1] else 0, item[0]), reverse=True)
-    _, _, all_verts, all_tris = next(iter(submodels))
+    all_verts, all_tris = [], []
+    for _, _, sv, st in submodels:
+        base_idx = len(all_verts)
+        all_verts.extend(sv)
+        for a, b, c in st:
+            all_tris.append(((a[0]+base_idx, a[1], a[2]), (b[0]+base_idx, b[1], b[2]), (c[0]+base_idx, c[1], c[2])))
 
     cx = sum(x for x, y, z in all_verts) / len(all_verts)
     cy = sum(y for x, y, z in all_verts) / len(all_verts)
@@ -225,6 +230,7 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
     t_normals = []
     t_centers = []
     edge_to_tris = {}
+    all_tris = [(a, b, c) for (a, b, c) in all_tris if 0 <= a < len(s_verts) and 0 <= b < len(s_verts) and 0 <= c < len(s_verts)]
     for tidx, (i0, i1, i2) in enumerate(all_tris):
         x0,y0,z0 = s_verts[i0]; x1,y1,z1 = s_verts[i1]; x2,y2,z2 = s_verts[i2]
         ux,uy,uz = x1-x0,y1-y0,z1-z0; vx,vy,vz = x2-x0,y2-y0,z2-z0
