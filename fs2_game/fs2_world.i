@@ -577,6 +577,22 @@ fs2_update_shivan_ai:
         neg.w   d0
 .az:    add.w   d0,d6
 
+        ; Manewr odejscia 3D (Break-off Maneuver jak w fs2_open): gdy mysliwiec < 820 jedn., odskakuje w bok i w gore!
+        cmp.w   #820,d6
+        bge.s   .no_breakoff
+        cmp.b   #2,28(a4)
+        beq.s   .no_breakoff
+        cmp.b   #3,28(a4)
+        beq.s   .no_breakoff
+        btst    #0,d7
+        beq.s   .bo_left
+        add.w   #560,d1
+        bra.s   .bo_up
+.bo_left:
+        sub.w   #560,d1
+.bo_up: add.w   #280,d2
+.no_breakoff:
+
         ; --- FIZYCZNA KOLIZJA SFERYCZNA STATEK-STATEK (d^2 = dx^2 + dy^2 + dz^2 < 520^2) ---
         ; Zapobiega wlatywaniu do srodka obcego kadluba i wycinaniu trojkatow z bliska!
         cmp.w   #1450,d6
@@ -762,17 +778,27 @@ fs2_update_shivan_ai:
         and.w   #TBL_AI_HOSTILE_MASK,d0
         cmp.w   #20,d0
         bne.s   .ai_dn
+        cmp.b   #2,28(a4)
+        beq.s   .tgun_fire_a              ; Wiezyczki obrony punktowej (TGUN) fregaty/krazownika
+        cmp.b   #3,28(a4)
+        beq.s   .tgun_fire_a
         bsr.w   fso_ai_check_firing_cone
         tst.l   d0
         beq.s   .ai_dn
+.tgun_fire_a:
         bsr.w   fs2_spawn_enemy_bolt
         bra.s   .ai_dn
 .fr_f:  and.w   #TBL_AI_FRIENDLY_MASK,d0
         cmp.w   #38,d0
         bne.s   .ai_dn
+        cmp.b   #2,28(a4)
+        beq.s   .tgun_fire_b              ; Wiezyczki obrony punktowej (TGUN) fregaty/krazownika
+        cmp.b   #3,28(a4)
+        beq.s   .tgun_fire_b
         bsr.w   fso_ai_check_firing_cone
         tst.l   d0
         beq.s   .ai_dn
+.tgun_fire_b:
         bsr.w   fs2_spawn_enemy_bolt
 .ai_dn: rts
 
@@ -1094,29 +1120,61 @@ fs2_update_and_draw_bolts:
 .ht_nx: lea     FS2_SHIP_SIZE(a2),a2
         dbf     d6,.ht_lp
         cmp.b   #1,20(a1)
-        bne.s   .proj_bolt
+        bne.w   .proj_bolt
 
 .chk_hit_pl:
         cmp.w   #72,18(a1)
-        bgt.s   .proj_bolt              ; ochrona przed samostrzalem przy wylocie z lufy!
+        bgt.w   .proj_bolt              ; ochrona przed samostrzalem przy wylocie z lufy!
         move.l  (a1),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
         bpl.s   .pxp
         neg.w   d0
 .pxp:   cmp.w   #110,d0
-        bgt.s   .proj_bolt
+        bgt.w   .proj_bolt
         move.l  8(a1),d2
         sub.l   cam_z,d2
         asr.l   #8,d2
         bpl.s   .pzp
         neg.w   d2
 .pzp:   cmp.w   #110,d2
-        bgt.s   .proj_bolt
+        bgt.w   .proj_bolt
         clr.w   18(a1)
+        ; Wyznacz trafiony kwadrant tarczy (0=Przod, 1=Tyl, 2=Lewa, 3=Prawa) przez rzut wektora pocisku na fvec i rvec!
+        movem.l d0-d5/a0,-(sp)
+        move.l  (a1),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a1),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a1),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        lea     cam_m00,a0
+        move.w  12(a0),d3
+        move.w  14(a0),d4
+        move.w  16(a0),d5
+        bsr.w   fso_vm_vec_dot          ; d0.l = dot(to_bolt, fvec) (+ przod, - tyl)
+        lea     fs2_shd_q0,a0
+        tst.l   d0
+        bge.s   .q_frt
+        addq.l  #1,a0                   ; Q1 = Tyl
+.q_frt: tst.b   (a0)
+        beq.s   .q_bleed
+        subq.b  #2,(a0)
+        bcc.s   .q_ok
+        clr.b   (a0)
+.q_ok:  movem.l (sp)+,d0-d5/a0
         subq.w  #2,player_shield
         bpl.w   .bl_nx
         clr.w   player_shield
+        bra.w   .bl_nx
+.q_bleed:
+        movem.l (sp)+,d0-d5/a0
         subq.w  #2,player_hull
         bpl.w   .bl_nx
         move.w  #100,player_hull
