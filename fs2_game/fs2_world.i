@@ -522,6 +522,23 @@ fs2_update_shivan_ai:
         move.l  cam_x,d1
         move.l  cam_y,d2
         move.l  cam_z,d3
+        btst    #0,d7
+        beq.s   .use_pl_t
+        ; Nieparzysty wrog atakuje sojusznicza fregate TF-55 (slot 0) lub skrzydlowego Vipera (slot 1)!
+        lea     fs2_ships,a0
+        tst.w   24(a0)
+        ble.s   .chk_s1
+        move.l  (a0),d1
+        move.l  4(a0),d2
+        move.l  8(a0),d3
+        bra.s   .use_pl_t
+.chk_s1:lea     FS2_SHIP_SIZE(a0),a0
+        tst.w   24(a0)
+        ble.s   .use_pl_t
+        move.l  (a0),d1
+        move.l  4(a0),d2
+        move.l  8(a0),d3
+.use_pl_t:
         tst.b   29(a4)
         beq.s   .scan_s
         ; Dla wroga (frakcja 1): dystans poczatkowy do gracza
