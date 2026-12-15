@@ -24,6 +24,8 @@
 - [ ] **Oczyszczenie `engine/vector_engine_unified.i`:** wydzielenie zakodowanych tekstów i siatek prologu gry (`fs2_in_a*`, `g_fs2_*`) z powrotem do `fs2_game/`, aby cały katalog `engine/` (16 modułów) był w 100% niezależnym rdzeniem.
 - [ ] **Synchronizacja wspólnego rdzenia `engine/`** z repozytoriami `aura3d-aga-engine`, `amiga1200-vector-engine` oraz `aether-falcon-vanguard` po pełnej weryfikacji w grze.
 
+- [ ] **Naprawa i reżyseria 3-aktowego Intro 3D oraz Tech Demo (`KLAWISZ 4`):** poprawa wektorów ruchu statków (lot dziobem do przodu zamiast na wstecznym), synchronizacja 3 scen fabularnych z napisami oraz prezentacja wieżyczek 3D, radaru i iskier trafień w Tech Demo.
+
 ## Faza 3: Funkcje Gry & Rozbudowa Kampanii *Operacja Solaris* (PLANOWANE)
 - [ ] **Moduł Opcji (`fs2_game/fs2_options.i`):** ekran konfiguracji dostępny z Menu Głównego (odwrócenie osi Y / osi X, czułość sterowania myszą/padem, głośność muzyki oraz efektów SFX/głosu).
 - [ ] **Tryb *AI Fleet Battle / Spectator*:** dynamiczna kamera obserwująca bitwę okrętów liniowych z wiązkami `Beam Cannons` i eskadrami myśliwców.
