@@ -60,7 +60,7 @@ mainloop:
 .no_lmb:
 
     jsr     fs2_flight_update_360
-    jsr     fs2_update_camera_matrix
+    nop ; 6DoF matrix in fs2_flight_update_360
     jsr     fs2_render_space_skybox
     jsr     fs2_update_and_draw_world
     ;jsr     vec3d_update_particles
@@ -797,8 +797,12 @@ fs2_update_camera_matrix:
     include "fs2_tables.i"
     include "fs2_flight.i"
     include "fs2_math_fso.i"
+    include "fs2_ai.i"
+    include "fs2_weapons.i"
+    include "fs2_fx_beams.i"
     include "fs2_world.i"
     include "fs2_hud.i"
+    include "fs2_cockpit_mesh.i"
     include "engine_ipc.i"
 
     even

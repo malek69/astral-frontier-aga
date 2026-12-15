@@ -1,0 +1,317 @@
+        section code,code
+; ============================================================================
+; MODUL EFEKTOW 3D: EKSPLOZJE, FALE UDERZENIOWE I WIAZKI BEAM CANNONS
+; ============================================================================
+fs2_draw_explosion_3d:
+        tst.w   fs2_boom_timer
+        ble.w   .bm_dn
+        subq.w  #1,fs2_boom_timer
+        movem.l d0-d7/a0-a3,-(sp)
+        move.l  fs2_boom_x,d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  fs2_boom_y,d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  fs2_boom_z,d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+
+        lea     cam_m00,a2
+        move.w  d0,d3
+        muls.w  (a2),d3
+        move.w  d1,d4
+        muls.w  2(a2),d4
+        add.l   d4,d3
+        move.w  d2,d4
+        muls.w  4(a2),d4
+        add.l   d4,d3
+        asr.l   #8,d3
+
+        move.w  d0,d4
+        muls.w  6(a2),d4
+        move.w  d1,d5
+        muls.w  8(a2),d5
+        add.l   d5,d4
+        move.w  d2,d5
+        muls.w  10(a2),d5
+        add.l   d5,d4
+        asr.l   #8,d4
+
+        muls.w  12(a2),d0
+        muls.w  14(a2),d1
+        add.l   d1,d0
+        muls.w  16(a2),d2
+        add.l   d2,d0
+        asr.l   #8,d0
+        cmp.w   #56,d0
+        blt.w   .bm_pop
+
+        ext.l   d3
+        asl.l   #8,d3
+        divs.w  d0,d3
+        add.w   #320,d3                 ; d3 = cx
+        ext.l   d4
+        asl.l   #8,d4
+        divs.w  d0,d4
+        neg.w   d4
+        add.w   #240,d4                 ; d4 = cy
+
+        cmp.w   #34,d3
+        blt.w   .bm_pop
+        cmp.w   #620,d3
+        bgt.w   .bm_pop
+        cmp.w   #20,d4
+        blt.w   .bm_pop
+        cmp.w   #460,d4
+        bgt.w   .bm_pop
+
+        ; Gorace biale jadro kuli ognia
+        lea     chunky_buf,a0
+        move.w  d4,d0
+        mulu.w  #640,d0
+        add.w   d3,d0
+        move.b  #255,(a0,d0.l)
+        move.b  #255,-1(a0,d0.l)
+        move.b  #255,1(a0,d0.l)
+        move.b  #255,-2(a0,d0.l)
+        move.b  #255,2(a0,d0.l)
+        move.b  #255,-640(a0,d0.l)
+        move.b  #255,640(a0,d0.l)
+        move.b  #255,-1280(a0,d0.l)
+        move.b  #255,1280(a0,d0.l)
+        move.b  #190,-641(a0,d0.l)
+        move.b  #190,-639(a0,d0.l)
+        move.b  #190,639(a0,d0.l)
+        move.b  #190,641(a0,d0.l)
+        move.b  #190,-1282(a0,d0.l)
+        move.b  #190,-1278(a0,d0.l)
+        move.b  #190,1278(a0,d0.l)
+        move.b  #190,1282(a0,d0.l)
+
+        ; Ogniste odlamki 3D rozlatujace sie promieniscie z kuli ognia (16 odlamkow)
+        move.w  #18,d5
+        sub.w   fs2_boom_timer,d5
+        muls.w  #3,d5                   ; promien odlamkow 3..54 px
+        lea     sin_tab_1024,a1
+        moveq   #15,d7
+        moveq   #0,d6
+.deb_lp:move.w  d6,d1
+        and.w   #$3ff,d1
+        add.w   d1,d1
+        move.w  (a1,d1.w),d2
+        muls.w  d5,d2
+        asr.l   #8,d2
+        asr.l   #2,d2
+        add.w   d3,d2
+        move.w  d6,d1
+        add.w   #256,d1
+        and.w   #$3ff,d1
+        add.w   d1,d1
+        move.w  (a1,d1.w),d0
+        muls.w  d5,d0
+        asr.l   #8,d0
+        asr.l   #2,d0
+        add.w   d4,d0
+        cmp.w   #14,d2
+        blt.s   .deb_nx
+        cmp.w   #626,d2
+        bgt.s   .deb_nx
+        cmp.w   #14,d0
+        blt.s   .deb_nx
+        cmp.w   #466,d0
+        bgt.s   .deb_nx
+        muls.w  #640,d0
+        add.l   d2,d0
+        move.b  #255,(a0,d0.l)
+        move.b  #190,1(a0,d0.l)
+        move.b  #190,640(a0,d0.l)
+.deb_nx:add.w   #64,d6
+        dbf     d7,.deb_lp
+
+        ; Rozszerzajacy sie pierscien fali uderzeniowej (Shockwave Ring - 16 punktow)
+        move.w  #15,d5
+        sub.w   fs2_boom_timer,d5       ; d5 = 1..14
+        asl.w   #1,d5                   ; promien 2..28 px
+        lea     sin_tab_1024,a1
+        moveq   #63,d7
+        moveq   #0,d6
+.sw_lp: move.w  d6,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d1          ; sin
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a1,d0.w*2),d2          ; cos
+        muls.w  d5,d1
+        asr.l   #8,d1
+        add.w   d3,d1                   ; px = cx + r*sin
+        muls.w  d5,d2
+        asr.l   #8,d2
+        asr.w   #1,d2                   ; lekka perspektywa elipsy
+        add.w   d4,d2                   ; py = cy + (r*cos)/2
+
+        cmp.w   #26,d1
+        blt.s   .sw_nx
+        cmp.w   #620,d1
+        bgt.s   .sw_nx
+        cmp.w   #20,d2
+        blt.s   .sw_nx
+        cmp.w   #460,d2
+        bgt.s   .sw_nx
+
+        mulu.w  #640,d2
+        add.w   d1,d2
+        move.b  #255,(a0,d2.l)
+        move.b  #255,1(a0,d2.l)
+
+.sw_nx: add.w   #64,d6
+        dbf     d7,.sw_lp
+
+.bm_pop:movem.l (sp)+,d0-d7/a0-a3
+.bm_dn: rts
+
+; ============================================================================
+; CIEZKIE DZIALA WIAZKOWE KRAZOWNIKOW 3D (BEAM CANNONS: TERSLASH & SRED)
+; ============================================================================
+fs2_draw_capital_beams_3d:
+        tst.b   fs2_tech_demo
+        beq.s   .cbm_norm
+        cmp.b   #4,fs2_td_stage
+        beq.s   .cbm_go
+.cbm_norm:
+        move.w  vbl_tick+2,d0
+        and.w   #127,d0
+        cmp.w   #22,d0
+        bge.w   .cbm_dn
+.cbm_go:
+
+        movem.l d0-d7/a0-a3,-(sp)
+        lea     fs2_ships,a1
+
+        ; 1. GTC Fenris (slot 1) -> strzela niebieska wiazka SOLARIS w aktywnego wroga
+        tst.w   1*FS2_SHIP_SIZE+24(a1)
+        ble.s   .chk_sh_bm
+
+        ; Znajdz zywy cel Shivan (slot 4, 5, 0, 2 lub 7)
+        lea     4*FS2_SHIP_SIZE(a1),a2
+        tst.w   24(a2)
+        bgt.s   .fen_fr
+        lea     5*FS2_SHIP_SIZE(a1),a2
+        tst.w   24(a2)
+        bgt.s   .fen_fr
+        lea     (a1),a2
+        tst.w   24(a2)
+        bgt.s   .fen_fr
+        lea     2*FS2_SHIP_SIZE(a1),a2
+        tst.w   24(a2)
+        ble.s   .chk_sh_bm
+
+.fen_fr:lea     1*FS2_SHIP_SIZE(a1),a0
+        move.b  #154,d7                 ; kolor cyjanowy SOLARIS
+        bsr.w   fs2_render_beam_segment
+
+.chk_sh_bm:
+        ; 2. SD Lucifer (slot 4) -> strzela czerwona wiazka Shivan w GTC Fenris
+        lea     4*FS2_SHIP_SIZE(a1),a0
+        tst.w   24(a0)
+        ble.s   .cbm_pop
+        lea     1*FS2_SHIP_SIZE(a1),a2
+        tst.w   24(a2)
+        ble.s   .cbm_pop
+        move.b  #188,d7                 ; kolor karmazynowy QAHTADNAN
+        bsr.w   fs2_render_beam_segment
+
+.cbm_pop:
+        movem.l (sp)+,d0-d7/a0-a3
+.cbm_dn:rts
+
+; Rysuje 16-punktowa wiazke energetyczna 3D od statku (a0) do statku (a2), kolor d7.b
+fs2_render_beam_segment:
+        movem.l d0-d6/a0-a3,-(sp)
+        ; Rzutuj punkt startowy (a0) -> (d3, d4)
+        move.l  (a0),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a0),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a0),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bsr.w   fs2_project_pt_3d
+        tst.w   d5
+        ble.w   .rbs_dn
+        move.w  d3,-(sp)                ; x1
+        move.w  d4,-(sp)                ; y1
+
+        ; Rzutuj punkt docelowy (a2) -> (d3, d4)
+        move.l  (a2),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a2),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a2),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bsr.w   fs2_project_pt_3d
+        move.w  (sp)+,d1                ; y1
+        move.w  (sp)+,d0                ; x1
+        tst.w   d5
+        ble.w   .rbs_dn
+
+        ; Ciagla 64-krokowa wiazka energetyczna z poswiata (3 px) i rozblyskami na koncach
+        sub.w   d0,d3                   ; dx
+        sub.w   d1,d4                   ; dy
+        lea     chunky_buf,a3
+        moveq   #63,d6
+.rbs_lp:move.w  d3,d2
+        muls.w  d6,d2
+        asr.w   #6,d2
+        add.w   d0,d2                   ; px
+
+        move.w  d4,d5
+        muls.w  d6,d5
+        asr.w   #6,d5
+        add.w   d1,d5                   ; py
+
+        cmp.w   #26,d2
+        blt.s   .rbs_nx
+        cmp.w   #620,d2
+        bgt.s   .rbs_nx
+        cmp.w   #20,d5
+        blt.s   .rbs_nx
+        cmp.w   #460,d5
+        bgt.s   .rbs_nx
+
+        mulu.w  #640,d5
+        add.w   d2,d5
+        move.b  #255,(a3,d5.l)
+        move.b  d7,-1(a3,d5.l)
+        move.b  d7,1(a3,d5.l)
+        move.b  d7,-640(a3,d5.l)
+        move.b  d7,640(a3,d5.l)
+        ; Rozblysk na wylocie dziala (d6=63) i na tarczy celu (d6=0)
+        tst.w   d6
+        beq.s   .rbs_fl
+        cmp.w   #63,d6
+        bne.s   .rbs_nx
+.rbs_fl:move.b  #255,-641(a3,d5.l)
+        move.b  #255,-639(a3,d5.l)
+        move.b  #255,639(a3,d5.l)
+        move.b  #255,641(a3,d5.l)
+        move.b  d7,-640(a3,d5.l)
+        move.b  d7,640(a3,d5.l)
+.rbs_nx:dbf     d6,.rbs_lp
+.rbs_dn:movem.l (sp)+,d0-d6/a0-a3
+        rts
+

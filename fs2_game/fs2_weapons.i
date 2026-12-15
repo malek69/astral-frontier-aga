@@ -1,0 +1,671 @@
+        section code,code
+; ============================================================================
+; MODUL UZBROJENIA, RAKIET MX-50, KOLIZJI RAY-SPHERE I POCISKOW 3D
+; ============================================================================
+fs2_spawn_player_bolts:
+        movem.l d0-d6/a0-a2,-(sp)
+        bsr.w   fso_calc_bolt_vectors
+
+        ; Lewy laser (wylot z lewej dolnej gondoli -> zbieznosc na celownik 320,240)
+        lea     fs2_bolts,a1
+        moveq   #FS2_MAX_BOLTS-1,d0
+.sb1:   tst.w   18(a1)
+        ble.s   .ok1
+        lea     FS2_BOLT_SIZE(a1),a1
+        dbf     d0,.sb1
+        bra.w   .sb_dn
+.ok1:   move.w  fso_l_ox,d3
+        ext.l   d3
+        asl.l   #8,d3
+        asl.l   #6,d3
+        add.l   cam_x,d3
+        move.l  d3,(a1)
+
+        move.w  fso_l_oy,d5
+        ext.l   d5
+        asl.l   #8,d5
+        asl.l   #6,d5
+        add.l   cam_y,d5
+        move.l  d5,4(a1)
+
+        move.w  fso_l_oz,d6
+        ext.l   d6
+        asl.l   #8,d6
+        asl.l   #6,d6
+        add.l   cam_z,d6
+        move.l  d6,8(a1)
+
+        move.w  fso_l_vx,12(a1)
+        move.w  fso_l_vy,14(a1)
+        move.w  fso_l_vz,16(a1)
+        move.w  #110,18(a1)
+        clr.b   20(a1)
+
+        ; Prawy laser (wylot z prawej dolnej gondoli -> zbieznosc na celownik 320,240)
+        lea     fs2_bolts,a1
+        moveq   #FS2_MAX_BOLTS-1,d0
+.sb2:   tst.w   18(a1)
+        ble.s   .ok2
+        lea     FS2_BOLT_SIZE(a1),a1
+        dbf     d0,.sb2
+        bra.w   .sb_dn
+.ok2:   move.w  fso_r_ox,d3
+        ext.l   d3
+        asl.l   #8,d3
+        asl.l   #6,d3
+        add.l   cam_x,d3
+        move.l  d3,(a1)
+
+        move.w  fso_r_oy,d5
+        ext.l   d5
+        asl.l   #8,d5
+        asl.l   #6,d5
+        add.l   cam_y,d5
+        move.l  d5,4(a1)
+
+        move.w  fso_r_oz,d6
+        ext.l   d6
+        asl.l   #8,d6
+        asl.l   #6,d6
+        add.l   cam_z,d6
+        move.l  d6,8(a1)
+
+        move.w  fso_r_vx,12(a1)
+        move.w  fso_r_vy,14(a1)
+        move.w  fso_r_vz,16(a1)
+        move.w  #110,18(a1)
+        clr.b   20(a1)
+.sb_dn: movem.l (sp)+,d0-d6/a0-a2
+        rts
+
+fs2_spawn_missile:
+        movem.l d0-d5/a0-a1,-(sp)
+        lea     cam_m00,a0
+        move.w  12(a0),d1
+        move.w  14(a0),d4
+        move.w  16(a0),d2
+        nop
+
+        lea     fs2_bolts,a1
+        moveq   #FS2_MAX_BOLTS-1,d3
+.ms_lp: tst.w   18(a1)
+        ble.s   .ms_ok
+        lea     FS2_BOLT_SIZE(a1),a1
+        dbf     d3,.ms_lp
+        bra.s   .ms_dn
+
+.ms_ok: move.l  cam_x,(a1)
+        move.l  cam_y,4(a1)
+        move.l  cam_z,8(a1)
+        move.w  d1,12(a1)
+        move.w  d4,14(a1)
+        move.w  d2,16(a1)
+        move.w  #95,18(a1)              ; dlugi zasieg rakiety (~2 sekundy)
+        move.b  #2,20(a1)               ; OWNER = 2 (Rakieta naprowadzana MX-50)
+.ms_dn: movem.l (sp)+,d0-d5/a0-a1
+        rts
+
+fs2_spawn_enemy_bolt:
+        movem.l d0-d3/a1,-(sp)
+        lea     fs2_bolts,a1
+        moveq   #FS2_MAX_BOLTS-1,d3
+.eb_lp: tst.w   18(a1)
+        ble.s   .eb_ok
+        lea     FS2_BOLT_SIZE(a1),a1
+        dbf     d3,.eb_lp
+        bra.w   .eb_dn
+
+.eb_ok: move.l  (a4),(a1)
+        move.l  4(a4),4(a1)
+        move.l  8(a4),8(a1)
+        ; Wylicz kierunek do celu (fs2_ai_tx/ty/tz) z ograniczeniem kroku do +/-36 jedn./klatke
+        move.l  fs2_ai_tx,d0
+        sub.l   (a4),d0
+        asr.l   #8,d0
+        asr.l   #8,d0
+        asr.l   #4,d0
+        cmp.w   #36,d0
+        ble.s   .eb_x1
+        move.w  #36,d0
+.eb_x1: cmp.w   #-36,d0
+        bge.s   .eb_x2
+        move.w  #-36,d0
+.eb_x2: move.w  d0,12(a1)
+
+        move.l  fs2_ai_ty,d0
+        sub.l   4(a4),d0
+        asr.l   #8,d0
+        asr.l   #8,d0
+        asr.l   #4,d0
+        cmp.w   #36,d0
+        ble.s   .eb_y1
+        move.w  #36,d0
+.eb_y1: cmp.w   #-36,d0
+        bge.s   .eb_y2
+        move.w  #-36,d0
+.eb_y2: move.w  d0,14(a1)
+
+        move.l  fs2_ai_tz,d0
+        sub.l   8(a4),d0
+        asr.l   #8,d0
+        asr.l   #8,d0
+        asr.l   #4,d0
+        cmp.w   #36,d0
+        ble.s   .eb_z1
+        move.w  #36,d0
+.eb_z1: cmp.w   #-36,d0
+        bge.s   .eb_z2
+        move.w  #-36,d0
+.eb_z2: move.w  d0,16(a1)
+        move.w  #160,18(a1)
+        move.b  29(a4),20(a1)
+.eb_dn: movem.l (sp)+,d0-d3/a1
+        rts
+
+fs2_update_and_draw_bolts:
+        movem.l d0-d7/a0-a3,-(sp)
+        lea     fs2_bolts,a1
+        moveq   #FS2_MAX_BOLTS-1,d7
+
+.bl_lp: tst.w   18(a1)
+        ble.w   .bl_nx
+        subq.w  #1,18(a1)
+
+        ; Jesli rakieta naprowadzana (OWNER == 2), koryguj kurs na namierzony cel!
+        cmp.b   #2,20(a1)
+        bne.w   .bl_mv
+        move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #5,d0
+        lea     fs2_ships,a2
+        adda.w  d0,a2
+        tst.w   24(a2)
+        ble.w   .bl_mv
+        move.l  (a2),d0
+        sub.l   (a1),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        asr.w   #2,d0
+        cmp.w   #96,d0
+        ble.s   .mx_hi
+        move.w  #96,d0
+.mx_hi: cmp.w   #-96,d0
+        bge.s   .mx_lo
+        move.w  #-96,d0
+.mx_lo: move.w  d0,12(a1)
+
+        move.l  4(a2),d0
+        sub.l   4(a1),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        asr.w   #2,d0
+        cmp.w   #96,d0
+        ble.s   .my_hi
+        move.w  #96,d0
+.my_hi: cmp.w   #-96,d0
+        bge.s   .my_lo
+        move.w  #-96,d0
+.my_lo: move.w  d0,14(a1)
+
+        move.l  8(a2),d0
+        sub.l   8(a1),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        asr.w   #2,d0
+        cmp.w   #96,d0
+        ble.s   .mz_hi
+        move.w  #96,d0
+.mz_hi: cmp.w   #-96,d0
+        bge.s   .mz_lo
+        move.w  #-96,d0
+.mz_lo: move.w  d0,16(a1)
+.bl_mv:
+        move.w  12(a1),d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #5,d0
+        add.l   d0,(a1)
+        move.w  14(a1),d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #5,d0
+        add.l   d0,4(a1)
+        move.w  16(a1),d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #5,d0
+        add.l   d0,8(a1)
+
+        lea     fs2_ships,a2
+        moveq   #FS2_MAX_SHIPS-1,d6
+.ht_lp: tst.w   24(a2)
+        ble.w   .ht_nx
+        move.b  20(a1),d0
+        cmp.b   29(a2),d0
+        beq.w   .ht_nx                  ; nie trafiamy statkow wlasnej frakcji!
+
+        ; Wektor C - P0 (srodek statku (a2) minus pozycja pocisku (a1))
+        move.l  (a2),d0
+        sub.l   (a1),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a2),d1
+        sub.l   4(a1),d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a2),d2
+        sub.l   8(a1),d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+
+        ; Wektor ruchu pocisku w tej klatce V = (12(a1), 14(a1), 16(a1)) / 2
+        move.w  12(a1),d3
+        asr.w   #1,d3
+        move.w  14(a1),d4
+        asr.w   #1,d4
+        move.w  16(a1),d5
+        asr.w   #1,d5
+
+        ; Promien sfery kolizji R zalezny od klasy statku 28(a2):
+        ; 0,1,4 (mysliwiec/bombowiec) = 140 | 2,5 (korweta/fregata) = 320 | 3 (krazownik/stacja) = 540
+        move.w  d6,-(sp)
+        move.w  #140,d6
+        move.w  d0,-(sp)
+        move.b  28(a2),d0
+        cmp.b   #2,d0
+        beq.s   .r_med
+        cmp.b   #5,d0
+        beq.s   .r_med
+        cmp.b   #3,d0
+        beq.s   .r_big
+        cmp.b   #6,d0
+        bne.s   .r_go
+.r_big: move.w  #620,d6
+        bra.s   .r_go
+.r_med: move.w  #320,d6
+.r_go:  move.w  (sp)+,d0
+        movem.l d7/a1-a2,-(sp)
+        bsr.w   fso_fvi_ray_sphere
+        movem.l (sp)+,d7/a1-a2
+        move.w  (sp)+,d6
+        tst.l   d0
+        beq.w   .ht_nx
+
+        clr.w   18(a1)
+        move.w  #6,hit_marker_timer
+        tst.b   fs2_tgt_subsys
+        beq.s   .no_subd
+        sub.w   #12,24(a2)              ; obrazenia krytyczne wybranego podsystemu!
+.no_subd:
+        cmp.b   #2,20(a1)
+        bne.s   .no_mbm
+        move.w  #10,fs2_boom_timer
+        move.l  (a2),fs2_boom_x
+        move.l  4(a2),fs2_boom_y
+        move.l  8(a2),fs2_boom_z
+        jsr     fs2_play_boom_sfx
+.no_mbm:
+        bset    #7,30(a2)
+        move.w  #TBL_SUBACH_DMG,d0
+        tst.w   fs2_wpn_primary
+        beq.s   .chk_ms
+        add.w   d0,d0                   ; Prometheus R zadaje 2x wieksze obrazenia!
+.chk_ms:cmp.b   #2,20(a1)
+        bne.s   .ap_dmg
+        moveq   #60,d0                  ; Rakieta MX-50
+        tst.w   fs2_wpn_secondary
+        beq.s   .ap_dmg
+        moveq   #45,d0                  ; Rakieta Hornet (szybka salwa)
+.ap_dmg:sub.w   d0,24(a2)
+        bgt.w   .bl_nx
+        move.w  #16,fs2_boom_timer
+        move.l  (a2),fs2_boom_x
+        move.l  4(a2),fs2_boom_y
+        move.l  8(a2),fs2_boom_z
+        jsr     fs2_play_boom_sfx
+        addq.w  #1,fs2_kills
+        move.w  #3,fs2_msg_id
+        jsr     fs2_play_voice_kill
+        move.w  #140,fs2_msg_timer
+        bsr.w   fs2_target_nearest_enemy
+        jsr     fs2_play_boom_sfx
+        move.l  (a2),fs2_boom_x
+        move.l  4(a2),fs2_boom_y
+        move.l  8(a2),fs2_boom_z
+        clr.w   24(a2)
+        bra.w   .bl_nx
+
+.ht_nx: lea     FS2_SHIP_SIZE(a2),a2
+        dbf     d6,.ht_lp
+        cmp.b   #1,20(a1)
+        bne.w   .proj_bolt
+
+.chk_hit_pl:
+        cmp.w   #72,18(a1)
+        bgt.w   .proj_bolt              ; ochrona przed samostrzalem przy wylocie z lufy!
+        move.l  (a1),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        bpl.s   .pxp
+        neg.w   d0
+.pxp:   cmp.w   #110,d0
+        bgt.w   .proj_bolt
+        move.l  8(a1),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        bpl.s   .pzp
+        neg.w   d2
+.pzp:   cmp.w   #110,d2
+        bgt.w   .proj_bolt
+        clr.w   18(a1)
+        ; Wyznacz trafiony kwadrant tarczy (0=Przod, 1=Tyl, 2=Lewa, 3=Prawa) przez rzut wektora pocisku na fvec i rvec!
+        movem.l d0-d5/a0,-(sp)
+        move.l  (a1),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a1),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a1),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        lea     cam_m00,a0
+        move.w  12(a0),d3
+        move.w  14(a0),d4
+        move.w  16(a0),d5
+        bsr.w   fso_vm_vec_dot          ; d0.l = dot(to_bolt, fvec) (+ przod, - tyl)
+        lea     fs2_shd_q0,a0
+        tst.l   d0
+        bge.s   .q_frt
+        addq.l  #1,a0                   ; Q1 = Tyl
+.q_frt: tst.b   (a0)
+        beq.s   .q_bleed
+        subq.b  #2,(a0)
+        bcc.s   .q_ok
+        clr.b   (a0)
+.q_ok:  movem.l (sp)+,d0-d5/a0
+        subq.w  #2,player_shield
+        bpl.w   .bl_nx
+        clr.w   player_shield
+        bra.w   .bl_nx
+.q_bleed:
+        movem.l (sp)+,d0-d5/a0
+        subq.w  #2,player_hull
+        cmp.w   #35,player_hull
+        bgt.s   .bh_ok
+        tst.b   fs2_betty_hull_warned
+        bne.s   .bh_ok
+        move.b  #1,fs2_betty_hull_warned
+        jsr     fs2_play_betty_hull
+.bh_ok:
+        bpl.w   .bl_nx
+        move.w  #100,player_hull
+        move.w  #100,player_hull
+        move.w  #100,player_shield
+        move.b  #75,ship_throttle
+        bra.w   .bl_nx
+
+.proj_bolt:
+        move.l  (a1),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a1),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a1),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        bsr.w   .to_cam_3d
+        cmp.w   #280,d5
+        ble.w   .bl_nx
+        move.w  d5,d6
+        add.w   d6,d6
+        move.w  d3,d0
+        bpl.s   .hxp
+        neg.w   d0
+.hxp:   cmp.w   d6,d0
+        bge.w   .bl_nx
+        move.w  d4,d0
+        bpl.s   .hyp
+        neg.w   d0
+.hyp:   cmp.w   d6,d0
+        bge.w   .bl_nx
+        move.w  d3,fs2_cam_x1
+        move.w  d4,fs2_cam_y1
+        move.w  d5,fs2_cam_z1
+
+        move.w  12(a1),d6
+        move.w  14(a1),d3
+        move.w  16(a1),d4
+        cmp.b   #2,20(a1)
+        beq.s   .t_len
+        asl.w   #1,d6
+        asl.w   #1,d3
+        asl.w   #1,d4
+.t_len: move.l  (a1),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        sub.w   d6,d0
+
+        move.l  4(a1),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        sub.w   d3,d1
+
+        move.l  8(a1),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        sub.w   d4,d2
+        bsr.w   .to_cam_3d
+
+        cmp.w   #280,d5
+        ble.w   .bl_nx
+        move.w  d5,d6
+        add.w   d6,d6
+        move.w  d3,d0
+        bpl.s   .txp
+        neg.w   d0
+.txp:   cmp.w   d6,d0
+        bge.w   .bl_nx
+        move.w  d4,d0
+        bpl.s   .typ
+        neg.w   d0
+.typ:   cmp.w   d6,d0
+        bge.w   .bl_nx
+
+        ext.l   d5
+        ext.l   d3
+        asl.l   #8,d3
+        asl.l   #1,d3
+        divs.l  d5,d3
+        add.w   #320,d3
+        ext.l   d4
+        asl.l   #8,d4
+        asl.l   #1,d4
+        divs.l  d5,d4
+        neg.w   d4
+        add.w   #240,d4
+        bsr.w   .clamp_scr
+        move.w  d3,fs2_bx2
+        move.w  d4,fs2_by2
+
+        move.w  fs2_cam_z1,d5
+        ext.l   d5
+        move.w  fs2_cam_x1,d3
+        ext.l   d3
+        asl.l   #8,d3
+        asl.l   #1,d3
+        divs.l  d5,d3
+        add.w   #320,d3
+        move.w  fs2_cam_y1,d4
+        ext.l   d4
+        asl.l   #8,d4
+        asl.l   #1,d4
+        divs.l  d5,d4
+        neg.w   d4
+        add.w   #240,d4
+        bsr.w   .clamp_scr
+        move.w  d3,fs2_bx1
+        move.w  d4,fs2_by1
+
+        ; Rysuj ciagla, lita wiazke plazmowa (algorytm Bresenhama - zero przerw i kropek!)
+        lea     chunky_buf,a0
+        move.b  #154,d2                 ; Cyjanowy laser SOLARIS
+        tst.b   20(a1)
+        beq.s   .sc_ok
+        move.b  #188,d2                 ; Karmazynowy laser QAHTADNAN
+        cmp.b   #2,20(a1)
+        bne.s   .sc_ok
+        move.b  #190,d2                 ; Ognista rakieta MX-50
+
+.sc_ok: tst.b   20(a1)
+        beq.s   .sc_go                  ; wlasne lasery gracza moga wychodzic w strone celownika
+        move.w  fs2_bx1,d0
+        sub.w   #320,d0
+        bpl.s   .c1x
+        neg.w   d0
+.c1x:   cmp.w   #28,d0
+        bge.s   .c2_chk
+        move.w  fs2_by1,d0
+        sub.w   #240,d0
+        bpl.s   .c1y
+        neg.w   d0
+.c1y:   cmp.w   #28,d0
+        blt.w   .bl_nx
+.c2_chk:move.w  fs2_bx2,d0
+        sub.w   #320,d0
+        bpl.s   .c2x
+        neg.w   d0
+.c2x:   cmp.w   #28,d0
+        bge.s   .sc_go
+        move.w  fs2_by2,d0
+        sub.w   #240,d0
+        bpl.s   .c2y
+        neg.w   d0
+.c2y:   cmp.w   #28,d0
+        blt.w   .bl_nx
+.sc_go: move.w  d7,-(sp)
+        move.w  fs2_bx1,d0              ; x0
+        move.w  fs2_by1,d1              ; y0
+        move.w  fs2_bx2,d3              ; x1
+        move.w  fs2_by2,d4              ; y1
+
+        ; dx = abs(x1 - x0), sx = sign(x1 - x0)
+        moveq   #1,d5                   ; sx = +1
+        sub.w   d0,d3                   ; d3 = x1 - x0
+        bge.s   .dx_ok
+        neg.w   d3
+        moveq   #-1,d5                  ; sx = -1
+.dx_ok: ; dy = -abs(y1 - y0), sy = sign(y1 - y0)
+        move.w  #640,d6                 ; sy = +320 bajtow
+        sub.w   d1,d4                   ; d4 = y1 - y0
+        bge.s   .dy_ok
+        neg.w   d4
+        move.w  #-640,d6                ; sy = -320 bajtow
+.dy_ok: neg.w   d4                      ; d4 = -abs(dy)
+
+        ; Oblicz startowy offset w chunky_buf: a2 = a0 + y0*320 + x0
+        mulu.w  #640,d1
+        add.w   d0,d1
+        lea     (a0,d1.l),a2
+
+        ; Licznik krokow max(dx, -dy) ograniczony do 180 px (bezpieczenstwo)
+        move.w  d3,d7
+        move.w  d4,d0
+        neg.w   d0
+        cmp.w   d0,d7
+        bge.s   .cnt_ok
+        move.w  d0,d7
+.cnt_ok:cmp.w   #480,d7
+        ble.s   .cnt_c
+        move.w  #480,d7
+.cnt_c: move.w  d3,d0
+        add.w   d4,d0                   ; err = dx + (-dy)
+
+.br_lp: move.b  d2,-1(a2)
+        move.b  #255,(a2)
+        move.b  d2,1(a2)
+        move.b  d2,-640(a2)
+        move.b  #255,640(a2)
+        move.b  d2,641(a2)
+        move.b  d2,-641(a2)
+        move.b  d2,642(a2)
+        cmp.b   #2,20(a1)
+        bne.s   .br_st
+        move.b  #255,-1(a2)             ; grubsza smuga spalinowa dla rakiety MX-50
+        move.b  #255,2(a2)
+
+.br_st: move.w  d0,d1
+        add.w   d1,d1                   ; e2 = 2 * err
+        cmp.w   d4,d1                   ; if e2 >= -dy
+        blt.s   .br_y
+        add.w   d4,d0                   ; err += -dy
+        adda.w  d5,a2                   ; x += sx
+.br_y:  cmp.w   d3,d1                   ; if e2 <= dx
+        bgt.s   .br_nx
+        add.w   d3,d0                   ; err += dx
+        adda.w  d6,a2                   ; y += sy
+.br_nx: dbf     d7,.br_lp
+        move.w  (sp)+,d7
+        bra.w   .bl_nx
+
+.to_cam_3d:
+        lea     cam_m00,a2
+        move.w  d0,d3
+        muls.w  (a2),d3
+        move.w  d1,d4
+        muls.w  2(a2),d4
+        add.l   d4,d3
+        move.w  d2,d4
+        muls.w  4(a2),d4
+        add.l   d4,d3
+        asr.l   #8,d3                   ; rx
+
+        move.w  d0,d4
+        muls.w  6(a2),d4
+        move.w  d1,d5
+        muls.w  8(a2),d5
+        add.l   d5,d4
+        move.w  d2,d5
+        muls.w  10(a2),d5
+        add.l   d5,d4
+        asr.l   #8,d4                   ; ry
+
+        muls.w  12(a2),d0
+        muls.w  14(a2),d1
+        add.l   d1,d0
+        muls.w  16(a2),d2
+        add.l   d2,d0
+        asr.l   #8,d0
+        move.w  d0,d5                   ; rz
+        rts
+
+.clamp_scr:
+        cmp.w   #16,d3
+        bge.s   .cx1
+        move.w  #16,d3
+.cx1:   cmp.w   #623,d3
+        ble.s   .cx2
+        move.w  #623,d3
+.cx2:   cmp.w   #12,d4
+        bge.s   .cy1
+        move.w  #12,d4
+.cy1:   cmp.w   #468,d4
+        ble.s   .cy2
+        move.w  #468,d4
+.cy2:   rts
+
+.bl_nx: lea     FS2_BOLT_SIZE(a1),a1
+        dbf     d7,.bl_lp
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
+
