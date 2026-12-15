@@ -61,3 +61,8 @@
 - Pierwsza pełna wersja symulatora 3D AGA (`320×256`, 256 kolorów) z obsługą oryginalnych archiwów `.vp` oraz trybu Clean-Room z muzyką ProTracker `.MOD`.
 
 ---
+## [2026-12-15] Architektura Modułowa Silnika & Narzędzi (THEA1200 / A1200 AGA)
+- **Silnik (`engine/` — 16 modułów):** rozbito potok 3D na `aura3d_math.i`, `aura3d_mesh.i`, `aura3d_raster.i`, `aura3d_envmap.i`, `aura3d_particles.i`, a audio na `paula_hal.i` i `paula_mixer.i` (bezprzerwaniowe DMA 28 kHz z synchronizacją `INTREQR`).
+- **Nowe funkcje 3D w grze:** oświetlenie kierunkowe 3D z wektora słońca, pole 128 gwiazd/pyłu 3D z testem Z-Buffera, hierarchiczne pod-obiekty 3D (`draw_subobject_v2` — obracające się wieżyczki i pierścienie radarowe) oraz iskry cząsteczkowe 3D przy trafieniach i eksplozjach.
+- **Rozgrywka & UI:** ujednolicono osie sterowania 6DoF, wdrożono 4-kwadrantowe tarcze MFD, przywrócono pełny HUD w Tech Demo oraz wydzielono przerywniki do `fs2_game/fs2_intro.i`.
+- **Edytor (`tools/workbench/`):** rozbito *Solaris 3D & Texture Workbench* na 4 moduły (`wb_io.py`, `wb_importers.py`, `wb_subobjects.py`, `wb_server.py`) z generatorem wieżyczek i radarów 3D.
