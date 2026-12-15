@@ -1,5 +1,7 @@
         section code,code
 fs2_audio_init:
+        move.l  #fs2_disk_mus_buf,p14_ext_mus_ptr
+        move.l  #fs2_music_adpcm,p14_ext_fb_ptr
         jsr     paula14_init
         rts
 
@@ -25,7 +27,7 @@ fs2_play_msl_sfx:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_msl,a0
         move.l  #16000,d0
-        moveq   #0,d1
+        moveq   #1,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
@@ -34,7 +36,7 @@ fs2_play_boom_sfx:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_boom,a0
         move.l  #22000,d0
-        moveq   #0,d1
+        moveq   #1,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
@@ -42,8 +44,8 @@ fs2_play_boom_sfx:
 fs2_play_voice_engage:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_eng,a0
-        move.l  #18000,d0
-        moveq   #0,d1
+        move.l  #32000,d0
+        moveq   #1,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
@@ -51,8 +53,8 @@ fs2_play_voice_engage:
 fs2_play_voice_kill:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_kil,a0
-        move.l  #18000,d0
-        moveq   #0,d1
+        move.l  #32000,d0
+        moveq   #1,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
@@ -60,8 +62,8 @@ fs2_play_voice_kill:
 fs2_play_voice_alert:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_alr,a0
-        move.l  #18000,d0
-        moveq   #0,d1
+        move.l  #32000,d0
+        moveq   #1,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
@@ -69,8 +71,8 @@ fs2_play_voice_alert:
 fs2_play_voice_victory:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_vic,a0
-        move.l  #18000,d0
-        moveq   #0,d1
+        move.l  #32000,d0
+        moveq   #1,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
@@ -83,6 +85,7 @@ fs2_vox_timer:  ds.w 1
         section rom_p,data_p
         even
 fs2_music_adpcm: dc.l 0
+        section code,code
         even
 
 fs2_play_betty_hull:
@@ -112,6 +115,8 @@ fs2_play_betty_comms:
         movem.l (sp)+,d0-d1/a0
         rts
 
+        section rom_p,data_p
+        even
 sfx16_laser:     incbin "sfx16_laser.bin"
         even
 sfx16_prom:      incbin "sfx16_prom.bin"
@@ -121,7 +126,6 @@ sfx16_msl:       incbin "sfx16_msl.bin"
 sfx16_boom:      incbin "sfx16_boom.bin"
         even
 sfx16_radio:     incbin "sfx16_radio.bin"
-        section code,code
 
         even
 sfx16_v_eng:    incbin "sfx16_v_eng.bin"
@@ -138,3 +142,4 @@ sfx16_b_hull:   incbin "sfx16_b_hull.bin"
 sfx16_b_sub:    incbin "sfx16_b_sub.bin"
         even
 sfx16_b_com:    incbin "sfx16_b_com.bin"
+        section code,code

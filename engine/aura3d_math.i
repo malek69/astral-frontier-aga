@@ -1,0 +1,351 @@
+        section code,code
+; ============================================================================
+; aura3d_math.i - Modul Matematyki 3D i Rzutowania Perspektywicznego (640x480)
+; ============================================================================
+build_rot_matrix_3d:
+    movem.l d0-d7/a0,-(sp)
+    add.w   user_yaw,d0
+    add.w   user_pitch,d1
+    lea     sin_tab,a0
+
+    and.w   #$ff,d0
+    move.w  (a0,d0.w*2),d3          ; sy = sin(yaw)
+    add.w   #64,d0
+    and.w   #$ff,d0
+    move.w  (a0,d0.w*2),d4          ; cy = cos(yaw)
+
+    and.w   #$ff,d1
+    move.w  (a0,d1.w*2),d5          ; sx = sin(pitch)
+    add.w   #64,d1
+    and.w   #$ff,d1
+    move.w  (a0,d1.w*2),d6          ; cx = cos(pitch)
+
+    and.w   #$ff,d2
+    move.w  (a0,d2.w*2),d7          ; sz = sin(roll)
+    add.w   #64,d2
+    and.w   #$ff,d2
+    move.w  (a0,d2.w*2),d2          ; cz = cos(roll)
+
+    ; m00 = cy*cz + sy*sx*sz
+    move.w  d4,d0
+    muls.w  d2,d0
+    asr.l   #8,d0
+    move.w  d3,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d7,d1
+    asr.l   #8,d1
+    add.w   d1,d0
+    move.w  d0,rot_m00
+
+    ; m01 = cx*sz
+    move.w  d6,d0
+    muls.w  d7,d0
+    asr.l   #8,d0
+    move.w  d0,rot_m01
+
+    ; m02 = -sy*cz + cy*sx*sz
+    move.w  d3,d0
+    neg.w   d0
+    muls.w  d2,d0
+    asr.l   #8,d0
+    move.w  d4,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d7,d1
+    asr.l   #8,d1
+    add.w   d1,d0
+    move.w  d0,rot_m02
+
+    ; m10 = -cy*sz + sy*sx*cz
+    move.w  d4,d0
+    neg.w   d0
+    muls.w  d7,d0
+    asr.l   #8,d0
+    move.w  d3,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d2,d1
+    asr.l   #8,d1
+    add.w   d1,d0
+    move.w  d0,rot_m10
+
+    ; m11 = cx*cz
+    move.w  d6,d0
+    muls.w  d2,d0
+    asr.l   #8,d0
+    move.w  d0,rot_m11
+
+    ; m12 = sy*sz + cy*sx*cz
+    move.w  d3,d0
+    muls.w  d7,d0
+    asr.l   #8,d0
+    move.w  d4,d1
+    muls.w  d5,d1
+    asr.l   #8,d1
+    muls.w  d2,d1
+    asr.l   #8,d1
+    add.w   d1,d0
+    move.w  d0,rot_m12
+
+    ; m20 = sy*cx
+    move.w  d3,d0
+    muls.w  d6,d0
+    asr.l   #8,d0
+    move.w  d0,rot_m20
+
+    ; m21 = -sx
+    move.w  d5,d0
+    neg.w   d0
+    move.w  d0,rot_m21
+
+    ; m22 = cy*cx
+    move.w  d4,d0
+    muls.w  d6,d0
+    asr.l   #8,d0
+    move.w  d0,rot_m22
+
+    movem.l (sp)+,d0-d7/a0
+    rts
+
+; ============================================================================
+; transform_and_project_verts (algorytm g3_start_instance_matrix z fs2_open)
+; ============================================================================
+transform_and_project_verts:
+    movem.l d0-d7/a0-a4,-(sp)
+    subq.w  #1,d7
+    bmi.w   .tp_done
+
+    sub.w   cam_ox,d4
+    sub.w   cam_oy,d5
+    sub.w   cam_oz,d6
+    add.w   user_zoom,d6
+
+    tst.b   cam_3d_active
+    beq.w   .inst_y_only
+
+    ; Transformuj srodek obiektu (d4,d5,d6) do ukladu kamery
+    lea     cam_m00,a2
+    move.w  d4,d0
+    muls.w  (a2),d0
+    move.w  d5,d1
+    muls.w  2(a2),d1
+    add.l   d1,d0
+    move.w  d6,d1
+    muls.w  4(a2),d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cx
+
+    move.w  d4,d0
+    muls.w  6(a2),d0
+    move.w  d5,d1
+    muls.w  8(a2),d1
+    add.l   d1,d0
+    move.w  d6,d1
+    muls.w  10(a2),d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cy
+
+    move.w  d4,d0
+    muls.w  12(a2),d0
+    move.w  d5,d1
+    muls.w  14(a2),d1
+    add.l   d1,d0
+    move.w  d6,d1
+    muls.w  16(a2),d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cz
+
+    ; M_inst = M_cam * rot_m (27 mnozen raz na caly statek)
+    lea     rot_m00,a3
+    lea     inst_m00,a2
+    lea     cam_m00,a4
+    moveq   #2,d6
+.mm_row:
+    moveq   #2,d5
+.mm_col:
+    move.w  (a4),d0
+    muls.w  (a3),d0
+    move.w  2(a4),d1
+    muls.w  6(a3),d1
+    add.l   d1,d0
+    move.w  4(a4),d1
+    muls.w  12(a3),d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,(a2)+
+    addq.l  #2,a3
+    dbf     d5,.mm_col
+    subq.l  #6,a3
+    addq.l  #6,a4
+    dbf     d6,.mm_row
+    bra.w   .inst_ready
+
+.inst_y_only:
+    ; Szybka sciezka Y-yaw dla hangaru (cam_3d_active = 0)
+    move.w  d4,d0
+    muls.w  cam_cos,d0
+    move.w  d6,d1
+    muls.w  cam_sin,d1
+    sub.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cx
+    move.w  d5,inst_cy
+    move.w  d4,d0
+    muls.w  cam_sin,d0
+    move.w  d6,d1
+    muls.w  cam_cos,d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,inst_cz
+
+    lea     rot_m00,a3
+    lea     inst_m00,a2
+    moveq   #2,d5
+.my_col:
+    move.w  (a3),d0
+    muls.w  cam_cos,d0
+    move.w  12(a3),d1
+    muls.w  cam_sin,d1
+    sub.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,(a2)
+
+    move.w  6(a3),6(a2)
+
+    move.w  (a3),d0
+    muls.w  cam_sin,d0
+    move.w  12(a3),d1
+    muls.w  cam_cos,d1
+    add.l   d1,d0
+    asr.l   #8,d0
+    move.w  d0,12(a2)
+
+    addq.l  #2,a3
+    addq.l  #2,a2
+    dbf     d5,.my_col
+
+.inst_ready:
+    lea     inst_m00,a2
+    move.w  inst_cx,d4
+    move.w  inst_cy,d5
+    move.w  inst_cz,d6
+
+.tp_lp:
+    move.w  (a0)+,d0                ; vx
+    move.w  (a0)+,d1                ; vy
+    move.w  (a0)+,d2                ; vz
+
+    ; rx = (vx*im00 + vy*im01 + vz*im02) >> 8 + inst_cx
+    move.w  d0,d3
+    muls.w  (a2),d3
+    move.w  d1,-(sp)
+    muls.w  2(a2),d1
+    add.l   d1,d3
+    move.w  (sp)+,d1
+    move.w  d2,-(sp)
+    muls.w  4(a2),d2
+    add.l   d2,d3
+    move.w  (sp)+,d2
+    asr.l   #8,d3
+    add.w   d4,d3
+    move.w  d3,-(sp)                ; zachowaj rx na stosie
+
+    ; ry = (vx*im10 + vy*im11 + vz*im12) >> 8 + inst_cy
+    move.w  d0,d3
+    muls.w  6(a2),d3
+    move.w  d1,-(sp)
+    muls.w  8(a2),d1
+    add.l   d1,d3
+    move.w  (sp)+,d1
+    move.w  d2,-(sp)
+    muls.w  10(a2),d2
+    add.l   d2,d3
+    move.w  (sp)+,d2
+    asr.l   #8,d3
+    add.w   d5,d3                   ; d3 = ry
+
+    ; rz = (vx*im20 + vy*im21 + vz*im22) >> 8 + inst_cz
+    muls.w  12(a2),d0
+    muls.w  14(a2),d1
+    add.l   d1,d0
+    muls.w  16(a2),d2
+    add.l   d2,d0
+    asr.l   #8,d0
+    add.w   d6,d0                   ; d0 = rz
+
+    move.w  d3,d1                   ; d1 = ry
+    move.w  (sp)+,d3                ; d3 = rx
+    move.w  d0,d2                   ; d2 = rz
+
+    cmp.w   #140,d2
+    bge.s   .z_clip_ok
+    clr.l   (a1)+
+    move.w  #$ffff,(a1)+
+    dbf     d7,.tp_lp
+    bra.w   .tp_done
+
+.z_clip_ok:
+    cmp.w   #8190,d2
+    ble.s   .z_max_ok
+    move.w  #8190,d2
+.z_max_ok:
+    move.w  d2,-(sp)
+    cmp.w   #512,d2
+    bge.s   .pz_div
+    ext.l   d3
+    ext.l   d1
+    lea     recip_table_32,a3
+    move.l  (a3,d2.w*4),d0
+    muls.l  d0,d3
+    asr.l   #8,d3
+    asr.l   #8,d3
+    muls.l  d0,d1
+    asr.l   #8,d1
+    asr.l   #8,d1
+    bra.s   .pz_scr
+.pz_div:
+    ext.l   d2
+    ext.l   d3
+    asl.l   #8,d3
+    divs.l  d2,d3
+    ext.l   d1
+    asl.l   #8,d1
+    divs.l  d2,d1
+.pz_scr:
+    asl.l   #1,d3
+    asl.l   #1,d1
+    add.w   #320,d3
+    neg.w   d1
+    add.w   #240,d1
+    move.w  d3,(a1)+                ; sx
+    move.w  d1,(a1)+                ; sy
+    move.w  (sp)+,d0
+    lsl.w   #2,d0                   ; 4x precyzja Z-Buffera (zakres 0..32760 bez przepelnienia!)
+    move.w  d0,(a1)+                ; sz
+
+    dbf     d7,.tp_lp
+.tp_done:
+    movem.l (sp)+,d0-d7/a0-a4
+    rts
+
+; ----------------------------------------------------------------------------
+; clear_zbuffer_v2
+; Czysci 16-bitowy Z-Buffer (160*128*2 = 40960 bajtow) wartoscia $7fff
+; ----------------------------------------------------------------------------
+; clear_zbuffer_v2 -> fast_clear.i (14-reg movem.l)
+
+; ----------------------------------------------------------------------------
+; draw_mesh_v2
+; Renderuje kompletny obiekt 3D z zrzutowanych wierzcholkow (backface culling,
+; automatyczne cieniowanie z normalnej 2D, tekstura UV 64x64, 16-bit Z-Buffer).
+; Input: a0 = wskaznik na definicje siatki:
+;             [num_tris.w]
+;             dla kazdego trojkata (16 bajtow):
+;             [i0.w, i1.w, i2.w, u0.b, v0.b, u1.b, v1.b, u2.b, v2.b, tex_id.w, base_shade.w]
+;        a1 = bufor zrzutowanych wierzcholkow [sx.w, sy.w, sz.w]
+;        a2 = bank tekstur 64x64 (kazda tekstura = 4096 bajtow)
+; ----------------------------------------------------------------------------

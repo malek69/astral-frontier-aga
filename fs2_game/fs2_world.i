@@ -183,8 +183,38 @@ fs2_update_and_draw_world:
         ; --- NOWOSC: Widok zewnetrzny 3D (Chase Cam - klawisz F2 / C) ---
         tst.b   fs2_chase_cam
         beq.w   .no_chase
+        move.l  cam_x,fs2_cc_sx
+        move.l  cam_y,fs2_cc_sy
+        move.l  cam_z,fs2_cc_sz
         movem.l d0-d7/a0-a4,-(sp)
+
         lea     cam_m00,a0
+        move.w  12(a0),d0
+        muls.w  #1150,d0
+        asl.l   #6,d0
+        sub.l   d0,cam_x
+        move.w  14(a0),d0
+        muls.w  #1150,d0
+        asl.l   #6,d0
+        sub.l   d0,cam_y
+        move.w  16(a0),d0
+        muls.w  #1150,d0
+        asl.l   #6,d0
+        sub.l   d0,cam_z
+
+        move.w  6(a0),d0
+        muls.w  #130,d0
+        asl.l   #6,d0
+        add.l   d0,cam_x
+        move.w  8(a0),d0
+        muls.w  #130,d0
+        asl.l   #6,d0
+        add.l   d0,cam_y
+        move.w  10(a0),d0
+        muls.w  #130,d0
+        asl.l   #6,d0
+        add.l   d0,cam_z
+
         movem.l (a0),d0-d3
         move.w  16(a0),-(sp)
         movem.l d0-d3,-(sp)
@@ -218,14 +248,14 @@ fs2_update_and_draw_world:
         move.w  (sp)+,user_yaw
 
         moveq   #0,d4
-        move.w  #-95,d5
-        move.w  #480,d6
+        move.w  #-130,d5
+        move.w  #1150,d6
         lea     fs2_hercules_verts,a0
-        lea     v2_proj_buf,a1
+        lea     fs2_proj_verts,a1
         move.w  #fs2_hercules_vert_count,d7
         jsr     transform_and_project_verts
         lea     fs2_hercules_mesh,a0
-        lea     v2_proj_buf,a1
+        lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
@@ -235,6 +265,9 @@ fs2_update_and_draw_world:
         move.w  (sp)+,16(a0)
         movem.l (sp)+,d0-d7/a0-a4
 .no_chase:
+        lea     fs2_starfield_3d,a0
+        move.w  #128,d7
+        jsr     aura3d_draw_starfield
         lea     fs2_ships,a4
         moveq   #FS2_MAX_SHIPS-1,d7
 
@@ -417,6 +450,57 @@ fs2_update_and_draw_world:
         jsr     draw_mesh_v2
         movem.l (sp)+,d7/a4
 
+        ; Jesli to okret liniowy lub stacja (type >= 2), narysuj obracajacy sie pierscien radarowy 3D (draw_subobject_v2)!
+        cmp.b   #2,28(a4)
+        blt.w   .no_thg
+        movem.l d0-d7/a0-a3,-(sp)
+        move.w  vbl_tick+2,d0
+        lsl.w   #2,d0
+        moveq   #0,d1
+        moveq   #0,d2
+        add.w   #110,d5
+        lea     fs2_radar_ring_tris,a0
+        lea     fs2_radar_ring_verts,a1
+        lea     uv_tex_bank,a2
+        lea     fs2_proj_verts,a3
+        moveq   #16,d7
+        jsr     draw_subobject_v2
+        movem.l (sp)+,d0-d7/a0-a3
+
+        ; Wiezyczka 3D #1 (dziobowa) - obraca sie przeciwnie do radaru
+        movem.l d0-d7/a0-a3,-(sp)
+        move.w  vbl_tick+2,d0
+        neg.w   d0
+        lsl.w   #1,d0
+        moveq   #0,d1
+        moveq   #0,d2
+        add.w   #95,d5
+        add.w   #210,d6
+        lea     fs2_turret_tris,a0
+        lea     fs2_turret_verts,a1
+        lea     uv_tex_bank,a2
+        lea     fs2_proj_verts,a3
+        moveq   #10,d7
+        jsr     draw_subobject_v2
+        movem.l (sp)+,d0-d7/a0-a3
+
+        ; Wiezyczka 3D #2 (rufowa) - obraca sie wzgledem celu
+        movem.l d0-d7/a0-a3,-(sp)
+        move.w  vbl_tick+2,d0
+        lsl.w   #1,d0
+        add.w   #64,d0
+        moveq   #0,d1
+        moveq   #0,d2
+        add.w   #95,d5
+        sub.w   #210,d6
+        lea     fs2_turret_tris,a0
+        lea     fs2_turret_verts,a1
+        lea     uv_tex_bank,a2
+        lea     fs2_proj_verts,a3
+        moveq   #10,d7
+        jsr     draw_subobject_v2
+        movem.l (sp)+,d0-d7/a0-a3
+
 .no_thg:
 
         cmp.w   fs2_locked_idx,d7
@@ -512,6 +596,13 @@ fs2_target_nearest_enemy:
         dbf     d7,.tn_lp
 
         move.w  d5,fs2_locked_idx
+        jsr     aura3d_update_draw_particles
+        tst.b   fs2_chase_cam
+        beq.s   .no_cc_rst
+        move.l  fs2_cc_sx,cam_x
+        move.l  fs2_cc_sy,cam_y
+        move.l  fs2_cc_sz,cam_z
+.no_cc_rst:
         movem.l (sp)+,d0-d7/a0
         rts
 
@@ -1305,6 +1396,9 @@ fs2_draw_subspace_vortex:
         even
 fs2_ships:      ds.b 14*32
 fs2_bolts:      ds.b 64*24
+fs2_cc_sx:      ds.l 1
+fs2_cc_sy:      ds.l 1
+fs2_cc_sz:      ds.l 1
 fs2_proj_verts: ds.w 4096
 fs2_fire_cd:    ds.w 1
 fs2_msl_cd:     ds.w 1
@@ -1340,3 +1434,199 @@ fs2_betty_hull_warned: ds.b 1
 fs2_ai_tx:      ds.l 1
 fs2_ai_ty:      ds.l 1
 fs2_ai_tz:      ds.l 1
+        section rom_p,data_p
+        even
+fs2_starfield_3d:
+        dc.w    -1136,-1844,205
+        dc.w    -42,-220,-905
+        dc.w    -1209,-1336,1408
+        dc.w    -1788,-1804,-1281
+        dc.w    -257,-143,-1831
+        dc.w    -420,1388,-243
+        dc.w    1631,230,-1995
+        dc.w    -741,1414,739
+        dc.w    228,-775,-285
+        dc.w    709,-1211,-1289
+        dc.w    1064,-1256,892
+        dc.w    769,118,-1693
+        dc.w    1715,-1026,1052
+        dc.w    -1403,353,914
+        dc.w    -473,-1479,-1673
+        dc.w    -182,322,-1395
+        dc.w    -141,-1221,1065
+        dc.w    229,1666,940
+        dc.w    -716,984,862
+        dc.w    -332,139,-1464
+        dc.w    -647,-43,-710
+        dc.w    1738,1060,163
+        dc.w    -249,608,-1590
+        dc.w    -172,-1786,536
+        dc.w    1238,145,-1506
+        dc.w    -320,529,-307
+        dc.w    2041,1193,1710
+        dc.w    -878,121,-905
+        dc.w    -28,104,1461
+        dc.w    1223,917,-252
+        dc.w    -915,1994,-1304
+        dc.w    -1663,-1150,-796
+        dc.w    -738,1410,-1528
+        dc.w    1104,1078,1786
+        dc.w    11,-1954,-1110
+        dc.w    137,738,-1135
+        dc.w    356,1513,-753
+        dc.w    1668,-2022,109
+        dc.w    -585,-1177,396
+        dc.w    -419,-796,1015
+        dc.w    -725,-2044,607
+        dc.w    1954,-1889,-1132
+        dc.w    925,471,-87
+        dc.w    -1574,-75,-1403
+        dc.w    -1347,1933,-1482
+        dc.w    -1018,-997,1845
+        dc.w    -696,123,1418
+        dc.w    -313,-401,505
+        dc.w    1220,1011,1540
+        dc.w    1650,-1057,-18
+        dc.w    -208,-1524,721
+        dc.w    -1876,-163,-244
+        dc.w    -1990,-1467,-1566
+        dc.w    -173,-1496,-1791
+        dc.w    658,-1468,-99
+        dc.w    233,1928,-293
+        dc.w    -965,1824,-58
+        dc.w    1826,1286,-489
+        dc.w    -1276,-1254,1483
+        dc.w    854,1421,1319
+        dc.w    1777,-1605,-1242
+        dc.w    -1552,1250,731
+        dc.w    -1153,-12,-479
+        dc.w    -490,1627,-900
+        dc.w    1408,-545,233
+        dc.w    1741,-2,-1431
+        dc.w    1582,-1246,-1634
+        dc.w    -1928,-1284,-112
+        dc.w    -686,1281,1930
+        dc.w    1895,-297,1237
+        dc.w    -1568,-700,1056
+        dc.w    -2031,1150,124
+        dc.w    1679,288,1417
+        dc.w    1938,-780,-493
+        dc.w    382,-265,-1569
+        dc.w    -1549,521,-1580
+        dc.w    -1638,1857,-759
+        dc.w    -1583,-1392,-526
+        dc.w    -1487,-1492,-122
+        dc.w    1259,-1066,-32
+        dc.w    -1723,-1377,1386
+        dc.w    543,88,-375
+        dc.w    525,-93,127
+        dc.w    1194,-976,409
+        dc.w    1697,542,-1454
+        dc.w    -1972,1706,-1229
+        dc.w    -1448,-302,124
+        dc.w    -963,811,-1485
+        dc.w    -47,979,286
+        dc.w    -756,1541,430
+        dc.w    -1984,404,-1200
+        dc.w    -948,118,-1103
+        dc.w    -1172,-775,183
+        dc.w    260,-323,760
+        dc.w    -381,114,1954
+        dc.w    9,-1632,-1292
+        dc.w    1421,218,-1687
+        dc.w    -2019,684,-977
+        dc.w    97,-725,1571
+        dc.w    1455,-1969,-1132
+        dc.w    -1432,-827,-1753
+        dc.w    976,-835,1472
+        dc.w    -1004,-1706,477
+        dc.w    939,-1722,883
+        dc.w    -328,-4,-1206
+        dc.w    849,1281,-782
+        dc.w    -109,-717,-598
+        dc.w    1329,-1845,-579
+        dc.w    673,1324,-16
+        dc.w    137,-744,-1163
+        dc.w    1085,-1731,1807
+        dc.w    -226,-414,1722
+        dc.w    816,452,-184
+        dc.w    -222,-1855,-466
+        dc.w    1216,641,234
+        dc.w    -1480,238,828
+        dc.w    1226,664,-1822
+        dc.w    -1104,91,-586
+        dc.w    126,-1735,-1160
+        dc.w    1511,783,521
+        dc.w    1526,-1101,1107
+        dc.w    -491,38,-1685
+        dc.w    1524,-2035,-434
+        dc.w    935,1485,-1475
+        dc.w    656,523,-1028
+        dc.w    412,485,1297
+        dc.w    624,1248,374
+        dc.w    -1006,-477,1396
+        section code,code
+        section rom_p,data_p
+        even
+fs2_radar_ring_verts:
+        dc.w    140,12,0
+        dc.w    85,-12,0
+        dc.w    99,12,99
+        dc.w    60,-12,60
+        dc.w    0,12,140
+        dc.w    0,-12,85
+        dc.w    -99,12,99
+        dc.w    -60,-12,60
+        dc.w    -140,12,0
+        dc.w    -85,-12,0
+        dc.w    -99,12,-99
+        dc.w    -60,-12,-60
+        dc.w    0,12,-140
+        dc.w    0,-12,-85
+        dc.w    99,12,-99
+        dc.w    60,-12,-60
+fs2_radar_ring_tris:
+        dc.w    16
+        dc.w    0,2,3,$0000,$3f00,$3f3f,0,13
+        dc.w    0,3,1,$0000,$3f3f,$003f,0,11
+        dc.w    2,4,5,$0000,$3f00,$3f3f,0,13
+        dc.w    2,5,3,$0000,$3f3f,$003f,0,11
+        dc.w    4,6,7,$0000,$3f00,$3f3f,0,13
+        dc.w    4,7,5,$0000,$3f3f,$003f,0,11
+        dc.w    6,8,9,$0000,$3f00,$3f3f,0,13
+        dc.w    6,9,7,$0000,$3f3f,$003f,0,11
+        dc.w    8,10,11,$0000,$3f00,$3f3f,0,13
+        dc.w    8,11,9,$0000,$3f3f,$003f,0,11
+        dc.w    10,12,13,$0000,$3f00,$3f3f,0,13
+        dc.w    10,13,11,$0000,$3f3f,$003f,0,11
+        dc.w    12,14,15,$0000,$3f00,$3f3f,0,13
+        dc.w    12,15,13,$0000,$3f3f,$003f,0,11
+        dc.w    14,0,1,$0000,$3f00,$3f3f,0,13
+        dc.w    14,1,15,$0000,$3f3f,$003f,0,11
+        section code,code
+        section rom_p,data_p
+        even
+fs2_turret_verts:
+        dc.w    -42,0,-42
+        dc.w     42,0,-42
+        dc.w     42,0, 42
+        dc.w    -42,0, 42
+        dc.w    -26,38,-26
+        dc.w     26,38,-26
+        dc.w     26,38, 26
+        dc.w    -26,38, 26
+        dc.w    -10,26, 95
+        dc.w     10,26, 95
+fs2_turret_tris:
+        dc.w    10
+        dc.w    0,1,5,$0000,$3f00,$3f3f,0,14
+        dc.w    0,5,4,$0000,$3f3f,$003f,0,14
+        dc.w    1,2,6,$0000,$3f00,$3f3f,0,12
+        dc.w    1,6,5,$0000,$3f3f,$003f,0,12
+        dc.w    2,3,7,$0000,$3f00,$3f3f,0,10
+        dc.w    2,7,6,$0000,$3f3f,$003f,0,10
+        dc.w    3,0,4,$0000,$3f00,$3f3f,0,12
+        dc.w    3,4,7,$0000,$3f3f,$003f,0,12
+        dc.w    4,5,6,$0000,$3f00,$3f3f,0,15
+        dc.w    6,7,9,$0000,$3f00,$3f3f,0,15
+        section code,code

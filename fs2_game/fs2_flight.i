@@ -1,5 +1,12 @@
         section code,code
 fs2_flight_init_6dof:
+        move.b  #4,ets_gun
+        move.b  #4,ets_shd
+        move.b  #4,ets_eng
+        move.b  #25,fs2_shd_q0
+        move.b  #25,fs2_shd_q1
+        move.b  #25,fs2_shd_q2
+        move.b  #25,fs2_shd_q3
         lea     cam_m00,a0
         move.w  #256,(a0)+
         clr.w   (a0)+
@@ -104,7 +111,7 @@ fs2_flight_update_360:
 .k_ets4:cmp.b   #$51,d0
         beq.s   .tgl_cam
         cmp.b   #$04,d0
-        bne.s   .kbd_done
+        bne.s   .chk_f10
         move.b  #1,ets_gun
         move.b  #1,ets_shd
         move.b  #1,ets_eng
@@ -112,6 +119,15 @@ fs2_flight_update_360:
 .tgl_cam:
         move.b  #$ff,kbd_held_raw
         eor.b   #1,fs2_chase_cam
+        bra.s   .kbd_done
+.chk_f10:
+        cmp.b   #$59,d0
+        bne.s   .kbd_done
+        move.b  #$ff,kbd_held_raw
+        eor.b   #1,fs2_tech_demo
+        clr.w   fs2_td_timer
+        clr.w   fs2_chase_roll
+        clr.b   fs2_chase_cam
 .kbd_done:
 
         moveq   #0,d5
@@ -127,6 +143,7 @@ fs2_flight_update_360:
         bge.s   .mx_lo
         moveq   #-28,d0
 .mx_lo: move.w  d0,d5
+        neg.w   d5
         asl.w   #1,d5
         move.w  d0,d7
         neg.w   d7
@@ -141,43 +158,159 @@ fs2_flight_update_360:
         bge.s   .my_lo
         moveq   #-24,d0
 .my_lo: move.w  d0,d6
-        neg.w   d6
         asl.w   #1,d6
 
 .chk_pad:
         move.w  joy_dx(pc),d0
         beq.s   .no_jx
         asl.w   #3,d0
-        add.w   d0,d5
+        sub.w   d0,d5
         sub.w   d0,d7
 .no_jx: move.w  joy_dy(pc),d0
         beq.s   .chk_arr
         asl.w   #3,d0
-        sub.w   d0,d6
+        add.w   d0,d6
 
 .chk_arr:
         move.b  kbd_held_raw(pc),d0
         cmp.b   #$4f,d0
         bne.s   .ar_r
-        sub.w   #14,d5
+        add.w   #14,d5
         add.w   #10,d7
 .ar_r:  cmp.b   #$4e,d0
         bne.s   .ar_u
-        add.w   #14,d5
+        sub.w   #14,d5
         sub.w   #10,d7
 .ar_u:  cmp.b   #$4c,d0
         bne.s   .ar_d
-        add.w   #14,d6
+        sub.w   #14,d6
 .ar_d:  cmp.b   #$4d,d0
         bne.s   .ar_rl
-        sub.w   #14,d6
+        add.w   #14,d6
 .ar_rl: cmp.b   #$31,d0
         bne.s   .ar_rr
-        add.w   #18,d7
+        sub.w   #18,d7
 .ar_rr: cmp.b   #$32,d0
         bne.s   .ar_end
-        sub.w   #18,d7
+        add.w   #18,d7
 .ar_end:
+
+        tst.b   fs2_tech_demo
+        beq.w   .skip_ctrl
+        move.b  kbd_held_raw(pc),d0
+        cmp.b   #$ff,d0
+        beq.s   .td_run
+        cmp.b   #$59,d0
+        beq.s   .td_run
+        clr.b   fs2_tech_demo
+        clr.b   fs2_chase_cam
+        bra.w   .skip_ctrl
+.td_run:
+        clr.b   fs2_chase_cam
+        move.b  #2,fs2_ships+28         ; ustaw okret liniowy z radarem i wiezyczkami 3D w sektorze!
+        moveq   #0,d5
+        moveq   #0,d6
+        moveq   #0,d7                   ; stabilny lot mysliwski za celem
+
+        ; Znajdz zywy okret liniowy (type >= 2) jako glowny punkt odniesienia pokazu 3D
+        lea     fs2_ships,a0
+        moveq   #FS2_MAX_SHIPS-1,d2
+.td_cap:tst.w   24(a0)
+        ble.s   .td_cnx
+        cmp.b   #2,28(a0)
+        bge.s   .td_ht
+.td_cnx:lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d2,.td_cap
+
+        ; Fallback na najblizszego wroga jesli brak okretu liniowego
+        move.w  #FS2_MAX_SHIPS-1,d2
+        sub.w   fs2_locked_idx,d2
+        lsl.w   #5,d2
+        lea     fs2_ships,a0
+        adda.w  d2,a0
+        tst.w   24(a0)
+        bgt.s   .td_ht
+        bsr.w   fs2_target_nearest_enemy
+        move.b  #55,ship_throttle
+        bra.w   .skip_ctrl
+
+.td_ht: move.l  (a0),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a0),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a0),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+
+        ; Automatyczna regulacja ciagu: zwalnia blisko celu (dystans < 1400), przyspiesza z daleka
+        move.w  d0,d3
+        bpl.s   .ax
+        neg.w   d3
+.ax:    move.w  d2,d4
+        bpl.s   .az
+        neg.w   d4
+.az:    add.w   d4,d3
+        move.b  #65,ship_throttle
+        cmp.w   #1600,d3
+        bgt.s   .spd_ok
+        move.b  #25,ship_throttle
+.spd_ok:
+        lea     cam_m00,a1
+        move.w  d0,d3
+        muls.w  (a1),d3
+        move.w  d1,d4
+        muls.w  2(a1),d4
+        add.l   d4,d3
+        move.w  d2,d4
+        muls.w  4(a1),d4
+        add.l   d4,d3
+        asr.l   #8,d3
+        asr.w   #5,d3
+        ; Lekki offset katowy (+5), aby krazyc plynnie wokol celu zamiast w niego wleciec
+        cmp.w   #14,d3
+        ble.s   .ty1
+        moveq   #14,d3
+.ty1:   cmp.w   #-14,d3
+        bge.s   .ty2
+        moveq   #-14,d3
+.ty2:   move.w  d3,d5
+
+        move.w  d0,d3
+        muls.w  6(a1),d3
+        move.w  d1,d4
+        muls.w  8(a1),d4
+        add.l   d4,d3
+        move.w  d2,d4
+        muls.w  10(a1),d4
+        add.l   d4,d3
+        asr.l   #8,d3
+        asr.w   #5,d3
+        cmp.w   #12,d3
+        ble.s   .tp1
+        moveq   #12,d3
+.tp1:   cmp.w   #-12,d3
+        bge.s   .tp2
+        moveq   #-12,d3
+.tp2:   neg.w   d3
+        move.w  d3,d6
+
+        ; Salwy laserowe i rakiety wyzwalajace iskry 3D (aura3d_spawn_particles)
+        move.w  vbl_tick+2,d0
+        and.w   #7,d0
+        bne.s   .chk_ms
+        jsr     fs2_spawn_player_bolts
+        jsr     fs2_play_laser_sfx
+.chk_ms:move.w  vbl_tick+2,d0
+        and.w   #63,d0
+        bne.w   .skip_ctrl
+        jsr     fs2_spawn_missile
+        jsr     fs2_play_msl_sfx
+        bra.w   .skip_ctrl
 
 .skip_ctrl:
         clr.w   mouse_dx
@@ -276,12 +409,25 @@ fs2_flight_update_360:
         cmp.w   #100,weapon_energy
         ble.s   .shd_rg
         move.w  #100,weapon_energy
-.shd_rg:moveq   #0,d0
-        move.b  ets_shd,d0
-        add.w   d0,player_shield
-        cmp.w   #100,player_shield
-        ble.s   .calc_vec
-        move.w  #100,player_shield
+.shd_rg:move.b  ets_shd,d0
+        beq.s   .calc_vec
+        lea     fs2_shd_q0,a0
+        moveq   #3,d1
+.qrg_lp:cmp.b   #25,(a0)
+        bge.s   .qrg_nx
+        addq.b  #1,(a0)
+.qrg_nx:addq.l  #1,a0
+        dbf     d1,.qrg_lp
+        moveq   #0,d0
+        move.b  fs2_shd_q0,d0
+        moveq   #0,d1
+        move.b  fs2_shd_q1,d1
+        add.w   d1,d0
+        move.b  fs2_shd_q2,d1
+        add.w   d1,d0
+        move.b  fs2_shd_q3,d1
+        add.w   d1,d0
+        move.w  d0,player_shield
 
 .calc_vec:
         lea     cam_m00,a0
@@ -327,6 +473,7 @@ fs2_flight_update_360:
 
 .fl_dn: movem.l (sp)+,d0-d7/a0-a2
         rts
+
 fs2_orthonormalize_cam:
         movem.l d0-d6/a0-a1,-(sp)
         lea     cam_m00,a0
@@ -454,9 +601,13 @@ ets_eng:            ds.b 1
 fs2_target_speed:   ds.b 1
 ab_was_held:        ds.b 1
 fs2_chase_cam:      ds.b 1
+fs2_tech_demo:      ds.b 1
+fs2_td_stage:       ds.b 1
 fs2_tgt_subsys:     ds.b 1
 fs2_wing_order:     ds.b 1
         even
+fs2_td_timer:       ds.w 1
+fs2_chase_roll:     ds.w 1
 cam_yaw_10:         ds.w 1
 cam_pitch_10:       ds.w 1
 fs2_shd_q0:         ds.b 1

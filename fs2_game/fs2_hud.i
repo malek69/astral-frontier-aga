@@ -1,9 +1,5 @@
         section code,code
 fs2_draw_cockpit_hud:
-        tst.b   fs2_tech_demo
-        beq.s   .hud_normal
-        bsr.w   fs2_draw_tech_demo_banner
-        rts
 .hud_normal:
         movem.l d0-d3/a0-a1,-(sp)
         move.l  #$80808080,d2
@@ -531,6 +527,71 @@ fs2_draw_cockpit_hud:
         move.l  #$3e3e3e3e,31*640+24(a0)
         move.l  #$3e3e3e3e,31*640+40(a0)
 
+        ; --- Wizualizacja 4 kwadrantow tarcz wokol sylwetki (Q0=Przod, Q1=Tyl, Q2=Lewa, Q3=Prawa) ---
+        ; Q0 (Przod - gora, X=424, Y=417)
+        moveq   #0,d2
+        move.b  fs2_shd_q0,d2
+        beq.s   .no_q0
+        move.b  #159,d3
+        cmp.b   #14,d2
+        bgt.s   .c_q0
+        move.b  #190,d3
+.c_q0:  move.l  a5,a0
+        adda.l  #417*640+424,a0
+        subq.w  #1,d2
+.lq0:   move.b  d3,(a0)
+        move.b  d3,640(a0)
+        addq.l  #1,a0
+        dbf     d2,.lq0
+.no_q0:
+        ; Q1 (Tyl - dol, X=424, Y=466)
+        moveq   #0,d2
+        move.b  fs2_shd_q1,d2
+        beq.s   .no_q1
+        move.b  #159,d3
+        cmp.b   #14,d2
+        bgt.s   .c_q1
+        move.b  #190,d3
+.c_q1:  move.l  a5,a0
+        adda.l  #466*640+424,a0
+        subq.w  #1,d2
+.lq1:   move.b  d3,(a0)
+        move.b  d3,640(a0)
+        addq.l  #1,a0
+        dbf     d2,.lq1
+.no_q1:
+        ; Q2 (Lewa burta, X=412, Y=428)
+        moveq   #0,d2
+        move.b  fs2_shd_q2,d2
+        beq.s   .no_q2
+        move.b  #159,d3
+        cmp.b   #14,d2
+        bgt.s   .c_q2
+        move.b  #190,d3
+.c_q2:  move.l  a5,a0
+        adda.l  #428*640+412,a0
+        subq.w  #1,d2
+.lq2:   move.b  d3,(a0)
+        move.b  d3,1(a0)
+        adda.w  #640,a0
+        dbf     d2,.lq2
+.no_q2:
+        ; Q3 (Prawa burta, X=460, Y=428)
+        moveq   #0,d2
+        move.b  fs2_shd_q3,d2
+        beq.s   .no_q3
+        move.b  #159,d3
+        cmp.b   #14,d2
+        bgt.s   .c_q3
+        move.b  #190,d3
+.c_q3:  move.l  a5,a0
+        adda.l  #428*640+460,a0
+        subq.w  #1,d2
+.lq3:   move.b  d3,(a0)
+        move.b  d3,1(a0)
+        adda.w  #640,a0
+        dbf     d2,.lq3
+.no_q3:
         lea     hud_t_shd(pc),a2
         move.l  a5,a3
         adda.l  #422*640+474,a3
@@ -924,12 +985,9 @@ hud_wng1:     dc.b "ALPHA  OSLANIAJ MNIE",0
 hud_wng2:     dc.b "ALPHA  FORMACJA ESKADRY",0
 
 fs2_draw_tech_demo_banner:
+        rts
         movem.l d0-d3/a0-a3,-(sp)
-        moveq   #120,d0
-        moveq   #10,d1
-        move.w  #400,d2
-        moveq   #32,d3
-        bsr.w   hud_draw_rect
+        ; czysty napis bez ramki
         lea     chunky_buf,a5
         moveq   #0,d0
         move.b  fs2_td_stage,d0
@@ -957,18 +1015,18 @@ td_titles:
         dc.l    td_t3, td_d3
         dc.l    td_t4, td_d4
         dc.l    td_t5, td_d5
-td_t0:  dc.b "OPENSPACE AGA 1/6: SILNIK 3D 640X480 Z-BUFFER",0
-td_d0:  dc.b "TEKSTURY UV 128X128 + CIENIOWANIE + MGLAWICA",0
-td_t1:  dc.b "OPENSPACE AGA 2/6: KAMERA F2 + FIZYKA 6DOF 360",0
-td_d1:  dc.b "WIDOK ZA RUFA VIPERA + PELNA BECZKA ROLL 360",0
-td_t2:  dc.b "OPENSPACE AGA 3/6: STANOWE AI WALKI KOLOWEJ",0
-td_d2:  dc.b "PRZELOT -> ODEJSCIE PO LUKU -> NAWROT BOJOWY",0
-td_t3:  dc.b "OPENSPACE AGA 4/6: LASERY SUBACH + RAY-SPHERE",0
-td_d3:  dc.b "CZYSTE WIAZKI 3D + ISKRY TRAFIEN NA PANCERZU",0
-td_t4:  dc.b "OPENSPACE AGA 5/6: RAKIETY MX-50 + BEAM CANNONS",0
-td_d4:  dc.b "NAPROWADZANIE 3D + WIAZKI OKRETOW LINIOWYCH",0
-td_t5:  dc.b "OPENSPACE AGA 6/6: AUDIO PAULA 28KHZ + BETTY",0
-td_d5:  dc.b "MIKSER 6-KANALOWY + GLOS [F10 = PRZEJMIJ STERY]",0
+td_t0:  dc.b "OPERACJA SOLARIS  ETAP 1 Z 6 : PATROL ESKADRY ALPHA",0
+td_d0:  dc.b "SEKTOR ALBION  WYKRYTO KONTAKTY NA RADARZE",0
+td_t1:  dc.b "OPERACJA SOLARIS  ETAP 2 Z 6 : VIPER DEFENDER MK-IV",0
+td_d1:  dc.b "MANEWR UNIKOWY 360  WEJSCIE W STREFE OGNIA",0
+td_t2:  dc.b "OPERACJA SOLARIS  ETAP 3 Z 6 : STARCIE KOLOWE",0
+td_d2:  dc.b "PRZELOT ESKADRY  ODEJSCIE PO LUKU I NAWROT",0
+td_t3:  dc.b "OPERACJA SOLARIS  ETAP 4 Z 6 : ATAK DZIALAMI SUBACH",0
+td_d3:  dc.b "TRAFIENIA W TARCZE  PRZEBICIE PANCERZA WROGA",0
+td_t4:  dc.b "OPERACJA SOLARIS  ETAP 5 Z 6 : BITWA OKRETOW LINIOWYCH",0
+td_d4:  dc.b "SALWA RAKIET MX-50  WIAZKI ENERGETYCZNE BEAM",0
+td_t5:  dc.b "OPERACJA SOLARIS  ETAP 6 Z 6 : TRANSMISJA DOWODZTWA",0
+td_d5:  dc.b "SEKTOR ZABEZPIECZONY  [F10 = PRZEJMIJ STERY]",0
         even
 
 hud_t_dst:  dc.b "DYSTANS",0

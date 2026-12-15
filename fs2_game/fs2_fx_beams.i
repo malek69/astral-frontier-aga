@@ -187,6 +187,7 @@ fs2_draw_capital_beams_3d:
         cmp.w   #22,d0
         bge.w   .cbm_dn
 .cbm_go:
+.cbm_no_pos:
 
         movem.l d0-d7/a0-a3,-(sp)
         lea     fs2_ships,a1

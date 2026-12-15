@@ -655,6 +655,7 @@ fs2_save_name:  dc.b "fs2_save.dat",0
         even
 fs2_save_buf:   ds.b 16
 
+        include "fs2_intro.i"
     include "fs2_prologue.i"
     include "fs2_story_data.i"
 

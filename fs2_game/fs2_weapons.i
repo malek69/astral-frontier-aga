@@ -293,6 +293,14 @@ fs2_update_and_draw_bolts:
 
         clr.w   18(a1)
         move.w  #6,hit_marker_timer
+        movem.l d0-d2/d6-d7,-(sp)
+        move.l  (a1),d0
+        move.l  4(a1),d1
+        move.l  8(a1),d2
+        moveq   #10,d7
+        move.b  #191,d6
+        jsr     aura3d_spawn_particles
+        movem.l (sp)+,d0-d2/d6-d7
         tst.b   fs2_tgt_subsys
         beq.s   .no_subd
         sub.w   #12,24(a2)              ; obrazenia krytyczne wybranego podsystemu!
@@ -372,15 +380,46 @@ fs2_update_and_draw_bolts:
         sub.l   cam_z,d2
         asr.l   #8,d2
         asr.l   #6,d2
+        ; Zachowaj wektor trafienia (d0,d1,d2) do obliczenia dot(H,fvec) oraz dot(H,rvec)
+        move.w  d0,-(sp)
+        move.w  d1,-(sp)
+        move.w  d2,-(sp)
         lea     cam_m00,a0
         move.w  12(a0),d3
         move.w  14(a0),d4
         move.w  16(a0),d5
-        bsr.w   fso_vm_vec_dot          ; d0.l = dot(to_bolt, fvec) (+ przod, - tyl)
-        lea     fs2_shd_q0,a0
-        tst.l   d0
-        bge.s   .q_frt
+        bsr.w   fso_vm_vec_dot          ; d0.l = dot_F (+ przod, - tyl)
+        move.l  d0,a2                   ; a2 = dot_F
+        move.w  (sp)+,d2
+        move.w  (sp)+,d1
+        move.w  (sp)+,d0
+        lea     cam_m00,a0
+        move.w  (a0),d3
+        move.w  2(a0),d4
+        move.w  4(a0),d5
+        bsr.w   fso_vm_vec_dot          ; d0.l = dot_R (+ prawa, - lewa)
+
+        ; Porownaj |dot_F| vs |dot_R|
+        move.l  a2,d3
+        bpl.s   .af_ok
+        neg.l   d3
+.af_ok: move.l  d0,d4
+        bpl.s   .ar_ok
+        neg.l   d4
+.ar_ok: lea     fs2_shd_q0,a0
+        cmp.l   d4,d3
+        blt.s   .q_side
+        ; Przod (Q0) lub Tyl (Q1)
+        move.l  a2,d3
+        bpl.s   .q_frt
         addq.l  #1,a0                   ; Q1 = Tyl
+        bra.s   .q_frt
+.q_side:
+        ; Lewa (Q2) lub Prawa (Q3)
+        addq.l  #2,a0                   ; Q2 = Lewa
+        tst.l   d0
+        bmi.s   .q_frt
+        addq.l  #1,a0                   ; Q3 = Prawa
 .q_frt: tst.b   (a0)
         beq.s   .q_bleed
         subq.b  #2,(a0)

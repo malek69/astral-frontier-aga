@@ -125,6 +125,9 @@
       <div class="row">
         <button class="btn-orange" onclick="addConePair()">+ Para dysz (X / -X)</button>
         <button onclick="addSingleCone()">+ 1 dysza (środek)</button>
+        <button class="btn-blue" onclick="addSubobjTurret()">+ Wieżyczka 3D (subobject)</button>
+        <button class="btn-blue" onclick="addSubobjRadar()">+ Pierścień Radar 3D</button>
+        <button class="btn-green" onclick="exportSubobjAsm()">Eksport ASM (draw_subobject_v2)</button>
       </div>
       <div id="conesList"></div>
     </div>
@@ -592,6 +595,48 @@ function resizeCanvas3D() {
 window.addEventListener("resize", resizeCanvas3D);
 
 init().then(() => { resizeCanvas3D(); fitView(); });
+
+function addSubobjTurret() {
+  pushUndo();
+  const m = state.models[curSlot];
+  const b = m.verts.length;
+  const tv = [[-42,80,-42],[42,80,-42],[42,80,42],[-42,80,42],[-26,118,-26],[26,118,-26],[26,118,26],[-26,118,26],[-10,106,95],[10,106,95]];
+  for (const v of tv) m.verts.push(v);
+  const tt = [[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7],[4,5,6],[6,7,9]];
+  for (const [i0,i1,i2] of tt) m.tris.push([b+i0,b+i1,b+i2, 1,1, 62,1, 62,62, 2, 14]);
+  renderAll();
+}
+function addSubobjRadar() {
+  pushUndo();
+  const m = state.models[curSlot];
+  const b = m.verts.length;
+  for (let i = 0; i < 8; i++) {
+    const a = (2 * Math.PI * i) / 8;
+    m.verts.push([Math.round(140*Math.cos(a)), 155, Math.round(140*Math.sin(a))]);
+    m.verts.push([Math.round(85*Math.cos(a)), 135, Math.round(85*Math.sin(a))]);
+  }
+  for (let i = 0; i < 8; i++) {
+    const n = (i + 1) % 8;
+    const o0 = b + i*2, i0 = b + i*2 + 1, o1 = b + n*2, i1 = b + n*2 + 1;
+    m.tris.push([o0, o1, i1, 1,1, 62,1, 62,62, 1, 13]);
+    m.tris.push([o0, i1, i0, 1,1, 62,62, 1,62, 1, 11]);
+  }
+  renderAll();
+}
+function exportSubobjAsm() {
+  const m = state.models[curSlot];
+  let asm = `; Eksport dla draw_subobject_v2 (engine/aura3d_mesh.i)\n`;
+  asm += `${curSlot}_sub_verts: ; (${m.verts.length} wierzcholkow)\n`;
+  for (const [x,y,z] of m.verts.slice(-16)) asm += `        dc.w    ${Math.round(x)},${Math.round(y)},${Math.round(z)}\n`;
+  asm += `${curSlot}_sub_tris:\n        dc.w    ${Math.min(16, m.tris.length)}\n`;
+  for (const t of m.tris.slice(-16)) {
+    const uv0 = ((t[3]&127)<<8)|(t[4]&127), uv1 = ((t[5]&127)<<8)|(t[6]&127), uv2 = ((t[7]&127)<<8)|(t[8]&127);
+    asm += `        dc.w    ${t[0]},${t[1]},${t[2]},$${uv0.toString(16).padStart(4,'0')},$${uv1.toString(16).padStart(4,'0')},$${uv2.toString(16).padStart(4,'0')},${t[9]},${t[10]}\n`;
+  }
+  navigator.clipboard.writeText(asm);
+  alert("Skopiowano kod ASM pod-obiektu (draw_subobject_v2) do schowka!");
+}
+
 </script>
 </body>
 </html>

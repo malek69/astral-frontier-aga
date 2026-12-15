@@ -8,7 +8,10 @@ fs2_run_full_prologue:
         bsr.w   fs2_stage_main_hall
         cmp.w   #2,d0
         beq.w   .pr_intro
+        cmp.w   #3,d0
+        beq.w   .pr_skip_br
         bsr.w   fs2_stage_cmd_briefing
+.pr_skip_br:
         clr.w   cam_yaw_10
         clr.w   cam_pitch_10
         clr.w   ship_bank
@@ -23,10 +26,13 @@ fs2_run_mission_briefings:
 .mb_hall:
         bsr.w   fs2_stage_main_hall
         cmp.w   #2,d0
-        bne.s   .mb_nxt
+        bne.s   .mb_chk3
         bsr.w   fs2_stage_intro_video
-        bra.s   .mb_hall
-.mb_nxt:bsr.w   fs2_stage_cmd_briefing
+        bra.w   .mb_hall
+.mb_chk3:cmp.w  #3,d0
+        beq.w   .mb_skip_br
+        bsr.w   fs2_stage_cmd_briefing
+.mb_skip_br:
         clr.w   cam_yaw_10
         clr.w   cam_pitch_10
         clr.w   ship_bank
@@ -67,74 +73,211 @@ fs2_stage_intro_video:
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
 
-        ; t = 0..299: spokojny, plynny przelot kamery obok Stacji Morik, FNS Artemis i mysliwca Viper
+        ; Prawdziwy przelot po torze 3D (zblizanie i mijanka, zero krecenia sie w miejscu!)
+        jsr     clear_zbuffer_v2
+        lea     fs2_starfield_3d,a0
+        move.w  #128,d7
+        jsr     aura3d_draw_starfield
+
         move.w  #300,d3
         sub.w   fs2_pr_timer,d3
+        cmp.w   #100,d3
+        bge.w   .iv_sc2
 
+        ; AKT 1 (t=0..99): Krazownik FNS Artemis plynie po kursie, a Viper przelatuje nad nim po przekatnej
+        move.w  user_yaw,-(sp)
+        move.w  user_pitch,-(sp)
+        clr.w   user_yaw
+        clr.w   user_pitch
+        move.w  #42,d0                  ; staly kurs krazownika (dziobem w prawo-przod)
+        moveq   #6,d1
+        moveq   #0,d2
+        jsr     build_rot_matrix_3d
+        move.w  (sp)+,user_pitch
+        move.w  (sp)+,user_yaw
+
+        move.w  #300,d3
+        sub.w   fs2_pr_timer,d3
+        move.w  #-340,d4
+        add.w   d3,d4                   ; plynny ruch X od -340 do -240
+        move.w  #75,d5
+        move.w  #3100,d6
         move.w  d3,d0
-        lsl.w   #1,d0
-        move.w  d0,vec_cam_z
+        lsl.w   #2,d0
+        sub.w   d0,d6                   ; zblizanie Z od 3100 do 2700
+        lea     fs2_capital_verts,a0
+        lea     fs2_proj_verts,a1
+        move.w  #fs2_capital_vert_count,d7
+        jsr     transform_and_project_verts
+        lea     fs2_capital_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
 
-        ; 1. Wielka Stacja Orbitalna Morik po lewej w tle (mocny kontrast 3D, bez Z-bufora -> 50 FPS!)
-        move.w  #125,d0
-        move.w  d3,d1
-        asr.w   #3,d1
-        add.w   d1,d0
-        jsr     vec_set_rot_y
-        lea     fs2_hp_station_buf,a3
-        cmp.l   #"HP3D",(a3)
-        bne.s   .fl_art
-        move.w  4(a3),d7
-        lea     8(a3),a0
-        move.w  #-880,d4
-        move.w  #210,d5
-        move.w  #2450,d6
-        jsr     vec_transform_hp_mesh
-        move.w  4(a3),d0
-        mulu.w  #12,d0
-        lea     8(a3,d0.l),a0
-        move.b  #128,vec_base_col
-        move.b  #128,d5
-        jsr     vec_draw_gouraud_mesh
+        ; Viper Defender: szybki przelot po przekatnej z przechyłem skrzydel (roll = -18)
+        move.w  user_yaw,-(sp)
+        move.w  user_pitch,-(sp)
+        clr.w   user_yaw
+        clr.w   user_pitch
+        move.w  #212,d0
+        moveq   #-8,d1
+        moveq   #-18,d2
+        jsr     build_rot_matrix_3d
+        move.w  (sp)+,user_pitch
+        move.w  (sp)+,user_yaw
 
-.fl_art:; 2. Krazownik FNS Artemis nisko w dole kadru
-        move.w  #150,d0
-        move.w  d3,d1
-        asr.w   #3,d1
-        add.w   d1,d0
-        jsr     vec_set_rot_y
-        lea     g_fs2_fenris_verts,a0
-        move.w  #g_fs2_fenris_vcount,d7
-        move.w  #-160,d4
+        move.w  #300,d3
+        sub.w   fs2_pr_timer,d3
+        move.w  #420,d4
+        move.w  d3,d0
+        muls.w  #5,d0
+        sub.w   d0,d4                   ; przelot X od +420 do -80
+        move.w  #40,d5
         move.w  d3,d0
         asr.w   #1,d0
-        add.w   d0,d4
-        move.w  #-110,d5
-        move.w  #1550,d6
-        jsr     vec_transform_hp_mesh
-        ; Pominieto splaszczony obiekt wektorowy fenris
+        sub.w   d0,d5                   ; schodzenie Y od +40 do -10
+        move.w  #1950,d6
+        move.w  d3,d0
+        muls.w  #8,d0
+        sub.w   d0,d6                   ; dynamiczne zblizenie Z od 1950 do 1150!
+        lea     fs2_hercules_verts,a0
+        lea     fs2_proj_verts,a1
+        move.w  #fs2_hercules_vert_count,d7
+        jsr     transform_and_project_verts
+        lea     fs2_hercules_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+        bra.w   .iv_ui
 
-        ; 3. Mysliwiec Viper Defender leci dziobem po przekatnej nad kadlubem FNS Artemis
-        move.w  #650,d0
-        jsr     vec_set_rot_y
-        lea     g_fs2_hercules_verts,a0
-        move.w  #g_fs2_hercules_vcount,d7
-        move.w  #640,d4
+.iv_sc2:
+        cmp.w   #200,d3
+        bge.w   .iv_sc3
+
+        ; AKT 2 (t=100..199): Armada Qahtadnan wkracza do sektora (Niszczyciel Deimos + eskadra Mara)
+        sub.w   #100,d3
+        move.w  user_yaw,-(sp)
+        move.w  user_pitch,-(sp)
+        clr.w   user_yaw
+        clr.w   user_pitch
+        move.w  #150,d0                 ; kurs niszczyciela w strone floty Federacji
+        moveq   #5,d1
+        moveq   #0,d2
+        jsr     build_rot_matrix_3d
+        move.w  (sp)+,user_pitch
+        move.w  (sp)+,user_yaw
+
+        move.w  #300,d3
+        sub.w   fs2_pr_timer,d3
+        sub.w   #100,d3
+        move.w  #280,d4
+        sub.w   d3,d4
+        move.w  #70,d5
+        move.w  #3200,d6
+        move.w  d3,d0
+        muls.w  #6,d0
+        sub.w   d0,d6                   ; niszczyciel wyłania sie z mglawicy (Z: 3200 -> 2600)
+        lea     fs2_deimos_verts,a0
+        lea     fs2_proj_verts,a1
+        move.w  #fs2_deimos_vert_count,d7
+        jsr     transform_and_project_verts
+        lea     fs2_deimos_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Wrogie mysliwce Mara nadlatuja po lewej
+        move.w  user_yaw,-(sp)
+        move.w  user_pitch,-(sp)
+        clr.w   user_yaw
+        clr.w   user_pitch
+        move.w  #38,d0
+        moveq   #-6,d1
+        moveq   #16,d2
+        jsr     build_rot_matrix_3d
+        move.w  (sp)+,user_pitch
+        move.w  (sp)+,user_yaw
+
+        move.w  #300,d3
+        sub.w   fs2_pr_timer,d3
+        sub.w   #100,d3
+        move.w  #-360,d4
+        move.w  d3,d0
+        muls.w  #4,d0
+        add.w   d0,d4
+        move.w  #-25,d5
+        move.w  #1850,d6
+        move.w  d3,d0
+        muls.w  #7,d0
+        sub.w   d0,d6
+        lea     fs2_mara_verts,a0
+        lea     fs2_proj_verts,a1
+        move.w  #fs2_mara_vert_count,d7
+        jsr     transform_and_project_verts
+        lea     fs2_mara_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+        bra.w   .iv_ui
+
+.iv_sc3:
+        ; AKT 3 (t=200..299): Kontratak Eskadry Alpha (klucz 2 Viperow leci w szyku!)
+        sub.w   #200,d3
+        move.w  user_yaw,-(sp)
+        move.w  user_pitch,-(sp)
+        clr.w   user_yaw
+        clr.w   user_pitch
+        move.w  #216,d0
+        moveq   #-10,d1
+        moveq   #-14,d2
+        jsr     build_rot_matrix_3d
+        move.w  (sp)+,user_pitch
+        move.w  (sp)+,user_yaw
+
+        move.w  #300,d3
+        sub.w   fs2_pr_timer,d3
+        sub.w   #200,d3
+        move.w  #340,d4
         move.w  d3,d0
         muls.w  #4,d0
         sub.w   d0,d4
-        move.w  #215,d5
+        move.w  #-15,d5
+        move.w  #1750,d6
         move.w  d3,d0
-        muls.w  #3,d0
-        asr.l   #1,d0
-        sub.w   d0,d5
-        move.w  #980,d6
-        jsr     vec_transform_hp_mesh
-        lea     g_fs2_hercules_tris,a0
-        move.b  #128,vec_base_col
-        move.b  #128,d5
-        jsr     vec_draw_gouraud_mesh
+        muls.w  #7,d0
+        sub.w   d0,d6
+        lea     fs2_hercules_verts,a0
+        lea     fs2_proj_verts,a1
+        move.w  #fs2_hercules_vert_count,d7
+        jsr     transform_and_project_verts
+        lea     fs2_hercules_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
 
+        ; Skrzydlowy Viper #2 w szyku obok
+        move.w  #300,d3
+        sub.w   fs2_pr_timer,d3
+        sub.w   #200,d3
+        move.w  #480,d4
+        move.w  d3,d0
+        muls.w  #4,d0
+        sub.w   d0,d4
+        move.w  #55,d5
+        move.w  #1950,d6
+        move.w  d3,d0
+        muls.w  #7,d0
+        sub.w   d0,d6
+        lea     fs2_hercules_verts,a0
+        lea     fs2_proj_verts,a1
+        move.w  #fs2_hercules_vert_count,d7
+        jsr     transform_and_project_verts
+        lea     fs2_hercules_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+.iv_ui:
         move.w  #36,d0
         move.w  #336,d1
         move.w  #568,d2
@@ -264,25 +407,25 @@ fs2_stage_main_hall:
         jsr     fs2_draw_mini_text
 
         move.w  #16,d0
-        move.w  #386,d1
+        move.w  #372,d1
         move.w  #608,d2
-        move.w  #78,d3
+        move.w  #94,d3
         bsr.w   ui_draw_panel
 
         ; Podswietl aktywny wiersz pod kursorem myszy (Mainhall FS2 Open)
         move.w  mouse_y,d0
-        cmp.w   #390,d0
+        cmp.w   #376,d0
         blt.s   .mh_txt
         cmp.w   #458,d0
         bgt.s   .mh_txt
-        sub.w   #392,d0
+        sub.w   #378,d0
         lsr.w   #4,d0
-        cmp.w   #3,d0
+        cmp.w   #4,d0
         ble.s   .mh_hl_ok
-        moveq   #3,d0
+        moveq   #4,d0
 .mh_hl_ok:
         lsl.w   #4,d0
-        add.w   #394,d0
+        add.w   #380,d0
         mulu.w  #640,d0
         lea     chunky_buf+24,a0
         adda.l  d0,a0
@@ -294,16 +437,19 @@ fs2_stage_main_hall:
         dbf     d1,.mh_hl_y
 
 .mh_txt:lea     fs2_hz_deck(pc),a2
-        lea     chunky_buf+396*640+36,a3
+        lea     chunky_buf+382*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_hz_camp(pc),a2
-        lea     chunky_buf+412*640+36,a3
+        lea     chunky_buf+398*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_hz_test(pc),a2
-        lea     chunky_buf+428*640+36,a3
+        lea     chunky_buf+414*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_hz_arch(pc),a2
-        lea     chunky_buf+444*640+36,a3
+        lea     chunky_buf+430*640+36,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hz_tdemo(pc),a2
+        lea     chunky_buf+446*640+36,a3
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_draw_mouse_cursor
@@ -313,14 +459,16 @@ fs2_stage_main_hall:
         btst    #6,CIAAPRA
         bne.s   .mh_kbd
         move.w  mouse_y,d1
-        cmp.w   #408,d1
-        blt.w   .mh_ok                  ; Wiersz 0 (390..407): Odprawa / Start misji
-        cmp.w   #424,d1
-        blt.s   .mh_act1                ; Wiersz 1 (408..423): Zmien operacje kampanii
-        cmp.w   #440,d1
-        blt.s   .mh_act2                ; Wiersz 2 (424..439): Poligon testowy (3D Gauntlet)
+        cmp.w   #394,d1
+        blt.w   .mh_ok
+        cmp.w   #410,d1
+        blt.w   .mh_act1
+        cmp.w   #426,d1
+        blt.w   .mh_act2
+        cmp.w   #442,d1
+        blt.w   .mh_act3
         cmp.w   #462,d1
-        blt.s   .mh_act3                ; Wiersz 3 (440..461): Powtorz przelot
+        blt.w   .mh_act4
         bra.w   .mh_ok
 
 .mh_kbd:move.b  kbd_held_raw(pc),d0
@@ -331,7 +479,9 @@ fs2_stage_main_hall:
         cmp.b   #$3e,d0
         beq.s   .mh_act2
         cmp.b   #$03,d0
-        beq.s   .mh_act3
+        beq.w   .mh_act3
+        cmp.b   #$04,d0
+        beq.w   .mh_act4
         cmp.b   #$40,d0
         beq.s   .mh_ok
         cmp.b   #$44,d0
@@ -347,6 +497,16 @@ fs2_stage_main_hall:
         moveq   #29,d0
         jsr     fs2_load_disk_mission
         bra.w   .mh_ok
+.mh_act4:
+        move.b  #1,fs2_tech_demo
+        clr.w   fs2_td_timer
+        clr.b   fs2_chase_cam
+        move.w  #1,fs2_campaign_mission
+        moveq   #1,d0
+        jsr     fs2_load_disk_mission
+        bsr.w   fs2_wait_release
+        moveq   #3,d0
+        rts
 .mh_act3:
         bsr.w   fs2_wait_release
         moveq   #2,d0
@@ -663,6 +823,7 @@ fs2_pr_skip:     dc.b "SPACJA  LPM   PRZEJDZ DO HANGARU FNS ARTEMIS",0
 fs2_hz_deck:     dc.b "SPACJA  LPM   ODPRAWA KOMUNIKATORA FLOTY",0
 fs2_hz_camp:     dc.b "KLAWISZ 1     ZMIEN OPERACJE KAMPANII SOLARIS",0
 fs2_hz_test:     dc.b "KLAWISZ 2     URUCHOM POLIGON TESTOWY (3D GAUNTLET)",0
+fs2_hz_tdemo: dc.b "KLAWISZ 4         TECH DEMO SILNIKA  OPENSPACE AGA",0
 fs2_hz_arch:     dc.b "KLAWISZ 3     POWTORZ PRZELOT NAD FNS ARTEMIS",0
 fs2_cb_hdr:      dc.b "FLEET COMMUNIQUE   FNS ARTEMIS   KPT CAVILL",0
 fs2_mb_eqp_p0:   dc.b "1: DZIALKA  MAXIM",0
