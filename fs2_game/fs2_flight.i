@@ -1,18 +1,28 @@
         section code,code
-; ============================================================================
-; FREESPACE 2 (THEA1200) - STEROWANIE LOTEM, PRZEPUSTNICA I SYSTEMEM ETS
-; ============================================================================
+fs2_flight_init_6dof:
+        lea     cam_m00,a0
+        move.w  #256,(a0)+
+        clr.w   (a0)+
+        clr.w   (a0)+
+        clr.w   (a0)+
+        move.w  #256,(a0)+
+        clr.w   (a0)+
+        clr.w   (a0)+
+        clr.w   (a0)+
+        move.w  #256,(a0)+
+        clr.w   ship_roll_rate
+        clr.b   ab_was_held
+        rts
+
 fs2_flight_update_360:
-        movem.l d0-d5/a0,-(sp)
+        movem.l d0-d7/a0-a2,-(sp)
         tst.b   cine_active
         bne.w   .skip_ctrl
 
-        ; 1. Odczyt klawiatury z kbd_held_raw (aktualizowanego przez fs2_input.i)
         move.b  kbd_held_raw(pc),d0
         cmp.b   #$ff,d0
         beq.w   .kbd_done
 
-        ; Przepustnica: Backspace ($41)=0%, \ ($0d)=100%, Q ($10)=++, A ($20)=--
         cmp.b   #$41,d0
         bne.s   .k_100
         clr.b   ship_throttle
@@ -33,32 +43,32 @@ fs2_flight_update_360:
         beq.w   .kbd_done
         subq.b  #2,ship_throttle
         bra.w   .kbd_done
-.k_mts: cmp.b   #$23,d0                 ; F = Match Target Speed (75% optymalny ciag bojowy)
+.k_mts: cmp.b   #$23,d0
         bne.s   .k_tgt_e
         move.b  #75,ship_throttle
         bra.w   .kbd_done
-.k_tgt_e:cmp.b  #$12,d0                 ; E = namierz najblizszego wroga
+.k_tgt_e:cmp.b   #$12,d0
         bne.s   .k_tgt_t
         move.b  #$ff,kbd_held_raw
         bsr.w   fs2_target_nearest_enemy
         bra.w   .kbd_done
-.k_tgt_t:cmp.b  #$14,d0                 ; T = przelacz na kolejnego wroga
+.k_tgt_t:cmp.b   #$14,d0
         bne.s   .k_shq
         move.b  #$ff,kbd_held_raw
         bsr.w   fs2_cycle_next_enemy
         bra.w   .kbd_done
-.k_shq: cmp.b   #$13,d0                 ; R = Equalize Shields (wyrownanie 4 kwadrantow tarczy)
+.k_shq: cmp.b   #$13,d0
         bne.s   .k_sub
         move.b  #$ff,kbd_held_raw
         bsr.w   fs2_equalize_shields
         bra.w   .kbd_done
-.k_sub: cmp.b   #$21,d0                 ; S = Subsystem Targeting (Kadlub -> Silniki -> Wiezyczki -> Gen Tarcz)
+.k_sub: cmp.b   #$21,d0
         bne.s   .k_wng
         move.b  #$ff,kbd_held_raw
         addq.b  #1,fs2_tgt_subsys
         and.b   #3,fs2_tgt_subsys
         bra.w   .kbd_done
-.k_wng: cmp.b   #$34,d0                 ; V = Wingman Comms (Rozkazy dla eskadry Alpha)
+.k_wng: cmp.b   #$34,d0
         bne.s   .k_ctr
         move.b  #$ff,kbd_held_raw
         addq.b  #1,fs2_wing_order
@@ -67,13 +77,12 @@ fs2_flight_update_360:
         clr.b   fs2_wing_order
 .wo_ok: jsr     fs2_play_voice_engage
         bra.w   .kbd_done
-.k_ctr: cmp.b   #$33,d0                 ; C = centrowanie drazka
+.k_ctr: cmp.b   #$33,d0
         bne.s   .k_ets1
         move.w  #320,mouse_x
         move.w  #240,mouse_y
+        bsr.w   fs2_flight_init_6dof
         bra.w   .kbd_done
-
-        ; ETS: 1 ($01)=Bron, 2 ($02)=Tarcze, 3 ($03)=Silniki, 4 ($04)=Reset
 .k_ets1:cmp.b   #$01,d0
         bne.s   .k_ets2
         move.b  #2,ets_gun
@@ -92,7 +101,7 @@ fs2_flight_update_360:
         move.b  #1,ets_shd
         move.b  #2,ets_eng
         bra.w   .kbd_done
-.k_ets4:cmp.b   #$51,d0         ; F2 = przelacz kamere Kokpit / Widok zewnetrzny 3D (Chase Cam)
+.k_ets4:cmp.b   #$51,d0
         beq.s   .tgl_cam
         cmp.b   #$04,d0
         bne.s   .kbd_done
@@ -105,106 +114,156 @@ fs2_flight_update_360:
         eor.b   #1,fs2_chase_cam
 .kbd_done:
 
-        ; 2. Bezposrednie sterowanie mysza 1:1 (wyważona czulosc)
+        moveq   #0,d5
+        moveq   #0,d6
+        moveq   #0,d7
+
         move.w  mouse_dx,d0
-        beq.s   .no_mdx
+        beq.s   .chk_mdy
         cmp.w   #28,d0
         ble.s   .mx_hi
-        moveq   #18,d0
+        moveq   #28,d0
 .mx_hi: cmp.w   #-28,d0
         bge.s   .mx_lo
-        moveq   #-18,d0
-.mx_lo: add.w   d0,cam_yaw_10
-        move.w  d0,ship_bank
-        bra.s   .chk_mdy
-.no_mdx:tst.w   ship_bank
-        beq.s   .chk_mdy
-        blt.s   .bk_inc
-        subq.w  #1,ship_bank
-        bra.s   .chk_mdy
-.bk_inc:addq.w  #1,ship_bank
+        moveq   #-28,d0
+.mx_lo: move.w  d0,d5
+        asl.w   #1,d5
+        move.w  d0,d7
+        neg.w   d7
 
 .chk_mdy:
         move.w  mouse_dy,d0
         beq.s   .chk_pad
         cmp.w   #24,d0
         ble.s   .my_hi
-        moveq   #16,d0
+        moveq   #24,d0
 .my_hi: cmp.w   #-24,d0
         bge.s   .my_lo
-        moveq   #-16,d0
-.my_lo: sub.w   d0,cam_pitch_10
+        moveq   #-24,d0
+.my_lo: move.w  d0,d6
+        neg.w   d6
+        asl.w   #1,d6
 
 .chk_pad:
         move.w  joy_dx(pc),d0
         beq.s   .no_jx
         asl.w   #3,d0
-        add.w   d0,cam_yaw_10
-        asr.w   #3,d0
-        move.w  d0,ship_bank
+        add.w   d0,d5
+        sub.w   d0,d7
 .no_jx: move.w  joy_dy(pc),d0
         beq.s   .chk_arr
         asl.w   #3,d0
-        sub.w   d0,cam_pitch_10
+        sub.w   d0,d6
 
 .chk_arr:
         move.b  kbd_held_raw(pc),d0
-        cmp.b   #$4f,d0                 ; Strzalka Lewo
+        cmp.b   #$4f,d0
         bne.s   .ar_r
-        sub.w   #24,cam_yaw_10
-        move.w  #-22,ship_bank
-.ar_r:  cmp.b   #$4e,d0                 ; Strzalka Prawo
+        sub.w   #14,d5
+        add.w   #10,d7
+.ar_r:  cmp.b   #$4e,d0
         bne.s   .ar_u
-        add.w   #24,cam_yaw_10
-        move.w  #22,ship_bank
-.ar_u:  cmp.b   #$4c,d0                 ; Strzalka Gora
+        add.w   #14,d5
+        sub.w   #10,d7
+.ar_u:  cmp.b   #$4c,d0
         bne.s   .ar_d
-        add.w   #24,cam_pitch_10
-.ar_d:  cmp.b   #$4d,d0                 ; Strzalka Dol
-        bne.s   .skip_ctrl
-        sub.w   #24,cam_pitch_10
+        add.w   #14,d6
+.ar_d:  cmp.b   #$4d,d0
+        bne.s   .ar_rl
+        sub.w   #14,d6
+.ar_rl: cmp.b   #$31,d0
+        bne.s   .ar_rr
+        add.w   #18,d7
+.ar_rr: cmp.b   #$32,d0
+        bne.s   .ar_end
+        sub.w   #18,d7
+.ar_end:
 
 .skip_ctrl:
-        tst.w   ship_bank
-        beq.s   .bk_0
-        bgt.s   .bk_p
-        addq.w  #1,ship_bank
-        bra.s   .bk_0
-.bk_p:  subq.w  #1,ship_bank
-.bk_0:  clr.w   mouse_dx
+        clr.w   mouse_dx
         clr.w   mouse_dy
 
-        move.w  cam_yaw_10(pc),d0
-        and.w   #$3ff,d0
-        move.w  d0,cam_yaw_10
-        lsr.w   #2,d0
-        move.w  d0,user_yaw
+        lea     cam_m00,a0
+        move.w  (a0),d0
+        or.w    8(a0),d0
+        or.w    16(a0),d0
+        bne.s   .m_ok
+        bsr.w   fs2_flight_init_6dof
+.m_ok:
+        moveq   #2,d4
+.rot6_lp:
+        move.w  d4,-(sp)
+        move.w  (a0),d0
+        move.w  6(a0),d1
+        move.w  12(a0),d2
+
+        move.w  d5,d3
+        muls.w  d2,d3
+        move.w  d7,d4
+        muls.w  d1,d4
+        add.l   d4,d3
+        asr.l   #8,d3
+        asr.l   #1,d3
+        add.w   d0,d3
+        move.w  d3,-(sp)
+
+        move.w  d6,d3
+        muls.w  d2,d3
+        move.w  d7,d4
+        muls.w  d0,d4
+        sub.l   d4,d3
+        asr.l   #8,d3
+        asr.l   #1,d3
+        add.w   d1,d3
+        move.w  d3,-(sp)
+
+        move.w  d5,d3
+        muls.w  d0,d3
+        move.w  d6,d4
+        muls.w  d1,d4
+        add.l   d4,d3
+        asr.l   #8,d3
+        asr.l   #1,d3
+        sub.w   d3,d2
+
+        move.w  (sp)+,6(a0)
+        move.w  (sp)+,(a0)
+        move.w  d2,12(a0)
+        addq.l  #2,a0
+        move.w  (sp)+,d4
+        dbf     d4,.rot6_lp
+
+        bsr.w   fs2_orthonormalize_cam
+
+        lea     cam_m00,a0
+        move.w  12(a0),d0
+        asr.w   #2,d0
+        and.w   #$ff,d0
         move.w  d0,cam_yaw
-
-        move.w  cam_pitch_10(pc),d0
-        and.w   #$3ff,d0
-        move.w  d0,cam_pitch_10
-        lsr.w   #2,d0
-        move.w  d0,user_pitch
+        move.w  14(a0),d0
+        neg.w   d0
+        asr.w   #2,d0
+        and.w   #$ff,d0
         move.w  d0,cam_pitch
+        move.w  d7,ship_bank
 
-        ; 3. Afterburner (Tab $42 lub PPM)
         clr.b   boost_held
         cmp.b   #$42,kbd_held_raw
         beq.s   .try_ab
         btst    #2,$dff016
-        bne.s   .ab_regen
+        bne.s   .ab_off
 .try_ab:cmp.w   #4,eng_energy
-        ble.s   .ab_regen
-        tst.b   boost_held
+        ble.s   .ab_off
+        move.b  #1,boost_held
+        tst.b   ab_was_held
         bne.s   .ab_on
+        move.b  #1,ab_was_held
         jsr     fs2_play_msl_sfx
-.ab_on: move.b  #1,boost_held
-        subq.w  #1,eng_energy
+.ab_on: subq.w  #1,eng_energy
         bra.s   .ets_regen
-.ab_regen:
+.ab_off:clr.b   ab_was_held
         moveq   #0,d0
-        move.b  ets_eng(pc),d0
+        move.b  ets_eng,d0
         add.w   d0,eng_energy
         cmp.w   #100,eng_energy
         ble.s   .ets_regen
@@ -212,24 +271,23 @@ fs2_flight_update_360:
 
 .ets_regen:
         moveq   #0,d0
-        move.b  ets_gun(pc),d0
+        move.b  ets_gun,d0
         add.w   d0,weapon_energy
         cmp.w   #100,weapon_energy
         ble.s   .shd_rg
         move.w  #100,weapon_energy
 .shd_rg:moveq   #0,d0
-        move.b  ets_shd(pc),d0
+        move.b  ets_shd,d0
         add.w   d0,player_shield
         cmp.w   #100,player_shield
         ble.s   .calc_vec
         move.w  #100,player_shield
 
 .calc_vec:
-        ; Pobierz wektor FORWARD (m20, m21, m22) z macierzy kamery
         lea     cam_m00,a0
-        move.w  12(a0),d1       ; fvec.x
-        move.w  14(a0),d4       ; fvec.y
-        move.w  16(a0),d2       ; fvec.z
+        move.w  12(a0),d1
+        move.w  14(a0),d4
+        move.w  16(a0),d2
 
         moveq   #0,d3
         move.b  ship_throttle(pc),d3
@@ -239,7 +297,6 @@ fs2_flight_update_360:
         add.w   #10,d3
 .sp_ok: move.w  d3,ship_speed_val
 
-        ; Predkosc zadana v_des = fvec * speed_val << 7
         muls.w  d3,d1
         muls.w  d3,d4
         muls.w  d3,d2
@@ -247,57 +304,116 @@ fs2_flight_update_360:
         asl.l   #7,d4
         asl.l   #7,d2
 
-        ; Bezwladnosc 6DoF (fs2_open physics_apply_physics): v += (v_des - v) / 4
-        move.l  ship_vx(pc),d0
+        move.l  ship_vx,d0
         sub.l   d0,d1
         asr.l   #4,d1
         add.l   d1,d0
         move.l  d0,ship_vx
         add.l   d0,cam_x
 
-        move.l  ship_vy(pc),d0
+        move.l  ship_vy,d0
         sub.l   d0,d4
         asr.l   #4,d4
         add.l   d4,d0
         move.l  d0,ship_vy
         add.l   d0,cam_y
 
-        move.l  ship_vz(pc),d0
+        move.l  ship_vz,d0
         sub.l   d0,d2
         asr.l   #4,d2
         add.l   d2,d0
         move.l  d0,ship_vz
         add.l   d0,cam_z
 
-.fl_dn: movem.l (sp)+,d0-d5/a0
+.fl_dn: movem.l (sp)+,d0-d7/a0-a2
+        rts
+fs2_orthonormalize_cam:
+        movem.l d0-d6/a0-a1,-(sp)
+        lea     cam_m00,a0
+        lea     12(a0),a1
+        bsr.w   .norm_vec
+
+        move.w  8(a0),d0
+        muls.w  16(a0),d0
+        move.w  10(a0),d1
+        muls.w  14(a0),d1
+        sub.l   d1,d0
+        asr.l   #8,d0
+        move.w  d0,(a0)
+
+        move.w  10(a0),d0
+        muls.w  12(a0),d0
+        move.w  6(a0),d1
+        muls.w  16(a0),d1
+        sub.l   d1,d0
+        asr.l   #8,d0
+        move.w  d0,2(a0)
+
+        move.w  6(a0),d0
+        muls.w  14(a0),d0
+        move.w  8(a0),d1
+        muls.w  12(a0),d1
+        sub.l   d1,d0
+        asr.l   #8,d0
+        move.w  d0,4(a0)
+
+        move.l  a0,a1
+        bsr.w   .norm_vec
+
+        move.w  14(a0),d0
+        muls.w  4(a0),d0
+        move.w  16(a0),d1
+        muls.w  2(a0),d1
+        sub.l   d1,d0
+        asr.l   #8,d0
+        move.w  d0,6(a0)
+
+        move.w  16(a0),d0
+        muls.w  (a0),d0
+        move.w  12(a0),d1
+        muls.w  4(a0),d1
+        sub.l   d1,d0
+        asr.l   #8,d0
+        move.w  d0,8(a0)
+
+        move.w  12(a0),d0
+        muls.w  2(a0),d0
+        move.w  14(a0),d1
+        muls.w  (a0),d1
+        sub.l   d1,d0
+        asr.l   #8,d0
+        move.w  d0,10(a0)
+        movem.l (sp)+,d0-d6/a0-a1
         rts
 
-ship_vx: dc.l 0
-ship_vy: dc.l 0
-ship_vz: dc.l 0
+.norm_vec:
+        move.w  (a1),d0
+        muls.w  d0,d0
+        move.w  2(a1),d1
+        muls.w  d1,d1
+        add.l   d1,d0
+        move.w  4(a1),d1
+        muls.w  d1,d1
+        add.l   d1,d0
+        beq.s   .nv_dn
+        move.l  #196608,d1
+        sub.l   d0,d1
+        asr.l   #8,d1
+        asr.l   #1,d1
+        move.w  (a1),d0
+        muls.w  d1,d0
+        asr.l   #8,d0
+        move.w  d0,(a1)
+        move.w  2(a1),d0
+        muls.w  d1,d0
+        asr.l   #8,d0
+        move.w  d0,2(a1)
+        move.w  4(a1),d0
+        muls.w  d1,d0
+        asr.l   #8,d0
+        move.w  d0,4(a1)
+.nv_dn: rts
 
-        even
-cam_x:              dc.l 0
-cam_y:              dc.l 0
-cam_z:              dc.l 0
-cam_pitch:          dc.w 0
-ship_bank:          dc.w 0
-ship_speed_val:     dc.w 0
-yaw_acc:            dc.w 0
-pitch_acc:          dc.w 0
-eng_energy:         dc.w 100
-ets_gun:            dc.b 1
-ets_shd:            dc.b 1
-ets_eng:            dc.b 1
-fs2_target_speed:   dc.b 40
-
-cam_yaw_10:         dc.w 0
-cam_pitch_10:       dc.w 0
-
-
-; ============================================================================
-; 4-KWADRANTOWE TARCZE KIERUNKOWE FREESPACE 2 (PRZOD, TYL, LEWA, PRAWA)
-; ============================================================================
 fs2_equalize_shields:
         movem.l d0-d1,-(sp)
         moveq   #0,d0
@@ -309,7 +425,7 @@ fs2_equalize_shields:
         add.w   d1,d0
         move.b  fs2_shd_q3,d1
         add.w   d1,d0
-        lsr.w   #2,d0                   ; srednia na kwadrant (0..25)
+        lsr.w   #2,d0
         move.b  d0,fs2_shd_q0
         move.b  d0,fs2_shd_q1
         move.b  d0,fs2_shd_q2
@@ -317,14 +433,35 @@ fs2_equalize_shields:
         movem.l (sp)+,d0-d1
         rts
 
-fs2_shd_q0:     dc.b 25                 ; Przod (0..25)
-fs2_shd_q1:     dc.b 25                 ; Tyl (0..25)
-fs2_shd_q2:     dc.b 25                 ; Lewa (0..25)
-fs2_shd_q3:     dc.b 25                 ; Prawa (0..25)
-fs2_tgt_subsys: dc.b 0                  ; 0=Kadlub, 1=Silniki, 2=Wiezyczki, 3=Gen Tarcz
-fs2_wing_order: dc.b 0                  ; 0=Atakuj moj cel, 1=Oslaniaj mnie, 2=Niszcz bombowce
+        section fs2_bss,bss_p
         even
-
-        section rom_p,data_p
-fs2_chase_cam: dc.b 0,0
+ship_vx:            ds.l 1
+ship_vy:            ds.l 1
+ship_vz:            ds.l 1
+cam_x:              ds.l 1
+cam_y:              ds.l 1
+cam_z:              ds.l 1
+cam_pitch:          ds.w 1
+ship_bank:          ds.w 1
+ship_speed_val:     ds.w 1
+ship_roll_rate:     ds.w 1
+yaw_acc:            ds.w 1
+pitch_acc:          ds.w 1
+eng_energy:         ds.w 1
+ets_gun:            ds.b 1
+ets_shd:            ds.b 1
+ets_eng:            ds.b 1
+fs2_target_speed:   ds.b 1
+ab_was_held:        ds.b 1
+fs2_chase_cam:      ds.b 1
+fs2_tgt_subsys:     ds.b 1
+fs2_wing_order:     ds.b 1
+        even
+cam_yaw_10:         ds.w 1
+cam_pitch_10:       ds.w 1
+fs2_shd_q0:         ds.b 1
+fs2_shd_q1:         ds.b 1
+fs2_shd_q2:         ds.b 1
+fs2_shd_q3:         ds.b 1
+        even
         section code,code

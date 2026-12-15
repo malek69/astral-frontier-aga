@@ -56,7 +56,6 @@ fs2_render_space_skybox:
         blt.s   .nb_y
 
         bsr.w   fso_draw_3d_starfield
-        bra.s   .sb_end
 .sb_end:
         movem.l (sp)+,d0-d7/a0-a3
         rts
@@ -185,45 +184,33 @@ fs2_update_and_draw_world:
         tst.b   fs2_chase_cam
         beq.w   .no_chase
         movem.l d0-d7/a0-a4,-(sp)
-        move.w  user_yaw,-(sp)
-        move.w  user_pitch,-(sp)
-        clr.w   user_yaw
-        clr.w   user_pitch
-        move.w  cam_yaw,d0
-        move.w  cam_pitch,d1
-        move.w  ship_bank,d2
-        asr.w   #2,d2
-        neg.w   d2
-        jsr     build_rot_matrix_3d
-        move.w  (sp)+,user_pitch
-        move.w  (sp)+,user_yaw
-
-        ; Pozycja mysliwca gracza przed kamera w trybie Chase Cam (380 jedn. przed kamera, -65 w dol)
+        lea     cam_m00,a0
+        lea     rot_m00,a1
+        moveq   #8,d0
+.cp_pm: move.w  (a0)+,(a1)+
+        dbf     d0,.cp_pm
         lea     cam_m00,a0
         move.w  12(a0),d4
-        muls.w  #1950,d4
+        muls.w  #480,d4
         asr.l   #8,d4
         move.w  6(a0),d0
-        muls.w  #360,d0
+        muls.w  #115,d0
         asr.l   #8,d0
         sub.w   d0,d4
-
         move.w  14(a0),d5
-        muls.w  #1950,d5
+        muls.w  #480,d5
         asr.l   #8,d5
         move.w  8(a0),d0
-        muls.w  #140,d0
+        muls.w  #115,d0
         asr.l   #8,d0
         sub.w   d0,d5
-
         move.w  16(a0),d6
-        muls.w  #2150,d6
+        muls.w  #480,d6
         asr.l   #8,d6
         move.w  10(a0),d0
-        muls.w  #140,d0
+        muls.w  #115,d0
         asr.l   #8,d0
         sub.w   d0,d6
-
         lea     fs2_hercules_verts,a0
         lea     v2_proj_buf,a1
         move.w  #fs2_hercules_vert_count,d7
@@ -240,9 +227,7 @@ fs2_update_and_draw_world:
 .sh_lp: tst.w   24(a4)
         ble.w   .sh_nx
 
-        addq.w  #1,30(a4)
-        cmp.b   #2,28(a4)
-        bge.s   .mv_ship
+        addq.b  #1,31(a4)
         bsr.w   fs2_update_shivan_ai
 
 .mv_ship:
@@ -517,47 +502,65 @@ fs2_target_nearest_enemy:
         rts
 
 fs2_update_shivan_ai:
-        ; Uniwersalny wybor celu AI: szukaj najblizszego statku przeciwnej frakcji (lub gracza dla frakcji 1)
-        move.l  #$7fffffff,d5           ; d5 = najlepszy dystans
-        ; Prawdziwe dynamiczne AI (jak ai_chase w fs2_open):
-        ; 1. Jesli statek jest sojusznikiem (FAC==0) i rozkaz V == 0 (ATAKUJ MOJ CEL), bierze cel gracza (fs2_locked_idx)!
+        move.l  #$7fffffff,d5
+        move.l  cam_x,d1
+        move.l  cam_y,d2
+        move.l  cam_z,d3
+
         tst.b   29(a4)
-        bne.s   .ai_enemy_pick
+        bne.s   .ai_scan
         tst.b   fs2_wing_order
-        bne.s   .ai_scan_nearest
+        bne.s   .ai_scan
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
         lsl.w   #5,d0
         lea     fs2_ships,a0
         adda.w  d0,a0
         tst.w   24(a0)
-        ble.s   .ai_scan_nearest
+        ble.s   .ai_scan
         tst.b   29(a0)
-        beq.s   .ai_scan_nearest
+        beq.s   .ai_scan
         move.l  (a0),d1
         move.l  4(a0),d2
         move.l  8(a0),d3
-        bra.w   .t_ok_ai
+        bra.w   .ai_tgt_ready
 
-.ai_enemy_pick:
-        ; Wrog (FAC==1): co drugi mysliwiec sciga gracza, pozostali szukaja najblizszego sojusznika!
-        btst    #0,d7
-        bne.s   .ai_scan_nearest
-        move.l  cam_x,d1
-        move.l  cam_y,d2
-        move.l  cam_z,d3
-        bra.s   .t_ok_ai
+.ai_scan:
+        tst.b   29(a4)
+        beq.s   .ai_scan_ships
+        move.l  cam_x,d0
+        sub.l   (a4),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        bpl.s   .pgx
+        neg.w   d0
+.pgx:   move.l  cam_y,d4
+        sub.l   4(a4),d4
+        asr.l   #8,d4
+        asr.l   #6,d4
+        bpl.s   .pgy
+        neg.w   d4
+.pgy:   add.w   d4,d0
+        move.l  cam_z,d4
+        sub.l   8(a4),d4
+        asr.l   #8,d4
+        asr.l   #6,d4
+        bpl.s   .pgz
+        neg.w   d4
+.pgz:   add.w   d4,d0
+        ext.l   d0
+        move.l  d0,d5
 
-.ai_scan_nearest:
-        ; Skanuj wszystkie zywe jednostki przeciwnej frakcji i wybierz najblizsza!
-        move.l  #$7fffffff,d5
+.ai_scan_ships:
         lea     fs2_ships,a0
         moveq   #FS2_MAX_SHIPS-1,d6
-.sn_lp: tst.w   24(a0)
+.sn_lp: cmpa.l  a0,a4
+        beq.s   .sn_nx
+        tst.w   24(a0)
         ble.s   .sn_nx
         move.b  29(a4),d0
         cmp.b   29(a0),d0
-        beq.s   .sn_nx                  ; pomijamy wlasna frakcje
+        beq.s   .sn_nx
         move.l  (a0),d0
         sub.l   (a4),d0
         asr.l   #8,d0
@@ -587,72 +590,11 @@ fs2_update_shivan_ai:
         move.l  8(a0),d3
 .sn_nx: lea     FS2_SHIP_SIZE(a0),a0
         dbf     d6,.sn_lp
-        cmp.l   #$7fffffff,d5
-        bne.s   .t_ok_ai
-        move.l  cam_x,d1
-        move.l  cam_y,d2
-        move.l  cam_z,d3
-.t_ok_ai:
-        btst    #0,d7
-        beq.s   .use_pl_t
-        ; Nieparzysty wrog atakuje sojusznicza fregate TF-55 (slot 0) lub skrzydlowego Vipera (slot 1)!
-        lea     fs2_ships,a0
-        tst.w   24(a0)
-        ble.s   .chk_s1
-        move.l  (a0),d1
-        move.l  4(a0),d2
-        move.l  8(a0),d3
-        bra.s   .use_pl_t
-.chk_s1:lea     FS2_SHIP_SIZE(a0),a0
-        tst.w   24(a0)
-        ble.s   .use_pl_t
-        move.l  (a0),d1
-        move.l  4(a0),d2
-        move.l  8(a0),d3
-.use_pl_t:
-        tst.b   29(a4)
-        beq.s   .scan_s
-        ; Dla wroga (frakcja 1): dystans poczatkowy do gracza
-        move.l  cam_x,d0
-        sub.l   (a4),d0
-        bpl.s   .gx0
-        neg.l   d0
-.gx0:   move.l  cam_z,d4
-        sub.l   8(a4),d4
-        bpl.s   .gz0
-        neg.l   d4
-.gz0:   add.l   d4,d0
-        move.l  d0,d5
-
-.scan_s:lea     fs2_ships,a0
-        moveq   #FS2_MAX_SHIPS-1,d6
-.fnd_e: cmpa.l  a0,a4
-        beq.s   .nxt_e
-        tst.w   24(a0)
-        ble.s   .nxt_e
-        move.b  29(a0),d0
-        cmp.b   29(a4),d0
-        beq.s   .nxt_e                  ; pomijamy wlasna frakcje
-        move.l  (a0),d0
-        sub.l   (a4),d0
-        bpl.s   .sx0
-        neg.l   d0
-.sx0:   move.l  8(a0),d4
-        sub.l   8(a4),d4
-        bpl.s   .sz0
-        neg.l   d4
-.sz0:   add.l   d4,d0
-        cmp.l   d5,d0
-        bge.s   .nxt_e
-        move.l  d0,d5
-        move.l  (a0),d1
-        move.l  4(a0),d2
-        move.l  8(a0),d3
-.nxt_e: lea     FS2_SHIP_SIZE(a0),a0
-        dbf     d6,.fnd_e
+.ai_tgt_ready:
         move.l  d1,fs2_ai_tx
         move.l  d2,fs2_ai_ty
         move.l  d3,fs2_ai_tz
+
         sub.l   (a4),d1
         asr.l   #8,d1
         asr.l   #6,d1
@@ -662,19 +604,17 @@ fs2_update_shivan_ai:
         sub.l   8(a4),d3
         asr.l   #8,d3
         asr.l   #6,d3
-        ; Offset formacji z indeksu statku d7 (zapobiega zbijaniu sie wszystkich w jeden punkt!)
-        move.w  d7,d0
-        and.w   #3,d0
-        subq.w  #1,d0
-        muls.w  #210,d0
-        add.w   d0,d1
-        move.w  d7,d0
-        and.w   #1,d0
-        muls.w  #160,d0
-        sub.w   #80,d0
-        add.w   d0,d2
 
-        ; Dystans przyblizony d6 = |dx| + |dy| + |dz|
+        move.b  28(a4),d0
+        cmp.b   #2,d0
+        beq.w   .ai_capital
+        cmp.b   #3,d0
+        beq.w   .ai_capital
+        cmp.b   #5,d0
+        beq.w   .ai_capital
+        cmp.b   #6,d0
+        beq.w   .ai_capital
+
         move.w  d1,d6
         bpl.s   .ax
         neg.w   d6
@@ -687,106 +627,84 @@ fs2_update_shivan_ai:
         neg.w   d0
 .az:    add.w   d0,d6
 
-        ; Manewr odejscia 3D (Break-off Maneuver jak w fs2_open): gdy mysliwiec < 820 jedn., odskakuje w bok i w gore!
-        cmp.w   #1350,d6
-        bge.s   .no_breakoff
-        cmp.b   #2,28(a4)
-        beq.s   .no_breakoff
-        cmp.b   #3,28(a4)
-        beq.s   .no_breakoff
-        btst    #0,d7
-        beq.s   .bo_left
-        add.w   #780,d1
-        bra.s   .bo_up
-.bo_left:
-        sub.w   #780,d1
-.bo_up: add.w   #360,d2
-        neg.w   d3
-.no_breakoff:
+        move.b  30(a4),d0
+        lsr.b   #5,d0
+        and.b   #3,d0
+        cmp.b   #1,d0
+        beq.s   .st_breakoff
+        cmp.b   #2,d0
+        beq.w   .st_reengage
 
-        ; --- FIZYCZNA KOLIZJA SFERYCZNA STATEK-STATEK (d^2 = dx^2 + dy^2 + dz^2 < 520^2) ---
-        ; Zapobiega wlatywaniu do srodka obcego kadluba i wycinaniu trojkatow z bliska!
-        cmp.w   #1450,d6
-        bge.w   .no_ship_col
+        cmp.w   #640,d6
+        bge.s   .st0_fly
+        move.b  30(a4),d0
+        and.b   #$80,d0
+        or.b    #(1<<5)|31,d0
+        move.b  d0,30(a4)
+        bra.s   .st_breakoff
 
-        move.w  d1,d0
-        muls.w  d0,d0
-        move.w  d2,d4
-        muls.w  d4,d4
-        add.l   d4,d0
-        move.w  d3,d4
-        muls.w  d4,d4
-        add.l   d4,d0                   ; d0.l = dx^2 + dy^2 + dz^2
-        cmp.l   #336400,d0              ; 520^2 = 270400 (promien sfery kolizji)
-        bge.w   .no_ship_col
+.st0_fly:
+        move.w  d7,d0
+        and.w   #3,d0
+        subq.w  #1,d0
+        muls.w  #260,d0
+        add.w   d0,d1
+        move.w  d7,d0
+        and.w   #1,d0
+        muls.w  #200,d0
+        sub.w   #100,d0
+        add.w   d0,d2
+        moveq   #4,d4
+        bra.s   .ai_steer
 
-        ; Odbicie sprezyste w pelnej skali jednostek swiata (<< 14): zero przecinania kadlubow!
-        move.w  d1,d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #6,d0
-        add.l   d0,cam_x
-        asr.l   #2,d0
-        move.l  d0,ship_vx
-
-        move.w  d2,d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #6,d0
-        add.l   d0,cam_y
-        asr.l   #2,d0
-        move.l  d0,ship_vy
-
-        move.w  d3,d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #6,d0
-        add.l   d0,cam_z
-        asr.l   #2,d0
-        move.l  d0,ship_vz
-
-        ; Odrzuc tez obcy statek w przeciwna strone
-        move.w  d1,d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #5,d0
-        sub.l   d0,(a4)
-        move.w  d2,d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #5,d0
-        sub.l   d0,4(a4)
-        move.w  d3,d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #5,d0
-        sub.l   d0,8(a4)
-
-        ; Wstrzas i obrazenia tylko przy kolizji z WROGIEM (frakcja 1), z cooldownem
-        cmp.b   #1,29(a4)
-        bne.s   .no_ship_col
-        tst.w   fs2_boom_timer
-        bne.s   .no_ship_col
-        move.w  #18,fs2_boom_timer
-        jsr     fs2_play_boom_sfx
-        subq.w  #4,player_shield
-        bpl.s   .no_ship_col
-        clr.w   player_shield
-        subq.w  #4,player_hull
-.no_ship_col:
-
-        ; Jesli statek jest bardzo blisko (< 650), wykonuje unik w gore/bok (przelot obok gracza!)
-        cmp.w   #TBL_AI_EVASION_DIST,d6
-        bge.s   .ai_pursue
+.st_breakoff:
+        move.b  30(a4),d0
+        move.b  d0,d4
+        and.b   #$1f,d4
+        beq.s   .to_st2
+        subq.b  #1,d4
+        and.b   #$e0,d0
+        or.b    d4,d0
+        move.b  d0,30(a4)
         neg.w   d1
         neg.w   d3
-        add.w   #220,d2
         btst    #0,d7
-        beq.s   .ai_pursue
-        neg.w   d2
+        beq.s   .bo_l
+        add.w   #900,d1
+        add.w   #380,d2
+        bra.s   .bo_st
+.bo_l:  sub.w   #900,d1
+        sub.w   #320,d2
+.bo_st: moveq   #5,d4
+        bra.s   .ai_steer
 
-.ai_pursue:
-        ; Oblicz docelowy kat yaw (0..255) z atan2 przyblizonego (d1=dx, d3=dz)
+.to_st2:
+        move.b  30(a4),d0
+        and.b   #$80,d0
+        or.b    #(2<<5)|31,d0
+        move.b  d0,30(a4)
+.st_reengage:
+        move.b  30(a4),d0
+        move.b  d0,d4
+        and.b   #$1f,d4
+        beq.s   .to_st0
+        cmp.w   #1550,d6
+        bge.s   .to_st0
+        subq.b  #1,d4
+        and.b   #$e0,d0
+        or.b    d4,d0
+        move.b  d0,30(a4)
+        moveq   #5,d4
+        bra.s   .ai_steer
+
+.to_st0:
+        move.b  30(a4),d0
+        and.b   #$80,d0
+        move.b  d0,30(a4)
+        moveq   #4,d4
+
+.ai_steer:
+        move.w  d4,-(sp)
         move.w  d1,d0
         move.w  d3,d4
         moveq   #0,d5
@@ -808,9 +726,9 @@ fs2_update_shivan_ai:
         bge.s   .ay2
         moveq   #-60,d0
 .ay2:   add.w   d5,d0
-        and.w   #255,d0         ; d0 = target_yaw
+        and.w   #255,d0
 
-        ; Plynny skret yaw statku w strone target_yaw + przechył skrzydel (roll)
+        move.w  (sp)+,d5
         move.w  18(a4),d4
         sub.w   d4,d0
         ext.w   d0
@@ -820,98 +738,103 @@ fs2_update_shivan_ai:
 .yw1:   cmp.w   #-128,d0
         bge.s   .yw2
         add.w   #256,d0
-.yw2:   asr.w   #4,d0           ; Predkosc skretu
+.yw2:   asr.w   d5,d0
         add.w   d0,18(a4)
         and.w   #255,18(a4)
-        asl.w   #2,d0
+        asl.w   #3,d0
         neg.w   d0
-        move.w  d0,22(a4)       ; Przechyl na skrzydlo podczas skretu!
+        move.w  d0,22(a4)
 
-        ; Docelowy pitch (wznoszenie/nurkowanie)
         move.w  d2,d0
         asr.w   #4,d0
-        cmp.w   #40,d0
+        cmp.w   #48,d0
         ble.s   .pt1
-        moveq   #40,d0
-.pt1:   cmp.w   #-40,d0
+        moveq   #48,d0
+.pt1:   cmp.w   #-48,d0
         bge.s   .pt2
-        moveq   #-40,d0
+        moveq   #-48,d0
 .pt2:   neg.w   d0
-        and.w   #255,d0
-        move.w  d0,20(a4)
+        move.w  20(a4),d4
+        ext.w   d4
+        sub.w   d4,d0
+        asr.w   #3,d0
+        add.w   d0,d4
+        and.w   #255,d4
+        move.w  d4,20(a4)
 
-        ; Wylicz wektor predkosci (vx, vy, vz) wzdluz dziobu statku (yaw=18(a4), pitch=20(a4))
         lea     sin_tab,a0
-        move.w  18(a4),d0
-        add.w   d0,d0
-        move.w  (a0,d0.w),d1    ; sin(yaw)
-        add.w   #128,d0
-        and.w   #510,d0
-        move.w  (a0,d0.w),d3    ; cos(yaw)
-
         move.w  20(a4),d0
         add.w   d0,d0
         move.w  (a0,d0.w),d2
-        neg.w   d2              ; -sin(pitch)
+        neg.w   d2
+        add.w   #128,d0
+        and.w   #510,d0
+        move.w  (a0,d0.w),d4
 
-        ; Predkosc postepowa mysliwca (~28 jednostek)
+        move.w  18(a4),d0
+        add.w   d0,d0
+        move.w  (a0,d0.w),d1
+        muls.w  d4,d1
+        asr.l   #8,d1
+        add.w   #128,d0
+        and.w   #510,d0
+        move.w  (a0,d0.w),d3
+        muls.w  d4,d3
+        asr.l   #8,d3
+
         asr.w   #3,d1
         asr.w   #3,d2
         asr.w   #3,d3
-
-.clamp_v:
-        cmp.w   #TBL_MARA_MAX_VEL,d1
-        ble.s   .vx1
-        move.w  #TBL_MARA_MAX_VEL,d1
-.vx1:   cmp.w   #-TBL_MARA_MAX_VEL,d1
-        bge.s   .vx2
-        move.w  #-TBL_MARA_MAX_VEL,d1
-.vx2:   cmp.w   #32,d2
-        ble.s   .vy1
-        move.w  #32,d2
-.vy1:   cmp.w   #-32,d2
-        bge.s   .vy2
-        move.w  #-32,d2
-.vy2:   cmp.w   #TBL_MARA_MAX_VEL,d3
-        ble.s   .vz1
-        move.w  #TBL_MARA_MAX_VEL,d3
-.vz1:   cmp.w   #-TBL_MARA_MAX_VEL,d3
-        bge.s   .vz2
-        move.w  #-TBL_MARA_MAX_VEL,d3
-.vz2:   move.w  d1,12(a4)
+        move.w  d1,12(a4)
         move.w  d2,14(a4)
         move.w  d3,16(a4)
 
-        ; Ostrzal obu frakcji wg masek TBL_AI_FRIENDLY_MASK / TBL_AI_HOSTILE_MASK
-        move.w  30(a4),d0
+        move.b  30(a4),d0
+        and.b   #$60,d0
+        bne.s   .ai_dn
+        moveq   #0,d0
+        move.b  31(a4),d0
         tst.b   29(a4)
         beq.s   .fr_f
         and.w   #TBL_AI_HOSTILE_MASK,d0
         cmp.w   #20,d0
         bne.s   .ai_dn
-        cmp.b   #2,28(a4)
-        beq.s   .tgun_a              ; Wiezyczki obrony punktowej (TGUN) fregaty/krazownika
-        cmp.b   #3,28(a4)
-        beq.s   .tgun_a
         bsr.w   fso_ai_check_firing_cone
         tst.l   d0
         beq.s   .ai_dn
-.tgun_a:
         bsr.w   fs2_spawn_enemy_bolt
         bra.s   .ai_dn
 .fr_f:  and.w   #TBL_AI_FRIENDLY_MASK,d0
         cmp.w   #38,d0
         bne.s   .ai_dn
-        cmp.b   #2,28(a4)
-        beq.s   .tgun_b              ; Wiezyczki obrony punktowej (TGUN) fregaty/krazownika
-        cmp.b   #3,28(a4)
-        beq.s   .tgun_b
         bsr.w   fso_ai_check_firing_cone
         tst.l   d0
         beq.s   .ai_dn
-.tgun_b:
         bsr.w   fs2_spawn_enemy_bolt
 .ai_dn: rts
+
+.ai_capital:
+        clr.w   20(a4)
+        clr.w   22(a4)
+        lea     sin_tab,a0
+        move.w  18(a4),d0
+        add.w   d0,d0
+        move.w  (a0,d0.w),d1
+        add.w   #128,d0
+        and.w   #510,d0
+        move.w  (a0,d0.w),d3
+        asr.w   #6,d1
+        asr.w   #6,d3
+        move.w  d1,12(a4)
+        clr.w   14(a4)
+        move.w  d3,16(a4)
+        moveq   #0,d0
+        move.b  31(a4),d0
+        and.w   #63,d0
+        cmp.w   #12,d0
+        bne.s   .cap_dn
+        bsr.w   fs2_spawn_enemy_bolt
+.cap_dn:rts
 
 fs2_spawn_player_bolts:
         movem.l d0-d6/a0-a2,-(sp)
@@ -1179,6 +1102,7 @@ fs2_update_and_draw_bolts:
 
         ; Promien sfery kolizji R zalezny od klasy statku 28(a2):
         ; 0,1,4 (mysliwiec/bombowiec) = 140 | 2,5 (korweta/fregata) = 320 | 3 (krazownik/stacja) = 540
+        move.w  d6,-(sp)
         move.w  #140,d6
         move.w  d0,-(sp)
         move.b  28(a2),d0
@@ -1194,9 +1118,10 @@ fs2_update_and_draw_bolts:
         bra.s   .r_go
 .r_med: move.w  #320,d6
 .r_go:  move.w  (sp)+,d0
-        movem.l d6-d7/a1-a2,-(sp)
+        movem.l d7/a1-a2,-(sp)
         bsr.w   fso_fvi_ray_sphere
-        movem.l (sp)+,d6-d7/a1-a2
+        movem.l (sp)+,d7/a1-a2
+        move.w  (sp)+,d6
         tst.l   d0
         beq.w   .ht_nx
 
@@ -1318,7 +1243,6 @@ fs2_update_and_draw_bolts:
         bra.w   .bl_nx
 
 .proj_bolt:
-        ; Glowa pocisku w ukladzie kamery (rx1, ry1, rz1)
         move.l  (a1),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -1333,18 +1257,28 @@ fs2_update_and_draw_bolts:
         asr.l   #6,d2
         bsr.w   .to_cam_3d
         cmp.w   #280,d5
-        blt.w   .bl_nx                  ; odrzuc bliskie pociski zanim przetna pl. kamery
+        ble.w   .bl_nx
+        move.w  d5,d6
+        add.w   d6,d6
+        move.w  d3,d0
+        bpl.s   .hxp
+        neg.w   d0
+.hxp:   cmp.w   d6,d0
+        bge.w   .bl_nx
+        move.w  d4,d0
+        bpl.s   .hyp
+        neg.w   d0
+.hyp:   cmp.w   d6,d0
+        bge.w   .bl_nx
         move.w  d3,fs2_cam_x1
         move.w  d4,fs2_cam_y1
         move.w  d5,fs2_cam_z1
 
-        ; Ogon pocisku w przestrzeni swiata (pos - vel) -> uklad kamery (rx2, ry2, rz2)
         move.w  12(a1),d6
         move.w  14(a1),d3
         move.w  16(a1),d4
         cmp.b   #2,20(a1)
         beq.s   .t_len
-        ; Pelna dlugosc wiazki laserowej (256 jedn. swiata) dla wyraznego efektu 3D
         asl.w   #1,d6
         asl.w   #1,d3
         asl.w   #1,d4
@@ -1367,30 +1301,22 @@ fs2_update_and_draw_bolts:
         sub.w   d4,d2
         bsr.w   .to_cam_3d
 
-        ; Jesli ogon pocisku jest blisko lub za kamera (Z <= 65), odrzuc pocisk (nigdy nie zawijaj do celownika!)
         cmp.w   #280,d5
         ble.w   .bl_nx
-        bra.s   .t_ok
-        move.w  fs2_cam_z1,d6
-        sub.w   d5,d6                   ; denom = z1 - z2 (> 0)
-        ble.w   .bl_nx
-        move.w  fs2_cam_z1,d0
-        sub.w   #44,d0                  ; num = z1 - 44 (>= 0)
+        move.w  d5,d6
+        add.w   d6,d6
+        move.w  d3,d0
+        bpl.s   .txp
+        neg.w   d0
+.txp:   cmp.w   d6,d0
+        bge.w   .bl_nx
+        move.w  d4,d0
+        bpl.s   .typ
+        neg.w   d0
+.typ:   cmp.w   d6,d0
+        bge.w   .bl_nx
 
-        sub.w   fs2_cam_x1,d3
-        ext.l   d3
-        muls.w  d0,d3
-        divs.w  d6,d3
-        add.w   fs2_cam_x1,d3
-
-        sub.w   fs2_cam_y1,d4
-        ext.l   d4
-        muls.w  d0,d4
-        divs.w  d6,d4
-        add.w   fs2_cam_y1,d4
-        move.w  #44,d5
-
-.t_ok:  ; Rzutuj ogon (d3, d4, d5) -> fs2_bx2, fs2_by2 oraz przytnij do okna szyby
+        ext.l   d5
         ext.l   d3
         asl.l   #8,d3
         asl.l   #1,d3
@@ -1406,42 +1332,26 @@ fs2_update_and_draw_bolts:
         move.w  d3,fs2_bx2
         move.w  d4,fs2_by2
 
-        ; Jesli glowa pocisku jest blisko lub za kamera (fs2_cam_z1 <= 95), odrzuc caly pocisk!
-        cmp.w   #280,fs2_cam_z1
-        ble.w   .bl_nx
-        ; Guard przed przepelnieniem divs.l (kat > 60 st. -> odrzuc pocisk zamiast zostawiac 320,240!)
-        move.w  fs2_cam_z1,d6
-        add.w   d6,d6
-        move.w  fs2_cam_x1,d3
-        bpl.s   .gx_p
-        neg.w   d3
-.gx_p:  cmp.w   d6,d3
-        bge.w   .bl_nx
-        move.w  fs2_cam_y1,d3
-        bpl.s   .gy_p
-        neg.w   d3
-.gy_p:  cmp.w   d6,d3
-        bge.w   .bl_nx
-
-        ; Rzutuj glowe (fs2_cam_x1, fs2_cam_y1, fs2_cam_z1) -> fs2_bx1, fs2_by1
+        move.w  fs2_cam_z1,d5
+        ext.l   d5
         move.w  fs2_cam_x1,d3
         ext.l   d3
         asl.l   #8,d3
         asl.l   #1,d3
-        divs.l  fs2_cam_z1,d3
+        divs.l  d5,d3
         add.w   #320,d3
         move.w  fs2_cam_y1,d4
         ext.l   d4
         asl.l   #8,d4
         asl.l   #1,d4
-        divs.l  fs2_cam_z1,d4
+        divs.l  d5,d4
         neg.w   d4
         add.w   #240,d4
         bsr.w   .clamp_scr
         move.w  d3,fs2_bx1
         move.w  d4,fs2_by1
 
-                ; Rysuj ciagla, lita wiazke plazmowa (algorytm Bresenhama - zero przerw i kropek!)
+        ; Rysuj ciagla, lita wiazke plazmowa (algorytm Bresenhama - zero przerw i kropek!)
         lea     chunky_buf,a0
         move.b  #154,d2                 ; Cyjanowy laser SOLARIS
         tst.b   20(a1)
@@ -2142,6 +2052,7 @@ fs2_init_campaign_mission:
         clr.l   cam_x
         clr.l   cam_y
         clr.l   cam_z
+        bsr.w   fs2_flight_init_6dof
 
         ; Wyzeruj wszystkie 8 slotow statkow
         lea     fs2_ships,a0

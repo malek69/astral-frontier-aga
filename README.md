@@ -27,12 +27,13 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 - [x] **Własne lasery Subach HL-7, rakiety MX-50 oraz wiązki okrętów liniowych (`Capital Beams`):** detekcja trafień promień–sfera (`fso_fvi_ray_sphere`), iskrzenie na pancerzu i zliczanie zestrzeleń (`fs2_world.i`).
 - [x] **Interaktywny Hangar (`Mainhall`), 29 misji kampanii i Poligon Testowy:** klikalne menu wyboru operacji (`data/m00.pak .. m29.pak`), odprawa VN, zapis stanu pilota i edytor **Solaris 3D Workbench** (`./start_workbench.sh`).
 - [x] **Mikser audio Paula `28 000 Hz`:** wielokanałowe SFX i strumieniowanie muzyki `.adp` z dysku (`paula14_dsp.i`).
+- [x] **Stanowe AI walki kołowej i wieżyczek `TGUN` (`fs2_update_shivan_ai`):** maszyna stanów przelot–odejście–nawrót (`ATTACK_RUN -> BREAK_OFF -> RE_ENGAGE_TURN`) dla myśliwców oraz stabilny kurs okrętów liniowych (`fs2_world.i`).
+- [x] **Poprawione rzutowanie pocisków AI/skrzydłowych (`fs2_update_and_draw_bolts`):** wyeliminowanie błędu `divs.l` przyklejającego wiązki do celownika `(320, 240)` oraz naprawa licznika pętli detekcji trafień (`fs2_world.i`).
+- [x] **Pełna fizyka 6DoF 360° i kamera zewnętrzna `F2` (`fs2_flight.i`):** lokalna rotacja bazy `Right/Up/Forward` z re-ortonormalizacją (pętle i beczki `Z`/`X` bez *gimbal lock*) oraz kamera `F2` cofnięta za rufę myśliwca.
 
 #### Co wymaga przebudowy i jest w trakcie prac (`[?]`):
 
-- [?] **AI walki kołowej i manewrów przestrzennych (`fs2_update_shivan_ai`):** statki AI nadal kręcą się wokół siebie w jednym punkcie zamiast latać po szerokich łukach z własną orientacją wektorową `Forward/Up/Right`.
-- [?] **Tor lotu i rzutowanie pocisków AI / skrzydłowych (`fs2_update_and_draw_bolts`):** pojedyncze wiązki laserowe skrzydłowego/wroga nadal potrafią zbiegać się w punkcie celownika `(320, 240)` przy rzutowaniu perspektywicznym.
-- [?] **Fizyka lotu 6DoF i kamera zewnętrzna `F2` (`fs2_flight.i`):** sterowanie obrotem w przestrzeni 3D oraz pełne cofnięcie kamery za rufę myśliwca w widoku `F2` wymagają poprawy.
+
 - [?] **Gładka geometria modeli doczytywanych z dysku (`data/shp_6.msh`):** automatyczny parser `.pof` wymaga lepszego łączenia wielokątów dla dużych stacji orbitalnych.
 - [?] **Komunikaty głosowe komputera pokładowego *Betty* (`28 kHz`) i zdarzenia misji (`#Events`):** podpięte w kodzie, wymagają weryfikacji odsłuchowej i testów w misjach.
 
