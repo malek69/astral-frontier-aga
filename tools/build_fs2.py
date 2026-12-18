@@ -52,7 +52,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     shutil.copytree(os.path.join(root, "engine/sys_amiga"), dd, dirs_exist_ok=True)
 
     sl_p = os.path.join(ed, "whdload_slave.s")
-    sl = open(sl_p).read().replace("dc.w 17,$0024", "dc.w 17,$0026").replace("dc.l $00400000", "dc.l $00780000")
+    sl = open(sl_p).read()
     open(sl_p, "w").write(sl)
 
     pkg_name = "AstralFrontier_OpenSpace_AGA"
@@ -62,9 +62,9 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     exe = os.path.join(pkg, "AstralFrontier")
     slv = os.path.join(pkg, f"{pkg_name}.slave")
 
-    cpu = "-m68060" if profile in ("thea1200", "060", "cleanroom") else "-m68020"
+    cpu = "-m68060" if profile in ("060", "cleanroom") else "-m68020"
     defs = ["-DFULL_RES", "-DWIDESCREEN_16_9"] if profile in ("thea1200", "060", "cleanroom") else []
-    if profile in ("thea1200", "060", "cleanroom"):
+    if profile in ("060", "cleanroom"):
         defs.append("-DM68060")
 
     if profile == "cleanroom":
@@ -166,7 +166,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
                 open(fp, "w", encoding="utf-8").write(txt)
 
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-kick1hunks", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", exe], cwd=gd, check=True)
-    subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
+    subprocess.run(["vasmm68k_mot", "-m68020", "-Fhunkexe", "-kick1hunks", "-no-opt", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
     os.chmod(exe, 0o755)
     if os.path.exists(os.path.join(root, "README.txt")):
         shutil.copy2(os.path.join(root, "README.txt"), os.path.join(pkg, "README.txt"))
@@ -177,9 +177,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     tt = (f"SLAVE={pkg_name}.slave", "NoMMU")
     write_whdload_info(os.path.join(pkg, f"{pkg_name}.info"), tt)
     write_whdload_info(os.path.join(stage, f"{pkg_name}.info"), tt)
-    os.makedirs(os.path.join(stage, "S"), exist_ok=True)
-    with open(os.path.join(stage, "S", "startup-sequence"), "w") as f:
-        f.write(f"cd {pkg_name}\nAstralFrontier\n")
+    # WHDBoot: brak S/startup-sequence
 
     sfx = lang.upper()
     zip_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}_THEA1200.zip")

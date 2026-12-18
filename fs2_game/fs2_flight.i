@@ -207,7 +207,11 @@ fs2_flight_update_360:
         bra.w   .skip_ctrl
 .td_run:
         clr.b   fs2_chase_cam
-        move.b  #2,fs2_ships+28         ; ustaw okret liniowy z radarem i wiezyczkami 3D w sektorze!
+        move.b  #2,fs2_ships+28         ; okret liniowy z radarem i wiezyczkami 3D
+        tst.w   fs2_ships+24
+        bgt.s   .td_hp_ok
+        move.w  #600,fs2_ships+24
+.td_hp_ok:
         moveq   #0,d5
         moveq   #0,d6
         moveq   #0,d7                   ; stabilny lot mysliwski za celem
@@ -270,14 +274,13 @@ fs2_flight_update_360:
         muls.w  4(a1),d4
         add.l   d4,d3
         asr.l   #8,d3
-        asr.w   #5,d3
-        ; Lekki offset katowy (+5), aby krazyc plynnie wokol celu zamiast w niego wleciec
-        cmp.w   #14,d3
+        asr.w   #3,d3
+        cmp.w   #24,d3
         ble.s   .ty1
-        moveq   #14,d3
-.ty1:   cmp.w   #-14,d3
+        moveq   #24,d3
+.ty1:   cmp.w   #-24,d3
         bge.s   .ty2
-        moveq   #-14,d3
+        moveq   #-24,d3
 .ty2:   move.w  d3,d5
 
         move.w  d0,d3
@@ -289,15 +292,32 @@ fs2_flight_update_360:
         muls.w  10(a1),d4
         add.l   d4,d3
         asr.l   #8,d3
-        asr.w   #5,d3
-        cmp.w   #12,d3
+        asr.w   #3,d3
+        cmp.w   #22,d3
         ble.s   .tp1
-        moveq   #12,d3
-.tp1:   cmp.w   #-12,d3
+        moveq   #22,d3
+.tp1:   cmp.w   #-22,d3
         bge.s   .tp2
-        moveq   #-12,d3
-.tp2:   neg.w   d3
-        move.w  d3,d6
+        moveq   #-22,d3
+.tp2:   move.w  d3,d6
+
+        ; Sprawdz Z_cam: jesli cel minal dziob (Z < 850), zrob szybki nawrot mysliwski!
+        move.w  d0,d4
+        muls.w  12(a1),d4
+        move.l  d4,-(sp)
+        move.w  d1,d4
+        muls.w  14(a1),d4
+        add.l   d4,(sp)
+        move.w  d2,d4
+        muls.w  16(a1),d4
+        add.l   (sp)+,d4
+        asr.l   #8,d4
+        cmp.l   #850,d4
+        bge.s   .td_front
+        moveq   #24,d5
+        moveq   #10,d6
+        moveq   #8,d7
+.td_front:
 
         ; Salwy laserowe i rakiety wyzwalajace iskry 3D (aura3d_spawn_particles)
         move.w  vbl_tick+2,d0

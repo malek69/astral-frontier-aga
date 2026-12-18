@@ -66,45 +66,45 @@ fs2_stage_intro_video:
         clr.w   vec_light_boost
         move.w  #245,vec_light_y
         move.w  #-245,vec_light_z
-        move.w  #300,fs2_pr_timer
+        move.w  #600,fs2_pr_timer
 
 .iv_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_render_space_skybox
 
-        ; Prawdziwy przelot po torze 3D (zblizanie i mijanka, zero krecenia sie w miejscu!)
+        ; ====================================================================
+        ; KINEMATOGRAFICZNE INTRO 3D (600 klatek = 12s, 4 akty, lot dziobem do przodu)
+        ; ====================================================================
         jsr     clear_zbuffer_v2
         lea     fs2_starfield_3d,a0
         move.w  #128,d7
         jsr     aura3d_draw_starfield
 
-        move.w  #300,d3
+        move.w  #600,d3
         sub.w   fs2_pr_timer,d3
-        cmp.w   #100,d3
+        cmp.w   #150,d3
         bge.w   .iv_sc2
 
-        ; AKT 1 (t=0..99): Krazownik FNS Artemis plynie po kursie, a Viper przelatuje nad nim po przekatnej
+        ; --- AKT I (t=0..149): Krazownik FNS Artemis (yaw=52 -> lot w prawo-przod) + eskorta Viper ---
         move.w  user_yaw,-(sp)
         move.w  user_pitch,-(sp)
         clr.w   user_yaw
         clr.w   user_pitch
-        move.w  #42,d0                  ; staly kurs krazownika (dziobem w prawo-przod)
-        moveq   #6,d1
+        move.w  #180,d0
+        moveq   #4,d1
         moveq   #0,d2
         jsr     build_rot_matrix_3d
         move.w  (sp)+,user_pitch
         move.w  (sp)+,user_yaw
 
-        move.w  #300,d3
+        move.w  #600,d3
         sub.w   fs2_pr_timer,d3
-        move.w  #-340,d4
-        add.w   d3,d4                   ; plynny ruch X od -340 do -240
-        move.w  #75,d5
-        move.w  #3100,d6
-        move.w  d3,d0
-        lsl.w   #2,d0
-        sub.w   d0,d6                   ; zblizanie Z od 3100 do 2700
+        move.w  #-320,d4
+        add.w   d3,d4                   ; X: -320 -> -171 (zgodnie z yaw=52!)
+        move.w  #85,d5
+        move.w  #2750,d6
+        add.w   d3,d6                   ; Z: 2750 -> 2899 (zgodnie z yaw=52!)
         lea     fs2_capital_verts,a0
         lea     fs2_proj_verts,a1
         move.w  #fs2_capital_vert_count,d7
@@ -114,32 +114,48 @@ fs2_stage_intro_video:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
-        ; Viper Defender: szybki przelot po przekatnej z przechyłem skrzydel (roll = -18)
+        ; Obracajacy sie pierscien radarowy 3D na nadbudowce FNS Artemis
+        move.w  vbl_tick+2,d0
+        lsl.w   #2,d0
+        moveq   #0,d1
+        moveq   #0,d2
+        move.w  #600,d3
+        sub.w   fs2_pr_timer,d3
+        move.w  #-320,d4
+        add.w   d3,d4
+        move.w  #165,d5
+        move.w  #2750,d6
+        add.w   d3,d6
+        lea     fs2_radar_ring_tris,a0
+        lea     fs2_radar_ring_verts,a1
+        lea     uv_tex_bank,a2
+        lea     fs2_proj_verts,a3
+        moveq   #16,d7
+        jsr     draw_subobject_v2
+
+        ; Viper Defender #1: leci dziobem w prawo-przod (yaw=64 -> +X, roll=-14)
         move.w  user_yaw,-(sp)
         move.w  user_pitch,-(sp)
         clr.w   user_yaw
         clr.w   user_pitch
-        move.w  #212,d0
-        moveq   #-8,d1
-        moveq   #-18,d2
+        move.w  #192,d0
+        moveq   #-6,d1
+        moveq   #-14,d2
         jsr     build_rot_matrix_3d
         move.w  (sp)+,user_pitch
         move.w  (sp)+,user_yaw
 
-        move.w  #300,d3
+        move.w  #600,d3
         sub.w   fs2_pr_timer,d3
-        move.w  #420,d4
+        move.w  #-420,d4
         move.w  d3,d0
         muls.w  #5,d0
-        sub.w   d0,d4                   ; przelot X od +420 do -80
-        move.w  #40,d5
+        add.w   d0,d4                   ; X: -420 -> +325 (dziobem w prawo!)
+        move.w  #-25,d5
         move.w  d3,d0
-        asr.w   #1,d0
-        sub.w   d0,d5                   ; schodzenie Y od +40 do -10
+        asr.w   #2,d0
+        add.w   d0,d5
         move.w  #1950,d6
-        move.w  d3,d0
-        muls.w  #8,d0
-        sub.w   d0,d6                   ; dynamiczne zblizenie Z od 1950 do 1150!
         lea     fs2_hercules_verts,a0
         lea     fs2_proj_verts,a1
         move.w  #fs2_hercules_vert_count,d7
@@ -151,32 +167,31 @@ fs2_stage_intro_video:
         bra.w   .iv_ui
 
 .iv_sc2:
-        cmp.w   #200,d3
+        cmp.w   #300,d3
         bge.w   .iv_sc3
 
-        ; AKT 2 (t=100..199): Armada Qahtadnan wkracza do sektora (Niszczyciel Deimos + eskadra Mara)
-        sub.w   #100,d3
+        ; --- AKT II (t=150..299): Inwazja Qahtadnan (Deimos yaw=142 -> dziobem w strone kamery!) ---
         move.w  user_yaw,-(sp)
         move.w  user_pitch,-(sp)
         clr.w   user_yaw
         clr.w   user_pitch
-        move.w  #150,d0                 ; kurs niszczyciela w strone floty Federacji
+        move.w  #14,d0
         moveq   #5,d1
         moveq   #0,d2
         jsr     build_rot_matrix_3d
         move.w  (sp)+,user_pitch
         move.w  (sp)+,user_yaw
 
-        move.w  #300,d3
+        move.w  #600,d3
         sub.w   fs2_pr_timer,d3
-        sub.w   #100,d3
-        move.w  #280,d4
-        sub.w   d3,d4
-        move.w  #70,d5
-        move.w  #3200,d6
+        sub.w   #150,d3
+        move.w  #260,d4
+        sub.w   d3,d4                   ; X: +260 -> +111 (zgodnie z yaw=142)
+        move.w  #75,d5
+        move.w  #3150,d6
         move.w  d3,d0
-        muls.w  #6,d0
-        sub.w   d0,d6                   ; niszczyciel wyłania sie z mglawicy (Z: 3200 -> 2600)
+        muls.w  #5,d0
+        sub.w   d0,d6                   ; Z: 3150 -> 2405 (zbliza sie dziobem do przodu!)
         lea     fs2_deimos_verts,a0
         lea     fs2_proj_verts,a1
         move.w  #fs2_deimos_vert_count,d7
@@ -186,30 +201,30 @@ fs2_stage_intro_video:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
-        ; Wrogie mysliwce Mara nadlatuja po lewej
+        ; Mysliwiec Mara Raider: przelatuje z lewej na prawa strone dziobem do przodu (yaw=96 -> +X, -Z)
         move.w  user_yaw,-(sp)
         move.w  user_pitch,-(sp)
         clr.w   user_yaw
         clr.w   user_pitch
-        move.w  #38,d0
+        move.w  #224,d0
         moveq   #-6,d1
-        moveq   #16,d2
+        moveq   #18,d2
         jsr     build_rot_matrix_3d
         move.w  (sp)+,user_pitch
         move.w  (sp)+,user_yaw
 
-        move.w  #300,d3
+        move.w  #600,d3
         sub.w   fs2_pr_timer,d3
-        sub.w   #100,d3
-        move.w  #-360,d4
+        sub.w   #150,d3
+        move.w  #-380,d4
         move.w  d3,d0
         muls.w  #4,d0
-        add.w   d0,d4
-        move.w  #-25,d5
-        move.w  #1850,d6
+        add.w   d0,d4                   ; X: -380 -> +216 (w prawo!)
+        move.w  #-35,d5
+        move.w  #1750,d6
         move.w  d3,d0
-        muls.w  #7,d0
-        sub.w   d0,d6
+        muls.w  #4,d0
+        sub.w   d0,d6                   ; Z: 1750 -> 1154 (w przod!)
         lea     fs2_mara_verts,a0
         lea     fs2_proj_verts,a1
         move.w  #fs2_mara_vert_count,d7
@@ -221,31 +236,63 @@ fs2_stage_intro_video:
         bra.w   .iv_ui
 
 .iv_sc3:
-        ; AKT 3 (t=200..299): Kontratak Eskadry Alpha (klucz 2 Viperow leci w szyku!)
-        sub.w   #200,d3
+        cmp.w   #450,d3
+        bge.w   .iv_sc4
+
+        ; --- AKT III (t=300..449): Starcie w sektorze Albion (Fregata Fenris + Viper w zwrocie bojowym + iskry 3D!) ---
         move.w  user_yaw,-(sp)
         move.w  user_pitch,-(sp)
         clr.w   user_yaw
         clr.w   user_pitch
-        move.w  #216,d0
-        moveq   #-10,d1
-        moveq   #-14,d2
+        move.w  #196,d0
+        moveq   #6,d1
+        moveq   #0,d2
         jsr     build_rot_matrix_3d
         move.w  (sp)+,user_pitch
         move.w  (sp)+,user_yaw
 
-        move.w  #300,d3
+        move.w  #600,d3
         sub.w   fs2_pr_timer,d3
-        sub.w   #200,d3
-        move.w  #340,d4
+        sub.w   #300,d3
+        move.w  #-280,d4
+        move.w  d3,d0
+        lsl.w   #1,d0
+        add.w   d0,d4                   ; Fenris leci w prawo (yaw=68)
+        move.w  #65,d5
+        move.w  #2150,d6
+        lea     fs2_fenris_verts,a0
+        lea     fs2_proj_verts,a1
+        move.w  #fs2_fenris_vert_count,d7
+        jsr     transform_and_project_verts
+        lea     fs2_fenris_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Viper Defender: szybki przelot w lewo-przod (yaw=168 -> -X, -Z, przechyl roll=-26)
+        move.w  user_yaw,-(sp)
+        move.w  user_pitch,-(sp)
+        clr.w   user_yaw
+        clr.w   user_pitch
+        move.w  #40,d0
+        moveq   #-8,d1
+        moveq   #-26,d2
+        jsr     build_rot_matrix_3d
+        move.w  (sp)+,user_pitch
+        move.w  (sp)+,user_yaw
+
+        move.w  #600,d3
+        sub.w   fs2_pr_timer,d3
+        sub.w   #300,d3
+        move.w  #360,d4
         move.w  d3,d0
         muls.w  #4,d0
-        sub.w   d0,d4
-        move.w  #-15,d5
-        move.w  #1750,d6
+        sub.w   d0,d4                   ; X: +360 -> -236 (w lewo!)
+        move.w  #-20,d5
+        move.w  #1680,d6
         move.w  d3,d0
-        muls.w  #7,d0
-        sub.w   d0,d6
+        muls.w  #4,d0
+        sub.w   d0,d6                   ; Z: 1680 -> 1084 (w przod!)
         lea     fs2_hercules_verts,a0
         lea     fs2_proj_verts,a1
         move.w  #fs2_hercules_vert_count,d7
@@ -255,19 +302,45 @@ fs2_stage_intro_video:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
-        ; Skrzydlowy Viper #2 w szyku obok
-        move.w  #300,d3
+        ; Iskry czasteczkowe 3D na tarczach fregaty podczas ostrzalu!
+        move.w  vbl_tick+2,d0
+        and.w   #7,d0
+        bne.s   .iv_no_sp
+        movem.l d3-d7/a0-a3,-(sp)
+        moveq   #0,d0
+        moveq   #65,d1
+        move.w  #2000,d2
+        move.b  #188,d3
+        moveq   #12,d7
+        jsr     aura3d_spawn_particles
+        movem.l (sp)+,d3-d7/a0-a3
+.iv_no_sp:
+        jsr     aura3d_update_draw_particles
+        bra.w   .iv_ui
+
+.iv_sc4:
+        ; --- AKT IV (t=450..599): Heroiczny przelot Vipera Porucznika Rossa na wprost kamery (yaw=132) ---
+        move.w  user_yaw,-(sp)
+        move.w  user_pitch,-(sp)
+        clr.w   user_yaw
+        clr.w   user_pitch
+        move.w  #4,d0
+        moveq   #-6,d1
+        moveq   #-10,d2
+        jsr     build_rot_matrix_3d
+        move.w  (sp)+,user_pitch
+        move.w  (sp)+,user_yaw
+
+        move.w  #600,d3
         sub.w   fs2_pr_timer,d3
-        sub.w   #200,d3
-        move.w  #480,d4
+        sub.w   #450,d3
+        move.w  #90,d4
+        sub.w   d3,d4                   ; X: +90 -> -59 (leci dziobem w strone widza!)
+        move.w  #-10,d5
+        move.w  #1720,d6
         move.w  d3,d0
-        muls.w  #4,d0
-        sub.w   d0,d4
-        move.w  #55,d5
-        move.w  #1950,d6
-        move.w  d3,d0
-        muls.w  #7,d0
-        sub.w   d0,d6
+        muls.w  #5,d0
+        sub.w   d0,d6                   ; Z: 1720 -> 975 (zblizenie na pierwszego planu!)
         lea     fs2_hercules_verts,a0
         lea     fs2_proj_verts,a1
         move.w  #fs2_hercules_vert_count,d7
@@ -278,15 +351,13 @@ fs2_stage_intro_video:
         jsr     draw_mesh_v2
 
 .iv_ui:
-        move.w  #36,d0
-        move.w  #336,d1
         move.w  #568,d2
         move.w  #100,d3
         bsr.w   ui_draw_panel
 
-        move.w  #300,d3
+        move.w  #600,d3
         sub.w   fs2_pr_timer,d3
-        cmp.w   #100,d3
+        cmp.w   #150,d3
         bge.s   .tx_2
         lea     fs2_iv_s1a(pc),a2
         lea     chunky_buf+350*640+56,a3
@@ -294,8 +365,8 @@ fs2_stage_intro_video:
         lea     fs2_iv_s1b(pc),a2
         lea     chunky_buf+372*640+56,a3
         jsr     fs2_draw_mini_text
-        bra.s   .tx_sk
-.tx_2:  cmp.w   #460,d3
+        bra.w   .tx_sk
+.tx_2:  cmp.w   #300,d3
         bge.s   .tx_3
         lea     fs2_iv_s2a(pc),a2
         lea     chunky_buf+350*640+56,a3
@@ -303,15 +374,21 @@ fs2_stage_intro_video:
         lea     fs2_iv_s2b(pc),a2
         lea     chunky_buf+372*640+56,a3
         jsr     fs2_draw_mini_text
+        bra.w   .tx_sk
+.tx_3:  cmp.w   #450,d3
+        bge.s   .tx_4
+        lea     fs2_iv_s3a,a2
+        lea     chunky_buf+350*640+56,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_iv_s3b,a2
+        lea     chunky_buf+372*640+56,a3
+        jsr     fs2_draw_mini_text
         bra.s   .tx_sk
-.tx_3:  lea     fs2_in_a1_0(pc),a2
-        lea     chunky_buf+348*640+56,a3
+.tx_4:  lea     fs2_iv_s4a,a2
+        lea     chunky_buf+350*640+56,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_in_a1_1(pc),a2
-        lea     chunky_buf+366*640+56,a3
-        jsr     fs2_draw_mini_text
-        lea     fs2_in_a1_2(pc),a2
-        lea     chunky_buf+384*640+56,a3
+        lea     fs2_iv_s4b,a2
+        lea     chunky_buf+372*640+56,a3
         jsr     fs2_draw_mini_text
 
 .tx_sk: lea     fs2_pr_skip(pc),a2
@@ -905,4 +982,13 @@ fs2_wpn_secondary:    dc.w 0
         section rom_p,data_p
         even
 fs2_sky_nebula: incbin "data/sky_nebula.raw"
+        section code,code
+
+        section rom_p,data_p
+        even
+fs2_iv_s3a: dc.b "FNS ARTEMIS ODPOWIADA OGNIEM ZE WSZYSTKICH WIEZYCZEK ARTYLERYJSKICH.",0
+fs2_iv_s3b: dc.b "ESKADRA ALPHA STARTUJE Z POKLADU, BY ZATRZYMAC INWAZJE QAHTADNAN.",0
+fs2_iv_s4a: dc.b "PORUCZNIK ROSS — TWOJ MYSLIWIEC VIPER DEFENDER JEST GOTOWY DO STARTU.",0
+fs2_iv_s4b: dc.b "DOLACZ DO ESKADRY ALPHA I BRON SEKTORA DURIUS. POWODZENIA, PILOCIE!",0
+        even
         section code,code
