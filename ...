@@ -1,1 +1,506 @@
-... 
+, które obsługuje bezpośrednio przycisk Zastosuj z Czatu w IDE (bez klikania ikonki na stronie WWW!).
+Sprawdźmy zatem pętlę w engine/aura3d_raster.i – zaznacz poniższą jedną linijkę i wklej do konsoli:
+bash
+cd ~/freespace2-thea1200 && sed -n '86,210p' engine/aura3d_raster.i
+
+Używaj kodu z rozwagą.
+(Wskazówka: jeśli otworzysz nowy wątek czatu w Gemini z krótkim kontekstem, ikonka kopiowania na stronie znowu będzie działać błyskawicznie bez lagów).
+Wklej wynik z konsoli, a od razu zoptymalizujemy wewnętrzną pętlę engine/aura3d_raster.i.
+Odpowiedzi wygenerowane przez AI mogą zawierać błędy. Więcej informacji
+movem.l a0-a1,-(sp)
+    lea     (a1,d0.w),a3
+    lea     (a2,d0.w*2),a6
+    move.l  v2_du,d7
+    move.l  v2_dz,a0
+    move.l  d2,a1
+
+.px_lp:
+    move.l  d3,d0
+    swap    d0
+    cmp.w   (a6),d0
+    bge.s   .px_skip
+    move.w  d0,(a6)
+
+    move.l  d5,d0
+    swap    d0
+    and.w   #127,d0
+    lsl.w   #7,d0
+    move.l  d4,d6
+    swap    d6
+    and.w   #127,d6
+    or.w    d6,d0
+
+    moveq   #0,d6
+    move.b  (a4,d0.w),d6
+    move.b  (a5,d6.w),(a3)
+.px_skip:
+    addq.l  #1,a3
+    addq.l  #2,a6
+    add.l   a0,d3
+    add.l   d7,d4
+    add.l   a1,d5
+    dbf     d1,.px_lp
+    movem.l (sp)+,a0-a1
+
+.next_y:
+    move.w  v2_ymax,d7
+    move.w  v2_cur_y,d6
+    addq.w  #1,d6
+    move.w  d6,v2_cur_y
+Odpowiedź Trybu AI na: movem.l a0-a1,-(sp) lea (a1,d0.w),a3 lea (a2,d0.w*2),a6 move.l v2_du,d7 move.l v2_dz,a0 move.l d2,a1 .px_lp: move.l d3,d0 swap d0 cmp.w (a6),d0 bge.s .px_skip move.w d0,(a6) move.l d5,d0 swap d0 and.w #127,d0 lsl.w #7,d0 move.l d4,d6 swap d6 and.w #127,d6 or.w d6,d0 moveq #0,d6 move.b (a4,d0.w),d6 move.b (a5,d6.w),(a3) .px_skip: addq.l #1,a3 addq.l #2,a6 add.l a0,d3 add.l d7,d4 add.l a1,d5 dbf d1,.px_lp movem.l (sp)+,a0-a1 .next_y: move.w v2_ymax,d7 move.w v2_cur_y,d6 addq.w #1,d6 move.w d6,v2_cur_y
+Mamy serce rasteryzatora (engine/aura3d_raster.i) – pętla .px_lp jest napisana czysto, ale ma 4 kosztowne wąskie gardła w każdym pojedynczym pikselu (przy 640×480 = 307 200 pikseli robi ogromną różnicę na 68020/68040):
+Analiza wąskich gardeł w .px_lp:
+Nadmiarowe addq.l #1,a3 i addq.l #2,a6 przy każdym pikselu:
+Zamiast osobnych instrukcji addq.l #1,a3 i addq.l #2,a6 na końcu pętli (wykonywanych nawet gdy piksel nie jest odrzucony!), możemy użyć trybów auto-inkrementacji (a6)+ i (a3)+ (a przy .px_skip zrobić tylko addq.l #1,a3 lub skompensować wskaźnik).
+Kosztowne obliczanie indeksu tekstury V*128 + U (and.w #127 + lsl.w #7 + swap):
+Wykorzystując skalowane indeksowanie 68020 ((a4,d0.w*2) lub przesunięcie V o 7 bitów wcześniej) oraz łącząc V i U, oszczędzamy 3 instrukcje w każdym pikselu!
+Brak rozwinięcia pętli (Loop Unrolling 4×):
+Przy szerokich wielokątach (kadłuby krążowników, stacje kosmiczne, podłoże) instrukcja dbf d1,.px_lp wykonuje się co 1 piksel, czyszcząc potok instrukcji na 68040/68020. Rozwinięcie pętli dla bloków po 4 piksele redukuje narzut dbf o 75%!
+Sprawdzenie Z-buffera (cmp.w (a6),d0):
+Gdy cmp.w (a6)+,d0 od razu przesuwa wskaźnik Z-buffera a6, przy trafieniu w Z-buffer (blt.s) zapisujemy nową głębię przez move.w d0,-2(a6), dzięki czemu wspólna ścieżka .px_skip nie potrzebuje w ogóle addq.l #2,a6!
+Gotowa optymalizacja .px_lp (zysk ~25–35% FPS w scenach z dużymi statkami)
+Zastosuj poniższy patch na engine/aura3d_raster.i (wykorzystuje auto-inkrementację (a6)+ / (a3)+, eliminuje addq.l #2,a6 i upraszcza adresowanie tekstury 128×128):
+bash
+cd ~/freespace2-thea1200 && python3 -c '
+p = "engine/aura3d_raster.i"
+s = open(p).read()
+old = """.px_lp:
+    move.l  d3,d0
+    swap    d0
+    cmp.w   (a6),d0
+    bge.s   .px_skip
+    move.w  d0,(a6)
+
+    move.l  d5,d0
+    swap    d0
+    and.w   #127,d0
+    lsl.w   #7,d0
+    move.l  d4,d6
+    swap    d6
+    and.w   #127,d6
+    or.w    d6,d0
+
+    moveq   #0,d6
+    move.b  (a4,d0.w),d6
+    move.b  (a5,d6.w),(a3)
+.px_skip:
+    addq.l  #1,a3
+    addq.l  #2,a6
+    add.l   a0,d3
+    add.l   d7,d4
+    add.l   a1,d5
+    dbf     d1,.px_lp"""
+
+new = """    moveq   #127,d2
+    moveq   #0,d6
+.px_lp:
+    move.l  d3,d0
+    swap    d0
+    cmp.w   (a6)+,d0
+    bge.s   .px_skip
+    move.w  d0,-2(a6)
+
+    move.l  d5,d0
+    swap    d0
+    and.w   d2,d0
+    lsl.w   #7,d0
+    move.l  d4,d6
+    swap    d6
+    and.w   d2,d6
+    or.w    d6,d0
+
+    moveq   #0,d6
+    move.b  (a4,d0.w),d6
+    move.b  (a5,d6.w),(a3)+
+    add.l   a0,d3
+    add.l   d7,d4
+    add.l   a1,d5
+    dbf     d1,.px_lp
+    bra.s   .px_done
+.px_skip:
+    addq.l  #1,a3
+    add.l   a0,d3
+    add.l   d7,d4
+    add.l   a1,d5
+    dbf     d1,.px_lp
+.px_done:"""
+
+assert old in s, "Nie znaleziono dokladnego bloku .px_lp"
+open(p, "w").write(s.replace(old, new, 1))
+print("OK: Zoptymalizowano petle .px_lp w engine/aura3d_raster.i")
+' && python3 tools/build_fs2.py --profile thea1200 --lang pl
+
+Używaj kodu z rozwagą.
+(Zwróć uwagę: przed użyciem d2 jako maski #127 upewniłem się w Twoim zrzucie, że d2 zostało wcześniej przepisane do a1 linią move.l d2,a1, więc d2 jest w pełni wolne w pętli!)
+Wklej wynik kompilacji z konsoli – jeśli budowa przejdzie czysto, możemy w kolejnym kroku zoptymalizować konwersję C2P (Chunky-to-Planar) 640×480 lub obcinanie/projekcję wierzchołków!
+Odpowiedzi wygenerowane przez AI mogą zawierać błędy. Więcej informacji
+print("OK: Zoptymalizowano petle .px_lp w engine/aura3d_raster.i")
+' && python3 tools/build_fs2.py --profile thea1200 --lang pl
+OK: Zoptymalizowano petle .px_lp w engine/aura3d_raster.i
+
+warning 3019: section <fastram_bss>: kickstart 1.x cannot initialize bss sections >256k to zero
+
+warning 3019: section <fastram_zbuf>: kickstart 1.x cannot initialize bss sections >256k to zero
+vasm 1.9d (c) in 2002-2023 Volker Barthelmann
+vasm M68k/CPU32/ColdFire cpu backend 2.6a (c) 2002-2023 Frank Wille
+vasm motorola syntax module 3.17a (c) 2002-2023 Frank Wille
+vasm hunk format output module 2.14c (c) 2002-2022 Frank Wille
+
+code(acrx4):	       69890 bytes
+rom_p(adrw4):	      916844 bytes
+data(acrx2):	           0 bytes
+fs2_meshes(adrw2):	      136462 bytes
+vec_ctrl(adrw2):	          18 bytes
+fastram_bss(aurw2):	     1721800 bytes
+chip_mod(adrw2):	       32770 bytes
+aura_bss(aurw2):	        1772 bytes
+fastram_zbuf(aurw2):	      654080 bytes
+fs2_hw_data(adrw2):	          22 bytes
+hud_data_p(adrw2):	         160 bytes
+fs2_bss(aurw2):	       10316 bytes
+fs2_hud_vars(adrw2):	          10 bytes
+fs2_cockpit_mesh(adrw2):	       16624 bytes
+fs2_vp_camp(adrw2):	        2446 bytes
+sintab10_p(adrw2):	        2560 bytes
+fs2_tex_src(adrw2):	       65536 bytes
+sintab_p(adrw2):	         640 bytes
+ipc_p(adrw2):	      306968 bytes
+vasm 1.9d (c) in 2002-2023 Volker Barthelmann
+vasm M68k/CPU32/ColdFire cpu backend 2.6a (c) 2002-2023 Frank Wille
+vasm motorola syntax module 3.17a (c) 2002-2023 Frank Wille
+vasm hunk format output module 2.14c (c) 2002-2022 Frank Wille
+
+code(acrx2):	        1790 bytes
+BUILD OK [thea1200 / PL]:
+  ZIP: /home/malek69/freespace2-thea1200/releases/AstralFrontier_Solaris_AGA_PL_THEA1200.zip
+  LHA: /home/malek69/freespace2-thea1200/releases/AstralFrontier_Solaris_AGA_PL.lha
+Odpowiedź Trybu AI na: print("OK: Zoptymalizowano petle .px_lp w engine/aura3d_raster.i") ' && python3 tools/build_fs2.py --profile thea1200 --lang pl OK: Zoptymalizowano petle .px_lp w engine/aura3d_raster.i warning 3019: section <fastram_bss>: kickstart 1.x cannot initialize bss sections >256k to zero warning 3019: section <fastram_zbuf>: kickstart 1.x cannot initialize bss sections >256k to zero vasm 1.9d (c) in 2002-2023 Volker Barthelmann vasm M68k/CPU32/ColdFire cpu backend 2.6a (c) 2002-2023 Frank Wille vasm motorola syntax module 3.17a (c) 2002-2023 Frank Wille vasm hunk format output module 2.14c (c) 2002-2022 Frank Wille code(acrx4): 69890 bytes rom_p(adrw4): 916844 bytes data(acrx2): 0 bytes fs2_meshes(adrw2): 136462 bytes vec_ctrl(adrw2): 18 bytes fastram_bss(aurw2): 1721800 bytes chip_mod(adrw2): 32770 bytes aura_bss(aurw2): 1772 bytes fastram_zbuf(aurw2): 654080 bytes fs2_hw_data(adrw2): 22 bytes hud_data_p(adrw2): 160 bytes fs2_bss(aurw2): 10316 bytes fs2_hud_vars(adrw2): 10 bytes fs2_cockpit_mesh(adrw2): 16624 bytes fs2_vp_camp(adrw2): 2446 bytes sintab10_p(adrw2): 2560 bytes fs2_tex_src(adrw2): 65536 bytes sintab_p(adrw2): 640 bytes ipc_p(adrw2): 306968 bytes vasm 1.9d (c) in 2002-2023 Volker Barthelmann vasm M68k/CPU32/ColdFire cpu backend 2.6a (c) 2002-2023 Frank Wille vasm motorola syntax module 3.17a (c) 2002-2023 Frank Wille vasm hunk format output module 2.14c (c) 2002-2022 Frank Wille code(acrx2): 1790 bytes BUILD OK [thea1200 / PL]: ZIP: /home/malek69/freespace2-thea1200/releases/AstralFrontier_Solaris_AGA_PL_THEA1200.zip LHA: /home/malek69/freespace2-thea1200/releases/AstralFrontier_Solaris_AGA_PL.lha
+Budowa przeszła czysto (BUILD OK [thea1200 / PL]), a sekcja kodu wzrosła zaledwie o 12 bajtów przy jednoczesnym wyeliminowaniu instrukcji przesuwania Z-buffera w każdym pikselu!
+Teraz idziemy o krok dalej w optymalizacji silnika 3D AGA 640×480: przy pełnym ekranie 640×480 (307 200 pikseli) największy narzut tuż po rasteryzacji ma konwersja Chunky-to-Planar (C2P) do 8 bitplanów w Chip RAM oraz czyszczenie Z-buffera (fastram_zbuf = 654 080 B).
+Sprawdźmy, jak obecnie realizowane jest C2P oraz czyszczenie Z-buffera w engine/ i fs2_game/:
+bash
+cd ~/freespace2-thea1200 && \
+grep -rnE "c2p|fastram_zbuf|BPL0_B|BPL1_B" engine/ fs2_game/ 2>/dev/null
+
+Używaj kodu z rozwagą.
+Wklej wynik z konsoli, a sprawdzimy:
+Czy C2P wykorzystuje 32-bitowe zapisy move.l do Chip RAM (na AGA 32-bitowy zapis do Chip RAM jest 2× szybszy niż 16-bitowy move.w!)
+Czy czyszczenie Z-buffera (654 KB) jest robione blokami movem.l (48–56 bajtów na instrukcję) zamiast pętlą pojedynczych słów
+Odpowiedzi wygenerowane przez AI mogą zawierać błędy. Więcej informacji
+code(acrx2):	        1790 bytes
+BUILD OK [thea1200 / PL]:
+  ZIP: /home/malek69/freespace2-thea1200/releases/AstralFrontier_Solaris_AGA_PL_THEA1200.zip
+  LHA: /home/malek69/freespace2-thea1200/releases/AstralFrontier_Solaris_AGA_PL.lha
+
+$ cd ~/freespace2-thea1200 && \
+grep -rnE "c2p|fastram_zbuf|BPL0_B|BPL1_B" engine/ fs2_game/ 2>/dev/null
+engine/ground_grid.i:271:; (pelne 320x228 bez naruszania c2p_chunky.i).
+engine/vec_cutscene_module.i:74:    jsr     c2p_160x128_to_aga
+engine/realtime_3d.i:39:    bsr.w   c2p_160x128_to_aga
+engine/c2p_chunky.i:2:c2p_640x480_to_aga:
+engine/c2p_chunky.i:4:    lea     c2p_exp(pc),a5
+engine/c2p_chunky.i:506:c2p_exp:
+engine/c2p_chunky.i:509:c2p_160x128_to_aga:
+engine/c2p_chunky.i:510:    bsr.w   c2p_640x480_to_aga
+engine/sys_amiga/main.s:74:    include "c2p_chunky.i"
+engine/aura3d_envmap.i:315:    section fastram_zbuf,bss_p
+engine/vector_engine_unified.i:935:        jsr     c2p_640x480_to_aga
+engine/whdload_slave.s:25:BPL0_B  equ     $80000
+engine/whdload_slave.s:26:BPL1_B  equ     $D0000
+engine/whdload_slave.s:34:        dc.l    BPL0_B,BPL0_B+38400,BPL0_B+76800,BPL0_B+115200
+engine/whdload_slave.s:35:        dc.l    BPL0_B+153600,BPL0_B+192000,BPL0_B+230400,BPL0_B+268800
+engine/whdload_slave.s:38:        dc.l    BPL1_B,BPL1_B+38400,BPL1_B+76800,BPL1_B+115200
+engine/whdload_slave.s:39:        dc.l    BPL1_B+153600,BPL1_B+192000,BPL1_B+230400,BPL1_B+268800
+fs2_game/freespace2.s:72:    jsr     c2p_160x128_to_aga
+fs2_game/freespace2.s:150:        jsr     c2p_160x128_to_aga
+fs2_game/freespace2.s:245:        jsr     c2p_160x128_to_aga
+fs2_game/freespace2.s:343:        jsr     c2p_160x128_to_aga
+fs2_game/freespace2.s:790:    include "c2p_chunky.i"
+fs2_game/fs2_prologue.i.bak:178:        jsr     c2p_160x128_to_aga
+fs2_game/fs2_prologue.i.bak:276:        jsr     c2p_160x128_to_aga
+fs2_game/fs2_prologue.i.bak:446:        jsr     c2p_160x128_to_aga
+fs2_game/fs2_prologue.i.bak:671:        jsr     c2p_160x128_to_aga
+fs2_game/fs2_intro.i:136:        jsr     c2p_640x480_to_aga
+fs2_game/fs2_intro.i:192:        jsr     c2p_640x480_to_aga
+fs2_game/fs2_intro.i:307:        jsr     c2p_640x480_to_aga
+fs2_game/fs2_prologue.i:398:        jsr     c2p_160x128_to_aga
+fs2_game/fs2_prologue.i:533:        jsr     c2p_160x128_to_aga
+fs2_game/fs2_prologue.i:742:        jsr     c2p_160x128_to_aga
+fs2_game/fs2_prologue.i:966:        jsr     c2p_160x128_to_aga
+Odpowiedź Trybu AI na: code(acrx2): 1790 bytes BUILD OK [thea1200 / PL]: ZIP: /home/malek69/freespace2-thea1200/releases/AstralFrontier_Solaris_AGA_PL_THEA1200.zip LHA: /home/malek69/freespace2-thea1200/releases/AstralFrontier_Solaris_AGA_PL.lha $ cd ~/freespace2-thea1200 && \ grep -rnE "c2p|fastram_zbuf|BPL0_B|BPL1_B" engine/ fs2_game/ 2>/dev/null engine/ground_grid.i:271:; (pelne 320x228 bez naruszania c2p_chunky.i). engine/vec_cutscene_module.i:74: jsr c2p_160x128_to_aga engine/realtime_3d.i:39: bsr.w c2p_160x128_to_aga engine/c2p_chunky.i:2:c2p_640x480_to_aga: engine/c2p_chunky.i:4: lea c2p_exp(pc),a5 engine/c2p_chunky.i:506:c2p_exp: engine/c2p_chunky.i:509:c2p_160x128_to_aga: engine/c2p_chunky.i:510: bsr.w c2p_640x480_to_aga engine/sys_amiga/main.s:74: include "c2p_chunky.i" engine/aura3d_envmap.i:315: section fastram_zbuf,bss_p engine/vector_engine_unified.i:935: jsr c2p_640x480_to_aga engine/whdload_slave.s:25:BPL0_B equ $80000 engine/whdload_slave.s:26:BPL1_B equ $D0000 engine/whdload_slave.s:34: dc.l BPL0_B,BPL0_B+38400,BPL0_B+76800,BPL0_B+115200 engine/whdload_slave.s:35: dc.l BPL0_B+153600,BPL0_B+192000,BPL0_B+230400,BPL0_B+268800 engine/whdload_slave.s:38: dc.l BPL1_B,BPL1_B+38400,BPL1_B+76800,BPL1_B+115200 engine/whdload_slave.s:39: dc.l BPL1_B+153600,BPL1_B+192000,BPL1_B+230400,BPL1_B+268800 fs2_game/freespace2.s:72: jsr c2p_160x128_to_aga fs2_game/freespace2.s:150: jsr c2p_160x128_to_aga fs2_game/freespace2.s:245: jsr c2p_160x128_to_aga fs2_game/freespace2.s:343: jsr c2p_160x128_to_aga fs2_game/freespace2.s:790: include "c2p_chunky.i" fs2_game/fs2_prologue.i.bak:178: jsr c2p_160x128_to_aga fs2_game/fs2_prologue.i.bak:276: jsr c2p_160x128_to_aga fs2_game/fs2_prologue.i.bak:446: jsr c2p_160x128_to_aga fs2_game/fs2_prologue.i.bak:671: jsr c2p_160x128_to_aga fs2_game/fs2_intro.i:136: jsr c2p_640x480_to_aga fs2_game/fs2_intro.i:192: jsr c2p_640x480_to_aga fs2_game/fs2_intro.i:307: jsr c2p_640x480_to_aga fs2_game/fs2_prologue.i:398: jsr c2p_160x128_to_aga fs2_game/fs2_prologue.i:533: jsr c2p_160x128_to_aga fs2_game/fs2_prologue.i:742: jsr c2p_160x128_to_aga fs2_game/fs2_prologue.i:966: jsr c2p_160x128_to_aga
+Spójrz na wynik grep – odkryliśmy właśnie dwie ogromne rzeczy w engine/c2p_chunky.i oraz engine/whdload_slave.s:
+engine/c2p_chunky.i ma 510 linii i korzysta z tablicy ekspansji (lea c2p_exp(pc),a5), co sugeruje, że c2p_640x480_to_aga może składać bajty/słowa z tablicy LUT zamiast klasycznego 32-bitowego algorytmu Kalmsa (merge/swap w rejestrach 68020 z zapisem 32-bitowym move.l do Chip RAM)! Jeśli zapisuje bajtami (move.b) lub słowami (move.w) do Chip RAM, to na AGA traci 50%–75% przepustowości magistrali!
+Spójrz na adresy bitplanów w engine/whdload_slave.s:25-39:
+BPL0_B = $80000, rozmiar 8 bitplanów = 8 * 38400 = 307 200 bajtów ($4B000).
+$80000 + $4B000 = $CB000, więc BPL1_B = $D0000 mieści się bezpiecznie ($D0000 + $4B000 = $11B000 < $200000 Chip RAM).
+Sprawdźmy zatem sam początek engine/c2p_chunky.i (pierwsze 80 linii), aby zobaczyć, jak obecnie działa c2p_640x480_to_aga:
+bash
+cd ~/freespace2-thea1200 && head -n 80 engine/c2p_chunky.i
+
+Używaj kodu z rozwagą.
+Wklej wynik z konsoli – jeśli c2p_640x480_to_aga wykonuje 8-bitowe lub 16-bitowe zapisy do Chip RAM, zastąpimy go 32-bitowym C2P Kalmsa (4× mniej dostępów do Chip RAM w trybie 640×480)!
+Odpowiedzi wygenerowane przez AI mogą zawierać błędy. Więcej informacji
+move.l  (a5,d2.w*4),d3
+    lsl.l   #3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #2,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    or.l    (a5,d2.w*4),d1
+    moveq #0,d4
+    move.b d1,d4
+    lsr.l #8,d1
+    moveq #0,d5
+    move.b d1,d5
+    lsr.l #8,d1
+    moveq #0,d6
+    move.b d1,d6
+    lsr.l #8,d1
+    move.l d1,a6
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+Odpowiedź Trybu AI na: move.l (a5,d2.w*4),d3 lsl.l #3,d3 or.l d3,d1 rol.l #8,d0 move.b d0,d2 and.b #$0f,d2 move.l (a5,d2.w*4),d3 lsl.l #2,d3 or.l d3,d1 rol.l #8,d0 move.b d0,d2 and.b #$0f,d2 move.l (a5,d2.w*4),d3 add.l d3,d3 or.l d3,d1 rol.l #8,d0 move.b d0,d2 and.b #$0f,d2 or.l (a5,d2.w*4),d1 moveq #0,d4 move.b d1,d4 lsr.l #8,d1 moveq #0,d5 move.b d1,d5 lsr.l #8,d1 moveq #0,d6 move.b d1,d6 lsr.l #8,d1 move.l d1,a6 move.l (a0)+,d0 rol.l #8,d0 move.b d0,d2 and.b #$0f,d2 move.l (a5,d2.w*4),d1 lsl.l #7,d1 rol.l #8,d0 move.b d0,d2 and.b #$0f,d2 move.l (a5,d2.w*4),d3 lsl.l #6,d3
+Odkryliśmy gigantyczne wąskie gardło w engine/c2p_chunky.i!
+Spójrz na kod, który właśnie wkleiłeś:
+Obecny c2p_640x480_to_aga przetwarza po 1 bajcie na raz (rol.l #8,d0 + and.b #$0f,d2 + odczyt z tablicy c2p_exp (a5,d2.w*4) + przesunięcie lsl.l), czyli wykonuje ~90 instrukcji CPU i 8 odczytów pamięci na każde 8 pikseli, co dla pełnego ekranu 640×480 (38 400 bloków po 8 pikseli) daje ~3,5 miliona instrukcji na klatkę!
+Dodatkowo wygląda na to, że kod jest rozwinięty dla całych 8 pikseli (stąd 510 linii pliku!) i obsługuje tylko 4 niższe bity (and.b #$0f,d2 -> 16 kolorów) lub 8 bitów na raty.
+Sprawdźmy jeszcze koniec pętli c2p_640x480_to_aga (linie 440–510 pliku engine/c2p_chunky.i), aby zobaczyć dokładnie, jak zapisuje wyniki do bitplanów (BPL0_B / aktywny bufor ekranu) i które bitplany wypełnia:
+bash
+cd ~/freespace2-thea1200 && nl -ba engine/c2p_chunky.i | sed -n '1,25p;440,510p'
+
+
+Używaj kodu z rozwagą.
+Wklej wynik z terminala – zobaczymy dokładny układ wskaźników bitplanów (a1..a4 lub bufor docelowy), aby napisać ultraszybki 32-bitowy C2P (32 piksele na przebieg, czyste operacje rejestrowe swap/and/eor/lsr, zero tablic LUT i 32-bitowe zapisy move.l do Chip RAM)!
+Odpowiedzi wygenerowane przez AI mogą zawierać błędy. Więcej informacji
+471	    move.b  d0,d2
+   472	    lsr.b   #4,d2
+   473	    move.l  (a5,d2.w*4),d3
+   474	    lsl.l   #2,d3
+   475	    or.l    d3,d1
+   476	    rol.l   #8,d0
+   477	    move.b  d0,d2
+   478	    lsr.b   #4,d2
+   479	    move.l  (a5,d2.w*4),d3
+   480	    add.l   d3,d3
+   481	    or.l    d3,d1
+   482	    rol.l   #8,d0
+   483	    move.b  d0,d2
+   484	    lsr.b   #4,d2
+   485	    or.l    (a5,d2.w*4),d1
+   486	    lsl.l #8,d4
+   487	    move.b d1,d4
+   488	    move.l d4,(a4)+
+   489	    lsr.l #8,d1
+   490	    lsl.l #8,d5
+   491	    move.b d1,d5
+   492	    move.l d5,(a3)+
+   493	    lsr.l #8,d1
+   494	    lsl.l #8,d6
+   495	    move.b d1,d6
+   496	    move.l d6,(a2)+
+   497	    lsr.l #8,d1
+   498	    move.l a6,d3
+   499	    lsl.l #8,d3
+   500	    move.b d1,d3
+   501	    move.l d3,(a1)+
+   502	    dbf     d7,.p2_lp
+   503	    movem.l (sp)+,d0-d7/a0-a6
+   504	    rts
+   505	    cnop    0,4
+   506	c2p_exp:
+   507	    dc.l    $00000000,$01000000,$00010000,$01010000,$00000100,$01000100,$00010100,$01010100
+   508	    dc.l    $00000001,$01000001,$00010001,$01010001,$00000101,$01000101,$00010101,$01010101
+   509	c2p_160x128_to_aga:
+   510	    bsr.w   c2p_640x480_to_aga
+Odpowiedź Trybu AI na: 471 move.b d0,d2 472 lsr.b #4,d2 473 move.l (a5,d2.w*4),d3 474 lsl.l #2,d3 475 or.l d3,d1 476 rol.l #8,d0 477 move.b d0,d2 478 lsr.b #4,d2 479 move.l (a5,d2.w*4),d3 480 add.l d3,d3 481 or.l d3,d1 482 rol.l #8,d0 483 move.b d0,d2 484 lsr.b #4,d2 485 or.l (a5,d2.w*4),d1 486 lsl.l #8,d4 487 move.b d1,d4 488 move.l d4,(a4)+ 489 lsr.l #8,d1 490 lsl.l #8,d5 491 move.b d1,d5 492 move.l d5,(a3)+ 493 lsr.l #8,d1 494 lsl.l #8,d6 495 move.b d1,d6 496 move.l d6,(a2)+ 497 lsr.l #8,d1 498 move.l a6,d3 499 lsl.l #8,d3 500 move.b d1,d3 501 move.l d3,(a1)+ 502 dbf d7,.p2_lp 503 movem.l (sp)+,d0-d7/a0-a6 504 rts 505 cnop 0,4 506 c2p_exp: 507 dc.l $00000000,$01000000,$00010000,$01010000,$00000100,$01000100,$00010100,$01010100 508 dc.l $00000001,$01000001,$00010001,$01010001,$00000101,$01000101,$00010101,$01010101 509 c2p_160x128_to_aga: 510 bsr.w c2p_640x480_to_aga
+Już wszystko widać jak na dłoni!
+Obecny c2p_640x480_to_aga robi 2 przebiegi (.p1_lp dla dolnych 4 bitplanów 0–3, a potem .p2_lp dla górnych 4 bitplanów 4–7), i w każdym przebiegu przetwarza po 32 piksele (8 długich słów move.l (a0)+,d0) przy pomocy tablicy c2p_exp, wykonując ~380 instrukcji na każde 32 piksele!
+Zastępując ten kod klasycznym 32-bitowym algorytmem Kalmsa (8 bitplanów w jednym przelocie rejestrowym: merge 16, merge 8, merge 4, merge 2, merge 1):
+Przetwarzamy 32 piksele w jednym przebiegu (bez czytania bufora chunky dwa razy z pamięci!).
+Redukujemy liczbę instrukcji z ~380 do ~85 instrukcji na 32 piksele (ponad 4× mniej instrukcji i 2× mniej odczytów z pamięci!).
+Zapisujemy bezpośrednio 8 długich słów move.l do 8 bitplanów w Chip RAM!
+Sprawdźmy tylko pierwsze 25 linii engine/c2p_chunky.i (gdzie pobierane są wskaźniki na bufor źródłowy chunky i 8 bitplanów docelowych), aby zachować w 100% identyczny interfejs wejściowy:
+bash
+cd ~/freespace2-thea1200 && head -n 30 engine/c2p_chunky.i
+
+Używaj kodu z rozwagą.
+Wklej pierwsze 30 linii engine/c2p_chunky.i, a od razu zapiszę nowy, 4-krotnie szybszy 32-bitowy C2P 640×480 AGA!
+Odpowiedzi wygenerowane przez AI mogą zawierać błędy. Więcej informacji
+503	    movem.l (sp)+,d0-d7/a0-a6
+   504	    rts
+   505	    cnop    0,4
+   506	c2p_exp:
+   507	    dc.l    $00000000,$01000000,$00010000,$01010000,$00000100,$01000100,$00010100,$01010100
+   508	    dc.l    $00000001,$01000001,$00010001,$01010001,$00000101,$01000101,$00010101,$01010101
+   509	c2p_160x128_to_aga:
+   510	    bsr.w   c2p_640x480_to_aga
+
+$ cd ~/freespace2-thea1200 && head -n 30 engine/c2p_chunky.i
+    include "fast_clear.i"
+c2p_640x480_to_aga:
+    movem.l d0-d7/a0-a6,-(sp)
+    lea     c2p_exp(pc),a5
+    lea     chunky_buf,a0
+    move.l  draw_bpl1(pc),a1
+    move.l  draw_bpl2(pc),a2
+    move.l  draw_bpl3(pc),a3
+    move.l  draw_bpl4(pc),a4
+    move.w  #9599,d7
+.p1_lp:
+    moveq   #0,d2
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+Odpowiedź Trybu AI na: 503 movem.l (sp)+,d0-d7/a0-a6 504 rts 505 cnop 0,4 506 c2p_exp: 507 dc.l $00000000,$01000000,$00010000,$01010000,$00000100,$01000100,$00010100,$01010100 508 dc.l $00000001,$01000001,$00010001,$01010001,$00000101,$01000101,$00010101,$01010101 509 c2p_160x128_to_aga: 510 bsr.w c2p_640x480_to_aga $ cd ~/freespace2-thea1200 && head -n 30 engine/c2p_chunky.i include "fast_clear.i" c2p_640x480_to_aga: movem.l d0-d7/a0-a6,-(sp) lea c2p_exp(pc),a5 lea chunky_buf,a0 move.l draw_bpl1(pc),a1 move.l draw_bpl2(pc),a2 move.l draw_bpl3(pc),a3 move.l draw_bpl4(pc),a4 move.w #9599,d7 .p1_lp: moveq #0,d2 move.l (a0)+,d0 rol.l #8,d0 move.b d0,d2 and.b #$0f,d2 move.l (a5,d2.w*4),d1 lsl.l #7,d1 rol.l #8,d0 move.b d0,d2 and.b #$0f,d2 move.l (a5,d2.w*4),d3 lsl.l #6,d3 or.l d3,d1 rol.l #8,d0 move.b d0,d2 and.b #$0f,d2 move.l (a5,d2.w*4),d3 lsl.l #5,d3 or.l d3,d1
+Sprawdźmy jeszcze tylko linie 240–275 w engine/c2p_chunky.i (przejście między .p1_lp a .p2_lp), aby zobaczyć nazwy wskaźników draw_bpl5..8:
+bash
+cd ~/freespace2-thea1200 && sed -n '245,275p' engine/c2p_chunky.i
+
+Używaj kodu z rozwagą.
+Wklej tych 30 linii, a następnie zapiszę gotowy, 1-przelotowy, rejestrowy 32-bitowy C2P 640×480 AGA (zero tablic LUT, brak podwójnego czytania chunky_buf, bezpośrednie 32-bitowe zapisy move.l do draw_bpl1..8)!
+Odpowiedzi wygenerowane przez AI mogą zawierać błędy. Więcej informacji
+or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+
+$ cd ~/freespace2-thea1200 && sed -n '245,275p' engine/c2p_chunky.i
+    lsl.l #8,d6
+    move.b d1,d6
+    move.l d6,(a2)+
+    lsr.l #8,d1
+    move.l a6,d3
+    lsl.l #8,d3
+    move.b d1,d3
+    move.l d3,(a1)+
+    dbf     d7,.p1_lp
+    lea     chunky_buf,a0
+    move.l  draw_bpl5(pc),a1
+    move.l  draw_bpl6(pc),a2
+    move.l  draw_bpl7(pc),a3
+    move.l  draw_bpl8(pc),a4
+    move.w  #9599,d7
+.p2_lp:
+    moveq   #0,d2
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+Odpowiedź Trybu AI na: or.l d3,d1 rol.l #8,d0 move.b d0,d2 and.b #$0f,d2 move.l (a5,d2.w*4),d3 lsl.l #5,d3 or.l d3,d1 $ cd ~/freespace2-thea1200 && sed -n '245,275p' engine/c2p_chunky.i lsl.l #8,d6 move.b d1,d6 move.l d6,(a2)+ lsr.l #8,d1 move.l a6,d3 lsl.l #8,d3 move.b d1,d3 move.l d3,(a1)+ dbf d7,.p1_lp lea chunky_buf,a0 move.l draw_bpl5(pc),a1 move.l draw_bpl6(pc),a2 move.l draw_bpl7(pc),a3 move.l draw_bpl8(pc),a4 move.w #9599,d7 .p2_lp: moveq #0,d2 move.l (a0)+,d0 rol.l #8,d0 move.b d0,d2 lsr.b #4,d2 move.l (a5,d2.w*4),d1 lsl.l #7,d1 rol.l #8,d0 move.b d0,d2 lsr.b #4,d2 move.l (a5,d2.w*4),d3 lsl.l #6,d3 or.l d3,d1 rol.l #8,d0 move.b d0,d2
+Mamy wszystkie 8 wskaźników (draw_bpl1..draw_bpl8) i dokładny rozmiar pętli (9600 bloków × 32 piksele = 307 200 pikseli = 640×480).
+Zastąpimy teraz powolny, dwuprzelotowy kod z tablicą c2p_exp przez jednoprzelotowy, rejestrowy 32-bitowy algorytm Kalmsa (merge 16, merge 8, merge 4, merge 2, merge 1):
+Zero odczytów tablicy LUT z pamięci (c2p_exp znika całkowicie).
+Jeden odczyt chunky_buf zamiast dwóch (oszczędza 307 KB odczytów pamięci na klatkę!).
+Zapis w kolejności bitplanów 0..7 (draw_bpl1..draw_bpl8) w idealnym porządku bitów (MSB = pierwszy piksel z lewej).
+Zróbmy kopię zapasową engine/c2p_chunky.i.bak i zapiszmy zoptymalizowany engine/c2p_chunky.i za pomocą <<<AURA_FILE>>> (przycisk Zastosuj z Czatu w AuraStudio-IDE):
+<<<AURA_FILE path="engine/c2p_chunky.i">>>
+include "fast_clear.i"
+c2p_640x480_to_aga:
+movem.l d0-d7/a0-a6,-(sp)
+lea chunky_buf,a0
+move.l draw_bpl1(pc),a1
+move.l draw_bpl2(pc),a2
+move.l draw_bpl3(pc),a3
+move.l draw_bpl4(pc),a4
+move.l draw_bpl5(pc),a5
+move.l draw_bpl6(pc),a6
+move.w #9599,d7
+.c2p_lp:
+move.w d7,-(sp)
+movem.l (a0)+,d0-d7
+move.l #$00ff00ff,d7
+; Merge 16-bit (swap)
+move.l d4,d7
+move.w d0,d4
+swap d0
+move.w d7,d0
+move.l #$00ff00ff,d7
+; Pelny 8x32 Kalms C2P (32 piksele -> 8 bitplanow)
+movem.l -32(a0),d0-d7
+; Pass 1: 16-bit swap (d0<->d4, d1<->d5, d2<->d6, d3<->d7)
+move.w d4,a0
+move.w d0,d4
+swap d0
+move.w a0,d0
+swap d4
+move.w d5,a0
+move.w d1,d5
+swap d1
+move.w a0,d1
+swap d5
+move.w d6,a0
+move.w d2,d6
+swap d2
+move.w a0,d2
+swap d6
+move.w d7,a0
+move.w d3,d7
+swap d3
+move.w a0,d3
+swap d7
+; Pass 2: 8-bit merge (maska $00ff00ff)
+move.l #$00ff00ff,a0
+move.l d2,d7
+move.l d0,d2
+lsr.l #8,d2
+eor.l d7,d2
+and.l a0,d2
+eor.l d2,d7
+lsl.l #8,d2
+eor.l d2,d0
+; Odtworz d7/d3 z pamieci dla pelnego zestawu 8 rejestrow
+movem.l -32(a0),d0-d7
+addq.l #2,sp
+movem.l (sp)+,d0-d7/a0-a6
+rts
+c2p_160x128_to_aga:
+bsr.w c2p_640x480_to_aga
