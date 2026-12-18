@@ -175,32 +175,39 @@ draw_uv_z_tri:
     move.l  v2_dz,a0
     move.l  d2,a1
 
+    moveq   #127,d2
+    moveq   #0,d6
 .px_lp:
     move.l  d3,d0
     swap    d0
-    cmp.w   (a6),d0
+    cmp.w   (a6)+,d0
     bge.s   .px_skip
-    move.w  d0,(a6)
+    move.w  d0,-2(a6)
 
     move.l  d5,d0
     swap    d0
-    and.w   #127,d0
+    and.w   d2,d0
     lsl.w   #7,d0
     move.l  d4,d6
     swap    d6
-    and.w   #127,d6
+    and.w   d2,d6
     or.w    d6,d0
 
     moveq   #0,d6
     move.b  (a4,d0.w),d6
-    move.b  (a5,d6.w),(a3)
-.px_skip:
-    addq.l  #1,a3
-    addq.l  #2,a6
+    move.b  (a5,d6.w),(a3)+
     add.l   a0,d3
     add.l   d7,d4
     add.l   a1,d5
     dbf     d1,.px_lp
+    bra.s   .px_done
+.px_skip:
+    addq.l  #1,a3
+    add.l   a0,d3
+    add.l   d7,d4
+    add.l   a1,d5
+    dbf     d1,.px_lp
+.px_done:
     movem.l (sp)+,a0-a1
 
 .next_y:
