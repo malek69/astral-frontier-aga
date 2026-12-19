@@ -8,6 +8,7 @@
   - `aura3d_raster.i` (rasteryzer skanlinii UV + 16-bit Z-Buffer),
   - `aura3d_envmap.i` (*Environment Mapping* + stan `aura_bss`),
   - `aura3d_particles.i` (system 64 cząsteczek 3D z testem Z-Buffera).
+- [x] **Autorski bootloader WHDLoad (`engine/whdload_slave.s`) i dualne paczki PL/EN (`tools/build_fs2.py`):** czysty `.slave` bez `HUNK_RELOC32` mieszczący się w `7.5 MB` (`$00780000`) ExpMem THEA1200 v1.0.5 (`.lha` dla WHDBoot/Amiberry oraz `_THEA1200.zip` z `S/startup-sequence` dla FS-UAE).
 - [x] **Bezprzerwaniowy podsystem audio Paula (`engine/paula_hal.i` + `engine/paula_mixer.i`):**
   - Strumieniowanie muzyki stereo `28 kHz` (`AUD0/1`) z synchronizacją sprzętową `INTREQR` (`8192 B` na półbufor),
   - Kanały SFX i priorytetowy kanał głosowy *Betty* / pilotów (`AUD2/3`) bez konfliktów Level 4 IRQ.

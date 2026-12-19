@@ -1,3 +1,12 @@
+## v2.0.4 — 2026-12-19 (WHDLoad .slave THEA1200 v1.0.5 & Dualne Paczki FS-UAE / WHDBoot)
+
+### Dodano
+* **Autorski Bootloader WHDLoad (`engine/whdload_slave.s`):** czysta obsługa HUNK bez `HUNK_RELOC32`, emulacja wywołań `exec.library`, `graphics.library`, `intuition.library` i `dos.library` w limicie `7.5 MB` (`$00780000`) ExpMem THEA1200 Stock v1.0.5.
+* **Dualny System Paczek PL/EN (`tools/build_fs2.py`):** osobne archiwa `.lha` dla WHDBoot/Amiberry (bez `S/startup-sequence`, z ToolType `Cache` i `NoMMU`) oraz `_THEA1200.zip` z automatycznym `S/startup-sequence` dla FS-UAE i dysków twardych AmigaOS.
+
+### Poprawiono
+* **Potok Wideo AGA 640×480 i Audio Paula (`whdload_slave.s`, `paula_hal.i`, `paula_mixer.i`):** wyzerowanie buforów bitplanów przed startem DMA (brak artefaktów przy ładowaniu), pełne okno `480` linii (`DIWHIGH`), jednorazowe wyzwalanie głosu pilota/SFX bez zapętlania oraz optymalizacja wewnętrznej pętli rasteryzacji UV (`aura3d_raster.i`).
+
 ## v2.0.3 — 2026-12-14 (Uniwersalny silnik FS2 Open + Solaris 3D Workbench)
 
 ### Dodano
