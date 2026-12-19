@@ -28,6 +28,10 @@ start:
 
     move.l  #0,vbl_tick
     jsr     hud_fps_init
+    move.l  4.w,a6
+    move.l  #$00001111,d0
+    move.l  d0,d1
+    jsr     -648(a6)
     jsr     thea1200_init_hw
     jsr     fs2_audio_init
 

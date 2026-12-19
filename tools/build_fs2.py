@@ -52,7 +52,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     shutil.copytree(os.path.join(root, "engine/sys_amiga"), dd, dirs_exist_ok=True)
 
     sl_p = os.path.join(ed, "whdload_slave.s")
-    sl = open(sl_p).read()
+    sl = open(sl_p).read().replace("dc.w 17,$0024", "dc.w 17,$0026").replace("dc.l $00400000", "dc.l $00780000")
     open(sl_p, "w").write(sl)
 
     pkg_name = "AstralFrontier_OpenSpace_AGA"
@@ -62,9 +62,9 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     exe = os.path.join(pkg, "AstralFrontier")
     slv = os.path.join(pkg, f"{pkg_name}.slave")
 
-    cpu = "-m68060" if profile in ("060", "cleanroom") else "-m68020"
+    cpu = "-m68060" if profile in ("thea1200", "060", "cleanroom") else "-m68020"
     defs = ["-DFULL_RES", "-DWIDESCREEN_16_9"] if profile in ("thea1200", "060", "cleanroom") else []
-    if profile in ("060", "cleanroom"):
+    if profile in ("thea1200", "060", "cleanroom"):
         defs.append("-DM68060")
 
     if profile == "cleanroom":
@@ -174,15 +174,15 @@ def build_fs2(root, profile="thea1200", lang="pl"):
         if os.path.isdir(d_src):
             shutil.copytree(d_src, os.path.join(pkg, "data"), dirs_exist_ok=True)
 
-    tt = (f"SLAVE={pkg_name}.slave", "NoMMU")
+    tt = (f"SLAVE={pkg_name}.slave", "NoMMU", "Cache")
     write_whdload_info(os.path.join(pkg, f"{pkg_name}.info"), tt)
     write_whdload_info(os.path.join(stage, f"{pkg_name}.info"), tt)
-    # WHDBoot: brak S/startup-sequence
 
     sfx = lang.upper()
     zip_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}_THEA1200.zip")
     if os.path.exists(zip_path): os.remove(zip_path)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("S/startup-sequence", f"cd {pkg_name}\nAstralFrontier\n")
         for r_dir, dirs, files in os.walk(stage):
             dirs.sort()
             for fn in sorted(files):

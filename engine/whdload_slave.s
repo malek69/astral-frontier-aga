@@ -16,7 +16,7 @@ _i:     dc.b    "AGA 640x480 256-Color 3D Space Combat + 28kHz Paula Audio",0
 _e:     dc.b    "AstralFrontier",0
         even
 rl:     dc.l    0
-hb:     dcb.l   16,0
+hb:     dcb.l   32,0
 EXEC_B  equ     $1000
 GFX_B   equ     $1400
 INT_B   equ     $1800
@@ -53,6 +53,9 @@ _start:
         lea     s_sup(pc),a0
         move.w  #-30,d0
         bsr.w   put_jmp
+        lea     s_cacr(pc),a0
+        move.w  #-648,d0
+        bsr.w   put_jmp
         lea     s_rts(pc),a0
         move.w  #-132,d0
         bsr.w   put_jmp
@@ -70,6 +73,8 @@ _start:
         lea     GFX_B.w,a6
         lea     s_rts(pc),a0
         move.w  #-66,d0
+        bsr.w   put_jmp
+        move.w  #-888,d0
         bsr.w   put_jmp
         move.w  #-222,d0
         bsr.w   put_jmp
@@ -141,7 +146,7 @@ _start:
         addq.l  #8,a0
         move.l  #$00040000,d3
         move.l  ws+$20(pc),d4
-        add.l   #$00160000,d4
+        add.l   #$00200000,d4
         lea     hb(pc),a3
         move.w  d6,d7
         subq.w  #1,d7
@@ -203,9 +208,7 @@ _start:
         subq.l  #1,d1
         bne.s   .rl
         bra.s   .dr
-.rn:    move.l  rl(pc),a0
-        jsr     $54(a0)
-        move.l  hb(pc),a0
+.rn:    move.l  hb(pc),a0
         jsr     (a0)
 .ex:    pea     -1.w
         move.l  rl(pc),a0
@@ -230,12 +233,23 @@ s_opn:  move.b  (a1),d0
         rts
 s_dwrite: move.l d3,d0
         rts
+s_cacr: move.l  a5,-(sp)
+        lea     .sup_c(pc),a5
+        move.l  4.w,a6
+        jsr     -30(a6)
+        move.l  (sp)+,a5
+        rts
+.sup_c: movec   cacr,d0
+        or.l    #$80008000,d0
+        or.w    #$0808,d0
+        movec   d0,cacr
+        rte
 s_sup:  moveq   #0,d0
 s_rts:  rts
 s_tof:  move.l  $dff004,d0
         and.l   #$1ff00,d0
-        cmp.l   #$12000,d0
-        bne.s   s_tof
+        cmp.l   #$10400,d0
+        blo.s   s_tof
         rts
 s_oscr: lea     scr_st(pc),a0
         lea     ri_st(pc),a1
@@ -252,7 +266,7 @@ s_asb:  tst.l   d0
         rts
 s_csb:  move.l  (a1),a0
         lea     8(a0),a0
-        lea     COP_B+48,a1
+        lea     COP_B+56,a1
         moveq   #7,d1
 .cp_lp: move.l  (a0)+,d0
         swap    d0
@@ -315,7 +329,7 @@ s_rgb32:movem.l d2-d7/a2,-(sp)
 .rgb_dn:move.w  #$0c00,$dff106
         movem.l (sp)+,d2-d7/a2
         rts
-s_dopen:movem.l d2-d3/a0-a2,-(sp)
+s_dopen:movem.l d1-d3/a0-a2,-(sp)
         move.l  d1,a0
         move.l  rl(pc),a2
         jsr     36(a2)
@@ -331,14 +345,14 @@ s_dopen:movem.l d2-d3/a0-a2,-(sp)
         cmp.w   #5,d2
         blt.s   .op_fnd
 .op_fail:moveq  #0,d0
-        movem.l (sp)+,d2-d3/a0-a2
+        movem.l (sp)+,d1-d3/a0-a2
         rts
-.op_got:move.l  d1,(a1)
+.op_got:move.l  (sp),(a1)
         clr.l   4(a1)
         move.l  d3,8(a1)
         move.l  #1,12(a1)
         move.l  d2,d0
-        movem.l (sp)+,d2-d3/a0-a2
+        movem.l (sp)+,d1-d3/a0-a2
         rts
 s_dclose:subq.l #1,d1
         bmi.s   .cl_dn
@@ -380,16 +394,18 @@ s_dread:movem.l d2-d5/a0-a3,-(sp)
         rts
 build_aga_copper:
         lea     COP_B,a0
-        move.l  #$01000211,(a0)+
+        move.l  #$01008214,(a0)+
         move.l  #$01020000,(a0)+
         move.l  #$01040024,(a0)+
         move.l  #$01060c00,(a0)+
         move.l  #$010c0011,(a0)+
         move.l  #$01fc0003,(a0)+
+        move.l  #$01dc0020,(a0)+
         move.l  #$00920038,(a0)+
         move.l  #$009400c8,(a0)+
         move.l  #$008e2c81,(a0)+
-        move.l  #$00902cc1,(a0)+
+        move.l  #$00901cc1,(a0)+
+        move.l  #$01e42100,(a0)+
         move.l  #$01080050,(a0)+
         move.l  #$010a0050,(a0)+
         move.w  #$00e0,d2
@@ -406,6 +422,11 @@ build_aga_copper:
         addq.w  #2,d2
         dbf     d1,.bc_p
         move.l  #$fffffffe,(a0)+
+        lea     BPL0_B,a0
+        move.l  #(655360/4)-1,d0
+.clr_b: clr.l   (a0)+
+        subq.l  #1,d0
+        bpl.s   .clr_b
         move.l  #COP_B,$dff080
         clr.w   $dff088
         move.w  #$8380,$dff096

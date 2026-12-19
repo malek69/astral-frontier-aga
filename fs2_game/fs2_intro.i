@@ -18,7 +18,6 @@ vec_play_intro:
 .vci_lp:jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
-        jsr     pt_music
         jsr     fs2_audio_tick
         bsr.w   vec_clear_nebula
         bsr.w   vec_draw_stars
@@ -159,7 +158,6 @@ vec_play_jump:
         movem.l d0-d7/a0-a5,-(sp)
         move.w  #110,fs2_pr_timer
 .vcj_lp:jsr     wait_vbl
-        jsr     pt_music
         jsr     fs2_audio_tick
         bsr.w   vec_clear_nebula
         bsr.w   vec_draw_stars
@@ -203,7 +201,6 @@ vec_play_victory:
 .vcv_lp:jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
-        jsr     pt_music
         jsr     fs2_audio_tick
         bsr.w   vec_clear_nebula
         bsr.w   vec_draw_stars

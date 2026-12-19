@@ -34,7 +34,7 @@ p14_trigger_sfx:
         tst.w   d1
         bne.s   .do_trg
         tst.w   p14_voice_hold
-        bne.s   .trg_done
+        bne.w   .trg_done
 .do_trg:
         cmp.w   #4,d1
         blt.s   .no_vh
@@ -45,7 +45,7 @@ p14_trigger_sfx:
         lsr.w   #1,d2
         move.w  d0,d3
         subq.w  #1,d3
-        bmi.s   .trg_done
+        bmi.w   .trg_done
 .cv_lp: move.w  (a0)+,d1
         asr.w   #8,d1
         move.b  d1,(a1)+
@@ -62,6 +62,10 @@ p14_trigger_sfx:
         move.w  #126,$d6(a6)
         move.w  #64,$d8(a6)
         move.w  #$820c,$96(a6)
+        move.l  #p14_zero_b0,$c0(a6)
+        move.w  #64,$c4(a6)
+        move.l  #p14_zero_b0,$d0(a6)
+        move.w  #64,$d4(a6)
         move.w  #25,p14_dma_active
 .trg_done:
         movem.l (sp)+,d0-d3/a0-a2/a6

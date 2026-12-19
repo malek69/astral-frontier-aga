@@ -67,4 +67,5 @@ paula14_init:
 p14_mus_b0:     dcb.b P14_MUS_BLK,0
 p14_mus_b1:     dcb.b P14_MUS_BLK,0
 p14_sfx_b0:     dcb.b P14_BUF_SMP,0
+p14_zero_b0:    dcb.b 128,0
         section code,code

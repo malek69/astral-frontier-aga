@@ -1,167 +1,512 @@
-include "fast_clear.i"
+    include "fast_clear.i"
 c2p_640x480_to_aga:
-movem.l d0-d7/a0-a6,-(sp)
-lea chunky_buf,a0
-move.l draw_bpl1(pc),a1
-move.l draw_bpl2(pc),a2
-move.l draw_bpl3(pc),a3
-move.l draw_bpl4(pc),a4
-move.l draw_bpl5(pc),a5
-move.l draw_bpl6(pc),a6
-move.w #9599,-(sp)
-.c2p_lp:
-movem.l (a0)+,d0-d7
-move.l a0,-(sp)
-move.w d4,a0
-move.w d0,d4
-swap d0
-move.w a0,d0
-swap d4
-move.w d5,a0
-move.w d1,d5
-swap d1
-move.w a0,d1
-swap d5
-move.w d6,a0
-move.w d2,d6
-swap d2
-move.w a0,d2
-swap d6
-move.w d7,a0
-move.w d3,d7
-swap d3
-move.w a0,d3
-swap d7
-move.l d2,a0
-lsr.l #8,d2
-eor.l d0,d2
-and.l #$00ff00ff,d2
-eor.l d2,d0
-lsl.l #8,d2
-eor.l a0,d2
-move.l d3,a0
-lsr.l #8,d3
-eor.l d1,d3
-and.l #$00ff00ff,d3
-eor.l d3,d1
-lsl.l #8,d3
-eor.l a0,d3
-move.l d6,a0
-lsr.l #8,d6
-eor.l d4,d6
-and.l #$00ff00ff,d6
-eor.l d6,d4
-lsl.l #8,d6
-eor.l a0,d6
-move.l d7,a0
-lsr.l #8,d7
-eor.l d5,d7
-and.l #$00ff00ff,d7
-eor.l d7,d5
-lsl.l #8,d7
-eor.l a0,d7
-move.l d1,a0
-lsr.l #4,d1
-eor.l d0,d1
-and.l #$0f0f0f0f,d1
-eor.l d1,d0
-lsl.l #4,d1
-eor.l a0,d1
-move.l d3,a0
-lsr.l #4,d3
-eor.l d2,d3
-and.l #$0f0f0f0f,d3
-eor.l d3,d2
-lsl.l #4,d3
-eor.l a0,d3
-move.l d5,a0
-lsr.l #4,d5
-eor.l d4,d5
-and.l #$0f0f0f0f,d5
-eor.l d5,d4
-lsl.l #4,d5
-eor.l a0,d5
-move.l d7,a0
-lsr.l #4,d7
-eor.l d6,d7
-and.l #$0f0f0f0f,d7
-eor.l d7,d6
-lsl.l #4,d7
-eor.l a0,d7
-move.l d4,a0
-lsr.l #2,d4
-eor.l d0,d4
-and.l #$33333333,d4
-eor.l d4,d0
-lsl.l #2,d4
-eor.l a0,d4
-move.l d5,a0
-lsr.l #2,d5
-eor.l d1,d5
-and.l #$33333333,d5
-eor.l d5,d1
-lsl.l #2,d5
-eor.l a0,d5
-move.l d6,a0
-lsr.l #2,d6
-eor.l d2,d6
-and.l #$33333333,d6
-eor.l d6,d2
-lsl.l #2,d6
-eor.l a0,d6
-move.l d7,a0
-lsr.l #2,d7
-eor.l d3,d7
-and.l #$33333333,d7
-eor.l d7,d3
-lsl.l #2,d7
-eor.l a0,d7
-move.l d2,a0
-lsr.l #1,d2
-eor.l d0,d2
-and.l #$55555555,d2
-eor.l d2,d0
-add.l d2,d2
-eor.l a0,d2
-move.l d6,a0
-lsr.l #1,d6
-eor.l d4,d6
-and.l #$55555555,d6
-eor.l d6,d4
-add.l d6,d6
-eor.l a0,d6
-move.l d3,a0
-lsr.l #1,d3
-eor.l d1,d3
-and.l #$55555555,d3
-eor.l d3,d1
-add.l d3,d3
-eor.l a0,d3
-move.l d7,a0
-lsr.l #1,d7
-eor.l d5,d7
-and.l #$55555555,d7
-eor.l d7,d5
-add.l d7,d7
-eor.l a0,d7
-move.l d7,(a1)
-move.l d5,(a2)+
-move.l d3,(a3)+
-move.l d1,(a4)+
-move.l d6,(a5)+
-move.l d4,(a6)+
-move.l a1,d1
-sub.l draw_bpl1(pc),d1
-move.l draw_bpl7(pc),a0
-move.l d2,(a0,d1.l)
-move.l draw_bpl8(pc),a0
-move.l d0,(a0,d1.l)
-addq.l #4,a1
-move.l (sp)+,a0
-subq.w #1,(sp)
-bcc.w .c2p_lp
-addq.l #2,sp
-movem.l (sp)+,d0-d7/a0-a6
-rts
+    movem.l d0-d7/a0-a6,-(sp)
+    lea     c2p_exp(pc),a5
+    lea     chunky_buf,a0
+    move.l  draw_bpl1(pc),a1
+    move.l  draw_bpl2(pc),a2
+    move.l  draw_bpl3(pc),a3
+    move.l  draw_bpl4(pc),a4
+    move.w  #9599,d7
+.p1_lp:
+    moveq   #0,d2
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #4,d3
+    or.l    d3,d1
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #2,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    or.l    (a5,d2.w*4),d1
+    moveq #0,d4
+    move.b d1,d4
+    lsr.l #8,d1
+    moveq #0,d5
+    move.b d1,d5
+    lsr.l #8,d1
+    moveq #0,d6
+    move.b d1,d6
+    lsr.l #8,d1
+    move.l d1,a6
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #4,d3
+    or.l    d3,d1
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #2,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    or.l    (a5,d2.w*4),d1
+    lsl.l #8,d4
+    move.b d1,d4
+    lsr.l #8,d1
+    lsl.l #8,d5
+    move.b d1,d5
+    lsr.l #8,d1
+    lsl.l #8,d6
+    move.b d1,d6
+    lsr.l #8,d1
+    move.l a6,d3
+    lsl.l #8,d3
+    move.b d1,d3
+    move.l d3,a6
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #4,d3
+    or.l    d3,d1
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #2,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    or.l    (a5,d2.w*4),d1
+    lsl.l #8,d4
+    move.b d1,d4
+    lsr.l #8,d1
+    lsl.l #8,d5
+    move.b d1,d5
+    lsr.l #8,d1
+    lsl.l #8,d6
+    move.b d1,d6
+    lsr.l #8,d1
+    move.l a6,d3
+    lsl.l #8,d3
+    move.b d1,d3
+    move.l d3,a6
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #4,d3
+    or.l    d3,d1
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #2,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    and.b   #$0f,d2
+    or.l    (a5,d2.w*4),d1
+    lsl.l #8,d4
+    move.b d1,d4
+    move.l d4,(a4)+
+    lsr.l #8,d1
+    lsl.l #8,d5
+    move.b d1,d5
+    move.l d5,(a3)+
+    lsr.l #8,d1
+    lsl.l #8,d6
+    move.b d1,d6
+    move.l d6,(a2)+
+    lsr.l #8,d1
+    move.l a6,d3
+    lsl.l #8,d3
+    move.b d1,d3
+    move.l d3,(a1)+
+    dbf     d7,.p1_lp
+    lea     chunky_buf,a0
+    move.l  draw_bpl5(pc),a1
+    move.l  draw_bpl6(pc),a2
+    move.l  draw_bpl7(pc),a3
+    move.l  draw_bpl8(pc),a4
+    move.w  #9599,d7
+.p2_lp:
+    moveq   #0,d2
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #4,d3
+    or.l    d3,d1
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #2,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    or.l    (a5,d2.w*4),d1
+    moveq #0,d4
+    move.b d1,d4
+    lsr.l #8,d1
+    moveq #0,d5
+    move.b d1,d5
+    lsr.l #8,d1
+    moveq #0,d6
+    move.b d1,d6
+    lsr.l #8,d1
+    move.l d1,a6
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #4,d3
+    or.l    d3,d1
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #2,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    or.l    (a5,d2.w*4),d1
+    lsl.l #8,d4
+    move.b d1,d4
+    lsr.l #8,d1
+    lsl.l #8,d5
+    move.b d1,d5
+    lsr.l #8,d1
+    lsl.l #8,d6
+    move.b d1,d6
+    lsr.l #8,d1
+    move.l a6,d3
+    lsl.l #8,d3
+    move.b d1,d3
+    move.l d3,a6
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #4,d3
+    or.l    d3,d1
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #2,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    or.l    (a5,d2.w*4),d1
+    lsl.l #8,d4
+    move.b d1,d4
+    lsr.l #8,d1
+    lsl.l #8,d5
+    move.b d1,d5
+    lsr.l #8,d1
+    lsl.l #8,d6
+    move.b d1,d6
+    lsr.l #8,d1
+    move.l a6,d3
+    lsl.l #8,d3
+    move.b d1,d3
+    move.l d3,a6
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d1
+    lsl.l   #7,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #6,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #5,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #4,d3
+    or.l    d3,d1
+    move.l  (a0)+,d0
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    lsl.l   #2,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    move.l  (a5,d2.w*4),d3
+    add.l   d3,d3
+    or.l    d3,d1
+    rol.l   #8,d0
+    move.b  d0,d2
+    lsr.b   #4,d2
+    or.l    (a5,d2.w*4),d1
+    lsl.l #8,d4
+    move.b d1,d4
+    move.l d4,(a4)+
+    lsr.l #8,d1
+    lsl.l #8,d5
+    move.b d1,d5
+    move.l d5,(a3)+
+    lsr.l #8,d1
+    lsl.l #8,d6
+    move.b d1,d6
+    move.l d6,(a2)+
+    lsr.l #8,d1
+    move.l a6,d3
+    lsl.l #8,d3
+    move.b d1,d3
+    move.l d3,(a1)+
+    dbf     d7,.p2_lp
+    movem.l (sp)+,d0-d7/a0-a6
+    rts
+    cnop    0,4
+c2p_exp:
+    dc.l    $00000000,$01000000,$00010000,$01010000,$00000100,$01000100,$00010100,$01010100
+    dc.l    $00000001,$01000001,$00010001,$01010001,$00000101,$01000101,$00010101,$01010101
 c2p_160x128_to_aga:
-bsr.w c2p_640x480_to_aga
+    bsr.w   c2p_640x480_to_aga
+    move.b  #1,swap_ready
+    rts
