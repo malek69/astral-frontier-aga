@@ -179,7 +179,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     write_whdload_info(os.path.join(stage, f"{pkg_name}.info"), tt)
 
     sfx = lang.upper()
-    zip_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}_THEA1200.zip")
+    zip_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}_FSUAE.zip")
     if os.path.exists(zip_path): os.remove(zip_path)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("S/startup-sequence", f"cd {pkg_name}\nAstralFrontier\n")
