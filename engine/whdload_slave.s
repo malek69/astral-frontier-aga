@@ -144,7 +144,7 @@ _start:
         addq.l  #4,a0
         move.l  (a0)+,d6
         addq.l  #8,a0
-        move.l  #$00040000,d3
+        move.l  #$00120000,d3
         move.l  ws+$20(pc),d4
         add.l   #$00200000,d4
         lea     hb(pc),a3
@@ -239,10 +239,10 @@ s_cacr: move.l  a5,-(sp)
         jsr     -30(a6)
         move.l  (sp)+,a5
         rts
-.sup_c: movec   cacr,d0
+.sup_c: moveq   #0,d0
         or.l    #$80008000,d0
         or.w    #$0808,d0
-        movec   d0,cacr
+        nop
         rte
 s_sup:  moveq   #0,d0
 s_rts:  rts
@@ -394,21 +394,31 @@ s_dread:movem.l d2-d5/a0-a3,-(sp)
         rts
 build_aga_copper:
         lea     COP_B,a0
-        move.l  #$01008214,(a0)+
-        move.l  #$01020000,(a0)+
-        move.l  #$01040024,(a0)+
-        move.l  #$01060c00,(a0)+
-        move.l  #$010c0011,(a0)+
-        move.l  #$01fc0003,(a0)+
-        move.l  #$01dc0020,(a0)+
-        move.l  #$00920038,(a0)+
-        move.l  #$009400c8,(a0)+
-        move.l  #$008e2c81,(a0)+
-        move.l  #$00901cc1,(a0)+
-        move.l  #$01e42100,(a0)+
-        move.l  #$01080050,(a0)+
-        move.l  #$010a0050,(a0)+
-        move.w  #$00e0,d2
+        move.l  #0x01008211,(a0)+
+        move.l  #0x01020000,(a0)+
+        move.l  #0x01040024,(a0)+
+        move.l  #0x01060c20,(a0)+
+        move.l  #0x010c0011,(a0)+
+        move.l  #0x01fc0003,(a0)+
+        move.l  #0x01dc0b88,(a0)+
+        move.l  #0x01c00071,(a0)+
+        move.l  #0x01c20018,(a0)+
+        move.l  #0x01c40005,(a0)+
+        move.l  #0x01c60023,(a0)+
+        move.l  #0x01c8020c,(a0)+
+        move.l  #0x01ca0005,(a0)+
+        move.l  #0x01cc0000,(a0)+
+        move.l  #0x01ce001e,(a0)+
+        move.l  #0x01de000c,(a0)+
+        move.l  #0x01e00002,(a0)+
+        move.l  #0x00920038,(a0)+
+        move.l  #0x009400a0,(a0)+
+        move.l  #0x008e2081,(a0)+
+        move.l  #0x009000c1,(a0)+
+        move.l  #0x01e42100,(a0)+
+        move.l  #0x01080000,(a0)+
+        move.l  #0x010a0000,(a0)+
+        move.w  #0x00e0,d2
         lea     bm1_st+8(pc),a1
         moveq   #7,d1
 .bc_p:  move.l  (a1)+,d0
@@ -421,14 +431,14 @@ build_aga_copper:
         move.w  d0,(a0)+
         addq.w  #2,d2
         dbf     d1,.bc_p
-        move.l  #$fffffffe,(a0)+
+        move.l  #0xfffffffe,(a0)+
         lea     BPL0_B,a0
         move.l  #(655360/4)-1,d0
 .clr_b: clr.l   (a0)+
         subq.l  #1,d0
         bpl.s   .clr_b
-        move.l  #COP_B,$dff080
-        clr.w   $dff088
-        move.w  #$8380,$dff096
+        move.l  #COP_B,0xdff080
+        clr.w   0xdff088
+        move.w  #0x8380,0xdff096
         rts
         end

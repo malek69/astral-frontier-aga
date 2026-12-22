@@ -80,8 +80,8 @@ paula14_mix_frame:
         bne.s   .m_off
         tst.l   p14_mus_len
         beq.s   .m_off
-        move.w  #56,$a8(a6)
-        move.w  #56,$b8(a6)
+        move.w  #26,$a8(a6)
+        move.w  #26,$b8(a6)
         ; Sprawdz czy Paula zakonczyla poprzedni polbufor 8192 B (bit 7 w INTREQR $dff01e)
         btst    #7,$1f(a6)
         beq.s   .chk_sfx

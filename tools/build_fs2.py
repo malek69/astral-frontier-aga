@@ -62,7 +62,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     exe = os.path.join(pkg, "AstralFrontier")
     slv = os.path.join(pkg, f"{pkg_name}.slave")
 
-    cpu = "-m68060" if profile in ("thea1200", "060", "cleanroom") else "-m68020"
+    cpu = "-m68060" if profile == "060" else ("-m68040" if profile in ("thea1200", "cleanroom") else "-m68020")
     defs = ["-DFULL_RES", "-DWIDESCREEN_16_9"] if profile in ("thea1200", "060", "cleanroom") else []
     if profile in ("thea1200", "060", "cleanroom"):
         defs.append("-DM68060")

@@ -37,12 +37,12 @@ paula14_init:
         move.l  #p14_mus_b0,$a0(a6)
         move.w  #P14_MUS_BLK/2,$a4(a6)
         move.w  #126,$a6(a6)
-        move.w  #56,$a8(a6)
+        move.w  #26,$a8(a6)
 
         move.l  #p14_mus_b0,$b0(a6)
         move.w  #P14_MUS_BLK/2,$b4(a6)
         move.w  #126,$b6(a6)
-        move.w  #56,$b8(a6)
+        move.w  #26,$b8(a6)
 
         ; AUD2 i AUD3: efekty SFX i glos Betty (wyciszone do momentu strzalu)
         move.l  #p14_sfx_b0,$c0(a6)
