@@ -52,7 +52,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     shutil.copytree(os.path.join(root, "engine/sys_amiga"), dd, dirs_exist_ok=True)
 
     sl_p = os.path.join(ed, "whdload_slave.s")
-    sl = open(sl_p).read().replace("dc.w 17,$0024", "dc.w 17,$0026").replace("dc.l $00400000", "dc.l $00780000")
+    sl = open(sl_p).read().replace("dc.w 17,$1032", "dc.w 17,$1032").replace("dc.l $00400000", "dc.l $00780000")
     open(sl_p, "w").write(sl)
 
     pkg_name = "AstralFrontier_OpenSpace_AGA"
