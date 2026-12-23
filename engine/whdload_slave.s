@@ -6,7 +6,7 @@ ws	SLAVE_HEADER
 	dc.l	0
 	dc.w	_start-ws,0,0
 	dc.b	$58,$59
-ws_exp	dc.l	$00780000
+ws_exp	dc.l	$00600000
 	dc.w	_n-ws,_c-ws,_i-ws
 	dc.w	0
 	dc.l	0
@@ -15,7 +15,7 @@ ws_exp	dc.l	$00780000
 _cfg:	dc.b	0
 _n:     dc.b    "Astral Frontier: OpenSpace AGA",0
 _c:     dc.b    "malek69 & Gemini AI (2026)",0
-_i:     dc.b    "AGA 64$480 256-Color 3D Space Combat + 28kHz Paula Audio",0
+_i:     dc.b    "AGA 640x480 256-Color 3D Space Combat + 28kHz Paula Audio",0
 _e:     dc.b    "AstralFrontier",0
         even
 _rtags: dc.l    WHDLTAG_CHIPPTR,$00120000,TAG_DONE
@@ -147,7 +147,7 @@ _start:
         lea     _rtags(pc),a1
         jsr     (resload_Relocate,a2)
         jsr     (resload_FlushCache,a2)
-        jsr     (a3)
+        jsr     104(a3)
         move.l  rl(pc),a2
         pea     TDREASON_OK
         jmp     (resload_Abort,a2)

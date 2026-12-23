@@ -150,7 +150,7 @@ sin_tab:
     even
 mod_data:    incbin "demo_tune.mod"
 
-    section fastram_bss,bss_p
+    section fastram_bss,data_p
     even
     ifd FULL_RES
 chunky_buf:  ds.b 320*256

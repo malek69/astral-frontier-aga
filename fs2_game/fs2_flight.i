@@ -600,7 +600,7 @@ fs2_equalize_shields:
         movem.l (sp)+,d0-d1
         rts
 
-        section fs2_bss,bss_p
+        section fs2_bss,data_p
         even
 ship_vx:            ds.l 1
 ship_vy:            ds.l 1

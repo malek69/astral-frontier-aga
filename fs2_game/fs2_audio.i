@@ -77,7 +77,7 @@ fs2_play_voice_victory:
         movem.l (sp)+,d0-d1/a0
         rts
 
-        section fastram_bss,bss_p
+        section fastram_bss,data_p
         even
 fs2_sfx_timer:  ds.w 1
 fs2_vox_timer:  ds.w 1

@@ -1,8 +1,8 @@
-**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md) | [Architektura](Architecture.md) | [WHDLoad (`whdload.i`)](WHDLoad-HAL.md)
 
 ---
 
-# Struktura plików (4625)
+# Struktura plików (4629)
 
 - `...`
 - `.gitignore`
@@ -144,9 +144,11 @@
 - `docs/v2_shot3.png`
 - `docs/wiki/API-Reference.md`
 - `docs/wiki/Architecture.md`
+- `docs/wiki/Constants.md`
 - `docs/wiki/Hardware-AGA-Paula.md`
 - `docs/wiki/Home.md`
 - `docs/wiki/Memory-Map.md`
+- `docs/wiki/Modules.md`
 - `docs/wiki/Structure.md`
 - `docs/wiki/WHDLoad-HAL.md`
 - `engine/aura3d_envmap.i`
@@ -164,14 +166,18 @@
 - `engine/engine3d_core.i`
 - `engine/engine_ipc.i`
 - `engine/eon_poly_player.i`
+- `engine/exec/execbase.i`
+- `engine/exec/types.i`
 - `engine/fast_clear.i`
 - `engine/flight_ctrl.i`
 - `engine/gfx_engine.i`
+- `engine/graphics/modeid.i`
 - `engine/ground_grid.i`
 - `engine/hp_meshes.i`
 - `engine/hud_fps.i`
 - `engine/input_ctrl.i`
 - `engine/lens_flare.i`
+- `engine/libraries/dos.i`
 - `engine/mirror_reflect.i`
 - `engine/narrator_fx.i`
 - `engine/particle_trail.i`
@@ -212,16 +218,17 @@
 - `engine/sys_amiga/v2_textures.bin`
 - `engine/terrain_3d.i`
 - `engine/thea1200_hw.i`
+- `engine/utility/tagitem.i`
 - `engine/vec3d_engine.i`
 - `engine/vec_cutscene_module.i`
 - `engine/vector_engine_unified.i`
 - `engine/voxel_space.i`
+- `engine/whdload.i`
 - `engine/whdload_slave.s`
 - `fs2_game/data/sky_nebula.raw`
 - `fs2_game/freespace2.s`
 - `fs2_game/fs2_ai.i`
 - `fs2_game/fs2_audio.i`
-- `fs2_game/fs2_audio.i.bak`
 - `fs2_game/fs2_campaign_vp.i`
 - `fs2_game/fs2_cockpit_3d.i`
 - `fs2_game/fs2_cockpit_mesh.i`
@@ -234,14 +241,12 @@
 - `fs2_game/fs2_input.i`
 - `fs2_game/fs2_intro.i`
 - `fs2_game/fs2_math_fso.i`
-- `fs2_game/fs2_math_fso.i.bak`
 - `fs2_game/fs2_mission_data.i`
 - `fs2_game/fs2_models.i`
 - `fs2_game/fs2_music_adpcm.bin`
 - `fs2_game/fs2_pal256.bin`
 - `fs2_game/fs2_pal256_rgb24.bin`
 - `fs2_game/fs2_prologue.i`
-- `fs2_game/fs2_prologue.i.bak`
 - `fs2_game/fs2_ptplayer.i`
 - `fs2_game/fs2_sintab10.i`
 - `fs2_game/fs2_story_data.i`
@@ -251,7 +256,6 @@
 - `fs2_game/fs2_theme.mod`
 - `fs2_game/fs2_weapons.i`
 - `fs2_game/fs2_world.i`
-- `fs2_game/fs2_world.i.bak`
 - `fs2_game/sfx16_b_com.bin`
 - `fs2_game/sfx16_b_hull.bin`
 - `fs2_game/sfx16_b_sub.bin`
@@ -400,7 +404,3 @@
 - `packs/slrs-assets/data/models/cwfighter.pof`
 - `packs/slrs-assets/data/models/cwfrigate.pof`
 - `packs/slrs-assets/data/models/cwlac.pof`
-- `packs/slrs-assets/data/models/cwmodules.pof`
-- `packs/slrs-assets/data/models/cwmodules2.pof`
-- `packs/slrs-assets/data/models/cwshuttle.pof`
-- `packs/slrs-assets/data/models/debris01.pof`

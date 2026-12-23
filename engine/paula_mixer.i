@@ -116,7 +116,7 @@ paula14_mix_frame:
 .mx_dn: movem.l (sp)+,a2/a6
         rts
 
-        section aura_bss,bss_p
+        section aura_bss,data_p
         even
 p14_ext_mus_ptr: ds.l 1
 p14_ext_fb_ptr:  ds.l 1

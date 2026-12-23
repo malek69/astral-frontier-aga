@@ -1,7 +1,7 @@
 ; ============================================================================
 ; aura3d_envmap.i - Environment Mapping + Zmienne Stanu Aura 3D (BSS)
 ; ============================================================================
-    section aura_bss,bss_p
+    section aura_bss,data_p
     even
 rot_m00:      ds.w 1
 rot_m01:      ds.w 1
@@ -312,7 +312,7 @@ shade_lut_v2:
     incbin  "shade_lut_v2.bin"
     dcb.b   256,255
 
-    section fastram_zbuf,bss_p
+    section fastram_zbuf,data_p
     even
 zbuf_3d:      ds.w 640*480
 v2_edge_buf:  ds.b 480*40
@@ -819,7 +819,7 @@ g_cur_y:    dc.w 0
 g_verts:    ds.w 18
 v2_g_pkt:   ds.w 18
 
-    section fastram_bss,bss_p
+    section fastram_bss,data_p
 v2_g_edge_buf: ds.b 480*40
 
     section code,code
@@ -1065,7 +1065,7 @@ morph_verts_3d:
     movem.l (sp)+,d0-d7/a0-a2
     rts
 
-    section fastram_bss,bss_p
+    section fastram_bss,data_p
 v2_morph_buf: ds.w 2048*3
     section code,code
 

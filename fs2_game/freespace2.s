@@ -898,7 +898,7 @@ fs2_music_mute: dc.b 0,0
         even
 ; mod_data zastapione 14-bitowym streamerem ADPCM
 
-    section fastram_bss,bss_p
+    section fastram_bss,data_p
     even
 chunky_buf:     ds.b 640*480
 edge_buf:       ds.b 256*8

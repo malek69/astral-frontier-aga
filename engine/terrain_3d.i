@@ -342,7 +342,7 @@ ter_slope_dh:   dc.w 0
 ter_tri_pkt:    ds.w 9
 ter_lake_sky_cols: dc.b 214,118,218,184
 
-    section fastram_bss,bss_p
+    section fastram_bss,data_p
 terrain_hmap:   ds.b 64*64
 ter_proj_buf:   ds.w TER_COLS*TER_ROWS*4
     section code,code

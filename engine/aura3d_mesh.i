@@ -421,7 +421,7 @@ draw_subobject_v2:
         movem.l (sp)+,d0-d7/a0-a3
         rts
 
-        section aura_bss,bss_p
+        section aura_bss,data_p
         even
 a3d_sun_lx:     ds.w 1
 a3d_sun_ly:     ds.w 1

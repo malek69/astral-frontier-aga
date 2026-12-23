@@ -1,8 +1,8 @@
-**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md) | [Architektura](Architecture.md) | [WHDLoad (`whdload.i`)](WHDLoad-HAL.md)
 
 ---
 
-# Moduły projektu (94)
+# Moduły projektu (100)
 
 | Plik | Linie | Opis modułu |
 |---|---:|---|
@@ -21,14 +21,18 @@
 | [engine/engine3d_core.i](code://engine/engine3d_core.i:1) | 478 | ============================================================================ — PLIK / FILE: engine3d_core.i |
 | [engine/engine_ipc.i](code://engine/engine_ipc.i:1) | 87 | =========================================================================== — MODULE: engine_ipc.i / Dwukierunkowy Protokol Komunikacji Miedzysilnikowej |
 | [engine/eon_poly_player.i](code://engine/eon_poly_player.i:1) | 233 | ============================================================================ — AETHER FALCON: VANGUARD - Silnik scen wektorowych N-gon (16.16 + move.l) |
+| [engine/exec/execbase.i](code://engine/exec/execbase.i:1) | 0 | Moduł źródłowy projektu |
+| [engine/exec/types.i](code://engine/exec/types.i:1) | 68 | Moduł źródłowy projektu |
 | [engine/fast_clear.i](code://engine/fast_clear.i:1) | 46 | ============================================================================ — fast_clear.i - Błyskawiczne czyszczenie 640x480 (307200B chunky + 614400B Z) |
 | [engine/flight_ctrl.i](code://engine/flight_ctrl.i:1) | 84 | Moduł źródłowy projektu |
 | [engine/gfx_engine.i](code://engine/gfx_engine.i:1) | 333 | src/gfx_engine.i - Wspolny modul HAL 640x480 NON-INTERLACED AGA (v2.0) |
+| [engine/graphics/modeid.i](code://engine/graphics/modeid.i:1) | 0 | Moduł źródłowy projektu |
 | [engine/ground_grid.i](code://engine/ground_grid.i:1) | 280 | ============================================================================ — AURA-3D AGA Engine v1.3 - 3D Perspective Textured/Checkered Floor + Z-Buffer |
 | [engine/hp_meshes.i](code://engine/hp_meshes.i:1) | 1088 | WIELOMATERIALOWE SIATKI 256-KOLOROWE AGA (kobalt 32, zloto 64, karmazyn 96, turkus 128, chrom 224) |
 | [engine/hud_fps.i](code://engine/hud_fps.i:1) | 576 | ============================================================================ — AURA-3D AGA Engine v1.2 - Native 320x256 Bitplane FPS HUD (M68020+ / AGA) |
 | [engine/input_ctrl.i](code://engine/input_ctrl.i:1) | 282 | ============================================================================ — AURA-3D AGA Engine v1.14 - Kontroler Joysticka (Port 2) i Klawiatury CIA-A |
 | [engine/lens_flare.i](code://engine/lens_flare.i:1) | 255 | Moduł źródłowy projektu |
+| [engine/libraries/dos.i](code://engine/libraries/dos.i:1) | 0 | Moduł źródłowy projektu |
 | [engine/mirror_reflect.i](code://engine/mirror_reflect.i:1) | 292 | Moduł źródłowy projektu |
 | [engine/narrator_fx.i](code://engine/narrator_fx.i:1) | 296 | =========================================================================== — MODULE: narrator_fx.i / Kinowy Narrator, Letterbox & Typewriter (320x256) |
 | [engine/particle_trail.i](code://engine/particle_trail.i:1) | 250 | ============================================================================ — AURA-3D AGA Engine v1.1 - 3D World-Space Particle Trail (M68020+) |
@@ -50,11 +54,13 @@
 | [engine/sys_amiga/torus_mesh.i](code://engine/sys_amiga/torus_mesh.i:1) | 2026 | Wygenerowano przez tools/mesh_conv.py (504 verts, 1008 tris) |
 | [engine/terrain_3d.i](code://engine/terrain_3d.i:1) | 348 | ============================================================================ — AURA-3D AGA Engine v1.14 - Teren 3D z mapy wysokosci i cieniowaniem stokow |
 | [engine/thea1200_hw.i](code://engine/thea1200_hw.i:1) | 236 | Moduł źródłowy projektu |
+| [engine/utility/tagitem.i](code://engine/utility/tagitem.i:1) | 24 | Moduł źródłowy projektu |
 | [engine/vec3d_engine.i](code://engine/vec3d_engine.i:1) | 176 | [EN/PL] MODULE: vec3d_engine.i / Fast-RAM XOR Scanline Polygon Rasterizer |
 | [engine/vec_cutscene_module.i](code://engine/vec_cutscene_module.i:1) | 170 | =========================================================================== — MODULE: vec_cutscene_module.i / Integracja Silnika Wektorowego z AURA-3D |
 | [engine/vector_engine_unified.i](code://engine/vector_engine_unified.i:1) | 1041 | ============================================================================ — ENGINE/VECTOR_ENGINE_UNIFIED.I — VectorEngine AGA 3.0 (Gouraud + High-Poly) |
 | [engine/voxel_space.i](code://engine/voxel_space.i:1) | 475 | ============================================================================ — AETHER FALCON: VANGUARD - Silnik Wokselowy 3D (Gory, Woda, Wyspy/Lady, Wieze) |
-| [engine/whdload_slave.s](code://engine/whdload_slave.s:1) | 444 | Moduł źródłowy projektu |
+| [engine/whdload.i](code://engine/whdload.i:1) | 1328 | :Module.	whdload.i — :Contens.	include file for WHDLoad and Slaves |
+| [engine/whdload_slave.s](code://engine/whdload_slave.s:1) | 372 | Moduł źródłowy projektu |
 | [fs2_game/freespace2.s](code://fs2_game/freespace2.s:1) | 913 | Moduł źródłowy projektu |
 | [fs2_game/fs2_ai.i](code://fs2_game/fs2_ai.i:1) | 327 | ============================================================================ — MODUL AI WALKI KOLOWEJ I OKRETOW LINIOWYCH (ARCHITEKTURA FSO / SOLARIS) |
 | [fs2_game/fs2_audio.i](code://fs2_game/fs2_audio.i:1) | 145 | Moduł źródłowy projektu |
@@ -89,7 +95,7 @@
 | [tools/fs2_pof_extract.py](code://tools/fs2_pof_extract.py:1) | 352 | Moduł źródłowy projektu |
 | [tools/fs2_story_extract.py](code://tools/fs2_story_extract.py:1) | 219 | !/usr/bin/env python3 |
 | [tools/fs2_tbl_extract.py](code://tools/fs2_tbl_extract.py:1) | 71 | Moduł źródłowy projektu |
-| [tools/gen_wiki.py](code://tools/gen_wiki.py:1) | 22 | Moduł źródłowy projektu |
+| [tools/gen_wiki.py](code://tools/gen_wiki.py:1) | 27 | !/usr/bin/env python3 |
 | [tools/import_mod_pack.py](code://tools/import_mod_pack.py:1) | 133 | !/usr/bin/env python3 |
 | [tools/pof_reader.py](code://tools/pof_reader.py:1) | 56 | Moduł źródłowy projektu |
 | [tools/solaris_audio_import.py](code://tools/solaris_audio_import.py:1) | 39 | !/usr/bin/env python3 |

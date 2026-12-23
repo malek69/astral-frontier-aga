@@ -1392,7 +1392,7 @@ fs2_draw_subspace_vortex:
 
         even
 
-        section fs2_bss,bss_p
+        section fs2_bss,data_p
         even
 fs2_ships:      ds.b 14*32
 fs2_bolts:      ds.b 64*24

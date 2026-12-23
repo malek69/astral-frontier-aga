@@ -211,7 +211,7 @@ aura3d_update_draw_particles:
         movem.l (sp)+,d0-d7/a0-a4
         rts
 
-        section aura_bss,bss_p
+        section aura_bss,data_p
         even
 a3d_part_seed:  ds.w 1
 a3d_part_pool:  ds.b A3D_MAX_PART*A3D_PART_SIZE

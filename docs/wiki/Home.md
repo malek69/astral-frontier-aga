@@ -1,4 +1,4 @@
-**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md) | [Architektura](Architecture.md) | [WHDLoad (`whdload.i`)](WHDLoad-HAL.md)
 
 ---
 
@@ -7,16 +7,18 @@
 | Statystyka | Wartość |
 |---|---|
 | **Katalog projektu** | `/home/malek69/freespace2-thea1200` |
-| **Pliki projektu** | **4625** |
-| **Moduły kodu** | **94** |
-| **Funkcje / Etykiety API** | **980** |
-| **Stałe sprzętowe (`equ`)** | **117** |
+| **Pliki projektu** | **4629** |
+| **Moduły kodu** | **100** |
+| **Funkcje / Etykiety API** | **981** |
+| **Stałe sprzętowe (`equ`)** | **123** |
 
 ## Spis rozdziałów Wiki
 * **[Przegląd modułów kodu (`Modules.md`)](Modules.md)** — opis każdego pliku źródłowego i jego roli
 * **[Stałe i adresy sprzętowe (`Constants.md`)](Constants.md)** — definicje `equ` i rejestrów
-* **[Pełny Indeks API (`API-Reference.md`)](API-Reference.md)** — wszystkie 980 procedur z podglądem kodu
+* **[Pełny Indeks API (`API-Reference.md`)](API-Reference.md)** — wszystkie 981 procedur z podglądem kodu
 * **[Drzewo plików (`Structure.md`)](Structure.md)** — kompletna lista plików
+* **[Architektura Silnika (`Architecture.md`)](Architecture.md)** — tryby AmigaOS 3.1 / WHDLoad i potok klatki
+* **[WHDLoad & Standard `whdload.i` (`WHDLoad-HAL.md`)](WHDLoad-HAL.md)** — `SLAVE_HEADER`, relokacja `HUNK_EXE`, paczki `.lha`
 
 ---
 

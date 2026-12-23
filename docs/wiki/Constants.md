@@ -1,8 +1,8 @@
-**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md) | [Architektura](Architecture.md) | [WHDLoad (`whdload.i`)](WHDLoad-HAL.md)
 
 ---
 
-# Stałe i rejestry (`equ`) (117)
+# Stałe i rejestry (`equ`) (123)
 
 | Plik | Linia | Stała | Wartość | Opis |
 |---|---:|---|---|---|
@@ -80,13 +80,19 @@
 | `engine/thea1200_hw.i` | [150](code://engine/thea1200_hw.i:150) | **CD32B_FORWARD** | `4` |  |
 | `engine/thea1200_hw.i` | [151](code://engine/thea1200_hw.i:151) | **CD32B_REVERSE** | `5` |  |
 | `engine/thea1200_hw.i` | [152](code://engine/thea1200_hw.i:152) | **CD32B_PLAY** | `6` |  |
-| `engine/whdload_slave.s` | [20](code://engine/whdload_slave.s:20) | **EXEC_B** | `$1000` |  |
-| `engine/whdload_slave.s` | [21](code://engine/whdload_slave.s:21) | **GFX_B** | `$1400` |  |
-| `engine/whdload_slave.s` | [22](code://engine/whdload_slave.s:22) | **INT_B** | `$1800` |  |
-| `engine/whdload_slave.s` | [23](code://engine/whdload_slave.s:23) | **DOS_B** | `$1C00` |  |
-| `engine/whdload_slave.s` | [24](code://engine/whdload_slave.s:24) | **COP_B** | `$20000` |  |
-| `engine/whdload_slave.s` | [25](code://engine/whdload_slave.s:25) | **BPL0_B** | `$80000` |  |
-| `engine/whdload_slave.s` | [26](code://engine/whdload_slave.s:26) | **BPL1_B** | `$D0000` |  |
+| `engine/utility/tagitem.i` | [4](code://engine/utility/tagitem.i:4) | **TAG_DONE** | `0` |  |
+| `engine/utility/tagitem.i` | [5](code://engine/utility/tagitem.i:5) | **TAG_END** | `0` |  |
+| `engine/utility/tagitem.i` | [6](code://engine/utility/tagitem.i:6) | **TAG_IGNORE** | `1` |  |
+| `engine/utility/tagitem.i` | [7](code://engine/utility/tagitem.i:7) | **TAG_MORE** | `2` |  |
+| `engine/utility/tagitem.i` | [8](code://engine/utility/tagitem.i:8) | **TAG_SKIP** | `3` |  |
+| `engine/utility/tagitem.i` | [9](code://engine/utility/tagitem.i:9) | **TAG_USER** | `1<<31` |  |
+| `engine/whdload_slave.s` | [24](code://engine/whdload_slave.s:24) | **EXEC_B** | `$1000` |  |
+| `engine/whdload_slave.s` | [25](code://engine/whdload_slave.s:25) | **GFX_B** | `$1400` |  |
+| `engine/whdload_slave.s` | [26](code://engine/whdload_slave.s:26) | **INT_B** | `$1800` |  |
+| `engine/whdload_slave.s` | [27](code://engine/whdload_slave.s:27) | **DOS_B** | `$1C00` |  |
+| `engine/whdload_slave.s` | [28](code://engine/whdload_slave.s:28) | **COP_B** | `$20000` |  |
+| `engine/whdload_slave.s` | [29](code://engine/whdload_slave.s:29) | **BPL0_B** | `$80000` |  |
+| `engine/whdload_slave.s` | [30](code://engine/whdload_slave.s:30) | **BPL1_B** | `$D0000` |  |
 | `fs2_game/freespace2.s` | [1](code://fs2_game/freespace2.s:1) | **BPL_SIZE** | `40*256` |  |
 | `fs2_game/fs2_cockpit_3d.i` | [4](code://fs2_game/fs2_cockpit_3d.i:4) | **fs2_cockpit_vert_count** | `421` |  |
 | `fs2_game/fs2_cockpit_mesh.i` | [4](code://fs2_game/fs2_cockpit_mesh.i:4) | **fs2_cockpit_vert_count** | `421` |  |

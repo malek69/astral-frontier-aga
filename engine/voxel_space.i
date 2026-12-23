@@ -469,7 +469,7 @@ af_cloud_table:
         dc.w  190,-122, 560,104,  -150, -92, 620, 80,   310,-118, 690, 96,   -40,-108, 750, 90
         dc.w -290,-124, 820,108,   230, -96, 880, 85,   -90,-116, 940, 94,   370,-104,1000, 88
 
-        section fastram_bss,bss_p
+        section fastram_bss,data_p
 af_vox_hmap:    ds.b 64*64
 af_vox_cmap:    ds.b 64*64
         section code,code

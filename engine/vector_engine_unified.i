@@ -992,7 +992,7 @@ vec_pt_rad:      dc.w 16
 vec_shot_tick:   dc.w 0
         section code,code
 
-        section fastram_bss,bss
+        section fastram_bss,data_p
         even
 hp_proj_buf:  ds.l 2048
 vec_tri_z:    ds.w 1
