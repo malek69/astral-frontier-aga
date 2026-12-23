@@ -43,6 +43,13 @@ s_tof:  move.l  $dff004,d0
         and.l   #$1ff00,d0
         cmp.l   #$12c00,d0
         blt.s   s_tof
+        movem.l d0-d7/a0-a6,-(sp)
+        move.l  vbl_c(pc),d0
+        beq.s   .tf_e
+        move.l  d0,a0
+        move.l  vbl_d(pc),a1
+        jsr     (a0)
+.tf_e:  movem.l (sp)+,d0-d7/a0-a6
         rts
 s_oscr: lea     scr_st(pc),a0
         lea     ri_st(pc),a1

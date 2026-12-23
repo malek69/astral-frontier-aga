@@ -66,9 +66,8 @@ s_vbl:  lea     vbl_c(pc),a0
         move.l  18(a1),(a0)
         lea     vbl_d(pc),a0
         move.l  14(a1),(a0)
-        lea     vbl_irq(pc),a0
-        move.l  a0,$6c.w
-        move.w  #$c020,$dff09a
+        move.w  #$0020,$dff09a
+        move.w  #$0020,$dff09c
         rts
 vbl_irq:movem.l d0-d7/a0-a6,-(sp)
         move.w  $dff01e,d0
