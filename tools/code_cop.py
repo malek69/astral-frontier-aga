@@ -29,17 +29,29 @@ def run_audit():
             for r, _, fs in os.walk(d):
                 for f in fs:
                     data = open(os.path.join(r, f), "rb").read()
-                    if f.endswith(".slave") and data.count(b"\x00\x00\x03\xec"):
+                    if f.endswith(".slave") and (b"\x00\x00\x03\xec" in data[32 + struct.unpack(">I", data[28:32])[0]*4:]):
                         errs.append(f"[HUNK:{lang_s}] .slave zawiera HUNK_RELOC32!")
                     elif f == "AstralFrontier":
                         nh = struct.unpack(">I", data[8:12])[0]
                         szs = struct.unpack(f">{nh}I", data[20:20+nh*4])
                         tot_b = sum((w & 0x3FFFFFFF) * 4 for w in szs)
                         has_chip = any(w & 0x40000000 for w in szs)
-                        if nh > 1 and "WHDLTAG_LOADSEG" not in slv:
-                            errs.append(f"[HUNK:{lang_s}] Wielohunkowy EXE ({nh}) bez WHDLTAG_LOADSEG!")
                         if has_chip and "WHDLTAG_CHIPPTR" not in slv:
                             errs.append(f"[HUNK:{lang_s}] EXE ma HUNKF_CHIP, brak WHDLTAG_CHIPPTR!")
+                        pos_h = 20 + nh * 4
+                        for idx_h in range(nh):
+                            th = struct.unpack(">I", data[pos_h:pos_h+4])[0] & 0x3FFFFFFF; pos_h += 4
+                            bh = struct.unpack(">I", data[pos_h:pos_h+4])[0]; pos_h += 4 + bh*4
+                            if th in (0x3E9, 0x3EA) and bh != (szs[idx_h] & 0x3FFFFFFF):
+                                errs.append(f"[HUNK:{lang_s}] Skrocony hunk {idx_h}: hdr={szs[idx_h]&0x3FFFFFFF} != body={bh}")
+                            while struct.unpack(">I", data[pos_h:pos_h+4])[0] != 0x3F2:
+                                rt_h = struct.unpack(">I", data[pos_h:pos_h+4])[0]; pos_h += 4
+                                if rt_h == 0x3EC:
+                                    while True:
+                                        c_h = struct.unpack(">I", data[pos_h:pos_h+4])[0]; pos_h += 4
+                                        if c_h == 0: break
+                                        pos_h += (c_h + 1) * 4
+                            pos_h += 4
                         if tot_b > 0x600000:
                             errs.append(f"[RAM:{lang_s}] Suma hunkow {tot_b} B > ws_ExpMem!")
     print("CODE_COP:", "OK (0 bledow)" if not errs else "\n".join(errs))

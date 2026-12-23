@@ -1008,20 +1008,20 @@
 
 | Linia | Funkcja | Opis |
 |---:|---|---|
-| [4](code://engine/whd_dos_emu.i:4) | **whd_dos_init** | Procedura modulu |
+| [1](code://engine/whd_dos_emu.i:1) | **whd_dos_init** | Procedura modulu |
 
 ## engine/whd_exec_emu.i (1)
 
 | Linia | Funkcja | Opis |
 |---:|---|---|
-| [4](code://engine/whd_exec_emu.i:4) | **whd_exec_init** | Procedura modulu |
+| [1](code://engine/whd_exec_emu.i:1) | **whd_exec_init** | Procedura modulu |
 
 ## engine/whd_gfx_int_emu.i (2)
 
 | Linia | Funkcja | Opis |
 |---:|---|---|
-| [4](code://engine/whd_gfx_int_emu.i:4) | **whd_gfx_init** | Procedura modulu |
-| [145](code://engine/whd_gfx_int_emu.i:145) | **build_aga_copper** | Procedura modulu |
+| [1](code://engine/whd_gfx_int_emu.i:1) | **whd_gfx_init** | Procedura modulu |
+| [131](code://engine/whd_gfx_int_emu.i:131) | **build_aga_copper** | Procedura modulu |
 
 ## fs2_game/freespace2.s (3)
 

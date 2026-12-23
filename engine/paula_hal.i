@@ -62,7 +62,7 @@ paula14_init:
         movem.l (sp)+,d0-d7/a0-a6
         rts
 
-        section chip_mod,data_c
+        section chip_mod,data_p
         even
 p14_mus_b0:     dcb.b P14_MUS_BLK,0
 p14_mus_b1:     dcb.b P14_MUS_BLK,0

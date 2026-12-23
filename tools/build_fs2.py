@@ -41,6 +41,31 @@ def write_whdload_info(path, slave_name="AstralFrontier.slave"):
     open(path, "wb").write(hdr)
 
 
+def pad_hunk_bodies(exe_path):
+    import struct
+    raw = bytearray(open(exe_path, "rb").read())
+    nh = struct.unpack(">I", raw[8:12])[0]
+    hdr_sz = [struct.unpack(">I", raw[20+i*4:24+i*4])[0] & 0x3FFFFFFF for i in range(nh)]
+    out = bytearray(raw[:20+nh*4])
+    pos = 20 + nh*4
+    for h in range(nh):
+        t = struct.unpack(">I", raw[pos:pos+4])[0]; pos += 4
+        bsz = struct.unpack(">I", raw[pos:pos+4])[0]; pos += 4
+        body = raw[pos:pos+bsz*4]; pos += bsz*4
+        if (t & 0x3FFFFFFF) in (0x3E9, 0x3EA) and bsz < hdr_sz[h]:
+            body += b"\x00" * ((hdr_sz[h] - bsz) * 4)
+            bsz = hdr_sz[h]
+        out += struct.pack(">II", t, bsz) + body
+        while struct.unpack(">I", raw[pos:pos+4])[0] != 0x3F2:
+            rt = struct.unpack(">I", raw[pos:pos+4])[0]; out += raw[pos:pos+4]; pos += 4
+            if rt == 0x3EC:
+                while True:
+                    c = struct.unpack(">I", raw[pos:pos+4])[0]; out += raw[pos:pos+4]; pos += 4
+                    if c == 0: break
+                    out += raw[pos:pos+(c+1)*4]; pos += (c+1)*4
+        out += raw[pos:pos+4]; pos += 4
+    open(exe_path, "wb").write(out)
+
 def build_fs2(root, profile="thea1200", lang="pl"):
     rd = os.path.join(root, "releases")
     os.makedirs(rd, exist_ok=True)
@@ -168,8 +193,9 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     obj = exe + ".o"
     obj = exe + ".o"
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunk", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", obj], cwd=gd, check=True)
-    subprocess.run(["vlink", "-bamigahunk", "-gc-empty", "-s", obj, "-o", exe], check=True)
+    ld_f = obj + ".ld"; open(ld_f, "w").write('SECTIONS { .text : { *(code) *(rom_p) *(data) *(fs2_meshes) *(vec_ctrl) *(fastram_bss) *(aura_bss) *(fastram_zbuf) *(fs2_hw_data) *(hud_data_p) *(fs2_bss) *(fs2_hud_vars) *(fs2_cockpit_mesh) *(fs2_vp_camp) *(sintab10_p) *(fs2_tex_src) *(sintab_p) *(ipc_p)  *(chip_mod) } }\n'); subprocess.run(["vlink", "-bamigahunk", "-gc-empty", "-s", "-T", ld_f, obj, "-o", exe], check=True); os.remove(ld_f)
     os.remove(obj)
+    pad_hunk_bodies(exe)
     subprocess.run(["vasmm68k_mot", "-m68020", "-Fhunkexe", "-kick1hunks", "-pic", "-no-opt", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
     os.chmod(exe, 0o755)
     if os.path.exists(os.path.join(root, "README.txt")):

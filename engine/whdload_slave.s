@@ -6,7 +6,7 @@ ws      SLAVE_HEADER
         dc.l    0
         dc.w    _start-ws,0,0
         dc.b    $58,$59
-ws_exp  dc.l    $00600000
+ws_exp  dc.l    $00480000
         dc.w    _n-ws,_c-ws,_i-ws
         dc.w    0
         dc.l    0
@@ -18,7 +18,7 @@ _c:     dc.b    "malek69 & Gemini AI (2026)",0
 _i:     dc.b    "AGA 640x480 256-Color 3D Space Combat + 28kHz Paula Audio",0
 _e:     dc.b    "AstralFrontier",0
         cnop    0,4
-_rtags: dc.l    WHDLTAG_CHIPPTR,$40000,WHDLTAG_LOADSEG,0,TAG_DONE
+_rtags: dc.l    WHDLTAG_CHIPPTR,$40000,TAG_DONE
 rl:     dc.l    0
 EXEC_B  equ     $1000
 GFX_B   equ     $1400
@@ -50,20 +50,46 @@ _start: lea     rl(pc),a1
         bsr.w   whd_gfx_init
         bsr.w   whd_dos_init
         move.l  rl(pc),a2
+        lea     _e(pc),a0
+        jsr     (resload_GetFileSize,a2)
+        move.l  d0,d4
+        beq.s   .err_f
         move.l  ws_exp(pc),a3
+        lea     (a3,d4.l),a0
+        add.l   #$1000,a0
+        lea     fast_p(pc),a1
+        move.l  a0,(a1)
+        moveq   #0,d5
+.ld_lp: move.l  d4,d0
+        sub.l   d5,d0
+        ble.s   .ld_dn
+        cmp.l   #$80000,d0
+        ble.s   .ld_ch
+        move.l  #$80000,d0
+.ld_ch: move.l  d0,d6
+        move.l  d5,d1
         lea     _e(pc),a0
         move.l  a3,a1
-        jsr     (resload_LoadFile,a2)
-        tst.l   d0
-        beq.s   .err_f
-        move.l  a3,a0
-        lea     _rtags(pc),a1
-        jsr     (resload_Relocate,a2)
+        add.l   d5,a1
+        jsr     (resload_LoadFileOffset,a2)
+        add.l   d6,d5
+        bra.s   .ld_lp
+.ld_dn: move.l  28(a3),d0
         lsl.l   #2,d0
-        move.l  d0,a3
-        bsr.w   build_aga_copper
+        lea     32(a3),a4
+        move.l  a4,d2
+        lea     (a4,d0.l),a0
+        cmp.l   #$3ec,(a0)+
+        bne.s   .rl_ok
+        move.l  (a0)+,d1
+        addq.l  #4,a0
+.rl_lp: move.l  (a0)+,d3
+        add.l   d2,(a4,d3.l)
+        subq.l  #1,d1
+        bne.s   .rl_lp
+.rl_ok: bsr.w   build_aga_copper
         jsr     (resload_FlushCache,a2)
-        jsr     4(a3)
+        jsr     (a4)
         move.l  rl(pc),a2
         pea     TDREASON_OK
         jmp     (resload_Abort,a2)

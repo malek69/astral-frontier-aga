@@ -81,15 +81,16 @@ s_csb:  move.l  4(a1),a1
         moveq   #1,d0
         rts
 s_rgb32:movem.l d2-d7/a2,-(sp)
-        move.w  (a1)+,d2
-        beq.s   .rg_e
+.rg_blk:move.w  (a1)+,d2
+        beq.w   .rg_e
         move.w  (a1)+,d3
         subq.w  #1,d2
-.rg_l:  move.w  d3,d0
-        lsr.w   #5,d0
-        lsl.w   #8,d0
-        lsl.w   #5,d0
-        move.w  d0,$dff106
+.rg_l:  move.w  d3,d7
+        lsr.w   #5,d7
+        lsl.w   #8,d7
+        lsl.w   #5,d7
+        or.w    #$0c00,d7
+        move.w  d7,$dff106
         move.b  (a1),d4
         addq.l  #4,a1
         move.b  (a1),d5
@@ -111,8 +112,8 @@ s_rgb32:movem.l d2-d7/a2,-(sp)
         add.w   d1,d1
         lea     $dff180,a2
         move.w  d0,(a2,d1.w)
-        or.w    #$0200,d0
-        move.w  d0,$dff106
+        or.w    #$0200,d7
+        move.w  d7,$dff106
         move.w  d4,d0
         and.w   #$0f,d0
         lsl.w   #8,d0
@@ -123,10 +124,15 @@ s_rgb32:movem.l d2-d7/a2,-(sp)
         move.w  d6,d1
         and.w   #$0f,d1
         or.w    d1,d0
+        move.w  d3,d1
+        and.w   #$1f,d1
+        add.w   d1,d1
         move.w  d0,(a2,d1.w)
         addq.w  #1,d3
         dbf     d2,.rg_l
-.rg_e:  movem.l (sp)+,d2-d7/a2
+        bra.w   .rg_blk
+.rg_e:  move.w  #$0c00,$dff106
+        movem.l (sp)+,d2-d7/a2
         rts
 build_aga_copper:
         lea     COP_B,a0

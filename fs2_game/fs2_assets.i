@@ -78,7 +78,7 @@ fs2_briefing_ipc:
     ds.b    24
     include "cutscene_export.i"
 
-    section chip_mod,data_c
+    section chip_mod,data_p
     even
 fs2_music_mute: dc.b 0,0
         even

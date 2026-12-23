@@ -146,7 +146,7 @@ sin_tab:
     dc.w 181,185,190,194,198,202,206,209,213,216,220,223,226,229,231,234
     dc.w 237,239,241,243,245,247,248,250,251,252,253,254,255,255,256,256
 
-    section chip_mod,data_c
+    section chip_mod,data_p
     even
 mod_data:    incbin "demo_tune.mod"
 
