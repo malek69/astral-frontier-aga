@@ -6,7 +6,7 @@ ws      SLAVE_HEADER
         dc.l    0
         dc.w    _start-ws,0,0
         dc.b    $58,$59
-ws_exp  dc.l    $00480000
+ws_exp  dc.l    $00680000
         dc.w    _n-ws,_c-ws,_i-ws
         dc.w    0
         dc.l    0
