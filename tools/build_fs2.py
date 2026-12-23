@@ -165,8 +165,12 @@ def build_fs2(root, profile="thea1200", lang="pl"):
                     txt = txt.replace(f'"{src_w}"', f'"{dst_w}"')
                 open(fp, "w", encoding="utf-8").write(txt)
 
-    subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunkexe", "-kick1hunks", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", exe], cwd=gd, check=True)
-    subprocess.run(["vasmm68k_mot", "-m68020", "-Fhunkexe", "-kick1hunks", "-no-opt", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
+    obj = exe + ".o"
+    obj = exe + ".o"
+    subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunk", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", obj], cwd=gd, check=True)
+    subprocess.run(["vlink", "-bamigahunk", "-gc-empty", "-s", obj, "-o", exe], check=True)
+    os.remove(obj)
+    subprocess.run(["vasmm68k_mot", "-m68020", "-Fhunkexe", "-kick1hunks", "-pic", "-no-opt", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
     os.chmod(exe, 0o755)
     if os.path.exists(os.path.join(root, "README.txt")):
         shutil.copy2(os.path.join(root, "README.txt"), os.path.join(pkg, "README.txt"))

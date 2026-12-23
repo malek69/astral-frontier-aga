@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Funkcji API (981)
+# Indeks Funkcji API (984)
 
 ## engine/aura3d_envmap.i (11)
 
@@ -1004,42 +1004,45 @@
 | [306](code://engine/voxel_space.i:306) | **af_draw_3d_clouds** | Procedura modulu |
 | [466](code://engine/voxel_space.i:466) | **af_cloud_table** | Procedura modulu |
 
-## engine/whdload_slave.s (2)
+## engine/whd_dos_emu.i (1)
 
 | Linia | Funkcja | Opis |
 |---:|---|---|
-| [45](code://engine/whdload_slave.s:45) | **_start** | Procedura modulu |
-| [333](code://engine/whdload_slave.s:333) | **build_aga_copper** | Procedura modulu |
+| [4](code://engine/whd_dos_emu.i:4) | **whd_dos_init** | Procedura modulu |
 
-## fs2_game/freespace2.s (19)
+## engine/whd_exec_emu.i (1)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [4](code://engine/whd_exec_emu.i:4) | **whd_exec_init** | Procedura modulu |
+
+## engine/whd_gfx_int_emu.i (2)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [4](code://engine/whd_gfx_int_emu.i:4) | **whd_gfx_init** | Procedura modulu |
+| [145](code://engine/whd_gfx_int_emu.i:145) | **build_aga_copper** | Procedura modulu |
+
+## fs2_game/freespace2.s (3)
 
 | Linia | Funkcja | Opis |
 |---:|---|---|
 | [5](code://fs2_game/freespace2.s:5) | **start** | Procedura modulu |
 | [56](code://fs2_game/freespace2.s:56) | **mainloop** | Procedura modulu |
-| [103](code://fs2_game/freespace2.s:103) | **fs2_show_title_screen** | Procedura modulu |
-| [182](code://fs2_game/freespace2.s:182) | **fs2_check_victory** | Procedura modulu |
-| [298](code://fs2_game/freespace2.s:298) | **fs2_check_defeat** | Procedura modulu |
-| [378](code://fs2_game/freespace2.s:378) | **fs2_preload_disk_screens** | Procedura modulu |
-| [447](code://fs2_game/freespace2.s:447) | **fs2_load_savegame** | Procedura modulu |
-| [491](code://fs2_game/freespace2.s:491) | **fs2_write_savegame** | Procedura modulu |
-| [526](code://fs2_game/freespace2.s:526) | **fs2_load_disk_music_buf** | Procedura modulu |
-| [545](code://fs2_game/freespace2.s:545) | **fs2_select_intro_music** | Procedura modulu |
-| [559](code://fs2_game/freespace2.s:559) | **fs2_select_battle_music** | Procedura modulu |
-| [576](code://fs2_game/freespace2.s:576) | **fs2_load_disk_mission** | Procedura modulu |
-| [592](code://fs2_game/freespace2.s:592) | **fs2_load_file_dos** | Procedura modulu |
-| [632](code://fs2_game/freespace2.s:632) | **fs2_load_disk_meshes** | Procedura modulu |
-| [666](code://fs2_game/freespace2.s:666) | **shutdown** | Procedura modulu |
-| [669](code://fs2_game/freespace2.s:669) | **exit_program** | Procedura modulu |
-| [679](code://fs2_game/freespace2.s:679) | **fs2_update_camera_matrix** | Procedura modulu |
-| [855](code://fs2_game/freespace2.s:855) | **sin_tab** | Procedura modulu |
-| [879](code://fs2_game/freespace2.s:879) | **fs2_briefing_ipc** | Procedura modulu |
+| [98](code://fs2_game/freespace2.s:98) | **fs2_update_camera_matrix** | Procedura modulu |
 
 ## fs2_game/fs2_ai.i (1)
 
 | Linia | Funkcja | Opis |
 |---:|---|---|
 | [5](code://fs2_game/fs2_ai.i:5) | **fs2_update_shivan_ai** | Procedura modulu |
+
+## fs2_game/fs2_assets.i (2)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [41](code://fs2_game/fs2_assets.i:41) | **sin_tab** | Procedura modulu |
+| [65](code://fs2_game/fs2_assets.i:65) | **fs2_briefing_ipc** | Procedura modulu |
 
 ## fs2_game/fs2_audio.i (12)
 
@@ -1057,6 +1060,22 @@
 | [91](code://fs2_game/fs2_audio.i:91) | **fs2_play_betty_hull** | Procedura modulu |
 | [100](code://fs2_game/fs2_audio.i:100) | **fs2_play_betty_subspace** | Procedura modulu |
 | [109](code://fs2_game/fs2_audio.i:109) | **fs2_play_betty_comms** | Procedura modulu |
+
+## fs2_game/fs2_boot.i (11)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [1](code://fs2_game/fs2_boot.i:1) | **fs2_preload_disk_screens** | Procedura modulu |
+| [70](code://fs2_game/fs2_boot.i:70) | **fs2_load_savegame** | Procedura modulu |
+| [114](code://fs2_game/fs2_boot.i:114) | **fs2_write_savegame** | Procedura modulu |
+| [149](code://fs2_game/fs2_boot.i:149) | **fs2_load_disk_music_buf** | Procedura modulu |
+| [168](code://fs2_game/fs2_boot.i:168) | **fs2_select_intro_music** | Procedura modulu |
+| [182](code://fs2_game/fs2_boot.i:182) | **fs2_select_battle_music** | Procedura modulu |
+| [199](code://fs2_game/fs2_boot.i:199) | **fs2_load_disk_mission** | Procedura modulu |
+| [215](code://fs2_game/fs2_boot.i:215) | **fs2_load_file_dos** | Procedura modulu |
+| [255](code://fs2_game/fs2_boot.i:255) | **fs2_load_disk_meshes** | Procedura modulu |
+| [289](code://fs2_game/fs2_boot.i:289) | **shutdown** | Procedura modulu |
+| [292](code://fs2_game/fs2_boot.i:292) | **exit_program** | Procedura modulu |
 
 ## fs2_game/fs2_campaign_vp.i (10)
 
@@ -1218,6 +1237,12 @@
 | [196](code://fs2_game/fs2_ptplayer.i:196) | **pt_wait_raster** | Procedura modulu |
 | [205](code://fs2_game/fs2_ptplayer.i:205) | **vbl_irq_handler** | Procedura modulu |
 
+## fs2_game/fs2_rules.i (1)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [69](code://fs2_game/fs2_rules.i:69) | **fs2_check_defeat** | Procedura modulu |
+
 ## fs2_game/fs2_sintab10.i (1)
 
 | Linia | Funkcja | Opis |
@@ -1241,6 +1266,13 @@
 |---:|---|---|
 | [2](code://fs2_game/fs2_texgen.i:2) | **fs2_build_ship_textures** | Procedura modulu |
 | [14](code://fs2_game/fs2_texgen.i:14) | **fs2_texbank_src** | Procedura modulu |
+
+## fs2_game/fs2_title.i (2)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [12](code://fs2_game/fs2_title.i:12) | **fs2_show_title_screen** | Procedura modulu |
+| [91](code://fs2_game/fs2_title.i:91) | **fs2_check_victory** | Procedura modulu |
 
 ## fs2_game/fs2_weapons.i (4)
 
@@ -1277,6 +1309,12 @@
 | [3](code://tools/build_fs2.py:3) | **write_lha_archive** | Procedura modulu |
 | [35](code://tools/build_fs2.py:35) | **write_whdload_info** | Procedura modulu |
 | [44](code://tools/build_fs2.py:44) | **build_fs2** | Procedura modulu |
+
+## tools/code_cop.py (1)
+
+| Linia | Funkcja | Opis |
+|---:|---|---|
+| [4](code://tools/code_cop.py:4) | **run_audit** | Procedura modulu |
 
 ## tools/export_solaris_disk.py (8)
 
