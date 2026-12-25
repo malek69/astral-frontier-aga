@@ -80,9 +80,6 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     shutil.copytree(os.path.join(root, "engine"), ed)
     shutil.copytree(os.path.join(root, "engine/sys_amiga"), dd, dirs_exist_ok=True)
 
-    sl_p = os.path.join(ed, "whdload_slave.s")
-    sl = open(sl_p).read().replace("dc.w 17,$1032", "dc.w 17,$1032").replace("dc.l $00400000", "dc.l $00780000")
-    open(sl_p, "w").write(sl)
 
     pkg_name = "AstralFrontier_OpenSpace_AGA"
     stage = os.path.join(tmp_w, "stage")
@@ -92,7 +89,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     slv = os.path.join(pkg, f"{pkg_name}.slave")
 
     cpu = "-m68060" if profile == "060" else "-m68020"
-    defs = ["-DFULL_RES", "-DWIDESCREEN_16_9"] if profile in ("thea1200", "060", "cleanroom") else []
+    defs = ["-DFULL_RES", "-DWIDESCREEN_16_9"] if profile in ("060", "cleanroom") else []
     if profile == "060":
         defs.append("-DM68060")
 
@@ -197,10 +194,9 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     obj = exe + ".o"
     obj = exe + ".o"
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunk", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", obj], cwd=gd, check=True)
-    ld_f = obj + ".ld"; open(ld_f, "w").write('SECTIONS { .text : { *(code) *(rom_p) *(data) *(fs2_meshes) *(vec_ctrl) *(fastram_bss) *(aura_bss) *(fastram_zbuf) *(fs2_hw_data) *(hud_data_p) *(fs2_bss) *(fs2_hud_vars) *(fs2_cockpit_mesh) *(fs2_vp_camp) *(sintab10_p) *(fs2_tex_src) *(sintab_p) *(ipc_p) } .chip : { *(chip_mod) } }\n'); subprocess.run(["vlink", "-bamigahunk", "-gc-empty", "-s", "-T", ld_f, obj, "-o", exe], check=True); os.remove(ld_f)
+    subprocess.run(["vlink", "-bamigahunk", "-s", obj, "-o", exe], check=True)
     os.remove(obj)
-    pad_hunk_bodies(exe)
-    subprocess.run(["vasmm68k_mot", "-m68020", "-Fhunkexe", "-kick1hunks", "-pic", "-no-opt", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
+    # pad_hunk_bodies(exe)
     os.chmod(exe, 0o755)
     if os.path.exists(os.path.join(root, "README.txt")):
         shutil.copy2(os.path.join(root, "README.txt"), os.path.join(pkg, "README.txt"))
@@ -208,9 +204,6 @@ def build_fs2(root, profile="thea1200", lang="pl"):
         if os.path.isdir(d_src):
             shutil.copytree(d_src, os.path.join(pkg, "data"), dirs_exist_ok=True)
 
-    tt = (f"SLAVE={pkg_name}.slave", "NoMMU", "Cache")
-    write_whdload_info(os.path.join(pkg, f"{pkg_name}.info"), tt)
-    write_whdload_info(os.path.join(stage, f"{pkg_name}.info"), tt)
 
     sfx = lang.upper()
     zip_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}_FSUAE.zip")
@@ -222,13 +215,10 @@ def build_fs2(root, profile="thea1200", lang="pl"):
             for fn in sorted(files):
                 fp = os.path.join(r_dir, fn)
                 zf.write(fp, os.path.relpath(fp, stage))
-    lha_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}.lha")
-    if os.path.exists(lha_path): os.remove(lha_path)
-    write_lha_archive(lha_path, stage)
     hdf_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}.hdf")
     write_bootable_hdf(hdf_path, stage, pkg_name)
     shutil.rmtree(tmp_w, ignore_errors=True)
-    print(f"BUILD OK [{profile} / {sfx}]:\n  ZIP: {zip_path}\n  LHA: {lha_path}\n  HDF: {hdf_path}")
+    print(f"BUILD OK [{profile} / {sfx}]:\n  ZIP: {zip_path}\n  HDF: {hdf_path}")
 
 def write_bootable_hdf(hdf_path, stage_dir, pkg_name):
     if os.path.exists(hdf_path):
@@ -238,9 +228,10 @@ def write_bootable_hdf(hdf_path, stage_dir, pkg_name):
         for fn in files:
             if len(fn) <= 30:
                 total_bytes += os.path.getsize(os.path.join(r_dir, fn))
-    img_mb = max(8, int((total_bytes * 1.25) // (1024 * 1024)) + 2)
-    with open(hdf_path, "wb") as f:
-        f.truncate(img_mb * 1024 * 1024)
+    part_hdf = hdf_path[:-4] + "_part.hdf"
+    if os.path.exists(part_hdf): os.remove(part_hdf)
+    with open(part_hdf, "wb") as f:
+        f.truncate(19 * 1024 * 1024)
 
     startup_tmp = os.path.join(stage_dir, "_startup_tmp")
     with open(startup_tmp, "w", newline="\n") as f:
@@ -248,11 +239,10 @@ def write_bootable_hdf(hdf_path, stage_dir, pkg_name):
 
     try:
         cmds = [
-            "xdftool", hdf_path,
+            "xdftool", part_hdf,
             "format", "AstralFrontier", "ffs",
             "+", "boot", "install",
-            "+", "makedir", "S",
-            "+", "write", startup_tmp, "S/startup-sequence",
+            "+", "makedir", "S", "+", "write", startup_tmp, "S/startup-sequence",
         ]
         for r_dir, dirs, files in os.walk(stage_dir):
             dirs[:] = [d for d in sorted(dirs) if len(d) <= 30]
@@ -268,7 +258,9 @@ def write_bootable_hdf(hdf_path, stage_dir, pkg_name):
                 cmds.extend(["+", "write", fp, amiga_fp])
 
         subprocess.run(cmds, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["rdbtool", hdf_path, "create", "size=20Mi", "+", "init", "+", "addimg", part_hdf, "bootable=True", "max_transfer=0x1fe00"], check=True, stdout=subprocess.DEVNULL)
     finally:
+        if os.path.exists(part_hdf): os.remove(part_hdf)
         if os.path.exists(startup_tmp):
             os.remove(startup_tmp)
 

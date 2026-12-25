@@ -3,7 +3,7 @@
 | **Polski (PL)** | **README (PL)** | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
 | **English (EN)** | [README (EN)](README_EN.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |
 
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.3"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.4"></p>
 
 
 ## O projekcie — Konwersja gry *Solaris* na THEA1200 / Amiga AGA
@@ -15,7 +15,7 @@
 - **Gdzie znajduje się oryginalny *Solaris*:** Oficjalna wersja PC gry *Solaris* jest dystrybuowana za darmo poprzez platformę **FSNebula / KnossosNET** (`fsnebula.org` — pakiet `solaris`) oraz społeczność **Hard Light Productions** (`hard-light.net`).
 - **Jak działa konwersja na Amigę:** Repo zawiera w 100% autorski kod silnika M68k oraz narzędzia konwertujące (`tools/fetch_open_pack.py`, `tools/import_mod_pack.py`), które automatycznie pobierają oryginalne paczki z repozytorium **FSNebula**, ekstrahują modele `.pof`, tekstury `.dds`, 29 misji `.fs2`, dialogi Visual Novel oraz ścieżkę dźwiękową `.ogg` i kompilują je do natywnych plików Amiga AGA.
 
-### Na jakim etapie jesteśmy (`v2.0.3` — Grywalna wersja rozwojowa / Engine & Fleet Milestone)
+### Na jakim etapie jesteśmy (`v2.0.4` — Bare-Metal AGA 640×480, Audio Paula Chip RAM & 32-bit C2P Kalms)
 
 Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzającego i hangaru *FNS Artemis*, przez odprawę taktyczną, aż po bitwy 3D w przestrzeni kosmicznej i zapis postępów pilota.
 

@@ -1,11 +1,15 @@
-## v2.0.4 — 2026-12-19 (WHDLoad .slave THEA1200 v1.0.5 & Dualne Paczki FS-UAE / WHDBoot)
+## v2.0.4 — 2026-12-25 (Bare-Metal AGA 640×480, Audio Paula Chip RAM, 32-bit C2P Kalms & THEA1200 .HDF/.CFG)
 
 ### Dodano
-* **Autorski Bootloader WHDLoad (`engine/whdload_slave.s`):** czysta obsługa HUNK bez `HUNK_RELOC32`, emulacja wywołań `exec.library`, `graphics.library`, `intuition.library` i `dos.library` w limicie `7.5 MB` (`$00780000`) ExpMem THEA1200 Stock v1.0.5.
-* **Dualny System Paczek PL/EN (`tools/build_fs2.py`):** osobne archiwa `.lha` dla WHDBoot/Amiberry (bez `S/startup-sequence`, z ToolType `Cache` i `NoMMU`) oraz `_THEA1200.zip` z automatycznym `S/startup-sequence` dla FS-UAE i dysków twardych AmigaOS.
+* **Pełny Bare-Metal AGA `640×480` (`engine/gfx_engine.i`):** własna copperlista `bm_copper` (256 kolorów, 24-bitowa paleta w 8 bankach `BPLCON3`, `0× LoadRGB32`), podwójne buforowanie w `chip_gfx,bss_c` (`bm_bpl0`/`bm_bpl1`), przełączanie pól `LOF` w `vbl_music_server`, start 1. klatki na `bm_bpl0`, `DIWSTOP=$1cc1` (dokładnie `480` linii bez paska pod spodem) oraz sprzętowy `wait_vbl` (`VPOSR`, bez `Intuition`/`WaitTOF()`).
+* **Zoptymalizowane pliki konfiguracyjne THEA1200 (`releases/*.cfg`, `releases/*.uae`):** natywny format Manhattan (`force_jit=true`, `cachesize=8192`, `immediate_blits=true`, `fast_copper=true`, `gfx_linemode=double`), poprawione `hardfile2=` pod bootowanie RDB `.hdf` (`DOS\1`) oraz profil `Turbo040.uae` (`68040 JIT`).
+* **Dziennik Time Machine (`docs/TIMEMACHINE.md`):** wpisy **TM-001**–**TM-021** z sumami CRC32, wynikami profilowania `SERIAL:` i dowodami ze zrzutów `spectacle`.
 
 ### Poprawiono
-* **Potok Wideo AGA 640×480 i Audio Paula (`whdload_slave.s`, `paula_hal.i`, `paula_mixer.i`):** wyzerowanie buforów bitplanów przed startem DMA (brak artefaktów przy ładowaniu), pełne okno `480` linii (`DIWHIGH`), jednorazowe wyzwalanie głosu pilota/SFX bez zapętlania oraz optymalizacja wewnętrznej pętli rasteryzacji UV (`aura3d_raster.i`).
+* **Krytyczny fix Audio Paula (`engine/paula_hal.i`, `fs2_game/fs2_assets.i`, `engine/sys_amiga/main.s`):** przywrócono `section chip_mod,data_c` (`MEMF_CHIP`), powiększono półbufor muzyki `P14_MUS_BLK` z `8192` na **`32 768` B (`1.16 s`)**, wydłużono startowe oczekiwanie DMA do `4` linii rastera oraz zwiększono bufor `fs2_disk_mus_buf` z `1.25 MB` na `1.60 MB` (wszystkie `data/mus_*.adp` = `signed 8-bit PCM` @ `28 150 Hz`).
+* **32-bitowy C2P Miki Kalmsa (`engine/c2p_chunky.i`):** przepisano na 1-przebiegowy `c2p1x1_8_c5` (zero tablic lookup i mnożeń, `1000/1000` bit-for-bit, `-708 B` kodu, **`1288 ms` → `183 ms` = `7.0×` szybciej** na `Turbo 68040 JIT`).
+* **Optymalizacja skyboxa (`fs2_game/fs2_world.i`) i rasteryzera (`engine/aura3d_raster.i`):** `240` przeliczanych wierszy mgławicy z `move.l d3,640(a1)`, usunięte zbędne `and.w #$ff,d0` i `moveq #0,d6`. Łączny czas klatki: `2556 ms` (`0.39 FPS`) → `766 ms` (`1.31 FPS`) = **`3.3×` szybciej**.
+* **Sterowanie i palety bare-metal (`fs2_game/fs2_input.i`, `fs2_game/fs2_prologue.i`, `engine/thea1200_hw.i`, `fs2_game/fs2_intro.i`):** zatrzaski `kbd_latched_raw`/`lmb_latched` w `wait_vbl` (poza IRQ Level 3) oraz przepisanie `aga_apply_24bit_fade` i `vec_play_intro` na bezpośrednie `load_aga_256_palette`.
 
 ## v2.0.3 — 2026-12-14 (Uniwersalny silnik FS2 Open + Solaris 3D Workbench)
 

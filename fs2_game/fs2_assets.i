@@ -78,7 +78,7 @@ fs2_briefing_ipc:
     ds.b    24
     include "cutscene_export.i"
 
-    section chip_mod,data_p
+    section chip_mod,data_c
     even
 fs2_music_mute: dc.b 0,0
         even
@@ -96,4 +96,4 @@ fs2_disk_msh7_buf:  ds.b 32768
 fs2_hp_station_buf: ds.b 16384
 fs2_hp_artemis_buf: ds.b 20480
 fs2_hp_viper_buf:   ds.b 12288
-fs2_disk_mus_buf:   ds.b 1250000
+fs2_disk_mus_buf:   ds.b 1600000

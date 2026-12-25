@@ -3,7 +3,7 @@
 ; paula_hal.i - Czysty Sprzetowy HAL Amiga Paula (Hardware Double-Buffer DMA)
 ; ============================================================================
 P14_BUF_SMP     equ 16384           ; bufor dla efektow SFX / glosow (585 ms)
-P14_MUS_BLK     equ 8192            ; 8192 bajtow = 292 ms na polbufor muzyki (zero nadpisywania!)
+P14_MUS_BLK     equ 32768           ; 32768 bajtow = 1.16 s na polbufor (odporne na spadki FPS w intro 3D)
 
 paula14_init:
         movem.l d0-d7/a0-a6,-(sp)
@@ -56,13 +56,19 @@ paula14_init:
         clr.w   $d8(a6)
 
         move.w  #$8203,$96(a6)      ; wlacz DMA AUD0 i AUD1 (muzyka)
-        ; Natychmiast wpisz adres Buf 1 do rejestrow kolejki sprzetowej Paula (nastepny blok po Buf 0)
-        move.l  #p14_mus_b1,$a0(a6)
+        ; Poczekaj 4 linie rastera, aby Paula na pewno zatrzasnela Buf 0
+        moveq   #3,d1
+.w_ln:  move.b  $6(a6),d0
+.w_dma: cmp.b   $6(a6),d0
+        beq.s   .w_dma
+        dbf     d1,.w_ln
+        move.w  #$0180,$9c(a6)      ; wyczysc poczatkowe znaczniki AUD0/AUD1
+        move.l  #p14_mus_b1,$a0(a6) ; zakolejkuj Buf 1 jako nastepny po Buf 0
         move.l  #p14_mus_b1,$b0(a6)
         movem.l (sp)+,d0-d7/a0-a6
         rts
 
-        section chip_mod,data_p
+        section chip_mod,data_c
         even
 p14_mus_b0:     dcb.b P14_MUS_BLK,0
 p14_mus_b1:     dcb.b P14_MUS_BLK,0

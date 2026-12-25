@@ -1,17 +1,27 @@
-# Prompt Startowy do Nowego Okna Czatu — Astral Frontier: Solaris AGA (640x480 Non-Interlace)
+# Kontekst wznowienia sesji — Astral Frontier: Solaris (THEA1200 / Amiga 1200 AGA)
 
-Kontynuujemy prace nad projektem **Astral Frontier: Solaris AGA** (`~/freespace2-thea1200`, Amiga 1200 / THEA1200, WHDLoad, 640x480 non-interlace 256 kolorow).
+## 1. Stan projektu po ostatniej sesji (2026-12-25)
+- **Kompilacja i paczkowanie `.hdf` RDB (`PL` i `EN`)**: Działa w 100%, generuje bootowalne obrazy `releases/AstralFrontier_Solaris_AGA_PL.hdf` oraz `releases/AstralFrontier_Solaris_AGA_EN.hdf` (`RDSK` + `DOS\1` FFS, `MaxTransfer = 0x0001FE00`, `S/startup-sequence`).
+- **Rozmiar pliku wykonywalnego `AstralFrontier`**: Zoptymalizowany z `3.95 MB` do **`1.52 MB` (`1 527 800` B)** dzięki poprawnym sekcjom `bss_p` (`HUNK_BSS`) dla `fastram_bss` (`1.72 MB`) oraz `fastram_zbuf` (`654 KB`).
+- **Uruchamianie na ekranie**: Gra bootuje z `.hdf` RDB w Amiberry (`uaehf0=hdf,rw,DH0:...,0,0,0,512,0,,uae`), przechodzi przez `fs2_load_file_dos`, `sys_takeover`, inicjalizację AGA 256 kolorów i wyświetla ekran tytułowy / prolog.
+- **Poprawki wprowadzone w tej sesji**:
+  1. `fs2_game/fs2_boot.i` (`fs2_load_file_dos`): usunięto przedwczesny `Forbid()` (`jsr -132(a6)`) i wyłączanie `PORTS IRQ` (`$dff09a`), co wcześniej blokowało kolejne odczyty `dos.library`.
+  2. `tools/build_fs2.py`: usunięto `pad_hunk_bodies(exe)` oraz skrypt linkera `-T` (czysty `vlink -bamigahunk -s`), ustawiono `max_transfer=0x1fe00` w `rdbtool`, usunięto duplikat `makedir S` oraz tymczasowo wyłączono `-DFULL_RES` dla profilu `thea1200` (tryb `-DFULL_RES` wymaga osobnej weryfikacji buforów 640x480 w `gfx_engine.i`).
+  3. `engine/gfx_engine.i` (`wait_vbl`), `engine/paula_hal.i`, `engine/paula_mixer.i`: podpięto `jsr paula14_mix_frame` bezpośrednio pod `wait_vbl` (z ochroną rejestru `d0` na stosie) oraz dodano synchronizację 1 linii rastera przy starcie kanałów DMA `AUD0`/`AUD1`.
+  4. `~/AuraStudio-IDE/modules/emu_matrix.py` i `modules/emu_audit.py`: zaktualizowano konfigurację `.uae` na pojedynczy `uaehf0=...,,uae` oraz limit hunków `<= 32` w audycie `.hdf` (`STATUS: OK - 100% ZGODNE Z THEA1200!`).
 
-## Stan zweryfikowany w audycie offline:
-1. **Binarki & HUNK (`tools/build_fs2.py`):**
-   - `AstralFrontier`: jednohunkowy plik EXE (`vlink -bamigahunk -mall -s`, `hunks=1`, `3 939 052 B`) z wyzerowana flaga `MEMF_CHIP` (`hdr = 0x000f06bb`), ladowany w calosci do `ExpMem` (`ws_exp = $00600000` = 6.00 MB).
-   - `AstralFrontier_OpenSpace_AGA.slave`: skompilowany z `-pic` (`1940 B`), `hunks=1` (`0x3e9`), `0x3ec=0` (brak relokacji `HUNK_RELOC32`), zakonczony `0x000003f2`.
-   - Wszystkie wywolania biblioteczne LVO (`EXEC_B`, `GFX_B`, `INT_B`, `DOS_B`) sa zmapowane w `engine/whdload_slave.s`.
-2. **Tryb wideo AGA Multiscan 640x480 Non-Interlace (`engine/whdload_slave.s` -> `COP_B`):**
-   - `BPLCON0 = $0211`, `BEAMCON0 = $0B88`, `HTOTAL = $0071`, `VTOTAL = $020C`, `DDFSTRT/DDFSTOP = $0018/$0060`, `DIWSTRT/DIWSTOP = $1A41/$FA91`, `DIWHIGH = $0100`, `BPL1MOD/2MOD = $0000`, `FMODE = $0003`, `BPLCON3 = $0C00`, `COLOR01 = $0FFF`.
-   - Wskazniki bitplanow `BPL1PTH..8PTL` sa aktualizowane przez `s_csb` pod `COP_B + 100`.
-3. **Wiki projektu (`docs/wiki/`):** Zaktualizowane (`Hardware-AGA-Paula.md`, `Memory-Map.md`, `WHDLoad-HAL.md`, `API-Reference.md`).
+## 2. Co należy dokończyć w nowej sesji (priorytety)
+1. **Dźwięk i streaming muzyki Paula 28 kHz (`engine/paula_hal.i`, `engine/paula_mixer.i`)**:
+   - Zweryfikować odtwarzanie muzyki `data/mus_intro.adp` (surowy `signed 8-bit PCM` 28150 Hz z 4-bajtowym nagłówkiem długości `1 540 000` B).
+   - Sprawdzić dlaczego `btst #7,d0` na `INTREQR` (`$dff01e`) nie przełączał półbuforów `p14_mus_b0` / `p14_mus_b1` (upewnić się, czy `WaitTOF()` / `graphics.library` lub `INTENA` nie resetuje `INTREQR`, albo przełączać półbufory licznikiem ramek VBL: przy `8192 B` i `28150 Hz` jeden półbufor trwa `291 ms` = ~14.5 klatki PAL, albo czytać aktualny wskaźnik DMA / użyć licznika ramek!).
+   - Rozszerzyć `fs2_disk_mus_buf` powyżej `1250000` B tylko jeśli zostanie podzielony na osobny hunk `HUNK_BSS` (aby `LoadSeg()` nie wymagał jednego ciągłego bloku > 2 MB w Fast RAM).
+2. **Tryb 640x480 (`-DFULL_RES`) oraz pełny test rozgrywki**:
+   - Przetestować przejście przez cały prolog (`fs2_prologue.i`), ekran tytułowy (`fs2_title.i`), odprawę (`fs2_rules.i`) aż do lotu 3D w kokpicie i strzelania SFX (`p14_trigger_sfx`).
 
-## Zadanie do wykonania w nowej sesji:
-1. Namierzyc przyczyne wyjatku CPU w Amiberry po załadowaniu `COP_B` (`06-009: BEAMCON0 = 0B88, PC=003EFFD6` -> `06-020: PC=004173bc` -> `06-495: PC=00fc0106`), sprawdzajac kolejność wywolan w `fs2_game/freespace2.s` oraz obsluge przerwan `vbl_irq` / `s_vbl` i wywolan `LoadFileOffset` (`s_dread`).
-2. Doprowadzic do stabilnego wyswietlania ekranu tytulowego, prologu 3D i rozgrywki w 640x480 non-interlace w Amiberry.
+## 3. Ekspresowy zestaw narzędzi diagnostycznych (0.2s iteracja)
+- **Błyskawiczny test bez pakowania `.hdf`**:
+  - Montowanie katalogu roboczego w Amiberry: `filesystem2=rw,DH0:AstralFrontier:/tmp/_fs2_test_dh0,0` (ładuje EXE w 0.1 s zamiast 5 s).
+- **Sprzętowy znacznik kroku M68k (`SERPER` -> log Amiberry)**:
+  - Wstaw `move.w #$0101,$dff032` w dowolnym miejscu kodu M68k — Amiberry natychmiast wypisze w `--log` linię `SERIAL: period=257/..., PC=...`, co pozwala namierzyć zawieszenie w 3 sekundy.
+- **Zamykanie Amiberry z konsoli**:
+  - `pkill -9 -f amiberry`

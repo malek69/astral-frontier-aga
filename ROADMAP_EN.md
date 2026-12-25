@@ -1,17 +1,12 @@
-# Roadmap & Honest Engine Status — OpenSpace AGA
+# ROADMAP: Astral Frontier: Solaris AGA (THEA1200 Bare-Metal)
 
-## 1. Verified and working in practice (`[x]`)
-- [x] **Native 3D Rasterizer `640×480` AGA (256 colors)** with 16-bit Z-Buffer (`614 KB`) and Chunky-to-Planar converter (`engine/aura3d_v2.i`).
-- [x] **6 *Solaris* 3D fleet models** (GTVA & Shivan/Qahtadnan) with `128×128` UV texture mapping (`fs2_models.i`, `fs2_texbank.bin`).
-- [x] **Dynamic 3D directional sunlight shading & nebula distance falloff** (`engine/aura3d_v2.i`).
-- [x] **Player Subach HL-7 lasers & MX-50 homing missiles** with ray-sphere hit detection (`fso_fvi_ray_sphere`), hull sparks, and kill counter (`fs2_world.i`).
-- [x] **Capital Ship Beam Cannons** firing across 3D space between capital ships (`fs2_world.i`).
-- [x] **28,000 Hz Paula audio mixer** (`paula14_dsp.i`) with weapon SFX, explosions, and disk-streamed `.adp` music.
-- [x] **Interactive Mainhall Hangar** with 29 campaign missions (`data/m00.pak .. m28.pak`), Test Arena (`m29.pak`), and **Solaris 3D Workbench** (`./start_workbench.sh`).
+## Target Architecture (21st Century / THEA1200)
+- **Hardware Target:** THEA1200 (AGA M68020 replica + 8 MB Fast RAM), direct boot from `.hdf` / `.zip` disk image.
+- **Execution Model:** AmigaDOS `LoadSeg` -> asset preload -> `sys_takeover` -> full **Bare-Metal 68020 + AGA + Paula** (WHDLoad `.lha` deferred until game completion).
 
-## 2. Work in progress / requires rework (`[?]`)
-- [?] **Dogfighting AI & 3D spatial maneuvers (`fs2_update_shivan_ai`):** AI ships still orbit around a central point instead of flying wide banking arcs with full `Forward/Up/Right` orientation.
-- [?] **AI & wingman laser bolt flight paths (`fs2_update_and_draw_bolts`):** stray wingman/enemy laser beams still occasionally anchor to the center crosshair `(320, 240)` during perspective projection.
-- [?] **6DoF flight physics & `F2` chase camera (`fs2_flight.i`):** spatial rotation responsiveness and full rear-chase camera offset behind the fighter need rework.
-- [?] **Clean geometry for disk-streamed `.msh` models (`data/shp_6.msh`):** automatic `.pof` parser needs better polygon stitching for large orbital stations.
-- [?] **Onboard computer *Betty* voice warnings (`28 kHz`) & mission events (`#Events`):** wired in assembly code, awaiting live audio and mission testing.
+## Rebuild Stages (Module by Module)
+- [x] **Stage 1 — Bare-Metal Foundation (`freespace2.s`, `gfx_engine.i`, `copper_sky.i`):** custom `bm_copper` `640×480` AGA 256-color display (24-bit `BPLCON3`, `0× LoadRGB32`, `DIWSTOP=$1cc1`, `LOF` in VBL, RDB `.hdf` boot).
+- [x] **Stage 2 — Paula 28 kHz Audio (`paula_hal.i`, `paula_mixer.i`):** `signed 8-bit PCM` @ `28 150 Hz`, `32 768` B double buffer in `chip_mod,data_c` (`MEMF_CHIP`), `1.60 MB` music buffer.
+- [x] **Stage 3 — C2P & Fast Clear (`c2p_chunky.i`, `fast_clear.i`):** single-pass 32-bit Mikael Kalms C2P (`c2p1x1_8_c5`, `7.0×` faster) and `clear_zbuffer_v2` (`3 ms` on `Turbo 68040 JIT`).
+- [ ] **Stage 4 — 3D Engine & Rasterizer (`aura3d_mesh.i`, `aura3d_raster.i`, `vector_engine_unified.i`):** further scanline loop (`438 ms`), Z-buffer and backface culling optimization.
+- [ ] **Stage 5 — 6DoF Gameplay & Missions (`fs2_flight.i`, `fs2_world.i`, `fs2_hud.i`, `fs2_ai.i`):** full campaign flow, controls (LMB/kbd latches already in `wait_vbl`), AI and HUD polish.

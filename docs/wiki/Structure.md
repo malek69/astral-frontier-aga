@@ -1,8 +1,8 @@
-**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md) | [Architektura](Architecture.md) | [WHDLoad (`whdload.i`)](WHDLoad-HAL.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md) | [Architektura](Architecture.md) | [Dystrybucja .HDF](Distribution-HDF.md)
 
 ---
 
-# Struktura plików (4629)
+# Struktura plików (4634)
 
 - `...`
 - `.gitignore`
@@ -78,6 +78,7 @@
 - `docs/ENGINE_v1.14.md`
 - `docs/ENGINE_v1.2.md`
 - `docs/ENGINE_v1.3.md`
+- `docs/TIMEMACHINE.md`
 - `docs/banner_v2.png`
 - `docs/demo.png`
 - `docs/demo_v1_preview.jpg`
@@ -145,12 +146,13 @@
 - `docs/wiki/API-Reference.md`
 - `docs/wiki/Architecture.md`
 - `docs/wiki/Constants.md`
+- `docs/wiki/Distribution-HDF.md`
 - `docs/wiki/Hardware-AGA-Paula.md`
 - `docs/wiki/Home.md`
 - `docs/wiki/Memory-Map.md`
 - `docs/wiki/Modules.md`
+- `docs/wiki/Next-Session-Prompt.md`
 - `docs/wiki/Structure.md`
-- `docs/wiki/WHDLoad-HAL.md`
 - `engine/aura3d_envmap.i`
 - `engine/aura3d_math.i`
 - `engine/aura3d_mesh.i`
@@ -223,12 +225,12 @@
 - `engine/vec_cutscene_module.i`
 - `engine/vector_engine_unified.i`
 - `engine/voxel_space.i`
-- `engine/whdload.i`
-- `engine/whdload_slave.s`
 - `fs2_game/data/sky_nebula.raw`
 - `fs2_game/freespace2.s`
 - `fs2_game/fs2_ai.i`
+- `fs2_game/fs2_assets.i`
 - `fs2_game/fs2_audio.i`
+- `fs2_game/fs2_boot.i`
 - `fs2_game/fs2_campaign_vp.i`
 - `fs2_game/fs2_cockpit_3d.i`
 - `fs2_game/fs2_cockpit_mesh.i`
@@ -248,12 +250,14 @@
 - `fs2_game/fs2_pal256_rgb24.bin`
 - `fs2_game/fs2_prologue.i`
 - `fs2_game/fs2_ptplayer.i`
+- `fs2_game/fs2_rules.i`
 - `fs2_game/fs2_sintab10.i`
 - `fs2_game/fs2_story_data.i`
 - `fs2_game/fs2_tables.i`
 - `fs2_game/fs2_texbank.bin`
 - `fs2_game/fs2_texgen.i`
 - `fs2_game/fs2_theme.mod`
+- `fs2_game/fs2_title.i`
 - `fs2_game/fs2_weapons.i`
 - `fs2_game/fs2_world.i`
 - `fs2_game/sfx16_b_com.bin`
@@ -400,7 +404,3 @@
 - `packs/slrs-assets/data/models/cwdebris02.pof`
 - `packs/slrs-assets/data/models/cwdebris03.pof`
 - `packs/slrs-assets/data/models/cwdrone.pof`
-- `packs/slrs-assets/data/models/cwdrone2.pof`
-- `packs/slrs-assets/data/models/cwfighter.pof`
-- `packs/slrs-assets/data/models/cwfrigate.pof`
-- `packs/slrs-assets/data/models/cwlac.pof`

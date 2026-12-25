@@ -4,13 +4,19 @@
 ; ============================================================================
 vec_play_intro:
         movem.l d0-d7/a0-a6,-(sp)
-        tst.l   scr_ptr
-        beq.s   .vpi_np
-        move.l  scr_ptr,a0
-        lea     44(a0),a0
-        lea     vec_intro_rgb32,a1
-        move.l  gfx_base,a6
-        jsr     -882(a6)
+        ; Przekladamy tablice LoadRGB32 (vec_intro_rgb32) na 256x3 B (R,G,B) bare-metal
+        lea     vec_intro_rgb32+4,a0
+        lea     rgb32_dyn_buf,a1
+        move.w  #255,d0
+.vpi_p: move.b  (a0),(a1)+              ; R (najstarszy bajt 32-bit skladowej)
+        addq.l  #4,a0
+        move.b  (a0),(a1)+              ; G
+        addq.l  #4,a0
+        move.b  (a0),(a1)+              ; B
+        addq.l  #4,a0
+        dbf     d0,.vpi_p
+        lea     rgb32_dyn_buf,a0
+        jsr     load_aga_256_palette
 .vpi_np:
         move.w  #360,fs2_pr_timer
         move.b  #$ff,kbd_held_raw

@@ -149,7 +149,7 @@ fs2_write_savegame:
 fs2_load_disk_music_buf:
         movem.l d1/a0-a2,-(sp)
         move.l  a1,a2
-        move.l  #1250000,d0
+        move.l  #1600000,d0
         bsr.w   fs2_load_file_dos
         subq.l  #4,d0
         cmp.l   #1024,d0
@@ -244,9 +244,7 @@ fs2_load_file_dos:
 .lf_clb:move.l  a6,a1
         move.l  4.w,a6
         jsr     -414(a6)
-.lf_dn: move.l  4.w,a6
-        jsr     -132(a6)                ; Forbid() po zakonczeniu odczytu z dysku
-        move.w  #$0008,$dff09a          ; Ponownie zablokuj PORTS IRQ dla Intuition
+.lf_dn: nop
         move.l  d4,d0
         movem.l (sp)+,d1-d7/a0-a6
         rts

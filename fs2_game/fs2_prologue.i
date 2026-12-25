@@ -67,6 +67,8 @@ fs2_stage_intro_video:
         move.w  #245,vec_light_y
         move.w  #-245,vec_light_z
         move.w  #600,fs2_pr_timer
+        move.b  #$ff,kbd_latched_raw
+        clr.b   lmb_latched
 
 .iv_lp: jsr     wait_vbl
         jsr     input_update_controls
@@ -396,7 +398,14 @@ fs2_stage_intro_video:
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
+        tst.b   lmb_latched
+        bne.s   .iv_end
         btst    #6,CIAAPRA
+        beq.s   .iv_end
+        move.b  kbd_latched_raw(pc),d0
+        cmp.b   #$40,d0
+        beq.s   .iv_end
+        cmp.b   #$44,d0
         beq.s   .iv_end
         move.b  kbd_held_raw(pc),d0
         cmp.b   #$40,d0
@@ -405,7 +414,9 @@ fs2_stage_intro_video:
         beq.s   .iv_end
         subq.w  #1,fs2_pr_timer
         bgt.w   .iv_lp
-.iv_end:clr.w   vec_cam_z
+.iv_end:clr.b   lmb_latched
+        move.b  #$ff,kbd_latched_raw
+        clr.w   vec_cam_z
         clr.b   vec_hires_mode
         bsr.w   fs2_wait_release
         rts

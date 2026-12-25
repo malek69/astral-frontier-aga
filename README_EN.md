@@ -12,7 +12,7 @@
 - **Where Original *Solaris* Is Located:** The official PC release of *Solaris* is freely distributed via the **FSNebula / KnossosNET** mod repository (`fsnebula.org`, package `solaris`) and the **Hard Light Productions** community (`hard-light.net`).
 - **How the Amiga Conversion Works:** This repository provides the 100% original M68k assembly engine and automated asset pipeline (`tools/fetch_open_pack.py`, `tools/import_mod_pack.py`) that fetches the open *Solaris* packages directly from **FSNebula**, converts `.pof` meshes, `.dds` textures, all 29 `.fs2` missions, Visual Novel scripts, and `.ogg` audio, and builds native Amiga AGA binaries.
 
-### Current Development Status (`v2.0.3` — Playable Alpha / Engine & Fleet Milestone)
+### Current Development Status (`v2.0.4` — Bare-Metal AGA 640×480, Paula Chip RAM Audio & 32-bit Kalms C2P)
 
 The game features a complete playable loop from the 3D *FNS Artemis* flyby and hangar, through tactical VN mission briefings, to 360° 3D space dogfights and pilot save persistence.
 

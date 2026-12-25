@@ -3,7 +3,7 @@ import re, pathlib, subprocess, tempfile, os, struct
 
 def run_audit():
     root = pathlib.Path(__file__).resolve().parent.parent
-    slv = "".join(x.read_text() for x in [root/"engine/whdload_slave.s"] + sorted((root/"engine").glob("whd_*.i")))
+    slv = "".join(x.read_text() for x in [root/"engine/whdload_slave.s"] + sorted((root/"engine").glob("whd_*.i")) if x.exists())
     errs = []
     mapped = set(int(x) for x in re.findall(r"move\.w\s+#(-\d+),d0", slv))
     for p in sorted(root.rglob("*")):
@@ -12,7 +12,7 @@ def run_audit():
             m = re.search(r"jsr\s+(-\d+)\(a6\)", l)
             if m and int(m.group(1)) not in mapped:
                 errs.append(f"[LVO] {p.relative_to(root)}:{i} niezmapowane jsr {m.group(1)}(a6)")
-    b = re.split(r"move\.w\s+#\$00e0", slv.split("build_aga_copper:")[1])[0]
+    b = re.split(r"move\.w\s+#\$00e0", slv.split("build_aga_copper:")[1])[0] if "build_aga_copper:" in slv else ""
     exp_off = len(re.findall(r"move\.l\s+#\$", b)) * 4
     m_cop = re.search(r"COP_B\+(\d+)", slv)
     if m_cop and int(m_cop.group(1)) != exp_off:

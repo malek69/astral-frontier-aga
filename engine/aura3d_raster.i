@@ -193,7 +193,6 @@ draw_uv_z_tri:
     and.w   d2,d6
     or.w    d6,d0
 
-    moveq   #0,d6
     move.b  (a4,d0.w),d6
     move.b  (a5,d6.w),(a3)+
     add.l   a0,d3

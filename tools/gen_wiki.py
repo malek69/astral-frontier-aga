@@ -12,19 +12,19 @@ MOD_DESC = {
     "fs2_game/fs2_weapons.i": "Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50",
     "fs2_game/fs2_audio.i": "Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty)",
     "fs2_game/fs2_ptplayer.i": "Pomocniczy odtwarzacz modułów ProTracker dla przerywników",
-    "engine/gfx_engine.i": "Inicjalizacja ekranu AGA 640x480, podwójne buforowanie i VBL",
-    "engine/c2p_aga.i": "Konwersja Chunky-to-Planar (8 bitplanów AGA) pod CPU 68020+",
+    "engine/gfx_engine.i": "Bare-metal HAL AGA 640x480 @ 31.4 kHz Non-Interlace (bm_copper, 256 kol. BPLCON3, VPOSR VBL)",
+    "engine/c2p_chunky.i": "32-bitowy C2P M68020 (32 piksele -> 8x move.l do bitplanow AGA)",
+    "engine/fast_clear.i": "14-rejestrowe czyszczenie buforow chunky_buf i zbuf_3d (56 B/instr movem.l)",
+    "engine/aura3d_raster.i": "Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020)",
+    "engine/vector_engine_unified.i": "Zunifikowany silnik 3D: transformacje macierzowe, rzutowanie, kokpit i siatki",
+    "engine/paula14_dsp.i": "Modularny podsystem audio Paula 28 kHz (HAL + mikser)",
     "engine/math3d.i": "Matematyka 3D stałoprzecinkowa: sinusy, macierze i rzutowanie",
     "engine/rasterizer.i": "Rasteryzator trójkątów 3D z buforem Z-Buffer i teksturowaniem UV",
-    "engine/paula_hal.i": "Warstwa sprzętowa HAL układu audio Paula (DMA 14-bit)",
-    "engine/paula_mixer.i": "Mikser 14-bitowy 28 kHz łączący muzykę ADPCM i efekty SFX",
+    "engine/paula_hal.i": "Warstwa sprzętowa HAL układu audio Paula (DMA Chip RAM, 32 KB półbufor)",
+    "engine/paula_mixer.i": "Mikser 28 150 Hz łączący muzykę signed 8-bit PCM i efekty SFX/Betty",
     "engine/input_ctrl.i": "Odczyt klawiatury, myszy i joysticka (Port 1 / Port 2)",
     "engine/thea1200_hw.i": "Obsługa peryferiów i kursora myszy dla THEA1200",
     "engine/cinematic_fx.i": "Czcionki ekranowe 5x5 / 5x7, ramki dialogowe VN i przejścia",
-    "engine/whdload_slave.s": "Slave WHDLoad (SLAVE_HEADER) i loader hunków bez systemu OS",
-    "engine/whd_exec_emu.i": "Emulacja exec.library (AllocMem, CacheControl, VBL) pod WHDLoad",
-    "engine/whd_gfx_int_emu.i": "Emulacja graphics/intuition.library i Copperlisty AGA pod WHDLoad",
-    "engine/whd_dos_emu.i": "Emulacja odczytu plików dos.library poprzez resload WHDLoad",
     "tools/build_fs2.py": "Skrypt budujący binarkę M68k oraz paczki .hdf, .zip i .lha (PL/EN)",
     "tools/gen_wiki.py": "Generator dokumentacji Wiki w docs/wiki/ dla GitHuba i IDE",
     "tools/code_cop.py": "Audytor jakości kodu asemblera (wyrównanie adresów i sekcji)",
@@ -58,8 +58,8 @@ def generate():
     root = pathlib.Path(__file__).resolve().parent.parent
     wiki = root / "docs" / "wiki"
     wiki.mkdir(parents=True, exist_ok=True)
-    nav = "**Nawigacja:** [Strona Główna](Home.md) | [Architektura](Architecture.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad](WHDLoad-HAL.md) | [Moduły](Modules.md) | [API](API-Reference.md)\n\n---\n\n"
-    skip = {".git", "__pycache__", "releases", "build", "demo_v1"}
+    nav = "**Nawigacja:** [Strona Główna](Home.md) | [Architektura](Architecture.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [Dystrybucja .HDF](Distribution-HDF.md) | [Moduły](Modules.md) | [API](API-Reference.md)\n\n---\n\n"
+    skip = {".git", "__pycache__", "releases", "build", "demo_v1", "archive"}
     cat, mods, tot = {}, [], 0
     for p in sorted(root.rglob("*")):
         if any(x in skip for x in p.parts) or p.suffix not in (".s", ".i", ".py"): continue
