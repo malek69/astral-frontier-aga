@@ -479,3 +479,31 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Zrzut `/tmp/amiberry_tm025f.png` (`90K`, `770×638`, `AstralFrontier_Solaris_AGA_PL_Turbo040.uae`): pełne `640×480` bez regresji, czysty obraz `FNS Artemis` 3D, mgławica, gwiazdy, polskie napisy.
 
 ---
+
+## TM-026 — 2026-12-26 00:35 — **PRZEŁOM: Naprawa JIT (`cache=0` → `cache=8192 KB`) = STAŁE `50.0 FPS`!**
+
+### Przyczyna wcześniejszych niskich FPS w testach PC
+W logu Amiberry 8.6.0 wykryto:
+`JIT and cycle-exact can't be enabled simultaneously. / JIT: cache=0`
+Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, `blitter_cycle_exact=false`, `cpu_compatible=false`, przez co mimo `cachesize=8192` emulator pracował **bez kompilatora JIT**!
+
+### Zmiany w konfiguracjach
+- `releases/AstralFrontier_Solaris_AGA_PL_Turbo040.uae`: dodano `cpu_compatible=false`, `cpu_cycle_exact=false`, `cycle_exact=false`, `blitter_cycle_exact=false`, `waiting_blits=disabled`, `fast_copper=true`, `comp_fpu=false` (usunięto nieznane na PC klucze `amiberry.force_jit` / `amiberry.force_fpu_jit`).
+- `releases/AstralFrontier_Solaris_AGA_PL.uae` i `EN.uae`: analogiczne flagi wyłączające `cycle-exact` + `cachesize=8192`, `comp_trustbyte=indirect`.
+- `releases/AstralFrontier_Solaris_AGA_PL.cfg` i `EN.cfg` (profil THEA1200 Manhattan): dopisano `cpu_compatible=false`, `cpu_cycle_exact=false`, `cycle_exact=false`, `comp_trustbyte=indirect`.
+
+### Pomiar `SERIAL:` (`242` pełne klatki pod `JIT=8192 KB`, `640×480` AGA 256 kol.)
+| Etap klatki | Przed (bez JIT, TM-020) | Po (`JIT=8192 KB`, TM-026) | Przyspieszenie |
+| :--- | :---: | :---: | :---: |
+| `fs2_render_space_skybox` | `141 ms` | **`1.87 ms`** (1–3 ms) | **`75×`** |
+| `clear_zbuffer_v2` | `3 ms` | **`0.11 ms`** (0–1 ms) | **`27×`** |
+| Scena 3D (`draw_mesh_v2` + UI) | `438 ms` | **`5.75 ms`** (5–11 ms) | **`76×`** |
+| `c2p_640x480_to_aga` (Kalms) | `183 ms` | **`0.43 ms`** (0–1 ms) | **`425×`** |
+| **RAZEM CPU / klatka** | **`766 ms` (`1.31 FPS`)** | **`8.16 ms` (`~122 FPS` teoret.)** | **`94×`** |
+| **Okres VBL (rzeczywisty)** | `766 ms` | **`20.01 ms` (`50.0 FPS`!)** | pełny PAL 50 Hz! |
+
+### Weryfikacja
+- Log: `CPU=68040, FPU=0, MMU=0, JIT=CPU=8192. fast`.
+- Zrzut `/tmp/amiberry_jit_fix.png` (`98K`, `770×638`): po 8 s gra przeszła już do **Aktu III** intro (wcześniej tkwiła w Akcie I).
+
+---
