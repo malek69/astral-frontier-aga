@@ -14,6 +14,8 @@ whd_gfx_init:
         bsr.w   put_jmp
         move.w  #-258,d0                ; WaitBlit
         bsr.w   put_jmp
+        move.w  #-888,d0                ; VideoControl
+        bsr.w   put_jmp
         move.l  #INT_B,a6
         move.w  #39,20(a6)
         lea     s_oscr(pc),a0
@@ -36,8 +38,6 @@ whd_gfx_init:
         bsr.w   put_jmp
         move.w  #-66,d0                 ; CloseScreen
         bsr.w   put_jmp
-        move.w  #-888,d0                ; VideoControl
-        bsr.w   put_jmp
         rts
 s_tof:  move.l  $dff004,d0
         and.l   #$1ff00,d0
@@ -51,9 +51,12 @@ s_tof:  move.l  $dff004,d0
         jsr     (a0)
 .tf_e:  movem.l (sp)+,d0-d7/a0-a6
         rts
-s_oscr: lea     scr_st(pc),a0
+s_oscr: movem.l d1-d7/a0-a6,-(sp)
+        bsr.w   build_aga_copper
+        movem.l (sp)+,d1-d7/a0-a6
+        lea     scr_st(pc),a0
         lea     ri_st(pc),a1
-        move.l  a1,4(a0)
+        move.l  a1,(a0)
         lea     bm0_st(pc),a1
         move.l  a1,8(a0)
         move.l  a0,d0
@@ -62,15 +65,15 @@ s_asb:  cmp.l   #1,d0
         beq.s   .asb0
         lea     sb1_st(pc),a0
         lea     bm1_st(pc),a1
-        move.l  a1,4(a0)
+        move.l  a1,(a0)
         move.l  a0,d0
         rts
 .asb0:  lea     sb0_st(pc),a0
         lea     bm0_st(pc),a1
-        move.l  a1,4(a0)
+        move.l  a1,(a0)
         move.l  a0,d0
         rts
-s_csb:  move.l  4(a1),a1
+s_csb:  move.l  (a1),a1
         lea     8(a1),a1
         lea     COP_B+100,a0
         move.w  #$00e0,d2
@@ -96,7 +99,7 @@ s_rgb32:movem.l d2-d7/a2,-(sp)
         lsr.w   #5,d7
         lsl.w   #8,d7
         lsl.w   #5,d7
-        or.w    #$0c00,d7
+        or.w    #$0200,d7
         move.w  d7,$dff106
         move.b  (a1),d4
         addq.l  #4,a1
@@ -138,15 +141,15 @@ s_rgb32:movem.l d2-d7/a2,-(sp)
         addq.w  #1,d3
         dbf     d2,.rg_l
         bra.w   .rg_blk
-.rg_e:  move.w  #$0c00,$dff106
+.rg_e:  move.w  #$0000,$dff106
         movem.l (sp)+,d2-d7/a2
         rts
 build_aga_copper:
         lea     COP_B,a0
-        move.l  #$01000211,(a0)+        ; BPLCON0: 8 bitplanow, ECSENA
+        move.l  #$01008211,(a0)+        ; BPLCON0: 8 bitplanow, ECSENA
         move.l  #$01020000,(a0)+        ; BPLCON1
         move.l  #$01040024,(a0)+        ; BPLCON2
-        move.l  #$01060c00,(a0)+        ; BPLCON3: bank 0, LOCT=0
+        move.l  #$01060000,(a0)+        ; BPLCON3: bank 0, LOCT=0
         move.l  #$010c0011,(a0)+        ; BPLCON4
         move.l  #$01fc0003,(a0)+        ; FMODE: 64-bit fetch
         move.l  #$01dc0b88,(a0)+        ; BEAMCON0: 640x480 Non-Interlace
@@ -154,17 +157,17 @@ build_aga_copper:
         move.l  #$01de000c,(a0)+        ; HSSTRT
         move.l  #$01e0001a,(a0)+        ; HSSTOP
         move.l  #$01c40001,(a0)+        ; HBSTRT
-        move.l  #$01c60023,(a0)+        ; HBSTOP
+        move.l  #$01c6001e,(a0)+        ; HBSTOP
         move.l  #$01c8020c,(a0)+        ; VTOTAL (524 linie)
         move.l  #$01ca0002,(a0)+        ; VSSTRT
         move.l  #$01cc0004,(a0)+        ; VSSTOP
         move.l  #$01ce0000,(a0)+        ; VBSTRT
         move.l  #$01d00019,(a0)+        ; VBSTOP
-        move.l  #$00920018,(a0)+        ; DDFSTRT
-        move.l  #$00940060,(a0)+        ; DDFSTOP
-        move.l  #$008e1a41,(a0)+        ; DIWSTRT
-        move.l  #$0090fa91,(a0)+        ; DIWSTOP
-        move.l  #$01e40100,(a0)+        ; DIWHIGH
+        move.l  #$00920020,(a0)+        ; DDFSTRT
+        move.l  #$00940058,(a0)+        ; DDFSTOP
+        move.l  #$008e1d48,(a0)+        ; DIWSTRT
+        move.l  #$0090fd88,(a0)+        ; DIWSTOP
+        move.l  #$01e42100,(a0)+        ; DIWHIGH
         move.l  #$01080000,(a0)+        ; BPL1MOD
         move.l  #$010a0000,(a0)+        ; BPL2MOD
         move.l  #$01820fff,(a0)+        ; COLOR01 (offset COP_B+100 dalej!)

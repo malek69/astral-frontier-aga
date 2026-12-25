@@ -1,3 +1,4 @@
+import subprocess
 import struct
 
 def write_lha_archive(lha_path, base_dir):
@@ -46,6 +47,9 @@ def pad_hunk_bodies(exe_path):
     raw = bytearray(open(exe_path, "rb").read())
     nh = struct.unpack(">I", raw[8:12])[0]
     hdr_sz = [struct.unpack(">I", raw[20+i*4:24+i*4])[0] & 0x3FFFFFFF for i in range(nh)]
+    if nh >= 2:
+        h1 = struct.unpack(">I", raw[24:28])[0] | 0x40000000
+        raw[24:28] = struct.pack(">I", h1)
     out = bytearray(raw[:20+nh*4])
     pos = 20 + nh*4
     for h in range(nh):
@@ -193,7 +197,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     obj = exe + ".o"
     obj = exe + ".o"
     subprocess.run(["vasmm68k_mot", cpu, *defs, "-Fhunk", "-nosym", "-I.", "-I../engine", "-I../demo_v1", "freespace2.s", "-o", obj], cwd=gd, check=True)
-    ld_f = obj + ".ld"; open(ld_f, "w").write('SECTIONS { .text : { *(code) *(rom_p) *(data) *(fs2_meshes) *(vec_ctrl) *(fastram_bss) *(aura_bss) *(fastram_zbuf) *(fs2_hw_data) *(hud_data_p) *(fs2_bss) *(fs2_hud_vars) *(fs2_cockpit_mesh) *(fs2_vp_camp) *(sintab10_p) *(fs2_tex_src) *(sintab_p) *(ipc_p)  *(chip_mod) } }\n'); subprocess.run(["vlink", "-bamigahunk", "-gc-empty", "-s", "-T", ld_f, obj, "-o", exe], check=True); os.remove(ld_f)
+    ld_f = obj + ".ld"; open(ld_f, "w").write('SECTIONS { .text : { *(code) *(rom_p) *(data) *(fs2_meshes) *(vec_ctrl) *(fastram_bss) *(aura_bss) *(fastram_zbuf) *(fs2_hw_data) *(hud_data_p) *(fs2_bss) *(fs2_hud_vars) *(fs2_cockpit_mesh) *(fs2_vp_camp) *(sintab10_p) *(fs2_tex_src) *(sintab_p) *(ipc_p) } .chip : { *(chip_mod) } }\n'); subprocess.run(["vlink", "-bamigahunk", "-gc-empty", "-s", "-T", ld_f, obj, "-o", exe], check=True); os.remove(ld_f)
     os.remove(obj)
     pad_hunk_bodies(exe)
     subprocess.run(["vasmm68k_mot", "-m68020", "-Fhunkexe", "-kick1hunks", "-pic", "-no-opt", "-nosym", "-I.", "whdload_slave.s", "-o", slv], cwd=ed, check=True)
@@ -212,7 +216,7 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     zip_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}_FSUAE.zip")
     if os.path.exists(zip_path): os.remove(zip_path)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("S/startup-sequence", f"cd {pkg_name}\nAstralFrontier\n")
+        zf.writestr("S/startup-sequence", f"stack 65536\ncd {pkg_name}\nAstralFrontier\n")
         for r_dir, dirs, files in os.walk(stage):
             dirs.sort()
             for fn in sorted(files):
@@ -221,8 +225,52 @@ def build_fs2(root, profile="thea1200", lang="pl"):
     lha_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}.lha")
     if os.path.exists(lha_path): os.remove(lha_path)
     write_lha_archive(lha_path, stage)
+    hdf_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}.hdf")
+    write_bootable_hdf(hdf_path, stage, pkg_name)
     shutil.rmtree(tmp_w, ignore_errors=True)
-    print(f"BUILD OK [{profile} / {sfx}]:\n  ZIP: {zip_path}\n  LHA: {lha_path}")
+    print(f"BUILD OK [{profile} / {sfx}]:\n  ZIP: {zip_path}\n  LHA: {lha_path}\n  HDF: {hdf_path}")
+
+def write_bootable_hdf(hdf_path, stage_dir, pkg_name):
+    if os.path.exists(hdf_path):
+        os.remove(hdf_path)
+    total_bytes = 0
+    for r_dir, _, files in os.walk(stage_dir):
+        for fn in files:
+            if len(fn) <= 30:
+                total_bytes += os.path.getsize(os.path.join(r_dir, fn))
+    img_mb = max(8, int((total_bytes * 1.25) // (1024 * 1024)) + 2)
+    with open(hdf_path, "wb") as f:
+        f.truncate(img_mb * 1024 * 1024)
+
+    startup_tmp = os.path.join(stage_dir, "_startup_tmp")
+    with open(startup_tmp, "w", newline="\n") as f:
+        f.write(f"stack 65536\ncd {pkg_name}\nAstralFrontier\n")
+
+    try:
+        cmds = [
+            "xdftool", hdf_path,
+            "format", "AstralFrontier", "ffs",
+            "+", "boot", "install",
+            "+", "makedir", "S",
+            "+", "write", startup_tmp, "S/startup-sequence",
+        ]
+        for r_dir, dirs, files in os.walk(stage_dir):
+            dirs[:] = [d for d in sorted(dirs) if len(d) <= 30]
+            rel_dir = os.path.relpath(r_dir, stage_dir)
+            if rel_dir != ".":
+                amiga_dir = rel_dir.replace(os.sep, "/")
+                cmds.extend(["+", "makedir", amiga_dir])
+            for fn in sorted(files):
+                if fn == "_startup_tmp" or len(fn) > 30:
+                    continue
+                fp = os.path.join(r_dir, fn)
+                amiga_fp = os.path.relpath(fp, stage_dir).replace(os.sep, "/")
+                cmds.extend(["+", "write", fp, amiga_fp])
+
+        subprocess.run(cmds, check=True, stdout=subprocess.DEVNULL)
+    finally:
+        if os.path.exists(startup_tmp):
+            os.remove(startup_tmp)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

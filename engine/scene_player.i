@@ -27,7 +27,9 @@ play_vector_frame:
     movem.l (sp)+,d0-d5/a0-a2
     rts
 update_copper_sky:
-    move.l  cop_sky_ptr(pc),a2
+    move.l  cop_sky_ptr(pc),d0
+    beq.w   .sky_ret
+    move.l  d0,a2
     moveq   #0,d3
     move.b  beat_boost(pc),d3
     moveq   #31,d4
@@ -72,4 +74,5 @@ update_copper_sky:
     lea     20(a2),a2
     addq.w  #1,d5
     dbf     d4,.sky_lp
+.sky_ret:
     rts

@@ -1,4 +1,17 @@
 whd_exec_init:
+        lea     .libs(pc),a3
+.lb_lp: move.l  (a3)+,d7
+        beq.s   .lb_dn
+        move.l  d7,a6
+        move.w  #-6,d0
+        lea     s_sup(pc),a0
+.lv_lp: bsr.w   put_jmp
+        subq.w  #6,d0
+        cmp.w   #-1020,d0
+        bge.s   .lv_lp
+        bra.s   .lb_lp
+.libs:  dc.l    EXEC_B,GFX_B,INT_B,DOS_B,0
+.lb_dn:
         move.l  #EXEC_B,a6
         move.l  a6,$4.w
         move.w  #39,20(a6)
@@ -66,8 +79,10 @@ s_vbl:  lea     vbl_c(pc),a0
         move.l  18(a1),(a0)
         lea     vbl_d(pc),a0
         move.l  14(a1),(a0)
-        move.w  #$0020,$dff09a
+        lea     vbl_irq(pc),a0
+        move.l  a0,$6c.w
         move.w  #$0020,$dff09c
+        move.w  #$c020,$dff09a
         rts
 vbl_irq:movem.l d0-d7/a0-a6,-(sp)
         move.w  $dff01e,d0

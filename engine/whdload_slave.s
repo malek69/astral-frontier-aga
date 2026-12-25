@@ -6,7 +6,7 @@ ws      SLAVE_HEADER
         dc.l    0
         dc.w    _start-ws,0,0
         dc.b    $58,$59
-ws_exp  dc.l    $00680000
+ws_exp  dc.l    $00600000
         dc.w    _n-ws,_c-ws,_i-ws
         dc.w    0
         dc.l    0
@@ -20,6 +20,7 @@ _e:     dc.b    "AstralFrontier",0
         cnop    0,4
 _rtags: dc.l    WHDLTAG_CHIPPTR,$40000,TAG_DONE
 rl:     dc.l    0
+old_sp: dc.l    0
 EXEC_B  equ     $1000
 GFX_B   equ     $1400
 INT_B   equ     $1800
@@ -46,6 +47,8 @@ chip_p: dc.l    $00130000
 fast_p: dc.l    $00850000
 _start: lea     rl(pc),a1
         move.l  a0,(a1)
+        move.w  #$7fff,$dff09a
+        move.w  #$7fff,$dff09c
         bsr.w   whd_exec_init
         bsr.w   whd_gfx_init
         bsr.w   whd_dos_init
@@ -53,7 +56,7 @@ _start: lea     rl(pc),a1
         lea     _e(pc),a0
         jsr     (resload_GetFileSize,a2)
         move.l  d0,d4
-        beq.s   .err_f
+        beq.w   .err_f
         move.l  ws_exp(pc),a3
         lea     (a3,d4.l),a0
         add.l   #$1000,a0
@@ -75,21 +78,43 @@ _start: lea     rl(pc),a1
         add.l   d6,d5
         bra.s   .ld_lp
 .ld_dn: move.l  28(a3),d0
+        and.l   #$3fffffff,d0
         lsl.l   #2,d0
-        lea     32(a3),a4
+        lea     36(a3),a4
         move.l  a4,d2
         lea     (a4,d0.l),a0
-        cmp.l   #$3ec,(a0)+
-        bne.s   .rl_ok
-        move.l  (a0)+,d1
-        addq.l  #4,a0
-.rl_lp: move.l  (a0)+,d3
-        add.l   d2,(a4,d3.l)
+.rl0_nx:move.l  (a0)+,d0
+        cmp.l   #$3f2,d0
+        beq.s   .h1_st
+        cmp.l   #$3ec,d0
+        bne.s   .h1_st
+.rl0_bk:move.l  (a0)+,d1
+        beq.s   .rl0_nx
+        move.l  (a0)+,d4
+        move.l  d2,d5
+        tst.l   d4
+        beq.s   .rl0_lp
+        move.l  #$00040000,d5
+.rl0_lp:move.l  (a0)+,d3
+        add.l   d5,(a4,d3.l)
         subq.l  #1,d1
-        bne.s   .rl_lp
-.rl_ok: bsr.w   build_aga_copper
-        jsr     (resload_FlushCache,a2)
+        bne.s   .rl0_lp
+        bra.s   .rl0_bk
+.h1_st: addq.l  #4,a0
+        move.l  (a0)+,d0
+        and.l   #$3fffffff,d0
+        lea     $00040000,a1
+        subq.l  #1,d0
+.cp_h1: move.l  (a0)+,(a1)+
+        dbf     d0,.cp_h1
+.rl_ok: jsr     (resload_FlushCache,a2)
+        lea     old_sp(pc),a0
+        move.l  sp,(a0)
+        move.l  a3,sp
+        add.l   ws_exp(pc),sp
+        sub.l   #$100,sp
         jsr     (a4)
+        move.l  old_sp(pc),sp
         move.l  rl(pc),a2
         pea     TDREASON_OK
         jmp     (resload_Abort,a2)

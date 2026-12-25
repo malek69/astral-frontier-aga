@@ -14,7 +14,9 @@ fs2_show_title_screen:
 .tl_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
-        jsr     pt_music
+        jsr     fs2_audio_tick
+        addq.w  #2,cam_yaw
+        addq.w  #1,cam_pitch
 
         ; Wyczysc ekran na gleboka czern kosmosu
         lea     chunky_buf,a0
