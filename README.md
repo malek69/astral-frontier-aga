@@ -39,7 +39,7 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 - [?] **Gładka geometria modeli doczytywanych z dysku (`data/shp_6.msh`):** automatyczny parser `.pof` wymaga lepszego łączenia wielokątów dla dużych stacji orbitalnych.
 - [?] **Komunikaty głosowe komputera pokładowego *Betty* (`28 kHz`) i zdarzenia misji (`#Events`):** podpięte w kodzie, wymagają weryfikacji odsłuchowej i testów w misjach.
 
-## Pobieranie — Wersja Polska (`PL`) (v2.0.3 — THEA1200 / Amiga AGA)
+## Pobieranie — Wersja Polska (`PL`) (v2.0.4 — THEA1200 / Amiga AGA)
 
 | Platforma | Paczka (`PL` — Wersja Polska) | Opis |
 | :--- | :--- | :--- |
@@ -49,7 +49,7 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 > Szukasz wersji angielskiej (`EN`)? Przejdź do [README_EN.md](README_EN.md).  
 > 📖 **Tworzenie własnych konwersji modów:** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md) oraz uruchom `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
 
-## Galeria v2.0.3 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
+## Galeria v2.0.4 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
 
 | ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
 | :---: | :---: | :---: | :---: |

@@ -32,7 +32,7 @@ The game features a complete playable loop from the 3D *FNS Artemis* flyby and h
 
 ---
 
-## Download — English Version (`EN`) (v2.0.3 — THEA1200 / Amiga AGA)
+## Download — English Version (`EN`) (v2.0.4 — THEA1200 / Amiga AGA)
 
 | Platform | Package (`EN` — English Version) | Description |
 | :--- | :--- | :--- |
@@ -42,7 +42,7 @@ The game features a complete playable loop from the 3D *FNS Artemis* flyby and h
 > Looking for the Polish version (`PL`)? See [README.md](README.md).  
 > 📖 **Porting Other FS2 Open Mods:** see [Modding Guide (EN)](MODDING_EN.md) | [Przewodnik Modowania (PL)](MODDING.md) and run `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
 
-## Gallery `v2.0.3` (`640×480` Non-Interlaced AGA — *Solaris Edition*)
+## Gallery `v2.0.4` (`640×480` Non-Interlaced AGA — *Solaris Edition*)
 
 <table>
   <tr>
