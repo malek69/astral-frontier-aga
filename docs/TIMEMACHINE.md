@@ -575,3 +575,15 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 - Test Amiberry (`JIT=8192 KB`): bez wyjątków gry.
 
 ---
+
+## TM-031 — 2026-12-26 00:57 — Pełne 10-liniowe polskie odprawy fabularne Solaris (`data/m00.pak` – `data/m09.pak`)
+
+### Zmiany
+- Zastąpiono urwane 2-liniowe angielsko-polskie teksty w `+324..+963` (`10×64 B`) we wszystkich 10 plikach misji `data/m00.pak` – `data/m09.pak` pełnymi, **10-liniowymi polskimi odprawami fabularnymi Solaris** (Kapitan Cavill, Porucznik McKearney, Komandor Ramly, *FNS Artemis*, *Euphrates*, mgławica *Durius*, armada *Qahtadnan*, eskadry Alpha/Beta, wskazówki sterowania).
+- Panel odprawy w `fs2_stage_cmd_briefing` jest teraz w 100% wypełniony spójnym tekstem w czystym ASCII (bez urwanych słów i bez znaków nieobsługiwanych przez font bitmapowy).
+
+### Weryfikacja
+- Build `PL` (`69 472` B) i `EN` (`69 428` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---

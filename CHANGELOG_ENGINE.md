@@ -68,6 +68,9 @@
 ## Aktualizacja 2026-12-26 (TM-030 — Cele odpraw `m00..m09.pak` i sterowanie hangar/odprawa)
 - Naprawiono puste pole `goal1` (`+64`) i urwane 2-literowe śmieci w `goal2` (`+128`) we wszystkich 10 plikach misji `data/m00.pak` – `data/m09.pak` (pełne polskie cele operacji).
 - `fs2_game/fs2_prologue.i` (`479f9260` → `2ae5db80`): dodano pełną obsługę zatrzasków `lmb_latched` i `kbd_latched_raw` w hangarze i odprawie (klawisze i LPM nie gubią już krótkich kliknięć) oraz `fs2_play_radio_sfx` przy otwarciu odprawy.
+
+## Aktualizacja 2026-12-26 (TM-031 — Pełne 10-liniowe polskie odprawy fabularne Solaris)
+- Wypełniono cały 10-liniowy blok odprawy (`+324..+963`) we wszystkich 10 misjach `data/m00.pak` – `data/m09.pak` spójnymi polskimi tekstami fabularnymi kampanii Solaris (zamiast 2 urwanych angielskich linii).
 - `fs2_game/fs2_assets.i` (`abf5455a`) i `fs2_game/fs2_boot.i` (`ae27a243` → `1e0e3e2b`): powiększono `fs2_disk_mus_buf` i limit ładowania z `1250000` B na `1600000` B, dzięki czemu `mus_intro.adp` (`1540004` B), `mus_combat.adp` (`1400004` B) i `mus_hangar.adp` (`1260004` B) nie są już ucinane przy odczycie z dysku.
 - `engine/paula_hal.i` (`6aa940a8` → `bd394d07`): powiększono półbufor muzyki `P14_MUS_BLK` z `8192` B (`291 ms`) do `32768` B (`1.16 s`), aby wyeliminować trzaski przy niskim FPS w intro 3D (`chip_mod` = `82050` B). Zregenerowano dokumentację Wiki (`103` modułów, `983` procedur).
 - **KRYTYCZNY FIX AUDIO (`TM-004`)**: w `engine/paula_hal.i` (`00cb7fdd`), `fs2_game/fs2_assets.i` (`36944d4e`) i `engine/sys_amiga/main.s` (`b88cebfb`) przywrócono `section chip_mod,data_c` (`MEMF_CHIP` zamiast `data_p` wprowadzonego w `e5c3d37`), dzięki czemu bufory DMA Pauli (`p14_mus_b0`, `p14_mus_b1`, `p14_sfx_b0`) ponownie trafiają do prawdziwego **Chip RAM**.
