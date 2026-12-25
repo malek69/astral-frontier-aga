@@ -1,8 +1,8 @@
-**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md) | [Architektura](Architecture.md) | [WHDLoad (`whdload.i`)](WHDLoad-HAL.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md) | [Architektura](Architecture.md) | [Dystrybucja .HDF](Distribution-HDF.md)
 
 ---
 
-# Stałe i rejestry (`equ`) (123)
+# Stałe i rejestry (`equ`) (118)
 
 | Plik | Linia | Stała | Wartość | Opis |
 |---|---:|---|---|---|
@@ -50,12 +50,14 @@
 | `engine/engine_ipc.i` | [49](code://engine/engine_ipc.i:49) | **IPC_MOD_POS_OUT** | `58` | .w pozycja utworu .MOD przy wyjsciu |
 | `engine/engine_ipc.i` | [50](code://engine/engine_ipc.i:50) | **IPC_PARAM_OUT** | `60` | .l wynik / zaktualizowany stan zwracany do gry |
 | `engine/engine_ipc.i` | [51](code://engine/engine_ipc.i:51) | **IPC_BLOCK_SIZE** | `64` | Dokladnie 4 linie cache MC68040 (4 * 16B) |
-| `engine/gfx_engine.i` | [2](code://engine/gfx_engine.i:2) | **CUSTOM** | `$dff000` |  |
-| `engine/gfx_engine.i` | [3](code://engine/gfx_engine.i:3) | **INTENA** | `$09a` |  |
-| `engine/gfx_engine.i` | [4](code://engine/gfx_engine.i:4) | **INTREQR** | `$01e` |  |
-| `engine/gfx_engine.i` | [5](code://engine/gfx_engine.i:5) | **INTREQ** | `$09c` |  |
-| `engine/gfx_engine.i` | [6](code://engine/gfx_engine.i:6) | **DMACON** | `$096` |  |
-| `engine/gfx_engine.i` | [7](code://engine/gfx_engine.i:7) | **CIAAPRA** | `$bfe001` |  |
+| `engine/gfx_engine.i` | [9](code://engine/gfx_engine.i:9) | **CUSTOM** | `$dff000` |  |
+| `engine/gfx_engine.i` | [10](code://engine/gfx_engine.i:10) | **INTENA** | `$09a` |  |
+| `engine/gfx_engine.i` | [11](code://engine/gfx_engine.i:11) | **INTREQR** | `$01e` |  |
+| `engine/gfx_engine.i` | [12](code://engine/gfx_engine.i:12) | **INTREQ** | `$09c` |  |
+| `engine/gfx_engine.i` | [13](code://engine/gfx_engine.i:13) | **DMACON** | `$096` |  |
+| `engine/gfx_engine.i` | [14](code://engine/gfx_engine.i:14) | **CIAAPRA** | `$bfe001` |  |
+| `engine/gfx_engine.i` | [16](code://engine/gfx_engine.i:16) | **BM_PLANE_SZ** | `80*480` | 38400 bajtow na 1 bitplan (640x480) |
+| `engine/gfx_engine.i` | [17](code://engine/gfx_engine.i:17) | **BM_BUF_SZ** | `BM_PLANE_SZ*8` | 307200 bajtow na 8 bitplanow |
 | `engine/hp_meshes.i` | [4](code://engine/hp_meshes.i:4) | **hp_coriolis_vcount** | `122` |  |
 | `engine/hp_meshes.i` | [370](code://engine/hp_meshes.i:370) | **hp_falcon_vcount** | `86` |  |
 | `engine/hp_meshes.i` | [592](code://engine/hp_meshes.i:592) | **hp_lucifer_vcount** | `78` |  |
@@ -64,7 +66,7 @@
 | `engine/particle_trail.i` | [8](code://engine/particle_trail.i:8) | **PTRAIL_MASK** | `(PTRAIL_MAX-1)` |  |
 | `engine/particle_trail.i` | [9](code://engine/particle_trail.i:9) | **PTRAIL_LIFE** | `32` | czas zycia pojedynczej czasteczki |
 | `engine/paula_hal.i` | [5](code://engine/paula_hal.i:5) | **P14_BUF_SMP** | `16384` | bufor dla efektow SFX / glosow (585 ms) |
-| `engine/paula_hal.i` | [6](code://engine/paula_hal.i:6) | **P14_MUS_BLK** | `8192` | 8192 bajtow = 292 ms na polbufor muzyki (zero nadpisywania!) |
+| `engine/paula_hal.i` | [6](code://engine/paula_hal.i:6) | **P14_MUS_BLK** | `32768` | 32768 bajtow = 1.16 s na polbufor (odporne na spadki FPS w intro 3D) |
 | `engine/sys_amiga/main.s` | [21](code://engine/sys_amiga/main.s:21) | **BPL_SIZE** | `40*256` |  |
 | `engine/sys_amiga/net_obj_mesh.i` | [3](code://engine/sys_amiga/net_obj_mesh.i:3) | **netobj3d_vert_count** | `507` |  |
 | `engine/sys_amiga/shuttle_mesh.i` | [3](code://engine/sys_amiga/shuttle_mesh.i:3) | **shuttle3d_vert_count** | `282` |  |
@@ -86,13 +88,6 @@
 | `engine/utility/tagitem.i` | [7](code://engine/utility/tagitem.i:7) | **TAG_MORE** | `2` |  |
 | `engine/utility/tagitem.i` | [8](code://engine/utility/tagitem.i:8) | **TAG_SKIP** | `3` |  |
 | `engine/utility/tagitem.i` | [9](code://engine/utility/tagitem.i:9) | **TAG_USER** | `1<<31` |  |
-| `engine/whdload_slave.s` | [24](code://engine/whdload_slave.s:24) | **EXEC_B** | `$1000` |  |
-| `engine/whdload_slave.s` | [25](code://engine/whdload_slave.s:25) | **GFX_B** | `$1400` |  |
-| `engine/whdload_slave.s` | [26](code://engine/whdload_slave.s:26) | **INT_B** | `$1800` |  |
-| `engine/whdload_slave.s` | [27](code://engine/whdload_slave.s:27) | **DOS_B** | `$1C00` |  |
-| `engine/whdload_slave.s` | [28](code://engine/whdload_slave.s:28) | **COP_B** | `$20000` |  |
-| `engine/whdload_slave.s` | [29](code://engine/whdload_slave.s:29) | **BPL0_B** | `$80000` |  |
-| `engine/whdload_slave.s` | [30](code://engine/whdload_slave.s:30) | **BPL1_B** | `$D0000` |  |
 | `fs2_game/freespace2.s` | [1](code://fs2_game/freespace2.s:1) | **BPL_SIZE** | `40*256` |  |
 | `fs2_game/fs2_cockpit_3d.i` | [4](code://fs2_game/fs2_cockpit_3d.i:4) | **fs2_cockpit_vert_count** | `421` |  |
 | `fs2_game/fs2_cockpit_mesh.i` | [4](code://fs2_game/fs2_cockpit_mesh.i:4) | **fs2_cockpit_vert_count** | `421` |  |
@@ -100,12 +95,12 @@
 | `fs2_game/fs2_hp_models.i` | [199](code://fs2_game/fs2_hp_models.i:199) | **g_fs2_mara_vcount** | `71` |  |
 | `fs2_game/fs2_hp_models.i` | [376](code://fs2_game/fs2_hp_models.i:376) | **g_fs2_fenris_vcount** | `85` |  |
 | `fs2_game/fs2_hp_models.i` | [591](code://fs2_game/fs2_hp_models.i:591) | **g_fs2_capital_vcount** | `87` |  |
-| `fs2_game/fs2_intro.i` | [329](code://fs2_game/fs2_intro.i:329) | **g_fs2_hercules_vcount** | `264` |  |
-| `fs2_game/fs2_intro.i` | [685](code://fs2_game/fs2_intro.i:685) | **g_fs2_mara_vcount** | `264` |  |
-| `fs2_game/fs2_intro.i` | [1041](code://fs2_game/fs2_intro.i:1041) | **g_fs2_fenris_vcount** | `264` |  |
-| `fs2_game/fs2_intro.i` | [1397](code://fs2_game/fs2_intro.i:1397) | **g_fs2_capital_vcount** | `264` |  |
-| `fs2_game/fs2_intro.i` | [1753](code://fs2_game/fs2_intro.i:1753) | **g_af_coriolis_vcount** | `264` |  |
-| `fs2_game/fs2_intro.i` | [2109](code://fs2_game/fs2_intro.i:2109) | **g_af_jumpgate_vcount** | `264` |  |
+| `fs2_game/fs2_intro.i` | [335](code://fs2_game/fs2_intro.i:335) | **g_fs2_hercules_vcount** | `264` |  |
+| `fs2_game/fs2_intro.i` | [691](code://fs2_game/fs2_intro.i:691) | **g_fs2_mara_vcount** | `264` |  |
+| `fs2_game/fs2_intro.i` | [1047](code://fs2_game/fs2_intro.i:1047) | **g_fs2_fenris_vcount** | `264` |  |
+| `fs2_game/fs2_intro.i` | [1403](code://fs2_game/fs2_intro.i:1403) | **g_fs2_capital_vcount** | `264` |  |
+| `fs2_game/fs2_intro.i` | [1759](code://fs2_game/fs2_intro.i:1759) | **g_af_coriolis_vcount** | `264` |  |
+| `fs2_game/fs2_intro.i` | [2115](code://fs2_game/fs2_intro.i:2115) | **g_af_jumpgate_vcount** | `264` |  |
 | `fs2_game/fs2_models.i` | [4](code://fs2_game/fs2_models.i:4) | **fs2_hercules_vert_count** | `527` |  |
 | `fs2_game/fs2_models.i` | [1702](code://fs2_game/fs2_models.i:1702) | **fs2_mara_vert_count** | `451` |  |
 | `fs2_game/fs2_models.i` | [3078](code://fs2_game/fs2_models.i:3078) | **fs2_fenris_vert_count** | `607` |  |

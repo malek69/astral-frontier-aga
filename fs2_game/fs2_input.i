@@ -1,33 +1,46 @@
         section code,code
         even
-input_update_controls:
-        movem.l d0-d3,-(sp)
-
-        ; 1. Odczyt klawiatury CIA-A ($bfec01)
+; vbl_poll_kbd_lmb - Wywolywane 50x/s z VBL IRQ (niezaleznie od FPS 3D!)
+; Zatrzaskuje krotkie klikniecia LMB i klawisze w kbd_latched_raw / lmb_latched.
+vbl_poll_kbd_lmb:
+        movem.l d0-d2,-(sp)
+        ; Zatrzask LMB (bit 6 CIAAPRA aktywny w stanie niskim)
+        btst    #6,$bfe001
+        bne.s   .vp_kbd
+        move.b  #1,lmb_latched
+.vp_kbd:
         move.b  $bfec01,d0
         cmp.b   kbd_last_sdr(pc),d0
-        beq.s   .chk_joy
+        beq.s   .vp_done
         move.b  d0,kbd_last_sdr
 
+        ; Handshake klawiatury CIA-A (2 linie rastera)
         or.b    #$40,$bfee01
-        moveq   #5,d2
-.ack_lp:move.b  $dff006,d1
-.ack_w: cmp.b   $dff006,d1
-        beq.s   .ack_w
-        dbf     d2,.ack_lp
+        moveq   #1,d2
+.vp_ak: move.b  $dff006,d1
+.vp_aw: cmp.b   $dff006,d1
+        beq.s   .vp_aw
+        dbf     d2,.vp_ak
         and.b   #$bf,$bfee01
 
         not.b   d0
         lsr.b   #1,d0
-        bcs.s   .key_up
+        bcs.s   .vp_up
         move.b  d0,kbd_held_raw
-        bra.s   .chk_joy
-
-.key_up:cmp.b   kbd_held_raw(pc),d0
-        bne.s   .chk_joy
+        move.b  d0,kbd_latched_raw      ; zatrzask: nie zginie po puszczeniu klawisza!
+        bra.s   .vp_done
+.vp_up: cmp.b   kbd_held_raw(pc),d0
+        bne.s   .vp_done
         move.b  #$ff,kbd_held_raw
+.vp_done:
+        movem.l (sp)+,d0-d2
+        rts
 
-        ; 2. Odczyt joysticka Port 2 ($dff00c) -> sterowanie lotem i ogniem
+input_update_controls:
+        movem.l d0-d3,-(sp)
+        bsr.w   vbl_poll_kbd_lmb
+
+        ; Odczyt joysticka Port 2 ($dff00c) -> sterowanie lotem i ogniem
 .chk_joy:
         clr.w   joy_dx
         clr.w   joy_dy
@@ -59,3 +72,6 @@ joy_dx:         dc.w 0
 joy_dy:         dc.w 0
 kbd_held_raw:   dc.b $ff
 kbd_last_sdr:   dc.b $ff
+kbd_latched_raw:dc.b $ff
+lmb_latched:    dc.b 0
+        even

@@ -6,6 +6,7 @@ __pycache__/
 fs2_save.dat
 releases/*.lha
 releases/*.zip
+releases/*.hdf
 
 packs/
 *.bak

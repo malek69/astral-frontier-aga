@@ -159,12 +159,8 @@ screen_shake_cnt:   dc.w 0
 hit_marker_timer:   dc.w 0
 
 aga_apply_24bit_fade:
-        movem.l d0-d6/a0-a2/a6,-(sp)
-        tst.l   scr_ptr
-        beq.w   .fd_done
+        movem.l d0-d6/a0-a1,-(sp)
         lea     rgb32_dyn_buf,a1
-        move.w  #256,(a1)+
-        clr.w   (a1)+
         move.w  aga_fade_lvl,d6
         move.w  #255,d5
 .fd_lp: move.l  (a0)+,d0
@@ -173,48 +169,25 @@ aga_apply_24bit_fade:
         and.w   #$ff,d1
         mulu.w  d6,d1
         lsr.w   #8,d1
-        move.l  d1,d2
-        lsl.l   #8,d2
-        or.l    d2,d1
-        move.l  d1,d2
-        swap    d2
-        or.l    d2,d1
-        move.l  d1,(a1)+
+        move.b  d1,(a1)+                ; R
 
         move.w  d0,d1
         lsr.w   #8,d1
         and.w   #$ff,d1
         mulu.w  d6,d1
         lsr.w   #8,d1
-        move.l  d1,d2
-        lsl.l   #8,d2
-        or.l    d2,d1
-        move.l  d1,d2
-        swap    d2
-        or.l    d2,d1
-        move.l  d1,(a1)+
+        move.b  d1,(a1)+                ; G
 
         move.w  d0,d1
         and.w   #$ff,d1
         mulu.w  d6,d1
         lsr.w   #8,d1
-        move.l  d1,d2
-        lsl.l   #8,d2
-        or.l    d2,d1
-        move.l  d1,d2
-        swap    d2
-        or.l    d2,d1
-        move.l  d1,(a1)+
+        move.b  d1,(a1)+                ; B
         dbf     d5,.fd_lp
-        clr.l   (a1)+
 
-        move.l  scr_ptr,a0
-        lea     44(a0),a0
-        lea     rgb32_dyn_buf,a1
-        move.l  gfx_base,a6
-        jsr     -882(a6)
-.fd_done:
-        movem.l (sp)+,d0-d6/a0-a2/a6
+        lea     rgb32_dyn_buf,a0
+        jsr     load_aga_256_palette
+        movem.l (sp)+,d0-d6/a0-a1
         rts
 
 

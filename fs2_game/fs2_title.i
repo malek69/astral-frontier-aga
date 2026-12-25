@@ -1,0 +1,140 @@
+    clr.w   $dff0a8
+    clr.w   $dff0b8
+.chk_esc:
+    cmp.b   #$45,d0
+    beq.w   shutdown
+    bra.w   mainloop
+
+
+; ============================================================================
+; DEDYKOWANY EKRAN TYTULOWY FREESPACE 2 AGA / THEA1200 (ZAMIAST STAREGO DEMA)
+; ============================================================================
+fs2_show_title_screen:
+        movem.l d0-d7/a0-a3,-(sp)
+.tl_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     fs2_audio_tick
+        addq.w  #2,cam_yaw
+        addq.w  #1,cam_pitch
+
+        ; Wyczysc ekran na gleboka czern kosmosu
+        lea     chunky_buf,a0
+        move.w  #20479,d0
+        moveq   #0,d1
+.cl_t:  move.l  d1,(a0)+
+        dbf     d0,.cl_t
+
+        ; Rysuj gwiazdy w tle
+        jsr     fs2_render_space_skybox
+
+        ; Ramka odprawy GTVA (X=24..296, Y=48..196)
+        lea     chunky_buf+158*640+184,a0
+        move.w  #271,d0
+.bx_h:  move.b  #158,(a0,d0.w)
+        move.b  #158,148*640(a0,d0.w)
+        move.b  #148,28*640(a0,d0.w)
+        dbf     d0,.bx_h
+        move.w  #148,d1
+.bx_v:  move.b  #158,(a0)
+        move.b  #158,271(a0)
+        adda.w  #640,a0
+        dbf     d1,.bx_v
+
+        ; Teksty ekranu tytulowego (czcionka 5x5)
+        lea     fs2_ttl_1(pc),a2
+        lea     chunky_buf+168*640+234,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_ttl_2(pc),a2
+        lea     chunky_buf+198*640+200,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_ttl_3(pc),a2
+        lea     chunky_buf+214*640+200,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_ttl_4(pc),a2
+        lea     chunky_buf+230*640+200,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_ttl_5(pc),a2
+        lea     chunky_buf+278*640+226,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+
+        ; Start misji po kliknieciu LPM lub nacisnieciu Spacji ($40) / Enter ($44)
+        btst    #6,CIAAPRA
+        beq.s   .tl_go
+        cmp.b   #$40,kbd_held_raw
+        beq.s   .tl_go
+        cmp.b   #$44,kbd_held_raw
+        bne.w   .tl_lp
+
+.tl_go: move.b  #$ff,kbd_held_raw
+        ; Poczekaj az gracz pusci LPM, zeby nie wystrzelil w 1. klatce misji
+.rel_m: btst    #6,CIAAPRA
+        beq.s   .rel_m
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
+
+fs2_ttl_1:      dc.b "FREESPACE DWA EDYCJA AGA",0
+fs2_ttl_2:      dc.b "SEKTOR CAPELLA  OBRONA GTVA",0
+fs2_ttl_3:      dc.b "UZBROJENIE  DZIALKA SUBACH HL",0
+fs2_ttl_4:      dc.b "RAKIETY  GLOWICE MX PIECDZIESIAT",0
+fs2_ttl_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY START",0
+        even
+
+
+; ============================================================================
+; EKRAN ZWYCIESTWA / PODSUMOWANIA MISJI GTVA (PO ZNISZCZENIU ESKADRY SHIVAN)
+; ============================================================================
+fs2_check_victory:
+        tst.w   fs2_kills
+        beq.w   .cv_dn
+        cmp.w   #2,fs2_stage
+        bne.w   .cv_dn
+        movem.l d0-d7/a0-a3,-(sp)
+        jsr     fs2_play_voice_victory
+
+.vc_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     pt_music
+        jsr     fs2_audio_tick
+
+        lea     chunky_buf,a0
+        lea     chunky_buf,a1
+        move.w  #20479,d0
+.cl_v:  move.l  (a0)+,(a1)+
+        dbf     d0,.cl_v
+
+        ; Ramka podsumowania misji GTVA (X=24..296, Y=48..196)
+        lea     chunky_buf+158*640+184,a0
+        move.w  #271,d0
+.vh_lp: move.b  #158,(a0,d0.w)
+        move.b  #158,148*640(a0,d0.w)
+        move.b  #148,28*640(a0,d0.w)
+        dbf     d0,.vh_lp
+        move.w  #148,d1
+.vv_lp: move.b  #158,(a0)
+        move.b  #158,271(a0)
+        adda.w  #640,a0
+        dbf     d1,.vv_lp
+
+        lea     fs2_vic_1(pc),a2
+        lea     chunky_buf+168*640+228,a3
+        jsr     fs2_draw_mini_text
+
+        move.w  fs2_campaign_mission,d0
+        lsl.w   #2,d0
+        lea     fs2_camp_vic_ptrs,a0
+        move.l  (a0,d0.w),a2
+        lea     chunky_buf+198*640+200,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_3(pc),a2
+        lea     chunky_buf+216*640+200,a3
+        jsr     fs2_draw_mini_text
+

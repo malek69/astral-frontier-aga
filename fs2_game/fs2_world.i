@@ -14,7 +14,8 @@ fs2_render_space_skybox:
         asl.w   #1,d4                   ; u_offset (0..255)
         move.w  cam_pitch,d5
         asl.w   #1,d5                   ; v_offset (0..255)
-        moveq   #0,d6                   ; y = 0..309 (obszar szyby 640x310 nad kokpitem)
+        moveq   #0,d6                   ; y = 0..478 (krok 2: kazdy wiersz kopiowany na y i y+1!)
+        moveq   #102,d7                 ; krok 8.8 u_step (poza petla!)
 .nb_y:  moveq   #0,d0
         move.w  d6,d0
         lsr.w   #1,d0
@@ -25,33 +26,31 @@ fs2_render_space_skybox:
         moveq   #0,d1
         move.b  d4,d1
         lsl.w   #8,d1                   ; 8.8 fixed-point u
-        move.w  #159,d2                 ; 160 x 4 piksele = 640 px (rozciagniecie 2.5x na pelny ekran!)
+        move.w  #159,d2                 ; 160 x 4 piksele = 640 px
 .nb_x:  move.w  d1,d0
-        lsr.w   #8,d0
-        and.w   #$ff,d0
+        lsr.w   #8,d0                   ; 0..255 (bez zbednego and.w #$ff!)
         move.b  (a3,d0.w),d3
-        add.w   #102,d1
+        add.w   d7,d1
         lsl.w   #8,d3
         move.w  d1,d0
         lsr.w   #8,d0
-        and.w   #$ff,d0
         move.b  (a3,d0.w),d3
-        add.w   #102,d1
+        add.w   d7,d1
         swap    d3
         move.w  d1,d0
         lsr.w   #8,d0
-        and.w   #$ff,d0
         move.b  (a3,d0.w),d3
-        add.w   #102,d1
+        add.w   d7,d1
         lsl.w   #8,d3
         move.w  d1,d0
         lsr.w   #8,d0
-        and.w   #$ff,d0
         move.b  (a3,d0.w),d3
-        add.w   #102,d1
-        move.l  d3,(a1)+
+        add.w   d7,d1
+        move.l  d3,640(a1)              ; ten sam wiersz do linii y+1!
+        move.l  d3,(a1)+                ; i do linii y
         dbf     d2,.nb_x
-        addq.w  #1,d6
+        lea     640(a1),a1              ; przeskocz juz wypelniona linie y+1
+        addq.w  #2,d6
         cmp.w   #480,d6
         blt.s   .nb_y
 

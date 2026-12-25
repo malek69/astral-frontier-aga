@@ -1,11 +1,18 @@
-**Wiki:** [Home](Home.md) | [Architektura](Architecture.md) | [Mapa Pamieci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad](WHDLoad-HAL.md) | [API](API-Reference.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Architektura](Architecture.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [Dystrybucja .HDF](Distribution-HDF.md) | [Moduły](Modules.md) | [API](API-Reference.md)
 
 ---
 
-# Sprzet AGA & Paula
+# Układy AGA i Mikser Audio Paula
 
-- `BPLCON0 ($dff100) = $8211` (HIRES + 8 bitplanes + COLOR)
-- `BPLCON3 ($dff106) = $0C20` (banki palety AGA 24-bit)
-- `FMODE ($dff1fc) = $0003` (64-bit burst DMA)
-- `BEAMCON0 ($dff1dc) = $0B88` (31 kHz Multiscan Non-Interlaced)
-- `Paula DMA ($dff0a0-$dff0df)`: 14-bit muzyka ADPCM (glosnosc `#26`) + SFX 28 kHz.
+## Grafika Bare-Metal AGA (`640×480 @ 31.4 kHz` Non-Interlace, 256 kolorów)
+- **8 bitplanów (`BPLCON0 = $8211`, `BEAMCON0 = $0b88`, `HTOTAL = $0071`, `VTOTAL = $020c` = 524 linie):** obraz `640×480` progressive (`~60 Hz`, 31.4 kHz) sterowany własną copperlistą **`bm_copper`** w `chip_gfx,bss_c` — działa bezpośrednio z Kickstart 3.1 bez `DEVS:Monitors/Multiscan` i bez `Intuition`.
+- **64-bitowy transfer DMA (`FMODE = $0003`):** czterokrotne przyspieszenie odczytu bitplanów przez układ Lisa.
+- **Banki kolorów `BPLCON3`:** 256 kolorów 24-bit ładowanych przez `load_aga_256_palette` bezpośrednio do 8 banków × 32 rejestry (`LOCT=0` górne nibble i `LOCT=1` dolne nibble) w `bm_copper`.
+- **Podwójne buforowanie w Chip RAM:** `bm_bpl0` (`307 200` B) oraz `bm_bpl1` (`307 200` B), przełączane sprzętowo w `wait_vbl` (oczekiwanie na `VPOSR`, bez `WaitTOF()`).
+- **C2P (`engine/c2p_chunky.i`) i rasteryzator UV/Z-buffer (`engine/aura3d_raster.i`):** konwersja `640×480` z `chunky_buf` do `draw_bpl1..8` oraz 14-rejestrowe czyszczenie `movem.l` (`engine/fast_clear.i`).
+
+## Audio Stereo Paula (`28 150 Hz`, `signed 8-bit PCM` + SFX)
+- **Format plików `data/mus_*.adp`:** 4-bajtowy nagłówek Big-Endian (długość payloadu) + czysty **`signed 8-bit PCM`** (28 150 Hz, bez ADPCM i bez offsetu `128`). Największy plik `mus_intro.adp` = `1 540 004` B (bufor `fs2_disk_mus_buf` = `1 600 000` B).
+- **Kanały `AUD0` i `AUD1`:** stereofoniczna muzyka (`AUDxPER = 126`) z podwójnym buforowaniem DMA w prawdziwym **Chip RAM** (`section chip_mod,data_c`): `p14_mus_b0` / `p14_mus_b1` po **`32 768` B (`1.16 s` na półbufor)**, z 4-liniowym oczekiwaniem rastera na zatrzaśnięcie `Buf 0` w `paula14_init`.
+- **Kanały `AUD2` i `AUD3`:** efekty dźwiękowe broni, eksplozji oraz komunikaty głosowe komputera pokładowego (*Betty*), również w `chip_mod,data_c` (`p14_sfx_b0` = `16 384` B).
+- **Niezależność od FPS:** serwer przerwania `INTB_VERTB` (`vbl_music_server` → `pt_music` → `paula14_mix_frame`) pilnuje odświeżania muzyki niezależnie od głównej pętli 3D.

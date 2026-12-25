@@ -1,9 +1,11 @@
+> **Dokumentacja techniczna Wiki:** [docs/wiki/Home.md](docs/wiki/Home.md) | [Architektura](docs/wiki/Architecture.md) | [Moduły](docs/wiki/Modules.md) | [API Reference](docs/wiki/API-Reference.md)
+
 | Wersja językowa | Opis projektu | Historia zmian | Modowanie | Mapa drogowa |
 | :---: | :---: | :---: | :---: | :---: |
 | **Polski (PL)** | **README (PL)** | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
 | **English (EN)** | [README (EN)](README_EN.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |
 
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.3"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.4"></p>
 
 
 ## O projekcie — Konwersja gry *Solaris* na THEA1200 / Amiga AGA
@@ -15,7 +17,7 @@
 - **Gdzie znajduje się oryginalny *Solaris*:** Oficjalna wersja PC gry *Solaris* jest dystrybuowana za darmo poprzez platformę **FSNebula / KnossosNET** (`fsnebula.org` — pakiet `solaris`) oraz społeczność **Hard Light Productions** (`hard-light.net`).
 - **Jak działa konwersja na Amigę:** Repo zawiera w 100% autorski kod silnika M68k oraz narzędzia konwertujące (`tools/fetch_open_pack.py`, `tools/import_mod_pack.py`), które automatycznie pobierają oryginalne paczki z repozytorium **FSNebula**, ekstrahują modele `.pof`, tekstury `.dds`, 29 misji `.fs2`, dialogi Visual Novel oraz ścieżkę dźwiękową `.ogg` i kompilują je do natywnych plików Amiga AGA.
 
-### Na jakim etapie jesteśmy (`v2.0.3` — Grywalna wersja rozwojowa / Engine & Fleet Milestone)
+### Na jakim etapie jesteśmy (`v2.0.4` — Bare-Metal AGA 640×480, Audio Paula Chip RAM & 32-bit C2P Kalms)
 
 Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzającego i hangaru *FNS Artemis*, przez odprawę taktyczną, aż po bitwy 3D w przestrzeni kosmicznej i zapis postępów pilota.
 
@@ -37,7 +39,7 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 - [?] **Gładka geometria modeli doczytywanych z dysku (`data/shp_6.msh`):** automatyczny parser `.pof` wymaga lepszego łączenia wielokątów dla dużych stacji orbitalnych.
 - [?] **Komunikaty głosowe komputera pokładowego *Betty* (`28 kHz`) i zdarzenia misji (`#Events`):** podpięte w kodzie, wymagają weryfikacji odsłuchowej i testów w misjach.
 
-## Pobieranie — Wersja Polska (`PL`) (v2.0.3 — THEA1200 / Amiga AGA)
+## Pobieranie — Wersja Polska (`PL`) (v2.0.4 — THEA1200 / Amiga AGA)
 
 | Platforma | Paczka (`PL` — Wersja Polska) | Opis |
 | :--- | :--- | :--- |
@@ -47,7 +49,7 @@ Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzająceg
 > Szukasz wersji angielskiej (`EN`)? Przejdź do [README_EN.md](README_EN.md).  
 > 📖 **Tworzenie własnych konwersji modów:** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md) oraz uruchom `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
 
-## Galeria v2.0.3 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
+## Galeria v2.0.4 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
 
 | ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
 | :---: | :---: | :---: | :---: |
