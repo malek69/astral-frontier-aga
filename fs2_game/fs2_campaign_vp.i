@@ -45,7 +45,7 @@ vp_m1_ships:
 
 ; --- MISJA 2: RED REVOLUTION (zasadzka rebeliantow) ---
 vp_m2_title: dc.b "RED REVOLUTION",0
-vp_m2_brief: dc.b "ODEPRZYJ ATAK BUNTWNIKOW NA KONWOJ FLOTY",0
+vp_m2_brief: dc.b "ODEPRZYJ ATAK BUNTOWNIKOW NA KONWOJ FLOTY",0
 vp_m2_radio: dc.b "DOWODZTWO  ZDRADA W SEKTORZE  CHRON KONWOJ",0
         even
 vp_m2_ships:

@@ -430,6 +430,8 @@ fs2_iv_s2b: dc.b "FNS ARTEMIS  KRAZOWNIK LOTNISKOWIEC PIATEJ FLOTY",0
 fs2_stage_main_hall:
         bsr.w   ui_reset_cam
         clr.w   fs2_mh_ang
+        clr.b   lmb_latched
+        move.b  #$ff,kbd_latched_raw
 .mh_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
@@ -544,8 +546,11 @@ fs2_stage_main_hall:
         jsr     c2p_160x128_to_aga
 
         ; Sprawdz klikniecie LPM w menu Mainhall (mouse_y dzieli panel na 4 opcje)
+        tst.b   lmb_latched
+        bne.s   .mh_lmb
         btst    #6,CIAAPRA
         bne.s   .mh_kbd
+.mh_lmb:clr.b   lmb_latched
         move.w  mouse_y,d1
         cmp.w   #394,d1
         blt.w   .mh_ok
@@ -559,7 +564,11 @@ fs2_stage_main_hall:
         blt.w   .mh_act4
         bra.w   .mh_ok
 
-.mh_kbd:move.b  kbd_held_raw(pc),d0
+.mh_kbd:move.b  kbd_latched_raw(pc),d0
+        cmp.b   #$ff,d0
+        bne.s   .mh_kgo
+        move.b  kbd_held_raw(pc),d0
+.mh_kgo:move.b  #$ff,kbd_latched_raw
         cmp.b   #$01,d0
         beq.s   .mh_act1
         cmp.b   #$02,d0
@@ -621,6 +630,9 @@ fs2_stage_cmd_briefing:
         clr.w   14(a0)
         move.w  #256,16(a0)
         clr.w   fs2_vn_page
+        clr.b   lmb_latched
+        move.b  #$ff,kbd_latched_raw
+        jsr     fs2_play_radio_sfx
 .cb_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
@@ -752,7 +764,11 @@ fs2_stage_cmd_briefing:
         bsr.w   fs2_draw_mouse_cursor
         jsr     c2p_160x128_to_aga
 
+        move.b  kbd_latched_raw(pc),d0
+        cmp.b   #$ff,d0
+        bne.s   .cb_kgo
         move.b  kbd_held_raw(pc),d0
+.cb_kgo:move.b  #$ff,kbd_latched_raw
         cmp.b   #$01,d0
         bne.s   .cb_k2
         eor.b   #1,fs2_loadout_pri
@@ -765,11 +781,14 @@ fs2_stage_cmd_briefing:
         bra.w   .cb_lp
 .cb_ent:cmp.b   #$44,d0                 ; ENTER = natychmiastowy start misji
         beq.s   .cb_ok
+        tst.b   lmb_latched
+        bne.s   .cb_pg
         btst    #6,CIAAPRA              ; LPM lub SPACJA = kolejna strona VN -> po ostatniej start!
         beq.s   .cb_pg
         cmp.b   #$40,d0
         bne.w   .cb_lp
-.cb_pg: bsr.w   fs2_wait_release
+.cb_pg: clr.b   lmb_latched
+        bsr.w   fs2_wait_release
         addq.w  #1,fs2_vn_page
         moveq   #1,d1                   ; 1 strona odprawy -> natychmiastowy start po SPACJA/LPM
 .pg_ck: cmp.w   fs2_vn_page,d1

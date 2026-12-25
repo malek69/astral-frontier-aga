@@ -560,3 +560,18 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 - Test w Amiberry (`JIT=8192 KB`, `15 s` intro → hangar): bez wyjątków gry.
 
 ---
+
+## TM-030 — 2026-12-26 00:55 — Naprawa celów odpraw (`data/m00..m09.pak`) i responsywnego sterowania w hangarze oraz odprawie
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `data/m00.pak` – `data/m09.pak` | różne | zaktual. | Naprawiono puste pole `goal1` (`+64`) i urwane 2-literowe śmieci w `goal2` (`+128`, np. `ET`, `TS`, `LO`, `EA`) — wpisano pełne polskie cele wszystkich 10 misji bez naruszania dialogów (`+324`) |
+| `fs2_game/fs2_prologue.i` | `479f9260` | `2ae5db80` | Pełna obsługa zatrzasków `lmb_latched` i `kbd_latched_raw` w `fs2_stage_main_hall` i `fs2_stage_cmd_briefing`, czyszczenie zatrzasków przy wejściu do obu ekranów oraz `fs2_play_radio_sfx` przy otwarciu odprawy |
+| `fs2_game/fs2_campaign_vp.i` | `e2ef238b` | `eb4740f4` | Poprawka literówki `BUNTWNIKOW` → `BUNTOWNIKOW` w misji 2 |
+
+### Weryfikacja
+- Build `PL` (`69 472` B) i `EN` (`69 428` B): kod `0`.
+- Test Amiberry (`JIT=8192 KB`): bez wyjątków gry.
+
+---
