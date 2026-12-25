@@ -1,3 +1,5 @@
+> **Technical Wiki Documentation:** [docs/wiki/Home.md](docs/wiki/Home.md) | [Architecture](docs/wiki/Architecture.md) | [Modules](docs/wiki/Modules.md) | [API Reference](docs/wiki/API-Reference.md)
+
 | Language | Project Overview | Changelog | Modding Guide | Roadmap & Status |
 | :---: | :---: | :---: | :---: | :---: |
 | **English (EN)** | **README (EN)** | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |

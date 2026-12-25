@@ -1,3 +1,5 @@
+> **Dokumentacja techniczna Wiki:** [docs/wiki/Home.md](docs/wiki/Home.md) | [Architektura](docs/wiki/Architecture.md) | [Moduły](docs/wiki/Modules.md) | [API Reference](docs/wiki/API-Reference.md)
+
 | Wersja językowa | Opis projektu | Historia zmian | Modowanie | Mapa drogowa |
 | :---: | :---: | :---: | :---: | :---: |
 | **Polski (PL)** | **README (PL)** | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
