@@ -205,12 +205,13 @@ fs2_update_shivan_ai:
         bge.s   .az_ok
         moveq   #8,d4
 .az_ok: ext.l   d0
+        ext.l   d4
         asl.l   #5,d0
-        divs.w  d4,d0
-        cmp.w   #64,d0
+        divs.l  d4,d0                   ; 32-bit divs.l eliminuje przepelnienie V=1 przy duzym dx!
+        cmp.l   #64,d0
         ble.s   .ay1
         moveq   #64,d0
-.ay1:   cmp.w   #-64,d0
+.ay1:   cmp.l   #-64,d0
         bge.s   .ay2
         moveq   #-64,d0
 .ay2:   add.w   d5,d0

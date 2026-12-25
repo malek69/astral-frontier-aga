@@ -50,13 +50,16 @@ fs2_draw_explosion_3d:
         cmp.w   #56,d0
         blt.w   .bm_pop
 
+        ext.l   d0
         ext.l   d3
         asl.l   #8,d3
-        divs.w  d0,d3
+        asl.l   #1,d3                   ; FOV 512 (zgodne z siatkami 3D i laserami!)
+        divs.l  d0,d3
         add.w   #320,d3                 ; d3 = cx
         ext.l   d4
         asl.l   #8,d4
-        divs.w  d0,d4
+        asl.l   #1,d4
+        divs.l  d0,d4
         neg.w   d4
         add.w   #240,d4                 ; d4 = cy
 

@@ -1339,6 +1339,7 @@ fs2_draw_subspace_vortex:
         ble.w   .vx_pop
 
         ; Oblicz promien wiru w zaleznosci od dystansu 3D
+        moveq   #0,d6                   ; wyzeruj gorne 16 bitow przed divs.w!
         move.w  #14000,d6
         divs.w  d5,d6
         cmp.w   #42,d6

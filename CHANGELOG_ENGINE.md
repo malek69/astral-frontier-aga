@@ -58,6 +58,12 @@
 - `fs2_game/fs2_campaign_vp.i`: wszystkie 10 misji (*Eyes in the Dark* … *Survival*) mają teraz unikalne odprawy, komunikaty radiowe, różne formacje i eskalujący poziom HP przeciwników (`420` → `2150`).
 - `fs2_game/fs2_audio.i`: dodano `fs2_play_radio_sfx` (`sfx16_radio.bin`, `28 000 B`).
 - `fs2_game/fs2_flight.i` i `fs2_game/fs2_rules.i`: podpięto `fs2_play_betty_comms`, `fs2_play_radio_sfx` i `fs2_play_voice_alert` w rozkazach skrzydłowego (`V`), starcie misji i porażce; usunięto zbędne czyszczenie `chunky_buf` w `fs2_check_defeat` i dodano obsługę zatrzasków `lmb_latched`/`kbd_latched_raw` w `fs2_check_victory`.
+
+## Aktualizacja 2026-12-26 (TM-029 — Audyt matematyki 3D/AI i naprawa 3 błędów)
+- Zweryfikowano ortonormalność `build_rot_matrix_3d` w `engine/aura3d_math.i` (max błąd `2.2%`).
+- `fs2_game/fs2_fx_beams.i` (`9471c141` → `5b32fceb`): naprawiono błąd FOV `2×` dla wiązek beam (`256` → `512`) i zamieniono `divs.w` na `divs.l`.
+- `fs2_game/fs2_ai.i` (`eefe1ae5` → `0393f924`): zamieniono `divs.w d4,d0` na 32-bitowe `divs.l d4,d0` (eliminacja przepełnienia `V=1` i losowych skrętów AI).
+- `fs2_game/fs2_world.i` (`d249013f` → `4b335592`): dodano `moveq #0,d6` przed `move.w #14000,d6` / `divs.w d5,d6` w wirze skoku podprzestrzennego.
 - `fs2_game/fs2_assets.i` (`abf5455a`) i `fs2_game/fs2_boot.i` (`ae27a243` → `1e0e3e2b`): powiększono `fs2_disk_mus_buf` i limit ładowania z `1250000` B na `1600000` B, dzięki czemu `mus_intro.adp` (`1540004` B), `mus_combat.adp` (`1400004` B) i `mus_hangar.adp` (`1260004` B) nie są już ucinane przy odczycie z dysku.
 - `engine/paula_hal.i` (`6aa940a8` → `bd394d07`): powiększono półbufor muzyki `P14_MUS_BLK` z `8192` B (`291 ms`) do `32768` B (`1.16 s`), aby wyeliminować trzaski przy niskim FPS w intro 3D (`chip_mod` = `82050` B). Zregenerowano dokumentację Wiki (`103` modułów, `983` procedur).
 - **KRYTYCZNY FIX AUDIO (`TM-004`)**: w `engine/paula_hal.i` (`00cb7fdd`), `fs2_game/fs2_assets.i` (`36944d4e`) i `engine/sys_amiga/main.s` (`b88cebfb`) przywrócono `section chip_mod,data_c` (`MEMF_CHIP` zamiast `data_p` wprowadzonego w `e5c3d37`), dzięki czemu bufory DMA Pauli (`p14_mus_b0`, `p14_mus_b1`, `p14_sfx_b0`) ponownie trafiają do prawdziwego **Chip RAM**.

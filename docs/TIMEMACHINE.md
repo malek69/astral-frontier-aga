@@ -541,3 +541,22 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 - Zrzut `/tmp/amiberry_tm028_sol.png` (`95K`, `770×638`, `JIT=8192 KB`): czysty obraz `640×480` bez regresji.
 
 ---
+
+## TM-029 — 2026-12-26 00:52 — Audyt całej matematyki 3D/AI i naprawa 3 krytycznych błędów obliczeniowych
+
+### Wynik audytu matematycznego
+- `engine/aura3d_math.i` (`build_rot_matrix_3d`): test ortonormalności macierzy rotacji w Pythonie (`M^T·M == I`, wszystkie kąty Eulera) — max błąd tylko **`0.0222` (`2.2%`)**, wszystkie znaki i kolejność mnożeń poprawne.
+- `fs2_game/fs2_math_fso.i` (`fso_g3_rotate_and_project`, `fso_fvi_ray_sphere`): FOV `512` zgodny z siatkami 3D, poprawne przycinanie `t` do odcinka `[0, |V|^2]` i zapis/odtwarzanie `d6`.
+
+### Naprawione błędy i CRC32
+| Plik | CRC32 przed | CRC32 po | Błąd i naprawa |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_fx_beams.i` | `9471c141` | `5b32fceb` | **Błąd FOV `2×`:** wiązki plazmowe rzutowały z FOV `256` zamiast `512` i używały `divs.w` (ryzyko przepełnienia). Dodano `asl.l #1` na `d3`/`d4` oraz zamieniono na `divs.l` |
+| `fs2_game/fs2_ai.i` | `eefe1ae5` | `0393f924` | **Przepełnienie `divs.w` (`V=1`) w sterowaniu AI:** przy dużym `|dx|` i małym `d4=8` `dx << 5` przepełniało `divs.w` (losowe skręty). Zamieniono na 32-bitowe `divs.l d4,d0` + `cmp.l` |
+| `fs2_game/fs2_world.i` | `d249013f` | `4b335592` | **Nieoczyszczone górne 16 bitów `d6` przed `divs.w` w wirze skoku:** dodano `moveq #0,d6` przed `move.w #14000,d6` |
+
+### Weryfikacja
+- Build `PL` (`69 364` B) i `EN` (`69 320` B): kod `0`.
+- Test w Amiberry (`JIT=8192 KB`, `15 s` intro → hangar): bez wyjątków gry.
+
+---
