@@ -507,3 +507,21 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 - Zrzut `/tmp/amiberry_jit_fix.png` (`98K`, `770×638`): po 8 s gra przeszła już do **Aktu III** intro (wcześniej tkwiła w Akcie I).
 
 ---
+
+## TM-027 — 2026-12-26 00:43 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej odczytów mgławicy) + weryfikacja przejścia do hangaru
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_world.i` | `949816f4` | `d249013f` | Próbkowanie poziome `2×1` (`u_step = 204` zamiast `102`, `2` odczyty `fs2_sky_nebula` zamiast `4` na każde `4` piksele; `-8 B` kodu) — tekstura `256×256` nadal próbkowana gęściej niż 1:1 (`320` próbek / wiersz) |
+
+### Weryfikacja
+- Build `PL` (`69 250` B) i `EN` (`69 202` B): kod `0`.
+- Zrzut intro `/tmp/amiberry_tm027_chk.png` (`95K`, `770×638`): czysta fioletowa mgławica, zero artefaktów, III akt intro w `7 s`.
+- Zrzut hangaru `/tmp/amiberry_tm027_16s.png` (`81K`, `770×638`): **pełne przejście intro → hangar `FNS Artemis`** (`Viper Defender` 3D, oba panele UI, zero błędów).
+- Wycofano eksperyment `TM-028` (`tst.l v2_uv_anim_u` + `cnop 0,4` w `engine/aura3d_raster.i`), który pod `JIT=8192` dawał czarny ekran (`21K`).
+
+### Notatka techniczna (otwarta)
+- Cztery niezależne, składniowo poprawne edycje zmieniające kod w `engine/aura3d_*.i` (`lsl.l #7`, `mulu.w #6` → `add.w`, próg `recip_table_32`, `tst.l v2_uv_anim_u`) dawały czarny ekran `21K` na Amiberry. Prawdopodobna przyczyna: wrażliwość wyrównania lub stanu w `aura3d_raster.i` / `vasm` — do zdiagnozowania przed kolejnymi zmianami w `engine/aura3d_*`.
+
+---

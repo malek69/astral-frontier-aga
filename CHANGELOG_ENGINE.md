@@ -49,6 +49,10 @@
 - Wykryto i naprawiono przyczynę `JIT: cache=0` w profilach `.uae` (brak `cycle_exact=false`, `cpu_cycle_exact=false`, `blitter_cycle_exact=false`, `cpu_compatible=false`).
 - Po włączeniu prawdziwego `JIT=CPU=8192. fast` średni czas renderowania klatki `640×480` AGA (256 kol.) spadł z `766 ms` do **`8.16 ms`** (`skybox 1.87 ms`, `clear_z 0.11 ms`, `scena 3D 5.75 ms`, `c2p 0.43 ms`) — gra trzyma **zablokowane `50.0 FPS` (`20.01 ms`/VBL)** z ponad `55%` zapasu CPU!
 - Zaktualizowano również profile THEA1200 (`releases/AstralFrontier_Solaris_AGA_{PL,EN}.cfg`).
+
+## Aktualizacja 2026-12-26 (TM-027 — Szybszy skybox `2×1` i potwierdzone przejście do hangaru)
+- `fs2_game/fs2_world.i` (`949816f4` → `d249013f`): dwukrotnie mniej odczytów tekstury mgławicy `fs2_sky_nebula` w `fs2_render_space_skybox` (`u_step = 204`, `320` próbek poziomo × `2`, bez widocznej utraty jakości, `-8 B` kodu).
+- Zweryfikowano pełne przejście **intro (600 klatek, ~12 s przy `50 FPS`) → hangar `FNS Artemis`** (`Viper Defender` 3D, `/tmp/amiberry_tm027_16s.png`).
 - `fs2_game/fs2_assets.i` (`abf5455a`) i `fs2_game/fs2_boot.i` (`ae27a243` → `1e0e3e2b`): powiększono `fs2_disk_mus_buf` i limit ładowania z `1250000` B na `1600000` B, dzięki czemu `mus_intro.adp` (`1540004` B), `mus_combat.adp` (`1400004` B) i `mus_hangar.adp` (`1260004` B) nie są już ucinane przy odczycie z dysku.
 - `engine/paula_hal.i` (`6aa940a8` → `bd394d07`): powiększono półbufor muzyki `P14_MUS_BLK` z `8192` B (`291 ms`) do `32768` B (`1.16 s`), aby wyeliminować trzaski przy niskim FPS w intro 3D (`chip_mod` = `82050` B). Zregenerowano dokumentację Wiki (`103` modułów, `983` procedur).
 - **KRYTYCZNY FIX AUDIO (`TM-004`)**: w `engine/paula_hal.i` (`00cb7fdd`), `fs2_game/fs2_assets.i` (`36944d4e`) i `engine/sys_amiga/main.s` (`b88cebfb`) przywrócono `section chip_mod,data_c` (`MEMF_CHIP` zamiast `data_p` wprowadzonego w `e5c3d37`), dzięki czemu bufory DMA Pauli (`p14_mus_b0`, `p14_mus_b1`, `p14_sfx_b0`) ponownie trafiają do prawdziwego **Chip RAM**.
