@@ -27,6 +27,7 @@ fs2_render_space_skybox:
         move.b  d4,d1
         lsl.w   #8,d1                   ; 8.8 fixed-point u
         move.w  #159,d2                 ; 160 x 4 piksele = 640 px
+        cnop    0,4
 .nb_x:  move.w  d1,d0
         lsr.w   #8,d0                   ; 0..255 (bez zbednego and.w #$ff!)
         move.b  (a3,d0.w),d3

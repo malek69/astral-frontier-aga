@@ -34,6 +34,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-002 — 2026-12-25 21:40 — Diagnoza czarnego ekranu znacznikami `SERIAL:` (`$dff032`)
 
 ### Ślad wykonania w Amiberry (`--log`)
@@ -45,6 +47,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - `paula14_init` **nie zawiesza** gry i kończy się poprawnie.
 - Zawieszenie / czarny ekran następuje **w trakcie pierwszej klatki `.iv_lp`** (do sprawdzenia w TM-003: `wait_vbl` / `WaitTOF()` oraz `fs2_render_space_skybox`).
 - Tymczasowe znaczniki `SERIAL:` zostały usunięte, a oba wydania (`PL` i `EN`) przebudowane czysto (`python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0`).
+
+---
 
 ---
 
@@ -67,683 +71,6 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - **Audyt `AuraStudio-IDE`**: `AUDYT XXI WIEKU: AstralFrontier_Solaris_AGA_PL.hdf (20.00 -> 4.06 MB)` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**
 
 ---
-
-## TM-005 — 2026-12-25 21:48 — Profilowanie FPS intro 3D (`SERIAL:`) na M68020 (`640×480`)
-
-### Pomiar klatki (Amiberry Flatpak, `A1200 AGA`, `68020`, `cpu_speed=max`)
-| Faza | Znacznik | Czas | Udział |
-| :--- | :---: | :---: | :---: |
-| `fs2_render_space_skybox` | `0x0201` → `0x0202` | `152 ms` | `5.9%` |
-| `clear_zbuffer_v2` | `0x0202` → `0x0203` | `33 ms` | `1.3%` |
-| Scena 3D (`draw_mesh_v2` + starfield + tekst) | `0x0203` → `0x0204` | **`1072 ms`** | **`41.9%`** |
-| `c2p_640x480_to_aga` (8 bitplanów `640×480`) | `0x0204` → `0x0205` | **`1288 ms`** | **`50.4%`** |
-| `wait_vbl` + input | `0x0205` → `0x0201` | `11 ms` | `0.4%` |
-| **RAZEM** | **1 klatka** | **`2556 ms`** | **`0.39 FPS`** |
-
-### Wnioski
-- **Klawiatura i przyciski** giną między klatkami, bo jedna klatka trwa **`2.56 s`** (`0.39 FPS`) — krótkie naciśnięcie Space/Enter/LMB znika z `$bfec01` przed kolejnym odczytem.
-- **92.3% czasu klatki** pochłaniają dwie funkcje: `c2p_640x480_to_aga` (`1288 ms`) oraz `draw_mesh_v2` / rasteryzer 3D (`1072 ms`).
-- Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
-
----
-
-## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `333e7a53` | `4a080040` | Rysowanie co 2. linii z jednoczesnym `move.l d3,640(a1)` (`240` zamiast `480` przeliczanych wierszy mgławicy), wycięto `4× and.w #$ff,d0` i wyniesiono krok `102` do `d7` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
-
-### Zmiany
-- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
-- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
-- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
-
-### Weryfikacja
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
-- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
-- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
-
----
-
-## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-006 — 2026-12-25 21:55 — Kaskada trybów `640×480` 31 kHz (`Multiscan` → `DBLPAL` → `DBLNTSC` → `PAL Hires Lace`)
-
-### Diagnoza (`SERIAL:`)
-- Na czystym Kickstart 3.1 (bez załadowanego `DEVS:Monitors/Multiscan`, `DBLPAL`, `DBLNTSC`) `OpenScreenTagList` zwraca `0` dla wszystkich trzech trybów 31 kHz:
-  - `$00039024` (`Multiscan Productivity 640×480 31 kHz`) → `0`
-  - `$000a9004` (`DBLPAL Hires NoFlicker`) → `0`
-  - `$00099004` (`DBLNTSC Hires NoFlicker`) → `0`
-  - Fallback `$00008004` (`PAL Hires Lace`, znacznik `0x0304` @ `01-901`) → otwiera się (`PAL mode lace V=50.0003Hz H=15625.0879Hz`).
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `af04bb27` | `79db3a89` | Kaskada `SA_DisplayID`: `$00039024` → `$000a9004` → `$00099004` → `$00008004` |
-
-### Build i Wiki
-- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` i `EN`)
-- `python3 tools/gen_wiki.py` → `WIKI OK: 103 modulow, 983 procedur`
-
-### Wniosek dla THEA1200
-- Jeśli środowisko ma załadowany sterownik monitora (`Multiscan` / `DBLPAL` / `DBLNTSC`), gra **automatycznie** otworzy prawdziwe **`640×480` 31 kHz non-interlace**.
-- Na czystym Kickstart 3.1 bez `DEVS:Monitors/*` prawdziwe `31 kHz` wymaga albo doładowania `DEVS:Monitors/Multiscan` w `S/startup-sequence`, albo przejścia z `Intuition OpenScreenTagList` na własną bare-metal copperlistę AGA (`BEAMCON0` / `VBEAM` / `HBEAM`).
-
----
-
-## TM-008 — 2026-12-25 23:01 — Bare-metal AGA `640×480 @ 31.4 kHz` (`bm_copper`, `BPLCON0 = $8210`, `ERSY = 0`)
-
-### Diagnoza (`SERIAL:`)
-- `01-989`: `BEAMCON0 = 0B88, VTOTAL = 020C (524), HTOTAL = 0071 (113)` — **prawdziwy tryb `640×480 @ 31.4 kHz` non-interlace działa sprzętowo bez `DEVS:Monitors/*`!**
-- Poprzednio `BPLCON0 = $8211` miał ustawiony bit 0 (`ERSY = 1` — External Resync / genlock), co powodowało czarny ekran.
-- Zmiana `BPLCON0` na **`$8210`** (`ERSY = 0`) odblokowała czyste `wait_vbl`:
-  - `02-145` (`0x0505`) → `02-148` (`0x0504`): `3 ms`
-  - `04-709` (`0x0505`) → `04-713` (`0x0504`): `4 ms` (klatka `2564 ms` = `0.39 FPS`)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `90b5ab1e` | `6e068c32` | `bm_copper` `640×480 @ 31.4 kHz`, 32-bit `clr_bm`, `BPLCON0 = $8210` (`ERSY=0`) |
-
----
-
-## TM-009 — 2026-12-25 23:04 — Wzorcowy Bare-Metal AGA `640×480 @ 31.5 kHz` (Amiga HRM)
-
-### Naprawione błędy rejestrów timingowych z `archive/whdload_legacy/whd_gfx_int_emu.i`
-- `HSSTOP` (`$01c2`) było błędnie wpisywane pod `$01e0` (`VSSTRT`), przez co przesunięte były `VSSTRT`, `VSSTOP`, `VBSTRT`, `VBSTOP` (ekran w stałym Vertical Blank → czerń).
-- Brakowało bitu `VARVBEN` (`$1000`) w `BEAMCON0` (`$0b88` → **`$1b88`**) oraz rejestru `HCENTER` (`$01e2` = `$0043`).
-- `BPLCON0` przywrócone na **`$8211`** (`HIRES`, `COLOR`, `8` bitplanów, `ECSENA=1`).
-- Wszystkie rejestry timingowe (`$01dc`..`$01e2`) zapisywane przez CPU przy wyłączonym DMA (zgodnie z Amiga HRM): `HTOTAL=$0071`, `HSSTOP=$0015`, `HBSTRT=$0007`, `HBSTOP=$0021`, `VTOTAL=$020d` (525 linii = ~60 Hz), `VSSTOP=$000f`, `VBSTRT=$020e`, `VBSTOP=$0016`, `HSSTRT=$000b`, `VSSTRT=$0007`, `HCENTER=$0043`.
-- Ustawione poprawne okno VGA `640×480`: `DIWSTRT=$2c81`, `DIWSTOP=$2cc1`, `DDFSTRT=$0038`, `DDFSTOP=$00d0`.
-- Usunięto zbędne `move.l d0,d0` z `bm_set_cop_planes`.
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `6e068c32` | `e694b03e` | Czysty bare-metal AGA `640×480 @ 31.5 kHz` wg Amiga HRM |
-
-### Audyt i Build
-- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` i `EN`)
-- `python3 tools/gen_wiki.py` → `WIKI OK: 103 modulow, 983 procedur`
-- `AuraStudio-IDE`: `STATUS: OK - 100% ZGODNE Z THEA1200!` (`20.00 -> 4.06 MB`)
-
----
-
-## TM-010 — 2026-12-25 23:06 — Pełny Bare-Metal (0× `LoadRGB32`) + gotowa paczka `.hdf` + `.uae` dla THEA1200
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/thea1200_hw.i` | `8e1c25c7` | `4a7e5cae` | `aga_apply_24bit_fade`: przepisane z `LoadRGB32` na bare-metal `load_aga_256_palette` |
-| `fs2_game/fs2_intro.i` | `d50180a8` | `7977da79` | `vec_play_intro`: konwersja `vec_intro_rgb32` → `256×3 B (R,G,B)` bare-metal |
-| `releases/AstralFrontier_Solaris_AGA_PL.uae` | *(nowy)* | — | Gotowa konfiguracja THEA1200 pod `AstralFrontier_Solaris_AGA_PL.hdf` |
-| `releases/AstralFrontier_Solaris_AGA_EN.uae` | *(nowy)* | — | Gotowa konfiguracja THEA1200 pod `AstralFrontier_Solaris_AGA_EN.hdf` |
-
-### Weryfikacja
-- `LoadRGB32` (`-882(a6)`): **`0` wywołań** w całym `engine/` i `fs2_game/`
-- `AuraStudio-IDE`:
-  - `AstralFrontier_Solaris_AGA_PL.hdf`: **`STATUS: OK - 100% ZGODNE Z THEA1200!`** (`20.00 -> 4.06 MB`)
-  - `AstralFrontier_Solaris_AGA_EN.hdf`: **`STATUS: OK - 100% ZGODNE Z THEA1200!`** (`20.00 -> 4.06 MB`)
-- `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**
-
----
-
-## TM-019 — 2026-12-25 23:49 — Fix zawieszki IRQ Level 3 (przeniesienie `vbl_poll_kbd_lmb` do `wait_vbl`)
-
-### Przyczyna regresji z TM-018
-- Wywołanie `vbl_poll_kbd_lmb` wewnątrz `vbl_music_server` (IRQ Level 3) uruchamiało pętlę oczekiwania na raster `$dff006` oraz odczyt `$bfec01`/`$bfee01` w przerwaniu, co blokowało IRQ Level 3 → czarny ekran + brak muzyki.
-
-### Naprawa i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `35acdbe1` | `47854ea0` | Przeniesiono `bsr.w vbl_poll_kbd_lmb` z `vbl_music_server` do `wait_vbl` (poza IRQ) |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm019.png` (`91 374` B — co do bajta identyczny z perfekcyjnym `TM-017`!).
-
----
-
-## TM-020 — 2026-12-25 23:55 — Pomiar `SERIAL:` (`3.3×` przyspieszenie klatki!) + deployment na pendrive THEA1200
-
-### Porównanie czasów klatki (`640×480×8` AGA, bare-metal `bm_copper`)
-| Faza | TM-005 (`68020`, stary C2P) | **TM-020 (`Turbo 68040 JIT`, C2P Kalmsa)** | Zmiana |
-| :--- | :---: | :---: | :---: |
-| `fs2_render_space_skybox` | `152 ms` | **`141 ms`** | — |
-| `clear_zbuffer_v2` | `33 ms` | **`3 ms`** | **`11×` szybciej** |
-| Scena 3D (`draw_mesh_v2`) | `1072 ms` | **`438 ms`** | **`2.4×` szybciej** |
-| `c2p_640x480_to_aga` | `1288 ms` | **`183 ms`** | **`7.0×` szybciej** |
-| `wait_vbl` + input | `11 ms` | **`1–3 ms`** | — |
-| **CAŁA KLATKA** | **`2556 ms` (`0.39 FPS`)** | **`766 ms` (`1.31 FPS`)** | **`3.3×` szybciej** |
-
-### Deployment na pendrive THEA1200 (`/run/media/malek69/EBF6-F1CB/`)
-- Skopiowano świeży `AstralFrontier_Solaris_AGA_PL.hdf` oraz zoptymalizowany `AstralFrontier_Solaris_AGA_PL.cfg` (`gfx_linemode=double`, `immediate_blits=true`, `fast_copper=true`, `amiberry.force_jit=true`, `cachesize=8192`).
-- Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
-
----
-
-## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `333e7a53` | `4a080040` | Rysowanie co 2. linii z jednoczesnym `move.l d3,640(a1)` (`240` zamiast `480` przeliczanych wierszy mgławicy), wycięto `4× and.w #$ff,d0` i wyniesiono krok `102` do `d7` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
-
-### Zmiany
-- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
-- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
-- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
-
-### Weryfikacja
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
-- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
-- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
-
----
-
-## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
-
-### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
-- Poprzedni `BEAMCON0 = $1b88` (`HTOTAL=$0071`) dawał czarny ekran w Amiberry bez `DEVS:Monitors/Multiscan`.
-- Przełączenie `BEAMCON0` na **`$0020` (PAL)** + `DIWSTRT=$2c81`, `DIWSTOP=$2cc1`, `DDFSTRT=$0038`, `DDFSTOP=$00c0`, `BPL1MOD=0`, `BPL2MOD=0` natychmiast wyświetliło:
-  - Pełną 24-bitową paletę AGA (8 banków `BPLCON3`, zero `LoadRGB32`!)
-  - Mgławicę kosmiczną (`fs2_render_space_skybox`) + gwiazdy 3D
-  - **Krążownik `FNS Artemis` 3D** z teksturami UV, Z-bufferem i oświetleniem!
-- `BPL1MOD=80` / `BPL2MOD=80` powodował regresję do czarnego ekranu — przywrócono sprawdzone `BPL1MOD=0, BPL2MOD=0`.
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `037150bf` | `064c7d84` | `BEAMCON0=$0020`, `DIWSTRT=$2c81`, `DIWSTOP=$2cc1`, `DDFSTRT=$0038`, `DDFSTOP=$00c0`, `BPLMOD=0` |
-
-### Status
-- **Obraz**: **DZIAŁA** (potwierdzone zrzutem `/tmp/amiberry_full.png` — `61 247` B)
-- **Audio Paula**: **DZIAŁA** (`chip_mod,data_c`, `32 768` B)
-- **Boot `.hdf` RDB**: **DZIAŁA** (`hardfile2=` w `~/.aura_hdf.uae` i `releases/*.uae`)
-- **Kolejny krok (TM-014)**: przywrócenie pełnej wysokości `480` linii (`LACE` z `LOF` w VBL) + przyspieszenie `c2p_640x480_to_aga` (`1288 ms`, 50.4% klatki) i `draw_mesh_v2` (`1072 ms`, 41.9% klatki)!
-
----
-
-## TM-014 — 2026-12-25 23:27 — **PEŁNE `640×480` BARE-METAL Z `.hdf` RDB POTWIERDZONE ZRZUTEM!**
-
-### Zmiany w `engine/gfx_engine.i` (`064c7d84` → `addb11f0`)
-- **`BPLCON0 = $8215`** (`HIRES`, `COLOR`, `8` bitplanów, `LACE`, `ECSENA=1`), `BPL1MOD = 80`, `BPL2MOD = 80`.
-- **Aktualizacja pól interlace (`LOF` bit 15 `VPOSR`) w `vbl_music_server`** — działa 50×/s niezależnie od FPS gry!
-- **Start 1. klatki na `bm_bpl0`** — eliminacja czarnego ekranu na starcie przed pierwszym swapem.
-- **Reset `BPLCON3 = $0000`** na końcu `bm_copper` przed `$fffffffe`.
-
-### Dowód wizualny (`/tmp/amiberry_tm014.png`, `92 404` B prosto z `AstralFrontier_Solaris_AGA_PL.hdf`)
-- Widoczny **pełny ekran `640×480`**: mgławica kosmiczna, gwiazdy 3D, **krążownik `FNS Artemis` 3D** z teksturami UV/Z-bufferem i oświetleniem oraz wszystkie polskie napisy intro (`XXV WIEK...`, `SPACJA LPM PRZEJDZ DO HANGARU FNS ARTEMIS`).
-- Zero czarnego ekranu, boot wprost z `.hdf` RDB (`DOS\1`), audio Paula czyste w Chip RAM.
-- Do dopracowania w **TM-015**: wąski pasek śmieci pod ostatnią linią `480` + optymalizacja **`c2p_640x480_to_aga` (`1288 ms`)** i **`draw_mesh_v2` (`1072 ms`)**.
-
----
-
-## TM-015 — 2026-12-25 23:36 — **32-bitowy C2P Miki Kalmsa (`c2p1x1_8_c5`) + profil `Turbo 68040 JIT` `.uae`**
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/c2p_chunky.i` | `f04c8332` | `63b108b1` | Przepisano na 1-przebiegowy 32-bit C2P Kalmsa (`c2p1x1_8_c5`), zero lookup/mnożeń, zweryfikowane `1000/1000` bit-for-bit w Pythonie (`code` mniejszy o `708` B!) |
-| `releases/AstralFrontier_Solaris_AGA_PL_Turbo040.uae` | *(nowy)* | — | Profil `68040 + JIT (cachesize=8192) + 16 MB Z3` pod `AstralFrontier_Solaris_AGA_PL.hdf` |
-| `releases/AstralFrontier_Solaris_AGA_PL.uae` / `EN.uae` | — | — | Pełne ścieżki absolutne do `.hdf` |
-
-### Dowód wizualny
-- `/tmp/amiberry_040b.png` (`94 231` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **100% bit-do-bitu idealny `FNS Artemis` 3D**, mgławica, gwiazdy i polskie napisy intro!
-
----
-
-## TM-016 — 2026-12-25 23:39 — Zoptymalizowane `.cfg` pod fizyczną THEA1200 (format Manhattan)
-
-### Na podstawie `/run/media/malek69/EBF6-F1CB/AstralFrontier_Solaris_AGA_PL.cfg`
-- Zachowano w 100% natywny format i mapowania kontrolerów THEA1200 (`joyport0mode=mousenowheel`, `joyport1mode=cd32joy`, `chipmem_size=16`, `z3mem_size=32`, `manhattan.amiga_model=A1200R310`, `manhattan.cpu_speed=2`).
-- Zoptymalizowane flagi pod maksymalny FPS i ostrość obrazu:
-  - `gfx_linemode=none` → **`double`**
-  - `immediate_blits=false` → **`true`**
-  - `fast_copper=false` → **`true`**
-  - `amiberry.force_jit=false` → **`true`**
-  - `cachesize=0` → **`8192`**
-- Wygenerowano:
-  - `releases/AstralFrontier_Solaris_AGA_PL.cfg`
-  - `releases/AstralFrontier_Solaris_AGA_EN.cfg`
-- *(Uwaga: obraz `.hdf` na pendrivie `/run/media/malek69/EBF6-F1CB/` pochodzi jeszcze z `12-24 20:58` — do nadpisania świeżym buildem po potwierdzeniu przez użytkownika.)*
-
----
-
-## TM-017 — 2026-12-25 23:44 — Czysty ekran `640×480` bez paska na dole + mikro-optymalizacja `aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `addb11f0` | `310a88e0` | `DIWSTOP = $1cc1` (`VSTOP = $11c` → dokładnie `480` linii, bez `32` linii z kolejnego bitplanu!) |
-| `engine/aura3d_raster.i` | — | `d6d115b8` | Usunięto zbędne `moveq #0,d6` w wewnętrznej pętli pikseli `.px_lp` (`and.w #127,d6` wyżej już zeruje górne 25 bitów) |
-
-### Dowód wizualny
-- `/tmp/amiberry_tm017.png` (`91 374` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **krystalicznie czysty ekran `640×480`, zero paska pod ostatnią linią**, `FNS Artemis` 3D, mgławica, gwiazdy i polskie napisy intro!
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `982` procedur**.
-
----
-
-## TM-018 — 2026-12-25 23:47 — Niezawodna obsługa klawiatury i LMB w VBL (`50 Hz`)
-
-### Problem
-- Przy niższym FPS krótkie naciśnięcie `Space`/`Enter`/`LMB` mogło zniknąć z `$bfec01` zanim pętla klatki zdążyła je odczytać.
-
-### Rozwiązanie i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_input.i` | `d94fe0a5` | `134201b9` | Wydzielono `vbl_poll_kbd_lmb` z zatrzaskami `kbd_latched_raw` i `lmb_latched` |
-| `engine/gfx_engine.i` | `310a88e0` | `35acdbe1` | Wywołanie `vbl_poll_kbd_lmb` 50×/s w `vbl_music_server` (niezależnie od FPS!) |
-| `fs2_game/fs2_prologue.i` | `947806ec` | `479f9260` | Intro sprawdza zatrzaski `lmb_latched` / `kbd_latched_raw` (`$40` Space / `$44` Enter) |
-
-### Build i Wiki
-- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` i `EN`)
-- `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**
-
----
-
-## TM-019 — 2026-12-25 23:49 — Fix zawieszki IRQ Level 3 (przeniesienie `vbl_poll_kbd_lmb` do `wait_vbl`)
-
-### Przyczyna regresji z TM-018
-- Wywołanie `vbl_poll_kbd_lmb` wewnątrz `vbl_music_server` (IRQ Level 3) uruchamiało pętlę oczekiwania na raster `$dff006` oraz odczyt `$bfec01`/`$bfee01` w przerwaniu, co blokowało IRQ Level 3 → czarny ekran + brak muzyki.
-
-### Naprawa i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `35acdbe1` | `47854ea0` | Przeniesiono `bsr.w vbl_poll_kbd_lmb` z `vbl_music_server` do `wait_vbl` (poza IRQ) |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm019.png` (`91 374` B — co do bajta identyczny z perfekcyjnym `TM-017`!).
-
----
-
-## TM-020 — 2026-12-25 23:55 — Pomiar `SERIAL:` (`3.3×` przyspieszenie klatki!) + deployment na pendrive THEA1200
-
-### Porównanie czasów klatki (`640×480×8` AGA, bare-metal `bm_copper`)
-| Faza | TM-005 (`68020`, stary C2P) | **TM-020 (`Turbo 68040 JIT`, C2P Kalmsa)** | Zmiana |
-| :--- | :---: | :---: | :---: |
-| `fs2_render_space_skybox` | `152 ms` | **`141 ms`** | — |
-| `clear_zbuffer_v2` | `33 ms` | **`3 ms`** | **`11×` szybciej** |
-| Scena 3D (`draw_mesh_v2`) | `1072 ms` | **`438 ms`** | **`2.4×` szybciej** |
-| `c2p_640x480_to_aga` | `1288 ms` | **`183 ms`** | **`7.0×` szybciej** |
-| `wait_vbl` + input | `11 ms` | **`1–3 ms`** | — |
-| **CAŁA KLATKA** | **`2556 ms` (`0.39 FPS`)** | **`766 ms` (`1.31 FPS`)** | **`3.3×` szybciej** |
-
-### Deployment na pendrive THEA1200 (`/run/media/malek69/EBF6-F1CB/`)
-- Skopiowano świeży `AstralFrontier_Solaris_AGA_PL.hdf` oraz zoptymalizowany `AstralFrontier_Solaris_AGA_PL.cfg` (`gfx_linemode=double`, `immediate_blits=true`, `fast_copper=true`, `amiberry.force_jit=true`, `cachesize=8192`).
-- Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
-
----
-
-## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `333e7a53` | `4a080040` | Rysowanie co 2. linii z jednoczesnym `move.l d3,640(a1)` (`240` zamiast `480` przeliczanych wierszy mgławicy), wycięto `4× and.w #$ff,d0` i wyniesiono krok `102` do `d7` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
-
-### Zmiany
-- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
-- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
-- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
-
-### Weryfikacja
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
-- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
-- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
-
----
-
-## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-011 — 2026-12-25 23:08 — Naprawa bootowania `.hdf` RDB (`hardfile2=` w `.uae`)
-
-### Przyczyna
-- W `~/.aura_hdf.uae` oraz `releases/*.uae` brakowało linii `hardfile2=rw,DH0:...,0,0,0,512,0,,uae0` — samo `uaehf0=` w Amiberry 8.6.0 nie montuje dysku RDB (`RDSK`), przez co pojawiał się ekran Kickstartu z dyskietką.
-
-### Naprawa
-- Dodano poprawną linię `hardfile2=` do:
-  - `~/.aura_hdf.uae`
-  - `releases/AstralFrontier_Solaris_AGA_PL.uae`
-  - `releases/AstralFrontier_Solaris_AGA_EN.uae`
-
-### Weryfikacja logu Amiberry
-- `RDB: PART block 1: Partition 'DH0' Dostype=444F5301 (DOS\1)`
-- `Mounting uaehf.device 0 (0) (size=20971520)`
-- `hardfile thread starting, unit 0` — bootuje bezpośrednio z `.hdf` bez dyskietki!
-
----
-
-## TM-012 — 2026-12-25 23:12 — Fix `DDFSTRT`/`DDFSTOP`/`DIWHIGH` dla `HTOTAL=$0071` (`640×480 @ 31.5 kHz`)
-
-### Przyczyna czarnego ekranu w TM-009/TM-010
-- Przy `HTOTAL = $0071` (`113` cykli kolorowych w linii 31.5 kHz) mieliśmy `DDFSTOP = $00d0` (`208 > 113`), przez co DMA bitplanów nigdy nie kończyło linii, oraz brak `DIWHIGH` (`$01e4 = $2100`) dla bitu 8 `VSTOP`.
-- Potwierdzenie sprzętowe `SERIAL:`: `01-967: BEAMCON0=1B88 VTOTAL=020D (525) HTOTAL=0071 (113)`.
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `e694b03e` | `037150bf` | `DIWSTRT=$1d48`, `DIWSTOP=$fd88`, `DIWHIGH=$2100`, `DDFSTRT=$0020`, `DDFSTOP=$0058` |
-
-### Build i Wiki
-- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` i `EN`)
-- `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**
-
----
-
-## TM-019 — 2026-12-25 23:49 — Fix zawieszki IRQ Level 3 (przeniesienie `vbl_poll_kbd_lmb` do `wait_vbl`)
-
-### Przyczyna regresji z TM-018
-- Wywołanie `vbl_poll_kbd_lmb` wewnątrz `vbl_music_server` (IRQ Level 3) uruchamiało pętlę oczekiwania na raster `$dff006` oraz odczyt `$bfec01`/`$bfee01` w przerwaniu, co blokowało IRQ Level 3 → czarny ekran + brak muzyki.
-
-### Naprawa i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `35acdbe1` | `47854ea0` | Przeniesiono `bsr.w vbl_poll_kbd_lmb` z `vbl_music_server` do `wait_vbl` (poza IRQ) |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm019.png` (`91 374` B — co do bajta identyczny z perfekcyjnym `TM-017`!).
-
----
-
-## TM-020 — 2026-12-25 23:55 — Pomiar `SERIAL:` (`3.3×` przyspieszenie klatki!) + deployment na pendrive THEA1200
-
-### Porównanie czasów klatki (`640×480×8` AGA, bare-metal `bm_copper`)
-| Faza | TM-005 (`68020`, stary C2P) | **TM-020 (`Turbo 68040 JIT`, C2P Kalmsa)** | Zmiana |
-| :--- | :---: | :---: | :---: |
-| `fs2_render_space_skybox` | `152 ms` | **`141 ms`** | — |
-| `clear_zbuffer_v2` | `33 ms` | **`3 ms`** | **`11×` szybciej** |
-| Scena 3D (`draw_mesh_v2`) | `1072 ms` | **`438 ms`** | **`2.4×` szybciej** |
-| `c2p_640x480_to_aga` | `1288 ms` | **`183 ms`** | **`7.0×` szybciej** |
-| `wait_vbl` + input | `11 ms` | **`1–3 ms`** | — |
-| **CAŁA KLATKA** | **`2556 ms` (`0.39 FPS`)** | **`766 ms` (`1.31 FPS`)** | **`3.3×` szybciej** |
-
-### Deployment na pendrive THEA1200 (`/run/media/malek69/EBF6-F1CB/`)
-- Skopiowano świeży `AstralFrontier_Solaris_AGA_PL.hdf` oraz zoptymalizowany `AstralFrontier_Solaris_AGA_PL.cfg` (`gfx_linemode=double`, `immediate_blits=true`, `fast_copper=true`, `amiberry.force_jit=true`, `cachesize=8192`).
-- Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
-
----
-
-## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `333e7a53` | `4a080040` | Rysowanie co 2. linii z jednoczesnym `move.l d3,640(a1)` (`240` zamiast `480` przeliczanych wierszy mgławicy), wycięto `4× and.w #$ff,d0` i wyniesiono krok `102` do `d7` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
-
-### Zmiany
-- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
-- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
-- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
-
-### Weryfikacja
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
-- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
-- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
-
----
-
-## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
-
-### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
-- Poprzedni `BEAMCON0 = $1b88` (`HTOTAL=$0071`) dawał czarny ekran w Amiberry bez `DEVS:Monitors/Multiscan`.
-- Przełączenie `BEAMCON0` na **`$0020` (PAL)** + `DIWSTRT=$2c81`, `DIWSTOP=$2cc1`, `DDFSTRT=$0038`, `DDFSTOP=$00c0`, `BPL1MOD=0`, `BPL2MOD=0` natychmiast wyświetliło:
-  - Pełną 24-bitową paletę AGA (8 banków `BPLCON3`, zero `LoadRGB32`!)
-  - Mgławicę kosmiczną (`fs2_render_space_skybox`) + gwiazdy 3D
-  - **Krążownik `FNS Artemis` 3D** z teksturami UV, Z-bufferem i oświetleniem!
-- `BPL1MOD=80` / `BPL2MOD=80` powodował regresję do czarnego ekranu — przywrócono sprawdzone `BPL1MOD=0, BPL2MOD=0`.
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `037150bf` | `064c7d84` | `BEAMCON0=$0020`, `DIWSTRT=$2c81`, `DIWSTOP=$2cc1`, `DDFSTRT=$0038`, `DDFSTOP=$00c0`, `BPLMOD=0` |
-
-### Status
-- **Obraz**: **DZIAŁA** (potwierdzone zrzutem `/tmp/amiberry_full.png` — `61 247` B)
-- **Audio Paula**: **DZIAŁA** (`chip_mod,data_c`, `32 768` B)
-- **Boot `.hdf` RDB**: **DZIAŁA** (`hardfile2=` w `~/.aura_hdf.uae` i `releases/*.uae`)
-- **Kolejny krok (TM-014)**: przywrócenie pełnej wysokości `480` linii (`LACE` z `LOF` w VBL) + przyspieszenie `c2p_640x480_to_aga` (`1288 ms`, 50.4% klatki) i `draw_mesh_v2` (`1072 ms`, 41.9% klatki)!
-
----
-
-## TM-014 — 2026-12-25 23:27 — **PEŁNE `640×480` BARE-METAL Z `.hdf` RDB POTWIERDZONE ZRZUTEM!**
-
-### Zmiany w `engine/gfx_engine.i` (`064c7d84` → `addb11f0`)
-- **`BPLCON0 = $8215`** (`HIRES`, `COLOR`, `8` bitplanów, `LACE`, `ECSENA=1`), `BPL1MOD = 80`, `BPL2MOD = 80`.
-- **Aktualizacja pól interlace (`LOF` bit 15 `VPOSR`) w `vbl_music_server`** — działa 50×/s niezależnie od FPS gry!
-- **Start 1. klatki na `bm_bpl0`** — eliminacja czarnego ekranu na starcie przed pierwszym swapem.
-- **Reset `BPLCON3 = $0000`** na końcu `bm_copper` przed `$fffffffe`.
-
-### Dowód wizualny (`/tmp/amiberry_tm014.png`, `92 404` B prosto z `AstralFrontier_Solaris_AGA_PL.hdf`)
-- Widoczny **pełny ekran `640×480`**: mgławica kosmiczna, gwiazdy 3D, **krążownik `FNS Artemis` 3D** z teksturami UV/Z-bufferem i oświetleniem oraz wszystkie polskie napisy intro (`XXV WIEK...`, `SPACJA LPM PRZEJDZ DO HANGARU FNS ARTEMIS`).
-- Zero czarnego ekranu, boot wprost z `.hdf` RDB (`DOS\1`), audio Paula czyste w Chip RAM.
-- Do dopracowania w **TM-015**: wąski pasek śmieci pod ostatnią linią `480` + optymalizacja **`c2p_640x480_to_aga` (`1288 ms`)** i **`draw_mesh_v2` (`1072 ms`)**.
-
----
-
-## TM-015 — 2026-12-25 23:36 — **32-bitowy C2P Miki Kalmsa (`c2p1x1_8_c5`) + profil `Turbo 68040 JIT` `.uae`**
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/c2p_chunky.i` | `f04c8332` | `63b108b1` | Przepisano na 1-przebiegowy 32-bit C2P Kalmsa (`c2p1x1_8_c5`), zero lookup/mnożeń, zweryfikowane `1000/1000` bit-for-bit w Pythonie (`code` mniejszy o `708` B!) |
-| `releases/AstralFrontier_Solaris_AGA_PL_Turbo040.uae` | *(nowy)* | — | Profil `68040 + JIT (cachesize=8192) + 16 MB Z3` pod `AstralFrontier_Solaris_AGA_PL.hdf` |
-| `releases/AstralFrontier_Solaris_AGA_PL.uae` / `EN.uae` | — | — | Pełne ścieżki absolutne do `.hdf` |
-
-### Dowód wizualny
-- `/tmp/amiberry_040b.png` (`94 231` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **100% bit-do-bitu idealny `FNS Artemis` 3D**, mgławica, gwiazdy i polskie napisy intro!
-
----
-
-## TM-016 — 2026-12-25 23:39 — Zoptymalizowane `.cfg` pod fizyczną THEA1200 (format Manhattan)
-
-### Na podstawie `/run/media/malek69/EBF6-F1CB/AstralFrontier_Solaris_AGA_PL.cfg`
-- Zachowano w 100% natywny format i mapowania kontrolerów THEA1200 (`joyport0mode=mousenowheel`, `joyport1mode=cd32joy`, `chipmem_size=16`, `z3mem_size=32`, `manhattan.amiga_model=A1200R310`, `manhattan.cpu_speed=2`).
-- Zoptymalizowane flagi pod maksymalny FPS i ostrość obrazu:
-  - `gfx_linemode=none` → **`double`**
-  - `immediate_blits=false` → **`true`**
-  - `fast_copper=false` → **`true`**
-  - `amiberry.force_jit=false` → **`true`**
-  - `cachesize=0` → **`8192`**
-- Wygenerowano:
-  - `releases/AstralFrontier_Solaris_AGA_PL.cfg`
-  - `releases/AstralFrontier_Solaris_AGA_EN.cfg`
-- *(Uwaga: obraz `.hdf` na pendrivie `/run/media/malek69/EBF6-F1CB/` pochodzi jeszcze z `12-24 20:58` — do nadpisania świeżym buildem po potwierdzeniu przez użytkownika.)*
-
----
-
-## TM-017 — 2026-12-25 23:44 — Czysty ekran `640×480` bez paska na dole + mikro-optymalizacja `aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `addb11f0` | `310a88e0` | `DIWSTOP = $1cc1` (`VSTOP = $11c` → dokładnie `480` linii, bez `32` linii z kolejnego bitplanu!) |
-| `engine/aura3d_raster.i` | — | `d6d115b8` | Usunięto zbędne `moveq #0,d6` w wewnętrznej pętli pikseli `.px_lp` (`and.w #127,d6` wyżej już zeruje górne 25 bitów) |
-
-### Dowód wizualny
-- `/tmp/amiberry_tm017.png` (`91 374` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **krystalicznie czysty ekran `640×480`, zero paska pod ostatnią linią**, `FNS Artemis` 3D, mgławica, gwiazdy i polskie napisy intro!
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `982` procedur**.
-
----
-
-## TM-018 — 2026-12-25 23:47 — Niezawodna obsługa klawiatury i LMB w VBL (`50 Hz`)
-
-### Problem
-- Przy niższym FPS krótkie naciśnięcie `Space`/`Enter`/`LMB` mogło zniknąć z `$bfec01` zanim pętla klatki zdążyła je odczytać.
-
-### Rozwiązanie i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_input.i` | `d94fe0a5` | `134201b9` | Wydzielono `vbl_poll_kbd_lmb` z zatrzaskami `kbd_latched_raw` i `lmb_latched` |
-| `engine/gfx_engine.i` | `310a88e0` | `35acdbe1` | Wywołanie `vbl_poll_kbd_lmb` 50×/s w `vbl_music_server` (niezależnie od FPS!) |
-| `fs2_game/fs2_prologue.i` | `947806ec` | `479f9260` | Intro sprawdza zatrzaski `lmb_latched` / `kbd_latched_raw` (`$40` Space / `$44` Enter) |
-
-### Build i Wiki
-- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` i `EN`)
-- `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**
-
----
-
-## TM-019 — 2026-12-25 23:49 — Fix zawieszki IRQ Level 3 (przeniesienie `vbl_poll_kbd_lmb` do `wait_vbl`)
-
-### Przyczyna regresji z TM-018
-- Wywołanie `vbl_poll_kbd_lmb` wewnątrz `vbl_music_server` (IRQ Level 3) uruchamiało pętlę oczekiwania na raster `$dff006` oraz odczyt `$bfec01`/`$bfee01` w przerwaniu, co blokowało IRQ Level 3 → czarny ekran + brak muzyki.
-
-### Naprawa i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `35acdbe1` | `47854ea0` | Przeniesiono `bsr.w vbl_poll_kbd_lmb` z `vbl_music_server` do `wait_vbl` (poza IRQ) |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm019.png` (`91 374` B — co do bajta identyczny z perfekcyjnym `TM-017`!).
-
----
-
-## TM-020 — 2026-12-25 23:55 — Pomiar `SERIAL:` (`3.3×` przyspieszenie klatki!) + deployment na pendrive THEA1200
-
-### Porównanie czasów klatki (`640×480×8` AGA, bare-metal `bm_copper`)
-| Faza | TM-005 (`68020`, stary C2P) | **TM-020 (`Turbo 68040 JIT`, C2P Kalmsa)** | Zmiana |
-| :--- | :---: | :---: | :---: |
-| `fs2_render_space_skybox` | `152 ms` | **`141 ms`** | — |
-| `clear_zbuffer_v2` | `33 ms` | **`3 ms`** | **`11×` szybciej** |
-| Scena 3D (`draw_mesh_v2`) | `1072 ms` | **`438 ms`** | **`2.4×` szybciej** |
-| `c2p_640x480_to_aga` | `1288 ms` | **`183 ms`** | **`7.0×` szybciej** |
-| `wait_vbl` + input | `11 ms` | **`1–3 ms`** | — |
-| **CAŁA KLATKA** | **`2556 ms` (`0.39 FPS`)** | **`766 ms` (`1.31 FPS`)** | **`3.3×` szybciej** |
-
-### Deployment na pendrive THEA1200 (`/run/media/malek69/EBF6-F1CB/`)
-- Skopiowano świeży `AstralFrontier_Solaris_AGA_PL.hdf` oraz zoptymalizowany `AstralFrontier_Solaris_AGA_PL.cfg` (`gfx_linemode=double`, `immediate_blits=true`, `fast_copper=true`, `amiberry.force_jit=true`, `cachesize=8192`).
-- Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
-
----
-
-## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `333e7a53` | `4a080040` | Rysowanie co 2. linii z jednoczesnym `move.l d3,640(a1)` (`240` zamiast `480` przeliczanych wierszy mgławicy), wycięto `4× and.w #$ff,d0` i wyniesiono krok `102` do `d7` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
-
-### Zmiany
-- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
-- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
-- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
-
-### Weryfikacja
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
-- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
-- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
-
----
-
-## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
 
 ---
 
@@ -770,6 +97,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-005 — 2026-12-25 21:48 — Profilowanie FPS intro 3D (`SERIAL:`) na M68020 (`640×480`)
 
 ### Pomiar klatki (Amiberry Flatpak, `A1200 AGA`, `68020`, `cpu_speed=max`)
@@ -788,46 +117,6 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
 
 ---
-
-## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `333e7a53` | `4a080040` | Rysowanie co 2. linii z jednoczesnym `move.l d3,640(a1)` (`240` zamiast `480` przeliczanych wierszy mgławicy), wycięto `4× and.w #$ff,d0` i wyniesiono krok `102` do `d7` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
-
-### Zmiany
-- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
-- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
-- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
-
-### Weryfikacja
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
-- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
-- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
-
----
-
-## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
 
 ---
 
@@ -855,6 +144,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-008 — 2026-12-25 23:01 — Bare-metal AGA `640×480 @ 31.4 kHz` (`bm_copper`, `BPLCON0 = $8210`, `ERSY = 0`)
 
 ### Diagnoza (`SERIAL:`)
@@ -868,6 +159,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 | Plik | CRC32 przed | CRC32 po | Opis |
 | :--- | :---: | :---: | :--- |
 | `engine/gfx_engine.i` | `90b5ab1e` | `6e068c32` | `bm_copper` `640×480 @ 31.4 kHz`, 32-bit `clr_bm`, `BPLCON0 = $8210` (`ERSY=0`) |
+
+---
 
 ---
 
@@ -893,6 +186,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-010 — 2026-12-25 23:06 — Pełny Bare-Metal (0× `LoadRGB32`) + gotowa paczka `.hdf` + `.uae` dla THEA1200
 
 ### Zmiany i CRC32
@@ -911,255 +206,6 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**
 
 ---
-
-## TM-019 — 2026-12-25 23:49 — Fix zawieszki IRQ Level 3 (przeniesienie `vbl_poll_kbd_lmb` do `wait_vbl`)
-
-### Przyczyna regresji z TM-018
-- Wywołanie `vbl_poll_kbd_lmb` wewnątrz `vbl_music_server` (IRQ Level 3) uruchamiało pętlę oczekiwania na raster `$dff006` oraz odczyt `$bfec01`/`$bfee01` w przerwaniu, co blokowało IRQ Level 3 → czarny ekran + brak muzyki.
-
-### Naprawa i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `35acdbe1` | `47854ea0` | Przeniesiono `bsr.w vbl_poll_kbd_lmb` z `vbl_music_server` do `wait_vbl` (poza IRQ) |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm019.png` (`91 374` B — co do bajta identyczny z perfekcyjnym `TM-017`!).
-
----
-
-## TM-020 — 2026-12-25 23:55 — Pomiar `SERIAL:` (`3.3×` przyspieszenie klatki!) + deployment na pendrive THEA1200
-
-### Porównanie czasów klatki (`640×480×8` AGA, bare-metal `bm_copper`)
-| Faza | TM-005 (`68020`, stary C2P) | **TM-020 (`Turbo 68040 JIT`, C2P Kalmsa)** | Zmiana |
-| :--- | :---: | :---: | :---: |
-| `fs2_render_space_skybox` | `152 ms` | **`141 ms`** | — |
-| `clear_zbuffer_v2` | `33 ms` | **`3 ms`** | **`11×` szybciej** |
-| Scena 3D (`draw_mesh_v2`) | `1072 ms` | **`438 ms`** | **`2.4×` szybciej** |
-| `c2p_640x480_to_aga` | `1288 ms` | **`183 ms`** | **`7.0×` szybciej** |
-| `wait_vbl` + input | `11 ms` | **`1–3 ms`** | — |
-| **CAŁA KLATKA** | **`2556 ms` (`0.39 FPS`)** | **`766 ms` (`1.31 FPS`)** | **`3.3×` szybciej** |
-
-### Deployment na pendrive THEA1200 (`/run/media/malek69/EBF6-F1CB/`)
-- Skopiowano świeży `AstralFrontier_Solaris_AGA_PL.hdf` oraz zoptymalizowany `AstralFrontier_Solaris_AGA_PL.cfg` (`gfx_linemode=double`, `immediate_blits=true`, `fast_copper=true`, `amiberry.force_jit=true`, `cachesize=8192`).
-- Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
-
----
-
-## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `333e7a53` | `4a080040` | Rysowanie co 2. linii z jednoczesnym `move.l d3,640(a1)` (`240` zamiast `480` przeliczanych wierszy mgławicy), wycięto `4× and.w #$ff,d0` i wyniesiono krok `102` do `d7` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
-
-### Zmiany
-- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
-- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
-- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
-
-### Weryfikacja
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
-- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
-- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
-
----
-
-## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
-
-### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
-- Poprzedni `BEAMCON0 = $1b88` (`HTOTAL=$0071`) dawał czarny ekran w Amiberry bez `DEVS:Monitors/Multiscan`.
-- Przełączenie `BEAMCON0` na **`$0020` (PAL)** + `DIWSTRT=$2c81`, `DIWSTOP=$2cc1`, `DDFSTRT=$0038`, `DDFSTOP=$00c0`, `BPL1MOD=0`, `BPL2MOD=0` natychmiast wyświetliło:
-  - Pełną 24-bitową paletę AGA (8 banków `BPLCON3`, zero `LoadRGB32`!)
-  - Mgławicę kosmiczną (`fs2_render_space_skybox`) + gwiazdy 3D
-  - **Krążownik `FNS Artemis` 3D** z teksturami UV, Z-bufferem i oświetleniem!
-- `BPL1MOD=80` / `BPL2MOD=80` powodował regresję do czarnego ekranu — przywrócono sprawdzone `BPL1MOD=0, BPL2MOD=0`.
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `037150bf` | `064c7d84` | `BEAMCON0=$0020`, `DIWSTRT=$2c81`, `DIWSTOP=$2cc1`, `DDFSTRT=$0038`, `DDFSTOP=$00c0`, `BPLMOD=0` |
-
-### Status
-- **Obraz**: **DZIAŁA** (potwierdzone zrzutem `/tmp/amiberry_full.png` — `61 247` B)
-- **Audio Paula**: **DZIAŁA** (`chip_mod,data_c`, `32 768` B)
-- **Boot `.hdf` RDB**: **DZIAŁA** (`hardfile2=` w `~/.aura_hdf.uae` i `releases/*.uae`)
-- **Kolejny krok (TM-014)**: przywrócenie pełnej wysokości `480` linii (`LACE` z `LOF` w VBL) + przyspieszenie `c2p_640x480_to_aga` (`1288 ms`, 50.4% klatki) i `draw_mesh_v2` (`1072 ms`, 41.9% klatki)!
-
----
-
-## TM-014 — 2026-12-25 23:27 — **PEŁNE `640×480` BARE-METAL Z `.hdf` RDB POTWIERDZONE ZRZUTEM!**
-
-### Zmiany w `engine/gfx_engine.i` (`064c7d84` → `addb11f0`)
-- **`BPLCON0 = $8215`** (`HIRES`, `COLOR`, `8` bitplanów, `LACE`, `ECSENA=1`), `BPL1MOD = 80`, `BPL2MOD = 80`.
-- **Aktualizacja pól interlace (`LOF` bit 15 `VPOSR`) w `vbl_music_server`** — działa 50×/s niezależnie od FPS gry!
-- **Start 1. klatki na `bm_bpl0`** — eliminacja czarnego ekranu na starcie przed pierwszym swapem.
-- **Reset `BPLCON3 = $0000`** na końcu `bm_copper` przed `$fffffffe`.
-
-### Dowód wizualny (`/tmp/amiberry_tm014.png`, `92 404` B prosto z `AstralFrontier_Solaris_AGA_PL.hdf`)
-- Widoczny **pełny ekran `640×480`**: mgławica kosmiczna, gwiazdy 3D, **krążownik `FNS Artemis` 3D** z teksturami UV/Z-bufferem i oświetleniem oraz wszystkie polskie napisy intro (`XXV WIEK...`, `SPACJA LPM PRZEJDZ DO HANGARU FNS ARTEMIS`).
-- Zero czarnego ekranu, boot wprost z `.hdf` RDB (`DOS\1`), audio Paula czyste w Chip RAM.
-- Do dopracowania w **TM-015**: wąski pasek śmieci pod ostatnią linią `480` + optymalizacja **`c2p_640x480_to_aga` (`1288 ms`)** i **`draw_mesh_v2` (`1072 ms`)**.
-
----
-
-## TM-015 — 2026-12-25 23:36 — **32-bitowy C2P Miki Kalmsa (`c2p1x1_8_c5`) + profil `Turbo 68040 JIT` `.uae`**
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/c2p_chunky.i` | `f04c8332` | `63b108b1` | Przepisano na 1-przebiegowy 32-bit C2P Kalmsa (`c2p1x1_8_c5`), zero lookup/mnożeń, zweryfikowane `1000/1000` bit-for-bit w Pythonie (`code` mniejszy o `708` B!) |
-| `releases/AstralFrontier_Solaris_AGA_PL_Turbo040.uae` | *(nowy)* | — | Profil `68040 + JIT (cachesize=8192) + 16 MB Z3` pod `AstralFrontier_Solaris_AGA_PL.hdf` |
-| `releases/AstralFrontier_Solaris_AGA_PL.uae` / `EN.uae` | — | — | Pełne ścieżki absolutne do `.hdf` |
-
-### Dowód wizualny
-- `/tmp/amiberry_040b.png` (`94 231` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **100% bit-do-bitu idealny `FNS Artemis` 3D**, mgławica, gwiazdy i polskie napisy intro!
-
----
-
-## TM-016 — 2026-12-25 23:39 — Zoptymalizowane `.cfg` pod fizyczną THEA1200 (format Manhattan)
-
-### Na podstawie `/run/media/malek69/EBF6-F1CB/AstralFrontier_Solaris_AGA_PL.cfg`
-- Zachowano w 100% natywny format i mapowania kontrolerów THEA1200 (`joyport0mode=mousenowheel`, `joyport1mode=cd32joy`, `chipmem_size=16`, `z3mem_size=32`, `manhattan.amiga_model=A1200R310`, `manhattan.cpu_speed=2`).
-- Zoptymalizowane flagi pod maksymalny FPS i ostrość obrazu:
-  - `gfx_linemode=none` → **`double`**
-  - `immediate_blits=false` → **`true`**
-  - `fast_copper=false` → **`true`**
-  - `amiberry.force_jit=false` → **`true`**
-  - `cachesize=0` → **`8192`**
-- Wygenerowano:
-  - `releases/AstralFrontier_Solaris_AGA_PL.cfg`
-  - `releases/AstralFrontier_Solaris_AGA_EN.cfg`
-- *(Uwaga: obraz `.hdf` na pendrivie `/run/media/malek69/EBF6-F1CB/` pochodzi jeszcze z `12-24 20:58` — do nadpisania świeżym buildem po potwierdzeniu przez użytkownika.)*
-
----
-
-## TM-017 — 2026-12-25 23:44 — Czysty ekran `640×480` bez paska na dole + mikro-optymalizacja `aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `addb11f0` | `310a88e0` | `DIWSTOP = $1cc1` (`VSTOP = $11c` → dokładnie `480` linii, bez `32` linii z kolejnego bitplanu!) |
-| `engine/aura3d_raster.i` | — | `d6d115b8` | Usunięto zbędne `moveq #0,d6` w wewnętrznej pętli pikseli `.px_lp` (`and.w #127,d6` wyżej już zeruje górne 25 bitów) |
-
-### Dowód wizualny
-- `/tmp/amiberry_tm017.png` (`91 374` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **krystalicznie czysty ekran `640×480`, zero paska pod ostatnią linią**, `FNS Artemis` 3D, mgławica, gwiazdy i polskie napisy intro!
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `982` procedur**.
-
----
-
-## TM-018 — 2026-12-25 23:47 — Niezawodna obsługa klawiatury i LMB w VBL (`50 Hz`)
-
-### Problem
-- Przy niższym FPS krótkie naciśnięcie `Space`/`Enter`/`LMB` mogło zniknąć z `$bfec01` zanim pętla klatki zdążyła je odczytać.
-
-### Rozwiązanie i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_input.i` | `d94fe0a5` | `134201b9` | Wydzielono `vbl_poll_kbd_lmb` z zatrzaskami `kbd_latched_raw` i `lmb_latched` |
-| `engine/gfx_engine.i` | `310a88e0` | `35acdbe1` | Wywołanie `vbl_poll_kbd_lmb` 50×/s w `vbl_music_server` (niezależnie od FPS!) |
-| `fs2_game/fs2_prologue.i` | `947806ec` | `479f9260` | Intro sprawdza zatrzaski `lmb_latched` / `kbd_latched_raw` (`$40` Space / `$44` Enter) |
-
-### Build i Wiki
-- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` i `EN`)
-- `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**
-
----
-
-## TM-019 — 2026-12-25 23:49 — Fix zawieszki IRQ Level 3 (przeniesienie `vbl_poll_kbd_lmb` do `wait_vbl`)
-
-### Przyczyna regresji z TM-018
-- Wywołanie `vbl_poll_kbd_lmb` wewnątrz `vbl_music_server` (IRQ Level 3) uruchamiało pętlę oczekiwania na raster `$dff006` oraz odczyt `$bfec01`/`$bfee01` w przerwaniu, co blokowało IRQ Level 3 → czarny ekran + brak muzyki.
-
-### Naprawa i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `35acdbe1` | `47854ea0` | Przeniesiono `bsr.w vbl_poll_kbd_lmb` z `vbl_music_server` do `wait_vbl` (poza IRQ) |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm019.png` (`91 374` B — co do bajta identyczny z perfekcyjnym `TM-017`!).
-
----
-
-## TM-020 — 2026-12-25 23:55 — Pomiar `SERIAL:` (`3.3×` przyspieszenie klatki!) + deployment na pendrive THEA1200
-
-### Porównanie czasów klatki (`640×480×8` AGA, bare-metal `bm_copper`)
-| Faza | TM-005 (`68020`, stary C2P) | **TM-020 (`Turbo 68040 JIT`, C2P Kalmsa)** | Zmiana |
-| :--- | :---: | :---: | :---: |
-| `fs2_render_space_skybox` | `152 ms` | **`141 ms`** | — |
-| `clear_zbuffer_v2` | `33 ms` | **`3 ms`** | **`11×` szybciej** |
-| Scena 3D (`draw_mesh_v2`) | `1072 ms` | **`438 ms`** | **`2.4×` szybciej** |
-| `c2p_640x480_to_aga` | `1288 ms` | **`183 ms`** | **`7.0×` szybciej** |
-| `wait_vbl` + input | `11 ms` | **`1–3 ms`** | — |
-| **CAŁA KLATKA** | **`2556 ms` (`0.39 FPS`)** | **`766 ms` (`1.31 FPS`)** | **`3.3×` szybciej** |
-
-### Deployment na pendrive THEA1200 (`/run/media/malek69/EBF6-F1CB/`)
-- Skopiowano świeży `AstralFrontier_Solaris_AGA_PL.hdf` oraz zoptymalizowany `AstralFrontier_Solaris_AGA_PL.cfg` (`gfx_linemode=double`, `immediate_blits=true`, `fast_copper=true`, `amiberry.force_jit=true`, `cachesize=8192`).
-- Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
-
----
-
-## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `333e7a53` | `4a080040` | Rysowanie co 2. linii z jednoczesnym `move.l d3,640(a1)` (`240` zamiast `480` przeliczanych wierszy mgławicy), wycięto `4× and.w #$ff,d0` i wyniesiono krok `102` do `d7` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
-
-### Zmiany
-- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
-- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
-- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
-
-### Weryfikacja
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
-- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
-- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
-
----
-
-## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
 
 ---
 
@@ -1181,6 +227,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-012 — 2026-12-25 23:12 — Fix `DDFSTRT`/`DDFSTOP`/`DIWHIGH` dla `HTOTAL=$0071` (`640×480 @ 31.5 kHz`)
 
 ### Przyczyna czarnego ekranu w TM-009/TM-010
@@ -1197,79 +245,6 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**
 
 ---
-
-## TM-019 — 2026-12-25 23:49 — Fix zawieszki IRQ Level 3 (przeniesienie `vbl_poll_kbd_lmb` do `wait_vbl`)
-
-### Przyczyna regresji z TM-018
-- Wywołanie `vbl_poll_kbd_lmb` wewnątrz `vbl_music_server` (IRQ Level 3) uruchamiało pętlę oczekiwania na raster `$dff006` oraz odczyt `$bfec01`/`$bfee01` w przerwaniu, co blokowało IRQ Level 3 → czarny ekran + brak muzyki.
-
-### Naprawa i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/gfx_engine.i` | `35acdbe1` | `47854ea0` | Przeniesiono `bsr.w vbl_poll_kbd_lmb` z `vbl_music_server` do `wait_vbl` (poza IRQ) |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm019.png` (`91 374` B — co do bajta identyczny z perfekcyjnym `TM-017`!).
-
----
-
-## TM-020 — 2026-12-25 23:55 — Pomiar `SERIAL:` (`3.3×` przyspieszenie klatki!) + deployment na pendrive THEA1200
-
-### Porównanie czasów klatki (`640×480×8` AGA, bare-metal `bm_copper`)
-| Faza | TM-005 (`68020`, stary C2P) | **TM-020 (`Turbo 68040 JIT`, C2P Kalmsa)** | Zmiana |
-| :--- | :---: | :---: | :---: |
-| `fs2_render_space_skybox` | `152 ms` | **`141 ms`** | — |
-| `clear_zbuffer_v2` | `33 ms` | **`3 ms`** | **`11×` szybciej** |
-| Scena 3D (`draw_mesh_v2`) | `1072 ms` | **`438 ms`** | **`2.4×` szybciej** |
-| `c2p_640x480_to_aga` | `1288 ms` | **`183 ms`** | **`7.0×` szybciej** |
-| `wait_vbl` + input | `11 ms` | **`1–3 ms`** | — |
-| **CAŁA KLATKA** | **`2556 ms` (`0.39 FPS`)** | **`766 ms` (`1.31 FPS`)** | **`3.3×` szybciej** |
-
-### Deployment na pendrive THEA1200 (`/run/media/malek69/EBF6-F1CB/`)
-- Skopiowano świeży `AstralFrontier_Solaris_AGA_PL.hdf` oraz zoptymalizowany `AstralFrontier_Solaris_AGA_PL.cfg` (`gfx_linemode=double`, `immediate_blits=true`, `fast_copper=true`, `amiberry.force_jit=true`, `cachesize=8192`).
-- Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
-
----
-
-## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `333e7a53` | `4a080040` | Rysowanie co 2. linii z jednoczesnym `move.l d3,640(a1)` (`240` zamiast `480` przeliczanych wierszy mgławicy), wycięto `4× and.w #$ff,d0` i wyniesiono krok `102` do `d7` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
-
----
-
-## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
-
-### Zmiany
-- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
-- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
-- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
-
-### Weryfikacja
-- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
-- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
-- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
-
----
-
-## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
-
-### Weryfikacja
-- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
-- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
-- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
 
 ---
 
@@ -1296,6 +271,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-014 — 2026-12-25 23:27 — **PEŁNE `640×480` BARE-METAL Z `.hdf` RDB POTWIERDZONE ZRZUTEM!**
 
 ### Zmiany w `engine/gfx_engine.i` (`064c7d84` → `addb11f0`)
@@ -1311,6 +288,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-015 — 2026-12-25 23:36 — **32-bitowy C2P Miki Kalmsa (`c2p1x1_8_c5`) + profil `Turbo 68040 JIT` `.uae`**
 
 ### Zmiany i CRC32
@@ -1322,6 +301,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ### Dowód wizualny
 - `/tmp/amiberry_040b.png` (`94 231` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **100% bit-do-bitu idealny `FNS Artemis` 3D**, mgławica, gwiazdy i polskie napisy intro!
+
+---
 
 ---
 
@@ -1342,6 +323,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-017 — 2026-12-25 23:44 — Czysty ekran `640×480` bez paska na dole + mikro-optymalizacja `aura3d_raster.i`
 
 ### Zmiany i CRC32
@@ -1353,6 +336,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 ### Dowód wizualny
 - `/tmp/amiberry_tm017.png` (`91 374` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **krystalicznie czysty ekran `640×480`, zero paska pod ostatnią linią**, `FNS Artemis` 3D, mgławica, gwiazdy i polskie napisy intro!
 - Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `982` procedur**.
+
+---
 
 ---
 
@@ -1374,6 +359,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-019 — 2026-12-25 23:49 — Fix zawieszki IRQ Level 3 (przeniesienie `vbl_poll_kbd_lmb` do `wait_vbl`)
 
 ### Przyczyna regresji z TM-018
@@ -1386,6 +373,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ### Weryfikacja
 - Zrzut `/tmp/amiberry_tm019.png` (`91 374` B — co do bajta identyczny z perfekcyjnym `TM-017`!).
+
+---
 
 ---
 
@@ -1407,6 +396,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
 
 ### Zmiany i CRC32
@@ -1418,6 +409,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
 - Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
 
 ---
 
@@ -1435,6 +428,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
 
 ### Zmiany i CRC32
@@ -1446,3 +441,24 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
 - Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
 - Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
+---
+
+## TM-024 — 2026-12-26 00:24 — Wyrównanie gorących pętli do `cnop 0,4` (M68020/040 JIT / Emu68)
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `engine/c2p_chunky.i` | `45295575` | Wyrównanie `cnop 0,4` przed pętlą `.c2p_lp:` |
+| `engine/aura3d_raster.i` | `2d0fdd87` | Wyrównanie `cnop 0,4` przed pętlą `.px_lp:` oraz `scan_uvz_edge:` |
+| `fs2_game/fs2_world.i` | `949816f4` | Wyrównanie `cnop 0,4` przed pętlą `.nb_x:` |
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` PL = `69 254` B, EN = `69 206` B).
+- Zrzut `/tmp/amiberry_tm024.png` (`91 217` B, `AstralFrontier_Solaris_AGA_PL_Turbo040.uae`): pełne `640×480` bez regresji, czysty obraz `FNS Artemis` 3D, mgławica, gwiazdy, polskie napisy.
+- Brak błędów i wyjątków gry w `/tmp/amiberry_tm024.log`.
+- Pendrive `/run/media/malek69/EBF6-F1CB/` niedostępny (odłączony) — `.hdf` gotowy w `releases/`.
+
+---

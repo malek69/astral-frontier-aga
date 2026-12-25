@@ -69,7 +69,7 @@ c2p_640x480_to_aga:
         move.l  draw_bpl7(pc),c2p_p7
         move.l  draw_bpl8(pc),c2p_p8
         move.w  #9599,c2p_cnt           ; 9600 * 32 px = 307200 px (640x480)
-
+        cnop    0,4
 .c2p_lp:
         ; Odczyt 32 pikseli w kolejnosci Kalmsa: (7, 5, 3, 1, 6, 4, 2, 0)
         move.l  28(a0),d0               ; r[0]

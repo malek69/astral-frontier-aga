@@ -33,6 +33,13 @@
 ## Aktualizacja 2026-12-25 (Audio Paula / THEA1200)
 - Zweryfikowano format wszystkich plików `data/mus_*.adp`: 4-bajtowy nagłówek Big-Endian (długość payloadu) + czysty **signed 8-bit PCM** (28150 Hz, bez ADPCM i bez offsetu `128`).
 - `engine/paula_hal.i` (`a2dd17d5` → `6aa940a8`): wydłużono oczekiwanie po włączeniu DMA `AUD0`/`AUD1` (`$8203`) z `1` do `4` linii rastera przed czyszczeniem `$0180` i kolejkowaniem `p14_mus_b1`, aby wyeliminować startowy wyścig podwójnego buforowania.
+
+## Aktualizacja 2026-12-26 (TM-024 — Wyrównanie pętli pod cache M68020/040 JIT / Emu68)
+- Dodano wyrównanie `cnop 0,4` przed krytycznymi pętlami w:
+  - `engine/c2p_chunky.i` (`.c2p_lp:`, CRC32 `45295575`),
+  - `engine/aura3d_raster.i` (`.px_lp:`, `scan_uvz_edge:`, CRC32 `2d0fdd87`),
+  - `fs2_game/fs2_world.i` (`.nb_x:`, CRC32 `949816f4`).
+- Przebudowano oba obrazy `.hdf` (`PL`/`EN`) z kodem `0` i zweryfikowano brak regresji na zrzucie Amiberry (`91 217` B).
 - `fs2_game/fs2_assets.i` (`abf5455a`) i `fs2_game/fs2_boot.i` (`ae27a243` → `1e0e3e2b`): powiększono `fs2_disk_mus_buf` i limit ładowania z `1250000` B na `1600000` B, dzięki czemu `mus_intro.adp` (`1540004` B), `mus_combat.adp` (`1400004` B) i `mus_hangar.adp` (`1260004` B) nie są już ucinane przy odczycie z dysku.
 - `engine/paula_hal.i` (`6aa940a8` → `bd394d07`): powiększono półbufor muzyki `P14_MUS_BLK` z `8192` B (`291 ms`) do `32768` B (`1.16 s`), aby wyeliminować trzaski przy niskim FPS w intro 3D (`chip_mod` = `82050` B). Zregenerowano dokumentację Wiki (`103` modułów, `983` procedur).
 - **KRYTYCZNY FIX AUDIO (`TM-004`)**: w `engine/paula_hal.i` (`00cb7fdd`), `fs2_game/fs2_assets.i` (`36944d4e`) i `engine/sys_amiga/main.s` (`b88cebfb`) przywrócono `section chip_mod,data_c` (`MEMF_CHIP` zamiast `data_p` wprowadzonego w `e5c3d37`), dzięki czemu bufory DMA Pauli (`p14_mus_b0`, `p14_mus_b1`, `p14_sfx_b0`) ponownie trafiają do prawdziwego **Chip RAM**.
