@@ -101,6 +101,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
 ## TM-006 — 2026-12-25 21:55 — Kaskada trybów `640×480` 31 kHz (`Multiscan` → `DBLPAL` → `DBLNTSC` → `PAL Hires Lace`)
 
 ### Diagnoza (`SERIAL:`)
@@ -229,6 +243,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
 ## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
 
 ### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
@@ -374,6 +402,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
 - Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
 
 ---
 
@@ -459,6 +501,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
 ## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
 
 ### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
@@ -604,6 +660,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
 - Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
 
 ---
 
@@ -663,6 +733,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
 ## TM-006 — 2026-12-25 21:55 — Kaskada trybów `640×480` 31 kHz (`Multiscan` → `DBLPAL` → `DBLNTSC` → `PAL Hires Lace`)
 
 ### Diagnoza (`SERIAL:`)
@@ -791,6 +875,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
 ## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
 
 ### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
@@ -936,6 +1034,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
 - Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
 
 ---
 
@@ -1021,6 +1133,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
 ## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
 
 ### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
@@ -1166,3 +1292,17 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
 - Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
+## TM-022 — 2026-12-26 00:19 — Porządki w repozytorium i weryfikacja THEA1200
+
+### Zmiany
+- Usunięto śmieciowe pliki w katalogu głównym (`...`, `ble.w`).
+- Przeniesiono `2.1 MB` nieużywanych duplikatów audio (potwierdzonych grepem — zero referencji) z `fs2_game/` do `archive/unused_audio/`: `fs2_music_adpcm.bin`, `fs2_theme.mod`, `sfx_*.pcm`.
+- Eksperymentalny pre-shift `V*128` w `engine/aura3d_raster.i` dał regresję na zrzucie `spectacle` i został cofnięty do pewnego stanu `TM-021` (`/tmp/amiberry_tm022_rev.png` = `91 377` B).
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0` (`code` `69 246` B).
+- Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
+- `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
