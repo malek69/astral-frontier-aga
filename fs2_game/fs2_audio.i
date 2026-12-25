@@ -41,6 +41,15 @@ fs2_play_boom_sfx:
         movem.l (sp)+,d0-d1/a0
         rts
 
+fs2_play_radio_sfx:
+        movem.l d0-d1/a0,-(sp)
+        lea     sfx16_radio,a0
+        move.l  #14000,d0
+        moveq   #3,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
+        rts
+
 fs2_play_voice_engage:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_eng,a0

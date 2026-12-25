@@ -53,6 +53,11 @@
 ## Aktualizacja 2026-12-26 (TM-027 — Szybszy skybox `2×1` i potwierdzone przejście do hangaru)
 - `fs2_game/fs2_world.i` (`949816f4` → `d249013f`): dwukrotnie mniej odczytów tekstury mgławicy `fs2_sky_nebula` w `fs2_render_space_skybox` (`u_step = 204`, `320` próbek poziomo × `2`, bez widocznej utraty jakości, `-8 B` kodu).
 - Zweryfikowano pełne przejście **intro (600 klatek, ~12 s przy `50 FPS`) → hangar `FNS Artemis`** (`Viper Defender` 3D, `/tmp/amiberry_tm027_16s.png`).
+
+## Aktualizacja 2026-12-26 (TM-028 — Kampania Solaris: 10 unikalnych misji + pełne audio radiowe/Betty)
+- `fs2_game/fs2_campaign_vp.i`: wszystkie 10 misji (*Eyes in the Dark* … *Survival*) mają teraz unikalne odprawy, komunikaty radiowe, różne formacje i eskalujący poziom HP przeciwników (`420` → `2150`).
+- `fs2_game/fs2_audio.i`: dodano `fs2_play_radio_sfx` (`sfx16_radio.bin`, `28 000 B`).
+- `fs2_game/fs2_flight.i` i `fs2_game/fs2_rules.i`: podpięto `fs2_play_betty_comms`, `fs2_play_radio_sfx` i `fs2_play_voice_alert` w rozkazach skrzydłowego (`V`), starcie misji i porażce; usunięto zbędne czyszczenie `chunky_buf` w `fs2_check_defeat` i dodano obsługę zatrzasków `lmb_latched`/`kbd_latched_raw` w `fs2_check_victory`.
 - `fs2_game/fs2_assets.i` (`abf5455a`) i `fs2_game/fs2_boot.i` (`ae27a243` → `1e0e3e2b`): powiększono `fs2_disk_mus_buf` i limit ładowania z `1250000` B na `1600000` B, dzięki czemu `mus_intro.adp` (`1540004` B), `mus_combat.adp` (`1400004` B) i `mus_hangar.adp` (`1260004` B) nie są już ucinane przy odczycie z dysku.
 - `engine/paula_hal.i` (`6aa940a8` → `bd394d07`): powiększono półbufor muzyki `P14_MUS_BLK` z `8192` B (`291 ms`) do `32768` B (`1.16 s`), aby wyeliminować trzaski przy niskim FPS w intro 3D (`chip_mod` = `82050` B). Zregenerowano dokumentację Wiki (`103` modułów, `983` procedur).
 - **KRYTYCZNY FIX AUDIO (`TM-004`)**: w `engine/paula_hal.i` (`00cb7fdd`), `fs2_game/fs2_assets.i` (`36944d4e`) i `engine/sys_amiga/main.s` (`b88cebfb`) przywrócono `section chip_mod,data_c` (`MEMF_CHIP` zamiast `data_p` wprowadzonego w `e5c3d37`), dzięki czemu bufory DMA Pauli (`p14_mus_b0`, `p14_mus_b1`, `p14_sfx_b0`) ponownie trafiają do prawdziwego **Chip RAM**.

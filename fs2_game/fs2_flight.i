@@ -82,7 +82,15 @@ fs2_flight_update_360:
         cmp.b   #3,fs2_wing_order
         blt.s   .wo_ok
         clr.b   fs2_wing_order
-.wo_ok: jsr     fs2_play_voice_engage
+.wo_ok: move.b  fs2_wing_order,d0
+        beq.s   .wo_s0
+        cmp.b   #1,d0
+        beq.s   .wo_s1
+        jsr     fs2_play_radio_sfx
+        bra.w   .kbd_done
+.wo_s1: jsr     fs2_play_betty_comms
+        bra.w   .kbd_done
+.wo_s0: jsr     fs2_play_voice_engage
         bra.w   .kbd_done
 .k_ctr: cmp.b   #$33,d0
         bne.s   .k_ets1

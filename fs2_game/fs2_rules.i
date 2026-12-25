@@ -19,7 +19,13 @@
 
         jsr     c2p_160x128_to_aga
 
+        tst.b   lmb_latched
+        bne.s   .vc_rst
         btst    #6,CIAAPRA
+        beq.s   .vc_rst
+        cmp.b   #$40,kbd_latched_raw
+        beq.s   .vc_rst
+        cmp.b   #$44,kbd_latched_raw
         beq.s   .vc_rst
         cmp.b   #$40,kbd_held_raw
         beq.s   .vc_rst
@@ -27,7 +33,10 @@
         beq.s   .vc_rst
         bra.w   .vc_lp
 
-.vc_rst:move.b  #$ff,kbd_held_raw
+.vc_rst:clr.b   lmb_latched
+        move.b  #$ff,kbd_latched_raw
+        move.b  #$ff,kbd_held_raw
+        jsr     fs2_play_radio_sfx
 .rel_v: btst    #6,CIAAPRA
         beq.s   .rel_v
         move.w  fs2_kills,d0
@@ -71,18 +80,13 @@ fs2_check_defeat:
         bgt.w   .cd_dn
         movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_boom_sfx
+        jsr     fs2_play_voice_alert
 
 .df_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     pt_music
         jsr     fs2_audio_tick
-
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.cl_d:  move.l  d1,(a0)+
-        dbf     d0,.cl_d
 
         jsr     fs2_render_space_skybox
 

@@ -525,3 +525,19 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 - Cztery niezależne, składniowo poprawne edycje zmieniające kod w `engine/aura3d_*.i` (`lsl.l #7`, `mulu.w #6` → `add.w`, próg `recip_table_32`, `tst.l v2_uv_anim_u`) dawały czarny ekran `21K` na Amiberry. Prawdopodobna przyczyna: wrażliwość wyrównania lub stanu w `aura3d_raster.i` / `vasm` — do zdiagnozowania przed kolejnymi zmianami w `engine/aura3d_*`.
 
 ---
+
+## TM-028 — 2026-12-26 00:47 — Rozszerzenie kampanii Solaris (10 unikalnych misji) + pełne podpięcie audio (radio/Betty/alert)
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_campaign_vp.i` | `9ff86cc6` | `e2ef238b` | 10 unikalnych misji kampanii Solaris (*Eyes in the Dark* → *Survival*) z własnymi odprawami, komunikatami radiowymi, różnymi formacjami i eskalującym HP wrogów (`420` → `2150`) |
+| `fs2_game/fs2_audio.i` | `3006e0a6` | `2b790d2c` | Dodano brakującą procedurę `fs2_play_radio_sfx` dla wkompilowanego sampla `sfx16_radio.bin` (`28 000 B`) |
+| `fs2_game/fs2_rules.i` | `0c08ae40` | `05b924dd` | Usunięto zbędną, obciętą pętlę czyszczenia `chunky_buf` (`20 479` longów) w `fs2_check_defeat`, podpięto `fs2_play_voice_alert` (porażka), `fs2_play_radio_sfx` (nowa misja) oraz zatrzaski `lmb_latched` / `kbd_latched_raw` w `fs2_check_victory` |
+| `fs2_game/fs2_flight.i` | — | `cc9ca6d9` | Rozkazy skrzydłowego (`V`): `0` = `fs2_play_voice_engage`, `1` = `fs2_play_betty_comms`, `2` = `fs2_play_radio_sfx` |
+
+### Weryfikacja
+- Build `PL` (`69 344` B, `fs2_vp_camp = 2 808` B) i `EN` (`69 296` B): kod `0`.
+- Zrzut `/tmp/amiberry_tm028_sol.png` (`95K`, `770×638`, `JIT=8192 KB`): czysty obraz `640×480` bez regresji.
+
+---
