@@ -1,27 +1,83 @@
 #!/usr/bin/env python3
 import pathlib, re
 
+MOD_DESC = {
+    "fs2_game/freespace2.s": "Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop)",
+    "fs2_game/fs2_boot.i": "Wczytywanie z dysku zapisu gry, ekranów prologu, misji (.pak) i siatek (.msh)",
+    "fs2_game/fs2_prologue.i": "Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN",
+    "fs2_game/fs2_intro.i": "Animacja wektorowa 3D statków w intro oraz efekt skoku nadprzestrzennego",
+    "fs2_game/fs2_title.i": "Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji",
+    "fs2_game/fs2_hud.i": "Kokpit myśliwca: celownik, radar 3D, wskaźniki tarcz, kadłuba i energii",
+    "fs2_game/fs2_world.i": "Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje",
+    "fs2_game/fs2_weapons.i": "Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50",
+    "fs2_game/fs2_audio.i": "Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty)",
+    "fs2_game/fs2_ptplayer.i": "Pomocniczy odtwarzacz modułów ProTracker dla przerywników",
+    "engine/gfx_engine.i": "Inicjalizacja ekranu AGA 640x480, podwójne buforowanie i VBL",
+    "engine/c2p_aga.i": "Konwersja Chunky-to-Planar (8 bitplanów AGA) pod CPU 68020+",
+    "engine/math3d.i": "Matematyka 3D stałoprzecinkowa: sinusy, macierze i rzutowanie",
+    "engine/rasterizer.i": "Rasteryzator trójkątów 3D z buforem Z-Buffer i teksturowaniem UV",
+    "engine/paula_hal.i": "Warstwa sprzętowa HAL układu audio Paula (DMA 14-bit)",
+    "engine/paula_mixer.i": "Mikser 14-bitowy 28 kHz łączący muzykę ADPCM i efekty SFX",
+    "engine/input_ctrl.i": "Odczyt klawiatury, myszy i joysticka (Port 1 / Port 2)",
+    "engine/thea1200_hw.i": "Obsługa peryferiów i kursora myszy dla THEA1200",
+    "engine/cinematic_fx.i": "Czcionki ekranowe 5x5 / 5x7, ramki dialogowe VN i przejścia",
+    "engine/whdload_slave.s": "Slave WHDLoad (SLAVE_HEADER) i loader hunków bez systemu OS",
+    "engine/whd_exec_emu.i": "Emulacja exec.library (AllocMem, CacheControl, VBL) pod WHDLoad",
+    "engine/whd_gfx_int_emu.i": "Emulacja graphics/intuition.library i Copperlisty AGA pod WHDLoad",
+    "engine/whd_dos_emu.i": "Emulacja odczytu plików dos.library poprzez resload WHDLoad",
+    "tools/build_fs2.py": "Skrypt budujący binarkę M68k oraz paczki .hdf, .zip i .lha (PL/EN)",
+    "tools/gen_wiki.py": "Generator dokumentacji Wiki w docs/wiki/ dla GitHuba i IDE",
+    "tools/code_cop.py": "Audytor jakości kodu asemblera (wyrównanie adresów i sekcji)",
+}
+
+HINTS = [
+    ("fs2_load_", "Wczytuje zasób gry z dysku"),
+    ("fs2_draw_", "Renderuje element HUD lub sceny 2D/3D"),
+    ("fs2_render_", "Renderuje warstwę graficzną 3D w buforze chunky"),
+    ("fs2_update_", "Aktualizuje logikę, fizykę lub AI w bieżącej klatce"),
+    ("fs2_init_", "Inicjalizuje podsystem gry"),
+    ("fs2_play_", "Odtwarza efekt dźwiękowy lub komunikat"),
+    ("fs2_check_", "Sprawdza warunki zwycięstwa lub porażki"),
+    ("paula14_", "Procedura 14-bitowego podsystemu audio Paula"),
+    ("p14_", "Wewnętrzna procedura buforowania audio 14-bit"),
+    ("vec_", "Procedura wektorowa 3D lub efektów kosmicznych"),
+    ("cine_", "Procedura scenek i paneli dialogowych VN"),
+    ("c2p_", "Konwersja obrazu z Chunky na 8 bitplanów AGA"),
+    ("whd_", "Emulacja funkcji systemowych dla WHDLoad"),
+    ("thea1200_", "Obsługa sprzętu i wejść THEA1200"),
+    ("pt_", "Procedura odtwarzacza ProTracker"),
+]
+
+def desc_of(name, comment, path):
+    if comment: return comment
+    for p, d in HINTS:
+        if name.startswith(p): return f"{d} (`{name}`)"
+    return f"Funkcja narzędziowa `{pathlib.Path(path).name}`" if path.endswith(".py") else f"Podprocedura modułu `{pathlib.Path(path).name}`"
+
 def generate():
     root = pathlib.Path(__file__).resolve().parent.parent
     wiki = root / "docs" / "wiki"
     wiki.mkdir(parents=True, exist_ok=True)
-    nav = "**Wiki:** [Home](Home.md) | [Architektura](Architecture.md) | [Mapa Pamieci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad](WHDLoad-HAL.md) | [API](API-Reference.md)\n\n---\n\n"
-    skip = {".git", "__pycache__", "releases", "build"}
-    cat, tot = {}, 0
+    nav = "**Nawigacja:** [Strona Główna](Home.md) | [Architektura](Architecture.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad](WHDLoad-HAL.md) | [Moduły](Modules.md) | [API](API-Reference.md)\n\n---\n\n"
+    skip = {".git", "__pycache__", "releases", "build", "demo_v1"}
+    cat, mods, tot = {}, [], 0
     for p in sorted(root.rglob("*")):
         if any(x in skip for x in p.parts) or p.suffix not in (".s", ".i", ".py"): continue
         rel = str(p.relative_to(root))
+        lines = p.read_text(encoding="utf-8", errors="ignore").splitlines()
+        mods.append((rel, len(lines), MOD_DESC.get(rel, "Moduł pomocniczy lub narzędzie konwersji danych")))
         it = []
-        for idx, l in enumerate(p.read_text(errors="ignore").splitlines(), 1):
+        for idx, l in enumerate(lines, 1):
             m = re.match(r"^(?:def\s+|class\s+)?([a-zA-Z_][a-zA-Z0-9_]*)\s*(?:\([^)]*\))?:\s*(?:(?:#|;)\s*(.*))?$", l)
             if m and not m.group(1).startswith("."):
-                it.append((idx, m.group(1), (m.group(2) or "Procedura modulu").strip()))
+                it.append((idx, m.group(1), desc_of(m.group(1), (m.group(2) or "").strip(), rel)))
         if it: cat[rel] = it; tot += len(it)
-    api = [nav, f"# Indeks Funkcji API ({tot})\n\n"]
+    (wiki / "Modules.md").write_text(nav + f"# Przegląd Modułów Kodu ({len(mods)})\n\n| Plik | Linie | Rola w projekcie |\n|---|---:|---|\n" + "".join(f"| `{r}` | {ln} | {d} |\n" for r, ln, d in mods), encoding="utf-8")
+    api = [nav, f"# Indeks Procedur API ({tot})\n\n"]
     for r, it in cat.items():
-        api.append(f"## {r} ({len(it)})\n\n| Linia | Funkcja | Opis |\n|---:|---|---|\n" + "".join(f"| [{ln}](code://{r}:{ln}) | **{nm}** | {ds.replace(chr(124), chr(47))} |\n" for ln, nm, ds in it) + "\n")
+        api.append(f"## `{r}` ({len(it)})\n\n| Linia | Procedura | Opis działania |\n|---:|---|---|\n" + "".join(f"| {ln} | **{nm}** | {ds.replace('|', '/')} |\n" for ln, nm, ds in it) + "\n")
     (wiki / "API-Reference.md").write_text("".join(api), encoding="utf-8")
-    print(f"WIKI OK: {tot} procedur w {wiki}")
+    print(f"WIKI OK: {len(mods)} modulow, {tot} procedur w {wiki}")
 
 if __name__ == "__main__":
     generate()

@@ -1,9 +1,17 @@
-**Wiki:** [Home](Home.md) | [Architektura](Architecture.md) | [Mapa Pamieci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad](WHDLoad-HAL.md) | [API](API-Reference.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Architektura](Architecture.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [WHDLoad](WHDLoad-HAL.md) | [Moduły](Modules.md) | [API](API-Reference.md)
 
 ---
 
-# Architektura Silnika
+# Architektura Silnika 3D i Gry
 
-1. **Tryb AmigaOS 3.1 (`*_FSUAE.zip`):** `sys_takeover` -> ekran AGA `640x480x8` (`$00039024`, `LoadRGB32`, `ChangeScreenBuffer`) -> `sys_restore`.
-2. **Tryb WHDLoad (`*.lha`, `engine/whdload_slave.s`):** oficjalny `SLAVE_HEADER` (`whdload.i`) z `ExpMem = $00780000` (7.5 MB THEA1200) oraz `KickEmu 3.1` (`40068.A1200`) / warstwą HAL.
-3. **Potok klatki (`mainloop`):** `wait_vbl` -> `input_update_controls` -> `fs2_flight_update_360` -> `fs2_render_space_skybox` -> `fs2_update_and_draw_world` -> `fs2_draw_cockpit_hud` -> `fs2_audio_tick` -> `c2p` -> `hud_fps_tick`.
+Projekt dzieli się na trzy warstwy:
+1. **`engine/`** — niskopoziomowy silnik sprzętowy AGA, C2P, matematyka 3D, rasteryzator trójkątów UV/Z-buffer, obsługa wejścia oraz 14-bitowy mikser audio Paula.
+2. **`fs2_game/`** — logika gry, maszyna stanów kampanii, prolog VN, ekran tytułowy, AI myśliwców i krążowników, uzbrojenie oraz kokpit HUD.
+3. **`tools/`** — narzędzia offline (Python) do konwersji modeli `.pof`, tekstur, dźwięków ADPCM, generowania paczek `.hdf`/`.zip`/`.lha` oraz audytu kodu.
+
+## Sekwencja uruchomienia (`fs2_game/freespace2.s`)
+1. **Odczyt zasobów (`fs2_boot.i`):** wczytanie przez `dos.library` zapisu gry, ekranów prologu, misji (`m00.pak`), siatek 3D (`shp_*.msh`) oraz podsystemów (`hp_*.bin`). Wymaga min. `stack 65536`.
+2. **Przejęcie ekranu (`sys_takeover` w `engine/gfx_engine.i`):** otwarcie ekranu 640x480x8 (`$00039024` Multiscan lub fallback `$00008004` PAL Hires) i włączenie układu **AGA** (`SetChipRev`).
+3. **Inicjalizacja sprzętu i audio (`thea1200_init_hw`, `fs2_audio_init`):** konfiguracja wejść myszy/joysticka, rejestrów DMA Pauli (`paula14_init`) oraz załadowanie 256-kolorowej palety AGA.
+4. **Prolog 3D (`fs2_run_full_prologue`):** przelot kamery nad krążownikiem *FNS Artemis*, skok nadprzestrzenny oraz plansze odprawy taktycznej VN.
+5. **Główna pętla klatki (`mainloop`):** `wait_vbl` -> odczyt sterowania -> fizyka lotu `6DoF` -> rysowanie gwiazd -> rasteryzacja świata 3D (`Z-Buffer`) -> rysowanie kokpitu `HUD` -> mikser audio `fs2_audio_tick` -> konwersja `C2P`.
