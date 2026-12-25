@@ -49,7 +49,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **draw_uv_z_tri** | Podprocedura modułu `aura3d_raster.i` |
-| 230 | **scan_uvz_edge** | Podprocedura modułu `aura3d_raster.i` |
+| 234 | **scan_uvz_edge** | Podprocedura modułu `aura3d_raster.i` |
 
 ## `engine/c2p_chunky.i` (2)
 

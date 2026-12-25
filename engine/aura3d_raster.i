@@ -12,10 +12,14 @@ draw_uv_z_tri:
     move.l  a0,v2_shade_ptr
 
     lea     v2_verts,a0
-    move.w  #14,d0
-.cp_v:
+    move.l  (a4)+,(a0)+             ; 3 wierzcholki = 30 B (7x long + 1x word, zero petli!)
+    move.l  (a4)+,(a0)+
+    move.l  (a4)+,(a0)+
+    move.l  (a4)+,(a0)+
+    move.l  (a4)+,(a0)+
+    move.l  (a4)+,(a0)+
+    move.l  (a4)+,(a0)+
     move.w  (a4)+,(a0)+
-    dbf     d0,.cp_v
 
     lea     v2_verts,a0
     move.w  2(a0),d6
@@ -68,13 +72,13 @@ draw_uv_z_tri:
 
     lea     v2_verts,a0
     lea     10(a0),a1
-    jsr     scan_uvz_edge
+    bsr.w   scan_uvz_edge
     lea     v2_verts+10,a0
     lea     10(a0),a1
-    jsr     scan_uvz_edge
+    bsr.w   scan_uvz_edge
     lea     v2_verts+20,a0
     lea     v2_verts,a1
-    jsr     scan_uvz_edge
+    bsr.w   scan_uvz_edge
 
     move.w  v2_ymin,d6
     move.w  v2_ymax,d7

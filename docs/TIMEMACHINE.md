@@ -115,6 +115,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
 ## TM-006 — 2026-12-25 21:55 — Kaskada trybów `640×480` 31 kHz (`Multiscan` → `DBLPAL` → `DBLNTSC` → `PAL Hires Lace`)
 
 ### Diagnoza (`SERIAL:`)
@@ -257,6 +271,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
 ## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
 
 ### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
@@ -416,6 +444,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B).
 - Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
 - `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
 
 ---
 
@@ -515,6 +557,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
 ## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
 
 ### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
@@ -674,6 +730,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B).
 - Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
 - `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
 
 ---
 
@@ -747,6 +817,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
 ## TM-006 — 2026-12-25 21:55 — Kaskada trybów `640×480` 31 kHz (`Multiscan` → `DBLPAL` → `DBLNTSC` → `PAL Hires Lace`)
 
 ### Diagnoza (`SERIAL:`)
@@ -889,6 +973,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
 ## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
 
 ### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
@@ -1048,6 +1146,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B).
 - Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
 - `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
 
 ---
 
@@ -1147,6 +1259,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
+
 ## TM-013 — 2026-12-25 23:21 — POTWIERDZONY OBRAZ BARE-METAL (`FNS Artemis` 3D, 256 kol. AGA) na zrzucie `spectacle`!
 
 ### Diagnoza wizualna (`/tmp/amiberry_pal_test.png` → `/tmp/amiberry_full.png`)
@@ -1306,3 +1432,17 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B).
 - Wiki: `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**.
 - `AuraStudio-IDE`: `PL.hdf` i `EN.hdf` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**.
+
+---
+
+## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `d6d115b8` | `52dc7031` | Rozwinięte kopiowanie 3 wierzchołków (`7× move.l + move.w` zamiast pętli `dbf` 15× `move.w`) oraz zamiana 3× `jsr scan_uvz_edge` na krótkie `bsr.w scan_uvz_edge` |
+
+### Weryfikacja
+- Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
+- Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
+- Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
