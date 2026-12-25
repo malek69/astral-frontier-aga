@@ -462,3 +462,20 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Pendrive `/run/media/malek69/EBF6-F1CB/` niedostępny (odłączony) — `.hdf` gotowy w `releases/`.
 
 ---
+
+## TM-025 — 2026-12-26 00:31 — Wyniesienie obcinania `y_end` i `cnop 0,4` w `scan_uvz_edge` (`engine/aura3d_raster.i`)
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `engine/aura3d_raster.i` | `2d0fdd87` | `8b1aaf49` | Wyniesienie `cmp.w #479,d3` + szybkiego odrzucenia `cmp.w d3,d1 / bgt.w .se_done` przed pętlę `.se_step` oraz wyrównanie `cnop 0,4` przed `.se_step:` |
+
+### Odrzucone eksperymenty w TM-025 (zabezpieczone zrzutami `spectacle`)
+- `engine/aura3d_mesh.i`: zamiana `3× mulu.w #6` na `add.w` dała czarny ekran (`21K`, `/tmp/amiberry_tm025d.png`) — cofnięte.
+- `engine/aura3d_math.i`: zmiana progu `recip_table_32` (`512` → `2048`) oraz `2× asr.l #8` → `1× asr.l #8` dała czarny ekran (`21K`, `/tmp/amiberry_tm025g.png` i `tm025h.png`) — cofnięte.
+
+### Weryfikacja
+- Build `PL` (`69 258` B) i `EN` (`69 210` B): kod `0`.
+- Zrzut `/tmp/amiberry_tm025f.png` (`90K`, `770×638`, `AstralFrontier_Solaris_AGA_PL_Turbo040.uae`): pełne `640×480` bez regresji, czysty obraz `FNS Artemis` 3D, mgławica, gwiazdy, polskie napisy.
+
+---

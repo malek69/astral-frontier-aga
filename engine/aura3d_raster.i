@@ -292,16 +292,17 @@ scan_uvz_edge:
     move.l  d1,a0                   ; a0 = cur_v (16.16)
     move.w  (sp)+,d1                ; d1 = y0
     lea     v2_edge_buf,a2
-
-.se_step:
-    cmp.w   #479,d3
+    cmp.w   #479,d3                 ; obciecie y_end raz przed petla!
     ble.s   .se_ylim_ok
     move.w  #479,d3
 .se_ylim_ok:
+    cmp.w   d3,d1
+    bgt.w   .se_done
+
+    cnop    0,4
+.se_step:
     tst.w   d1
     bmi.s   .se_adv
-    cmp.w   d3,d1
-    bgt.s   .se_done
     move.w  d1,-(sp)
     lsl.w   #5,d1
     lea     (a2,d1.w),a1
