@@ -39,14 +39,7 @@ p14_trigger_sfx:
         cmp.w   #3,d1
         bge.w   .trg_vox
 
-        ; --- SZYNA AUD2: SFX (lasery, plazma, rakiety, wybuchy) ---
-        ; TM-086: nie pozwól laserowi (d1=0) uciac trwajacego wybuchu/rakiety (d1>=1)!
-        tst.w   p14_dma_active
-        beq.s   .sp_ok
-        cmp.w   p14_sfx_prio,d1
-        blt.w   .trg_done
-.sp_ok:
-        move.w  d1,p14_sfx_prio
+        ; --- SZYNA AUD2: SFX z 2-glosowym mikserem addytywnym (TM-093!) ---
         cmp.l   #P14_SFX_SMP,d0
         ble.s   .slen_ok
         move.l  #P14_SFX_SMP,d0
@@ -57,17 +50,46 @@ p14_trigger_sfx:
         move.l  d0,d3
         subq.l  #1,d3
         bmi.w   .trg_done
+
+        ; Jesli na AUD2 juz gra inny SFX, ZMIKSUJ addytywnie z saturacja [-127..+127]!
+        tst.w   p14_dma_active
+        beq.s   .scv_fresh
+.scv_mix:
+        move.w  (a0)+,d4
+        asr.w   #8,d4                   ; nowa probka -128..+127
+        move.b  (a1),d1
+        ext.w   d1                      ; istniejaca probka -128..+127
+        add.w   d1,d4
+        cmp.w   #127,d4
+        ble.s   .sm_lo
+        moveq   #127,d4
+.sm_lo: cmp.w   #-127,d4
+        bge.s   .sm_wr
+        move.w  #-127,d4
+.sm_wr: move.b  d4,(a1)+
+        dbf     d3,.scv_mix
+        bra.s   .scv_len
+
+.scv_fresh:
 .scv:   move.w  (a0)+,d4
         asr.w   #8,d4
         move.b  d4,(a1)+
         dbf     d3,.scv
 
+.scv_len:
         ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 3 (32-bit!)
         move.l  d0,d3
         mulu.l  #50,d3
         divu.l  #28150,d3
         addq.w  #3,d3
+        cmp.w   p14_dma_active,d3
+        ble.s   .scv_tm
         move.w  d3,p14_dma_active
+.scv_tm:
+        ; Jesli AUD2 juz gra, nie przerywamy DMA — nowy dzwiek jest juz zmiksowany w buforze!
+        tst.b   p14_sfx_running
+        bne.w   .trg_done
+        move.b  #1,p14_sfx_running
 
         lea     $dff000,a6
         move.w  #$0004,$96(a6)          ; wylacz tylko AUD2 (nie ruszaj AUD3!)
@@ -197,6 +219,7 @@ paula14_mix_frame:
         beq.s   .chk_vox
         subq.w  #1,p14_dma_active
         bne.s   .chk_vox
+        clr.b   p14_sfx_running
         clr.w   $c8(a6)
 .chk_vox:
         tst.w   p14_vox_active
@@ -215,6 +238,7 @@ p14_last_vbl:    ds.l 1
 p14_mute_flag:   ds.b 1
 p14_sfx_qzero:   ds.b 1
 p14_vox_qzero:   ds.b 1
+p14_sfx_running: ds.b 1
         even
 p14_buf_idx:     ds.w 1
 p14_mus_len:     ds.l 1

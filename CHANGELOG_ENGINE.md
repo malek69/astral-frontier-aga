@@ -390,3 +390,11 @@
 - `fs2_game/solaris_ai.i`: uproszczony do cienkiego adaptera na **`a3d_ai_step`** (**0% kamery**!) + ogien z obracanych macierza `3x3` luf `fs2_ship_guns` z ograniczonym SFX.
 - Oszczednosc kodu: `75 624 B -> 74 060 B` (**-1 564 B**!).
 - Weryfikacja: `PL` 74 060 B, `EN` 74 012 B, Wiki **117 modulow / 1027 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-093: Wszystkie 4 zalecane rozszerzenia Aura3D (clipping, 3-sfery, mikser 2-glosowy, beams + events)
+- `engine/aura3d_clip.i`: dodano przycinanie trojkatow **Sutherland-Hodgman** do plaszczyzny `A3D_Z_NEAR = 220` (`a3d_clip_tri_znear`, interpolacja `x, y, z, u, v` dla 0/3/4 wierzcholkow).
+- `engine/aura3d_physics.i`: dodano wstepne dopasowanie 3-sferowe (`r=820` wzdluz osi kadluba) dla dlugich okretow liniowych `A3D_ENT_F_CAPITAL`.
+- `engine/paula_mixer.i`: **2-glosowe miksowanie addytywne z saturacja `[-127..+127]`** na `AUD2` (`p14_sfx_running`) — jednoczesne strzaly i wybuchy sumuja sie bez przerywania DMA.
+- `engine/aura3d_beams.i` (nowy modul podpiety w `engine/aura3d_v2.i`): generyczny renderer wiazek energetycznych 3D z otoczka (`a3d_draw_beam_3d`, 0% zaleznosci od gry).
+- `fs2_game/solaris_events.i` (nowy modul podpiety w `fs2_game/freespace2.s`): lekki interpreter zdarzen i komunikatow `#Events` dla misji `M0..M9`.
+- Weryfikacja: `PL` 74 864 B, `EN` 74 816 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

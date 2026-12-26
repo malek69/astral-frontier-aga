@@ -11,3 +11,4 @@
         include "aura3d_raster.i"
         include "aura3d_envmap.i"
         include "aura3d_particles.i"
+        include "aura3d_beams.i"

@@ -2,13 +2,19 @@
 
 ---
 
-# Indeks Procedur API (1027)
+# Indeks Procedur API (1031)
 
 ## `engine/aura3d_ai.i` (1)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 13 | **a3d_ai_step** | Podprocedura modułu `aura3d_ai.i` |
+
+## `engine/aura3d_beams.i` (1)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 18 | **a3d_draw_beam_3d** | Podprocedura modułu `aura3d_beams.i` |
 
 ## `engine/aura3d_camera.i` (2)
 
@@ -17,7 +23,7 @@
 | 18 | **a3d_cam_look_at_pos** | Podprocedura modułu `aura3d_camera.i` |
 | 52 | **a3d_cam_follow_entity** | Podprocedura modułu `aura3d_camera.i` |
 
-## `engine/aura3d_clip.i` (4)
+## `engine/aura3d_clip.i` (5)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
@@ -25,6 +31,7 @@
 | 78 | **a3d_rot_forward** | Podprocedura modułu `aura3d_clip.i` |
 | 107 | **a3d_approx_dist3** | Podprocedura modułu `aura3d_clip.i` |
 | 139 | **a3d_vec3_dot** | Podprocedura modułu `aura3d_clip.i` |
+| 158 | **a3d_clip_tri_znear** | Podprocedura modułu `aura3d_clip.i` |
 
 ## `engine/aura3d_envmap.i` (11)
 
@@ -855,8 +862,8 @@
 |---:|---|---|
 | 8 | **p14_fill_mus_blk** | Wewnętrzna procedura buforowania audio 14-bit (`p14_fill_mus_blk`) |
 | 37 | **p14_trigger_sfx** | Wewnętrzna procedura buforowania audio 14-bit (`p14_trigger_sfx`) |
-| 140 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
-| 141 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
+| 162 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
+| 163 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
 
 ## `engine/planar_shadow.i` (3)
 
@@ -1333,6 +1340,13 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 10 | **solaris_ai_step** | Podprocedura modułu `solaris_ai.i` |
+
+## `fs2_game/solaris_events.i` (2)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 10 | **solaris_events_reset** | Podprocedura modułu `solaris_events.i` |
+| 15 | **solaris_events_step** | Podprocedura modułu `solaris_events.i` |
 
 ## `fs2_game/solaris_obj.i` (2)
 

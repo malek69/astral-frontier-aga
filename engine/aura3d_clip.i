@@ -143,3 +143,120 @@ a3d_vec3_dot:
         muls.w  d5,d2
         add.l   d2,d0
         rts
+
+; ----------------------------------------------------------------------------
+; a3d_clip_tri_znear (Sutherland-Hodgman do plaszczyzny z = A3D_Z_NEAR)
+;   Wejscie:
+;     a0 = 3 wierzcholki wejsciowe [x.w, y.w, z.w, u.w, v.w] (3 x 10 B)
+;     a1 = bufor wyjsciowy (miejsce na max 4 wierzcholki = 40 B)
+;     d6.w = A3D_Z_NEAR (np. 220)
+;   Wyjscie:
+;     d0.w = liczba wierzcholkow wyjsciowych (0, 3 lub 4)
+; ----------------------------------------------------------------------------
+A3D_Z_NEAR equ 220
+
+a3d_clip_tri_znear:
+        movem.l d1-d7/a0-a4,-(sp)
+        move.l  a1,a4                   ; poczatek bufora wyjsciowego
+        moveq   #0,d7                   ; licznik wyjsciowych wierzcholkow
+        moveq   #2,d5                   ; 3 krawedzie: (0->1, 1->2, 2->0)
+        move.l  a0,a2                   ; biezacy wierzcholek v_in = p0
+        lea     10(a0),a3               ; nastepny wierzcholek v_next = p1
+.sh_lp:
+        move.w  4(a2),d1                ; z_a
+        move.w  4(a3),d2                ; z_b
+        cmp.w   d6,d1
+        sge     d3                      ; d3 != 0 jesli A wewnatrz (z_a >= Z_NEAR)
+        cmp.w   d6,d2
+        sge     d4                      ; d4 != 0 jesli B wewnatrz (z_b >= Z_NEAR)
+
+        tst.b   d3
+        beq.s   .sh_a_out
+        ; A wewnatrz -> zapisz A do wyjscia
+        move.l  (a2),(a1)+
+        move.l  4(a2),(a1)+
+        move.w  8(a2),(a1)+
+        addq.w  #1,d7
+        tst.b   d4
+        bne.s   .sh_nx                  ; A in, B in -> gotowe
+        ; A in, B out -> dopisz przeciecie (A, B)
+        bsr.s   .sh_emit_isect
+        bra.s   .sh_nx
+
+.sh_a_out:
+        tst.b   d4
+        beq.s   .sh_nx                  ; A out, B out -> pomin
+        ; A out, B in -> dopisz przeciecie (A, B)
+        bsr.s   .sh_emit_isect
+
+.sh_nx:
+        move.l  a3,a2
+        addq.l  #1,d5
+        subq.l  #1,d5
+        cmp.w   #1,d5
+        beq.s   .sh_wrap
+        lea     10(a3),a3
+        bra.s   .sh_cnt
+.sh_wrap:
+        move.l  a0,a3                   ; zamknij petle (v2 -> v0)
+.sh_cnt:
+        dbf     d5,.sh_lp
+
+        move.w  d7,d0
+        movem.l (sp)+,d1-d7/a0-a4
+        rts
+
+; Interpoluje punkt przeciecia krawedzi (a2 -> a3) z plaszczyzna z = d6.w
+.sh_emit_isect:
+        move.w  4(a2),d1                ; z_a
+        move.w  4(a3),d2                ; z_b
+        sub.w   d1,d2                   ; dz = z_b - z_a
+        beq.s   .sh_is_copy
+        move.w  d6,d0
+        sub.w   d1,d0                   ; num = Z_NEAR - z_a
+        ext.l   d0
+        asl.l   #8,d0                   ; t w skali 0..256
+        divs.w  d2,d0                   ; d0.w = t (0..256)
+
+        ; x = x_a + ((x_b - x_a) * t) >> 8
+        move.w  (a3),d1
+        sub.w   (a2),d1
+        muls.w  d0,d1
+        asr.l   #8,d1
+        add.w   (a2),d1
+        move.w  d1,(a1)+
+
+        ; y = y_a + ((y_b - y_a) * t) >> 8
+        move.w  2(a3),d1
+        sub.w   2(a2),d1
+        muls.w  d0,d1
+        asr.l   #8,d1
+        add.w   2(a2),d1
+        move.w  d1,(a1)+
+
+        ; z = A3D_Z_NEAR
+        move.w  d6,(a1)+
+
+        ; u = u_a + ((u_b - u_a) * t) >> 8
+        move.w  6(a3),d1
+        sub.w   6(a2),d1
+        muls.w  d0,d1
+        asr.l   #8,d1
+        add.w   6(a2),d1
+        move.w  d1,(a1)+
+
+        ; v = v_a + ((v_b - v_a) * t) >> 8
+        move.w  8(a3),d1
+        sub.w   8(a2),d1
+        muls.w  d0,d1
+        asr.l   #8,d1
+        add.w   8(a2),d1
+        move.w  d1,(a1)+
+        addq.w  #1,d7
+        rts
+.sh_is_copy:
+        move.l  (a2),(a1)+
+        move.w  d6,(a1)+
+        move.l  6(a2),(a1)+
+        addq.w  #1,d7
+        rts

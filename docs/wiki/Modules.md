@@ -2,21 +2,22 @@
 
 ---
 
-# Przegląd Modułów Kodu (117)
+# Przegląd Modułów Kodu (119)
 
 | Plik | Linie | Rola w projekcie |
 |---|---:|---|
 | `engine/aura3d_ai.i` | 223 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_beams.i` | 159 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_camera.i` | 85 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_clip.i` | 145 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_clip.i` | 262 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_envmap.i` | 1078 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_math.i` | 548 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_mesh.i` | 429 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_particles.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_physics.i` | 190 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_physics.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_raster.i` | 348 | Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020) |
 | `engine/aura3d_scene.i` | 157 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_v2.i` | 13 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_v2.i` | 14 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/c2p_chunky.i` | 149 | 32-bitowy C2P M68020 (32 piksele -> 8x move.l do bitplanow AGA) |
 | `engine/cinematic_fx.i` | 240 | Czcionki ekranowe 5x5 / 5x7, ramki dialogowe VN i przejścia |
 | `engine/copper_sky.i` | 233 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -43,7 +44,7 @@
 | `engine/particle_trail.i` | 250 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/paula14_dsp.i` | 5 | Modularny podsystem audio Paula 28 kHz (HAL + mikser) |
 | `engine/paula_hal.i` | 85 | Warstwa sprzętowa HAL układu audio Paula (DMA Chip RAM, 32 KB półbufor) |
-| `engine/paula_mixer.i` | 229 | Mikser 28 150 Hz łączący muzykę signed 8-bit PCM i efekty SFX/Betty |
+| `engine/paula_mixer.i` | 253 | Mikser 28 150 Hz łączący muzykę signed 8-bit PCM i efekty SFX/Betty |
 | `engine/planar_shadow.i` | 515 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/pt_player.i` | 220 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/realtime_3d.i` | 120 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -64,7 +65,7 @@
 | `engine/vec_cutscene_module.i` | 170 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/vector_engine_unified.i` | 1041 | Zunifikowany silnik 3D: transformacje macierzowe, rzutowanie, kokpit i siatki |
 | `engine/voxel_space.i` | 475 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/freespace2.s` | 238 | Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop) |
+| `fs2_game/freespace2.s` | 239 | Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop) |
 | `fs2_game/fs2_ai.i` | 541 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_assets.i` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_audio.i` | 154 | Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty) |
@@ -94,6 +95,7 @@
 | `fs2_game/fs2_weapons.i` | 817 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
 | `fs2_game/fs2_world.i` | 1624 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `fs2_game/solaris_ai.i` | 75 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/solaris_events.i` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 155 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_physics.i` | 9 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_techdemo.i` | 462 | Moduł pomocniczy lub narzędzie konwersji danych |

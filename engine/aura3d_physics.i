@@ -63,9 +63,37 @@ a3d_phys_step:
         asr.l   #8,d2
         asr.l   #6,d2
 
-        ; Szybkie odrzucenie AABB
+        ; TM-093: 3-sferowa kolizja wzdłuż osi FWD dla długich okrętów liniowych (CAPITAL)!
+        ;   Zamiast jednej gigantycznej sfery r=1550: 3 sfery r=820 w punktach
+        ;   (-1450, 0, +1450) * fwd -> idealne dopasowanie do kadłuba Artemis/Deimos/Fenris!
+        btst    #1,A3D_E_FLAGS(a2)
+        bne.s   .ap_3s_a2
+        btst    #1,A3D_E_FLAGS(a3)
+        bne.s   .ap_3s_a3
+        ; Oba lekkie (mysliwce): pojedyncza sfera
         move.w  A3D_E_RADIUS(a2),d4
         add.w   A3D_E_RADIUS(a3),d4     ; d4 = r_sum
+        bra.s   .ap_aabb
+.ap_3s_a2:
+        move.w  #820,d4
+        add.w   A3D_E_RADIUS(a3),d4
+        bra.s   .ap_3s_chk
+.ap_3s_a3:
+        move.w  #820,d4
+        add.w   A3D_E_RADIUS(a2),d4
+.ap_3s_chk:
+        ; Szybkie sprawdzenie czy w ogole w poblizu kadluba (2400 + r)
+        move.w  d0,d5
+        bpl.s   .asx
+        neg.w   d5
+.asx:   cmp.w   #2600,d5
+        bge.w   .ap_c2x
+        move.w  d2,d5
+        bpl.s   .asz
+        neg.w   d5
+.asz:   cmp.w   #2600,d5
+        bge.w   .ap_c2x
+.ap_aabb:
         move.w  d0,d5
         bpl.s   .aax
         neg.w   d5

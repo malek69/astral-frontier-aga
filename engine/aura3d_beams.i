@@ -1,0 +1,159 @@
+        section code,code
+; ============================================================================
+; aura3d_beams.i - Generyczny renderer wiazek energetycznych 3D (Aura3D Engine)
+;
+; ZASADA ARCHITEKTURY:
+;   - 0% zaleznosci od gry (zadnych fs2_*, zadnych solaris_*)
+;   - Rysuje ciagla wiazke 3D miedzy dwoma punktami (x1,y1,z1) -> (x2,y2,z2)
+;     w skali swiata (<< 14) przy uzyciu biezacej kamery cam_m00.
+; ============================================================================
+
+; ----------------------------------------------------------------------------
+; a3d_draw_beam_3d:
+;   Input:
+;     a0 -> [x1.l, y1.l, z1.l, x2.l, y2.l, z2.l] (24 B, skala swiata << 14)
+;     d6.b = kolor rdzenia (np. 255 = bialy)
+;     d7.b = kolor otoczki (np. 154 = cyjan, 190 = czerwony)
+; ----------------------------------------------------------------------------
+a3d_draw_beam_3d:
+        movem.l d0-d7/a0-a3,-(sp)
+        ; Rzutuj punkt 1 (x1, y1, z1) do kamery
+        move.l  (a0),d0
+        move.l  4(a0),d1
+        move.l  8(a0),d2
+        bsr.w   .ab_proj
+        tst.w   d2
+        ble.w   .ab_done
+        move.w  d0,a3d_bx1
+        move.w  d1,a3d_by1
+
+        ; Rzutuj punkt 2 (x2, y2, z2) do kamery
+        move.l  12(a0),d0
+        move.l  16(a0),d1
+        move.l  20(a0),d2
+        bsr.w   .ab_proj
+        tst.w   d2
+        ble.w   .ab_done
+        move.w  d0,a3d_bx2
+        move.w  d1,a3d_by2
+
+        ; Prosty rasteryzer linii Bresenhama z otoczka 1 px (640x480)
+        move.w  a3d_bx1,d0
+        move.w  a3d_by1,d1
+        move.w  a3d_bx2,d2
+        move.w  a3d_by2,d3
+        move.w  d2,d4
+        sub.w   d0,d4                   ; dx
+        move.w  d3,d5
+        sub.w   d1,d5                   ; dy
+        ; Bezpieczny limit krokow: max 64 segmenty (ultraszybkie na 68020/040!)
+        lea     chunky_buf,a1
+        moveq   #31,d2                  ; 32 kroki interpolacji 16.16
+        ext.l   d4
+        asl.l   #8,d4
+        asl.l   #3,d4
+        divs.l  #32,d4                  ; step_x (11-bit frac)
+        ext.l   d5
+        asl.l   #8,d5
+        asl.l   #3,d5
+        divs.l  #32,d5                  ; step_y (11-bit frac)
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #3,d0
+        ext.l   d1
+        asl.l   #8,d1
+        asl.l   #3,d1
+.ab_lp:
+        move.l  d0,d3
+        asr.l   #8,d3
+        asr.l   #3,d3                   ; sx
+        bmi.s   .ab_nx
+        cmp.w   #638,d3
+        bgt.s   .ab_nx
+        move.l  d1,-(sp)
+        asr.l   #8,d1
+        asr.l   #3,d1                   ; sy
+        bmi.s   .ab_ny
+        cmp.w   #478,d1
+        bgt.s   .ab_ny
+        mulu.w  #640,d1
+        add.l   d3,d1
+        move.b  d6,(a1,d1.l)            ; rdzen
+        move.b  d7,640(a1,d1.l)         ; otoczka
+        move.b  d7,1(a1,d1.l)
+.ab_ny: move.l  (sp)+,d1
+.ab_nx: add.l   d4,d0
+        add.l   d5,d1
+        dbf     d2,.ab_lp
+.ab_done:
+        movem.l (sp)+,d0-d7/a0-a3
+        rts
+
+; Rzut punktu swiata (d0.l, d1.l, d2.l << 14) -> (d0.w=sx, d1.w=sy, d2.w=rz)
+.ab_proj:
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        lea     cam_m00,a2
+        move.w  d0,d3
+        muls.w  12(a2),d3
+        move.w  d1,d4
+        muls.w  14(a2),d4
+        add.l   d4,d3
+        move.w  d2,d4
+        muls.w  16(a2),d4
+        add.l   d4,d3
+        asr.l   #8,d3                   ; d3 = rz
+        cmp.w   #A3D_Z_NEAR,d3
+        bge.s   .ap_ok
+        moveq   #0,d2
+        rts
+.ap_ok:
+        move.w  d0,d4
+        muls.w  (a2),d4
+        move.w  d1,d5
+        muls.w  2(a2),d5
+        add.l   d5,d4
+        move.w  d2,d5
+        muls.w  4(a2),d5
+        add.l   d5,d4
+        asr.l   #8,d4                   ; rx
+
+        muls.w  6(a2),d0
+        muls.w  8(a2),d1
+        add.l   d1,d0
+        muls.w  10(a2),d2
+        add.l   d2,d0
+        asr.l   #8,d0                   ; ry
+
+        move.w  d3,d2                   ; d2 = rz
+        ext.l   d3
+        ext.l   d4
+        asl.l   #8,d4
+        divs.l  d3,d4
+        asl.l   #1,d4
+        add.w   #320,d4                 ; sx
+
+        ext.l   d0
+        asl.l   #8,d0
+        divs.l  d3,d0
+        asl.l   #1,d0
+        neg.w   d0
+        add.w   #240,d0                 ; sy
+        move.w  d0,d1
+        move.w  d4,d0
+        rts
+
+        section aura_bss,data_p
+        even
+a3d_bx1:        ds.w 1
+a3d_by1:        ds.w 1
+a3d_bx2:        ds.w 1
+a3d_by2:        ds.w 1
+        section code,code
