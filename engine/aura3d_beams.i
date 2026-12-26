@@ -112,8 +112,12 @@ a3d_draw_beam_3d:
         blt.s   .ab_ny
         cmp.w   #476,d1
         bgt.s   .ab_ny
-        mulu.w  #640,d1
-        add.l   d3,d1
+        ext.l   d3
+        and.l   #$ffff,d1
+        lsl.l   #7,d1                   ; sy * 128
+        add.l   d1,d3                   ; sx + sy*128
+        lsl.l   #2,d1                   ; sy * 512
+        add.l   d3,d1                   ; sx + sy*640 (zero mulu.w #640!)
         ; Gruba swiecaca wiazka: bialy rdzen 2x2 + kolorowa otoczka 4x4
         move.b  d7,-640(a1,d1.l)
         move.b  d7,-639(a1,d1.l)

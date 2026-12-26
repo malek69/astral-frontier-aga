@@ -170,10 +170,29 @@ aura3d_update_draw_particles:
         asr.l   #8,d0                   ; cy
 
         move.w  (sp)+,d2                ; cz
+        ; Projekcja przez recip_table_32 dla cz <= 2048 (zero divs.l na 64 czasteczkach!)
+        cmp.w   #2048,d2
+        bgt.s   .up_div
+        move.l  a4,-(sp)
+        lea     recip_table_32,a4
+        move.l  (a4,d2.w*4),d1          ; 65536 / cz
+        move.l  (sp)+,a4
+        ext.l   d3
+        muls.l  d1,d3
+        asr.l   #8,d3
+        ext.l   d0
+        muls.l  d1,d0
+        asr.l   #8,d0
+        bra.s   .up_scr
+.up_div:
         ext.l   d3
         asl.l   #8,d3
         ext.l   d2
         divs.l  d2,d3
+        ext.l   d0
+        asl.l   #8,d0
+        divs.l  d2,d0
+.up_scr:
         asl.l   #1,d3
         add.w   #320,d3
         cmp.w   #2,d3
@@ -181,9 +200,6 @@ aura3d_update_draw_particles:
         cmp.w   #637,d3
         bgt.w   .up_nx
 
-        ext.l   d0
-        asl.l   #8,d0
-        divs.l  d2,d0
         asl.l   #1,d0
         neg.w   d0
         add.w   #240,d0
@@ -192,8 +208,12 @@ aura3d_update_draw_particles:
         cmp.w   #477,d0
         bgt.w   .up_nx
 
-        ; Test Z-Buffera i rysowanie iskry 2x2 px
-        mulu.w  #640,d0
+        ; Test Z-Buffera i rysowanie iskry 2x2 px (zero mulu.w #640!)
+        and.l   #$ffff,d0
+        lsl.l   #7,d0
+        move.l  d0,d1
+        lsl.l   #2,d1
+        add.l   d1,d0
         add.l   d3,d0
         move.l  d0,d1
         add.l   d1,d1

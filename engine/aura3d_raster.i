@@ -89,8 +89,12 @@ draw_uv_z_tri:
 
     lea     chunky_buf,a1
     lea     zbuf_3d,a2
+    moveq   #0,d0
     move.w  d6,d0
-    mulu.w  #640,d0
+    lsl.l   #7,d0                   ; y * 128
+    move.l  d0,d1
+    lsl.l   #2,d1                   ; y * 512
+    add.l   d1,d0                   ; y * 640 (zero mulu.w!)
     add.l   d0,a1
     add.l   d0,d0
     add.l   d0,a2
