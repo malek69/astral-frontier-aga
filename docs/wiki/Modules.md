@@ -107,7 +107,7 @@
 | `tools/import_mod_pack.py` | 133 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/import_solaris_missions.py` | 182 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/import_solaris_paks.py` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `tools/pof_reader.py` | 56 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `tools/pof_reader.py` | 68 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_audio_import.py` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_pof_exporter.py` | 106 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_workbench.py` | 10 | Moduł pomocniczy lub narzędzie konwersji danych |

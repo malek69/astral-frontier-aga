@@ -190,6 +190,10 @@
 - `fs2_game/fs2_math_fso.i` (`62582e35`): przesunięto wylot laserów z wnętrza kadłuba (`Z=+76`, przy dziobie `Z=+388`!) na **`(±165, -40, +420)`** przed dziobem statku.
 - `fs2_game/fs2_weapons.i` (`e371f209`): w trybie `TPP` długość ogona smugi skrócona do `1 * vel` (zero cofania się wiązki do pulpitu/kokpitu).
 
+## Aktualizacja 2026-12-26 (TM-060 — Audyt `EYE`/`TGUN`/`FUEL` i naprawa `tools/pof_reader.py`)
+- `tools/pof_reader.py` (`bdb6488a`): naprawiono odczyt `EYE ` (specyfikacja POF: `num_eyes + sobj_number + sobj_parent` = `12` B) oraz `TGUN` (`24` B nagłówka z `vec3d norm`, `12` B/lufa zamiast `24` B) — `corvette2.pof` zwraca teraz **26 prawdziwych luf wieżyczek** zamiast śmieci `2.8e-45`.
+- Wyeksportowano na nowo `fs2_game/fs2_models.i` (`a1d348f8`) z poprawnymi tablicami `fs2_ship_guns` i `fs2_ship_eyes`.
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

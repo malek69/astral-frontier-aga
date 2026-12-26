@@ -13,7 +13,12 @@ def read_pof_metadata(data):
             if 1 <= lods <= 8:
                 meta["lods"] = lods
         elif cid == b"EYE " and len(chunk) >= 28:
-            ex, ey, ez = struct.unpack("<fff", chunk[4:16])
+            # POF spec: num_eyes(4), sobj_number(4), sobj_parent(4), offset(12), normal(12)
+            off = 4
+            if len(chunk) >= 36:
+                ex, ey, ez = struct.unpack("<fff", chunk[off+8:off+20])
+            else:
+                ex, ey, ez = struct.unpack("<fff", chunk[4:16])
             meta["eye"] = (round(ex, 2), round(ey, 2), round(ez, 2))
         elif cid == b"FUEL" and len(chunk) >= 4:
             nbanks = struct.unpack("<I", chunk[:4])[0]
@@ -33,9 +38,16 @@ def read_pof_metadata(data):
             off = 4
             for _ in range(nbanks):
                 if cid == b"TGUN":
-                    if off + 12 > len(chunk): break
-                    _, _, nguns = struct.unpack("<III", chunk[off:off+12])
-                    off += 12
+                    # POF spec: barrel_sobj(4), base_sobj(4), normal(12), num_firing_points(4) = 24 B!
+                    if off + 24 > len(chunk): break
+                    _, _, _, _, _, nguns = struct.unpack("<IIfffI", chunk[off:off+24])
+                    off += 24
+                    for _ in range(nguns):
+                        if off + 12 > len(chunk): break
+                        gx, gy, gz = struct.unpack("<fff", chunk[off:off+12])
+                        off += 12
+                        meta["guns"].append((gx, gy, gz))
+                    continue
                 else:
                     if off + 4 > len(chunk): break
                     nguns = struct.unpack("<I", chunk[off:off+4])[0]

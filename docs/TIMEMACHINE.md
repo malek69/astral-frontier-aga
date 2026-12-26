@@ -1282,3 +1282,21 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
 
 ---
+
+## TM-060 — 2026-12-26 10:38 — **Audyt `EYE`/`TGUN`/`FUEL` wszystkich 6 modeli `.pof` i naprawa parsera `tools/pof_reader.py`**
+
+### Diagnoza (wg specyfikacji POF v2117)
+- `tools/pof_reader.py` dla chunku `TGUN` (wieżyczki okrętów liniowych) czytał tylko `12` B nagłówka zamiast **`24` B** (brakowało `vec3d norm`), przez co dla `cwfrigate.pof`, `cwcarrier.pof` i `corvette2.pof` zwracał śmieci `2.8e-45` zamiast prawdziwych pozycji luf.
+- Dla chunku `EYE ` czytał offset od bajtu `4` zamiast `12` (`num_eyes + sobj_number + sobj_parent`).
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `tools/pof_reader.py` | `bdb6488a` | Poprawiony odczyt `EYE ` (`+12` B) oraz `TGUN` (`24` B nagłówka + `12` B/lufa): `corvette2.pof` teraz zwraca **26 prawdziwych luf wieżyczek** (było 20 błędnych) |
+| `fs2_game/fs2_models.i` | `a1d348f8` | Wyeksportowane na nowo tablice `fs2_ship_guns` i `fs2_ship_eyes` wszystkich 6 modeli (`cwfighter`, `hunter`, `cwfrigate`, `cwcarrier`, `bomber3`, `corvette2`) |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 492 B`, `EN` `72 448 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
+
+---
