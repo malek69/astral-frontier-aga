@@ -1,5 +1,27 @@
 ## v2.0.4 — 2026-12-25 (Bare-Metal AGA 640×480, Audio Paula Chip RAM, 32-bit C2P Kalms & THEA1200 .HDF/.CFG)
 
+
+## [v2.0.5] — 2026-12-26 (Silnik Aura3D v2.0.5, Bitwa 14 Bytow AI vs AI, Realne Audio Solaris)
+- **Migracja na modularny rdzen silnika `Aura3D v2.0.5`** (`TM-090 -> TM-100`):
+  - `solaris_obj.i` -> cienki adapter na `engine/aura3d_scene.i` (`a3d_ents`; `fs2_bss` spadl z `918 B` do **`50 B`**!).
+  - `solaris_physics.i` -> `jmp a3d_phys_step` (`0%` zaleznosci od kamery, kolizje 3-sferowe `CAPITAL` w 3 osiach `X/Y/Z`).
+  - `solaris_ai.i` -> cienki adapter na `engine/aura3d_ai.i` + waski stozek dziobu **`~+-38 st.`** + test **Line of Sight 3D** przeciwko duzym okretom liniowym.
+  - `solaris_events.i` -> lekki interpreter zdarzen i komunikatow `#Events` dla misji `M0..M9`.
+- **Bron i efekty:**
+  - Pelna rotacja macierza **`3x3`** punktow luf `fs2_ship_guns` (`fs2_weapons.i`).
+  - Znormalizowana, stala predkosc wylotowa pociskow AI (`~38` jedn./kl.) i blokada przelatywania przez wlasne duze okrety liniowe.
+  - **3 rozne sylwetki broni:** smukly **laser** (mysliwce), ciezka **kula plazmy `5x5`** (okrety liniowe), **rakieta/torpeda** z ognista smuga (bombowce).
+  - **Screen-space culling** laserow i wiazek poza ekranem (`16..623 x 12..468`) — zero rysowania po krawedziach!
+- **Aura3D Showcase (`klawisz 4` lub autostart po `10 s`):**
+  - 14 zywych statkow w **2 czystych kluczach** ponad linia okretow (*Artemis*, *Commonwealth*, *Qahtadnan*).
+  - **3 plynne ujecia rezyserskie po `6.0 s`** (`najazd wzdluz Artemis` -> `a3d_cam_follow_entity` na *Viperze* -> `panorama znad Qahtadnan`).
+  - Pulsujaca glowna wiazka `64`-krokowa (`engine/aura3d_beams.i`).
+- **Audio Paula Dual-Bus:**
+  - Wszystkie **12** plikow `sfx16_*.bin` podmienione na oryginalne nagrania z `packs/slrs-audio/`.
+  - Glosy `16 kHz` (do `4.01 s`, EQ `+4 dB @ 2.8 kHz`, kompresor `4:1`), auto-ducking muzyki (`18 -> 10`), 2-glosowy mikser addytywny SFX na `AUD2`.
+  - Zuzycie `rom_p` spadlo z `1 067 048 B` do **`617 610 B` (`-449 KB`)**.
+- **QA & Wiki:** `tools/code_police.py`, `tools/qa_solaris_audit.py` (**0 bledow, 0 ostrzezen**), Wiki **119 modulow / 1031 procedur**.
+
 ### Dodano
 * **Pełny Bare-Metal AGA `640×480` (`engine/gfx_engine.i`):** własna copperlista `bm_copper` (256 kolorów, 24-bitowa paleta w 8 bankach `BPLCON3`, `0× LoadRGB32`), podwójne buforowanie w `chip_gfx,bss_c` (`bm_bpl0`/`bm_bpl1`), przełączanie pól `LOF` w `vbl_music_server`, start 1. klatki na `bm_bpl0`, `DIWSTOP=$1cc1` (dokładnie `480` linii bez paska pod spodem) oraz sprzętowy `wait_vbl` (`VPOSR`, bez `Intuition`/`WaitTOF()`).
 * **Zoptymalizowane pliki konfiguracyjne THEA1200 (`releases/*.cfg`, `releases/*.uae`):** natywny format Manhattan (`force_jit=true`, `cachesize=8192`, `immediate_blits=true`, `fast_copper=true`, `gfx_linemode=double`), poprawione `hardfile2=` pod bootowanie RDB `.hdf` (`DOS\1`) oraz profil `Turbo040.uae` (`68040 JIT`).
