@@ -75,7 +75,7 @@ sys_takeover:
         ; 8. Uruchom nasza copperliste 640x480 zgodnie z Amiga HRM (10/10 pewnych startow!)
         move.w  #$0180,$009c(a6)        ; wyczysc ewentualne zalegle flagi BLIT/COPER/VERTB
         move.l  #bm_copper,$0080(a6)    ; COP1LC
-        move.w  #$83c0,$0096(a6)        ; najpierw wlacz DMAEN + BPLEN + COPEN + BLTEN
+        move.w  #$83e0,$0096(a6)        ; DMAEN + BPLEN + COPEN + BLTEN + SPREN (sprzetowy celownik SPR0!)
         clr.w   $0088(a6)               ; potem COPJMP1 (pewny start od poczatku bm_copper)
         clr.w   $0110(a6)               ; reset BPL1DAT (czysty start bitplanow)
 
@@ -155,6 +155,26 @@ bm_build_copper:
         blt.s   .bk_lp
 
         move.l  #$01060000,(a0)+        ; Reset BPLCON3 do banku 0 LOCT=0
+        ; Sprzetowe sprite'y AGA: SPR0 = celownik 50 Hz, SPR1..7 = puste (zero smieci!)
+        move.l  #bm_spr0_crosshair,d0
+        move.w  #$0120,(a0)+            ; SPR0PTH
+        swap    d0
+        move.w  d0,(a0)+
+        move.w  #$0122,(a0)+            ; SPR0PTL
+        swap    d0
+        move.w  d0,(a0)+
+        move.w  #$0124,d2               ; SPR1PTH..SPR7PTL
+        moveq   #6,d1
+.sp_clr:move.l  #bm_spr_blank,d0
+        move.w  d2,(a0)+
+        swap    d0
+        move.w  d0,(a0)+
+        addq.w  #2,d2
+        move.w  d2,(a0)+
+        swap    d0
+        move.w  d0,(a0)+
+        addq.w  #2,d2
+        dbf     d1,.sp_clr
         move.l  #$fffffffe,(a0)+        ; koniec copperlisty
         movem.l (sp)+,d0-d4/a0
         rts
@@ -354,7 +374,7 @@ vbl_srv_name:
 vbl_music_server:
         movem.l d0-d7/a0-a6,-(sp)
         addq.l  #1,hw_vbl_cnt           ; prawdziwy sprzetowy zegar 50 Hz PAL (niezalezny od wait_vbl!)
-        move.w  #$0020,$dff096
+        ; (DMAF_SPRITE zostaje wlaczone dla sprzetowego celownika SPR0!)
         ; Aktualizacja pol interlace (LOF bit 15 VPOSR) niezaleznie od FPS
         move.l  bm_disp_ptr,d0
         beq.s   .vms_no_bpl
@@ -376,6 +396,31 @@ rgb32_dyn_buf:  ds.l 1+(256*3)+1
         section chip_gfx,bss_c
         cnop    0,8
 bm_copper:      ds.l 1024
+
+        section chip_spr,data_c
+        cnop    0,8
+bm_spr_blank:
+        dc.w    0,0,0,0
+        cnop    0,8
+; Sprzetowy celownik SPR0 (16x15 px, srodek okna PAL 640x480: V=$a0..$af, H=$c4)
+bm_spr0_crosshair:
+        dc.w    $a0c4,$af00             ; VSTRT=$a0, HSTRT=$c4, VSTOP=$af
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000110000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %1111000110001111,%0010000110000100
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000110000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    0,0
         cnop    0,8
 bm_bpl0:        ds.b BM_BUF_SZ
         cnop    0,8
