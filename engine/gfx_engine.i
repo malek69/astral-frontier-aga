@@ -84,7 +84,7 @@ sys_takeover:
         move.l  4.w,a6
         jsr     -132(a6)                ; Forbid()
         moveq   #5,d0                   ; INTB_VERTB
-        lea     vbl_int_node(pc),a1
+        lea     vbl_int_node,a1
         jsr     -168(a6)                ; AddIntServer()
         move.b  #1,vbl_srv_on
 
@@ -195,7 +195,7 @@ sys_restore:
         beq.s   .no_vs
         move.l  4.w,a6
         moveq   #5,d0
-        lea     vbl_int_node(pc),a1
+        lea     vbl_int_node,a1
         jsr     -174(a6)                ; RemIntServer()
         clr.b   vbl_srv_on
 .no_vs: move.w  #$c008,$dff09a          ; przywroc PORTS IRQ
@@ -335,6 +335,8 @@ cur_sb_idx:      dc.w 0
 scr_disp_id:     dc.l $00039024
         section code,code
 gfx_name:        dc.b "graphics.library",0
+        even
+        section gfx_vars,data_p
         cnop    0,4
 vbl_int_node:
         dc.l    0,0
@@ -342,10 +344,12 @@ vbl_int_node:
         dc.l    vbl_srv_name
         dc.l    0
         dc.l    vbl_music_server
-vbl_srv_name:
-        dc.b    "Vec3D_MOD_50Hz",0
 vbl_srv_on:
         dc.b    0,0
+        even
+        section code,code
+vbl_srv_name:
+        dc.b    "Vec3D_MOD_50Hz",0
         even
 vbl_music_server:
         movem.l d0-d7/a0-a6,-(sp)

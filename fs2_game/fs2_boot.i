@@ -87,7 +87,7 @@ fs2_load_savegame:
         jsr     -42(a6)                 ; Read(fh, buf, 16)
         cmp.l   #16,d0
         bne.s   .ls_cls_f
-        lea     fs2_save_buf(pc),a0
+        lea     fs2_save_buf,a0
         cmp.l   #"FS2S",(a0)
         bne.s   .ls_cls_f
         move.w  4(a0),d0
@@ -113,7 +113,7 @@ fs2_load_savegame:
 
 fs2_write_savegame:
         movem.l d0-d7/a0-a6,-(sp)
-        lea     fs2_save_buf(pc),a0
+        lea     fs2_save_buf,a0
         move.l  #"FS2S",(a0)
         move.w  fs2_campaign_mission,4(a0)
         move.w  fs2_total_kills,6(a0)
@@ -204,7 +204,7 @@ fs2_load_disk_mission:
         and.l   #$ff,d0
         divu.w  #10,d0
         add.b   #'0',d0
-        lea     fs2_mis_fname(pc),a0
+        lea     fs2_mis_fname,a0
         move.b  d0,6(a0)
         swap    d0
         add.b   #'0',d0
@@ -274,7 +274,13 @@ fs2_msh6_fn:    dc.b "data/shp_6.msh",0
 fs2_msh7_fn:    dc.b "data/shp_7.msh",0
         even
 
+        section fs2_boot_data,data_p
+        even
 fs2_mis_fname:      dc.b "data/m00.pak",0
+        even
+fs2_save_buf:       ds.b 16
+        section code,code
+        even
 fs2_mus_intro_fn:   dc.b "data/mus_intro.adp",0
 fs2_mus_battle_fn:  dc.b "data/mus_battle.adp",0
 fs2_hp_st_fn:       dc.b "data/hp_station.bin",0
@@ -285,7 +291,6 @@ fs2_hp_vp_fn:       dc.b "data/hp_viper.bin",0
 fs2_dos_name:   dc.b "dos.library",0
 fs2_save_name:  dc.b "fs2_save.dat",0
         even
-fs2_save_buf:   ds.b 16
 
         include "fs2_intro.i"
     include "fs2_prologue.i"
