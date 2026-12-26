@@ -344,6 +344,32 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
+        ; TM-068: 2-poziomowy LOD dla duzych okretow liniowych (type=2/3/5, rz >= 4500)!
+        cmp.w   #4500,d0
+        blt.s   .lod0_go
+        move.b  28(a4),d1
+        cmp.b   #2,d1
+        beq.s   .lod1_fen
+        cmp.b   #3,d1
+        beq.s   .lod1_cap
+        cmp.b   #5,d1
+        beq.s   .lod1_dei
+        bra.s   .lod0_go
+.lod1_fen:
+        lea     fs2_fenris_lod1_verts,a0
+        move.w  #fs2_fenris_lod1_vert_count,d0
+        lea     fs2_fenris_lod1_mesh,a3
+        bra.s   .lod0_go
+.lod1_cap:
+        lea     fs2_capital_lod1_verts,a0
+        move.w  #fs2_capital_lod1_vert_count,d0
+        lea     fs2_capital_lod1_mesh,a3
+        bra.s   .lod0_go
+.lod1_dei:
+        lea     fs2_deimos_lod1_verts,a0
+        move.w  #fs2_deimos_lod1_vert_count,d0
+        lea     fs2_deimos_lod1_mesh,a3
+.lod0_go:
         move.l  d7,-(sp)
         move.w  d0,d7
         lea     fs2_proj_verts,a1
@@ -572,6 +598,65 @@ fs2_draw_target_and_lead:
         move.b  #255,32*640+20(a0,d3.l)
         add.l   #640,d3
         dbf     d4,.tl_v
+
+        ; TM-068: Prawdziwy wskaznik wyprzedzenia (Lead Indicator FSO!)
+        ;   P_lead = P_target + V_target * 12 (przeliczone do >>14: vel >> 2 * 12 = vel * 3)
+        move.w  12(a4),d0
+        ext.l   d0
+        muls.w  #3,d0
+        move.l  (a4),d1
+        sub.l   cam_x,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        add.l   d1,d0                   ; dx_lead
+
+        move.w  14(a4),d1
+        ext.l   d1
+        muls.w  #3,d1
+        move.l  4(a4),d2
+        sub.l   cam_y,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        add.l   d2,d1                   ; dy_lead
+
+        move.w  16(a4),d2
+        ext.l   d2
+        muls.w  #3,d2
+        move.l  8(a4),d3
+        sub.l   cam_z,d3
+        asr.l   #8,d3
+        asr.l   #6,d3
+        add.l   d3,d2                   ; dz_lead
+
+        bsr.w   fs2_project_pt_3d
+        cmp.w   #120,d5
+        ble.w   .tl_dn
+        cmp.w   #16,d3
+        blt.w   .tl_dn
+        cmp.w   #624,d3
+        bgt.w   .tl_dn
+        cmp.w   #16,d4
+        blt.w   .tl_dn
+        cmp.w   #464,d4
+        bgt.w   .tl_dn
+        ; Rysuj cyjanowy celownik wyprzedzenia (+) w kolorze 154 (IFF Solaris!)
+        lea     chunky_buf,a0
+        move.w  d4,d0
+        muls.w  #640,d0
+        add.l   d3,d0
+        move.b  #154,-6(a0,d0.l)
+        move.b  #154,-5(a0,d0.l)
+        move.b  #154,-4(a0,d0.l)
+        move.b  #154,4(a0,d0.l)
+        move.b  #154,5(a0,d0.l)
+        move.b  #154,6(a0,d0.l)
+        move.b  #154,-6*640(a0,d0.l)
+        move.b  #154,-5*640(a0,d0.l)
+        move.b  #154,-4*640(a0,d0.l)
+        move.b  #154,4*640(a0,d0.l)
+        move.b  #154,5*640(a0,d0.l)
+        move.b  #154,6*640(a0,d0.l)
+        move.b  #255,(a0,d0.l)          ; bialy punkt srodkowy wyprzedzenia
         .tl_dn: movem.l (sp)+,d0-d7/a0-a3
         rts
 

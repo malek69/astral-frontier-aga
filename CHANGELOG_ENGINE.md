@@ -224,6 +224,12 @@
 - `fs2_game/fs2_math_fso.i` (`0b2a2475`): dopasowane lufy gracza `(±80, -20, +210)`.
 - `fs2_game/freespace2.s` (`f13d8133`): usunięto martwe `include "fs2_ai.i"` (`-1276 B` kodu).
 
+## Aktualizacja 2026-12-26 (TM-068 — `Lead Indicator`, `LOD1` `-87%` tris, `mflash` i `armor`/`iff_defs`)
+- `tools/solaris_pof_exporter.py` (`75ffa2dc`) + `fs2_game/fs2_models.i` (`e2542884`): dodano 2-poziomowy `LOD1` (`220` trójkątów, **`-87%`**) dla `fs2_fenris`, `fs2_capital` i `fs2_deimos`.
+- `fs2_game/fs2_world.i` (`f5a1e58d`): przełączanie `LOD0 → LOD1` przy `rz >= 4500` oraz cyjanowy wskaźnik wyprzedzenia **`Lead Indicator`** w `fs2_draw_target_and_lead`.
+- `fs2_game/fs2_tables.i` (`99b38866`) + `fs2_game/fs2_weapons.i` (`c47bfe15`): stałe `iff_defs.tbl` / `armor.tbl` / `mflash.tbl` oraz błyski wylotowe `mflash` na lufach.
+- Zaktualizowano Wiki (`111` modułów, `1015` procedur).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

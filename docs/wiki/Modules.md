@@ -78,17 +78,17 @@
 | `fs2_game/fs2_intro.i` | 2735 | Animacja wektorowa 3D statków w intro oraz efekt skoku nadprzestrzennego |
 | `fs2_game/fs2_math_fso.i` | 459 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_mission_data.i` | 7 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_models.i` | 13147 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_models.i` | 14740 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_prologue.i` | 1054 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
 | `fs2_game/fs2_ptplayer.i` | 217 | Pomocniczy odtwarzacz modułów ProTracker dla przerywników |
 | `fs2_game/fs2_rules.i` | 152 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_sintab10.i` | 83 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_story_data.i` | 176 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_tables.i` | 25 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_tables.i` | 34 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_title.i` | 140 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
-| `fs2_game/fs2_weapons.i` | 764 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
-| `fs2_game/fs2_world.i` | 1539 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
+| `fs2_game/fs2_weapons.i` | 773 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
+| `fs2_game/fs2_world.i` | 1624 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `fs2_game/solaris_ai.i` | 347 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 185 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_physics.i` | 269 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -110,7 +110,7 @@
 | `tools/pof_reader.py` | 68 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/qa_solaris_audit.py` | 231 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_audio_import.py` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `tools/solaris_pof_exporter.py` | 109 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `tools/solaris_pof_exporter.py` | 125 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_workbench.py` | 10 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/texbank_builder.py` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/workbench/wb_importers.py` | 53 | Moduł pomocniczy lub narzędzie konwersji danych |

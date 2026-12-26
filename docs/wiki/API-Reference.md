@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Procedur API (1009)
+# Indeks Procedur API (1015)
 
 ## `engine/aura3d_clip.i` (4)
 
@@ -1180,7 +1180,7 @@
 | 323 | **fso_fvi_ray_sphere** | Podprocedura modułu `fs2_math_fso.i` |
 | 424 | **fso_ai_check_firing_cone** | Podprocedura modułu `fs2_math_fso.i` |
 
-## `fs2_game/fs2_models.i` (15)
+## `fs2_game/fs2_models.i` (21)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
@@ -1190,15 +1190,21 @@
 | 1925 | **fs2_mara_mesh** | Podprocedura modułu `fs2_models.i` |
 | 2788 | **fs2_fenris_verts** | Podprocedura modułu `fs2_models.i` |
 | 3977 | **fs2_fenris_mesh** | Podprocedura modułu `fs2_models.i` |
-| 5596 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
-| 6914 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
-| 8549 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
-| 9048 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
-| 10348 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
-| 11480 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
-| 13114 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
-| 13116 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
-| 13141 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
+| 5596 | **fs2_fenris_lod1_verts** | Podprocedura modułu `fs2_models.i` |
+| 5923 | **fs2_fenris_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
+| 6146 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
+| 7464 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
+| 9099 | **fs2_capital_lod1_verts** | Podprocedura modułu `fs2_models.i` |
+| 9412 | **fs2_capital_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
+| 9635 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
+| 10134 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
+| 11434 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
+| 12566 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
+| 14201 | **fs2_deimos_lod1_verts** | Podprocedura modułu `fs2_models.i` |
+| 14485 | **fs2_deimos_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
+| 14707 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
+| 14709 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
+| 14734 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
 
 ## `fs2_game/fs2_prologue.i` (14)
 
@@ -1270,9 +1276,9 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **fs2_spawn_player_bolts** | Podprocedura modułu `fs2_weapons.i` |
-| 81 | **fs2_spawn_missile** | Podprocedura modułu `fs2_weapons.i` |
-| 108 | **fs2_spawn_enemy_bolt** | Podprocedura modułu `fs2_weapons.i` |
-| 219 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
+| 90 | **fs2_spawn_missile** | Podprocedura modułu `fs2_weapons.i` |
+| 117 | **fs2_spawn_enemy_bolt** | Podprocedura modułu `fs2_weapons.i` |
+| 228 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
 
 ## `fs2_game/fs2_world.i` (14)
 
@@ -1280,18 +1286,18 @@
 |---:|---|---|
 | 7 | **fs2_render_space_skybox** | Renderuje warstwę graficzną 3D w buforze chunky (`fs2_render_space_skybox`) |
 | 59 | **fs2_update_and_draw_world** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_world`) |
-| 451 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
-| 469 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
-| 516 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
-| 579 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
-| 582 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
-| 1098 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
-| 1229 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
-| 1346 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
-| 1478 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
-| 1495 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
-| 1516 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
-| 1527 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
+| 477 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
+| 495 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
+| 542 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
+| 664 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
+| 667 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
+| 1183 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
+| 1314 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
+| 1431 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
+| 1563 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
+| 1580 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
+| 1601 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
+| 1612 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
 
 ## `fs2_game/solaris_ai.i` (1)
 
