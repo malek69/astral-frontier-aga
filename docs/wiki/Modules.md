@@ -10,7 +10,7 @@
 | `engine/aura3d_beams.i` | 182 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_camera.i` | 85 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_clip.i` | 262 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_envmap.i` | 1078 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_envmap.i` | 1087 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_math.i` | 548 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_mesh.i` | 429 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_particles.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -79,7 +79,7 @@
 | `fs2_game/fs2_gouraud.i` | 5 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_hp_models.i` | 807 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_hud.i` | 1169 | Kokpit myśliwca: celownik, radar 3D, wskaźniki tarcz, kadłuba i energii |
-| `fs2_game/fs2_input.i` | 77 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_input.i` | 79 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_intro.i` | 2745 | Animacja wektorowa 3D statków w intro oraz efekt skoku nadprzestrzennego |
 | `fs2_game/fs2_math_fso.i` | 459 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_mission_data.i` | 7 | Moduł pomocniczy lub narzędzie konwersji danych |

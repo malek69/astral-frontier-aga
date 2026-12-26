@@ -39,15 +39,15 @@
 |---:|---|---|
 | 32 | **transform_normals_envmap** | Podprocedura modułu `aura3d_envmap.i` |
 | 144 | **draw_env_mesh_v2** | Podprocedura modułu `aura3d_envmap.i` |
-| 305 | **phong_norm_lut** | Podprocedura modułu `aura3d_envmap.i` |
-| 308 | **recip_table_32** | Podprocedura modułu `aura3d_envmap.i` |
-| 311 | **shade_lut_v2** | Podprocedura modułu `aura3d_envmap.i` |
-| 337 | **draw_gouraud_env_mesh_v2** | Podprocedura modułu `aura3d_envmap.i` |
-| 468 | **draw_uv_gouraud_z_tri** | Podprocedura modułu `aura3d_envmap.i` |
-| 690 | **scan_gouraud_edge** | Podprocedura modułu `aura3d_envmap.i` |
-| 833 | **draw_z_orb_v2** | Podprocedura modułu `aura3d_envmap.i` |
-| 993 | **build_cam_matrix_3d** | Podprocedura modułu `aura3d_envmap.i` |
-| 1032 | **morph_verts_3d** | Podprocedura modułu `aura3d_envmap.i` |
+| 309 | **phong_norm_lut** | Podprocedura modułu `aura3d_envmap.i` |
+| 312 | **recip_table_32** | Podprocedura modułu `aura3d_envmap.i` |
+| 315 | **shade_lut_v2** | Podprocedura modułu `aura3d_envmap.i` |
+| 341 | **draw_gouraud_env_mesh_v2** | Podprocedura modułu `aura3d_envmap.i` |
+| 472 | **draw_uv_gouraud_z_tri** | Podprocedura modułu `aura3d_envmap.i` |
+| 694 | **scan_gouraud_edge** | Podprocedura modułu `aura3d_envmap.i` |
+| 838 | **draw_z_orb_v2** | Podprocedura modułu `aura3d_envmap.i` |
+| 1000 | **build_cam_matrix_3d** | Podprocedura modułu `aura3d_envmap.i` |
+| 1041 | **morph_verts_3d** | Podprocedura modułu `aura3d_envmap.i` |
 
 ## `engine/aura3d_math.i` (5)
 

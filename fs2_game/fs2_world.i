@@ -54,7 +54,7 @@ fs2_render_space_skybox:
         rts
 
 fs2_update_and_draw_world:
-        move.b  kbd_held_raw(pc),d0
+        move.b  kbd_held_raw,d0
         cmp.b   #$14,d0                 ; T = nastepny cel wroga
         bne.s   .chk_msl_key
         move.b  #$ff,kbd_held_raw

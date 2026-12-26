@@ -26,7 +26,7 @@ fs2_flight_update_360:
         tst.b   cine_active
         bne.w   .skip_ctrl
 
-        move.b  kbd_latched_raw(pc),d0
+        move.b  kbd_latched_raw,d0
         cmp.b   #$51,d0                 ; F2 (zatrzask) -> przelacz FPP / TPP!
         beq.s   .tgl_cam_lat
         cmp.b   #$52,d0                 ; F3 (zatrzask) -> przelacz FPP / TPP!
@@ -39,7 +39,7 @@ fs2_flight_update_360:
         jsr     fs2_play_radio_sfx
         bra.w   .kbd_done
 .chk_held:
-        move.b  kbd_held_raw(pc),d0
+        move.b  kbd_held_raw,d0
         cmp.b   #$ff,d0
         beq.w   .kbd_done
 
@@ -228,18 +228,18 @@ fs2_flight_update_360:
         asl.w   #1,d6
 
 .chk_pad:
-        move.w  joy_dx(pc),d0
+        move.w  joy_dx,d0
         beq.s   .no_jx
         asl.w   #3,d0
         sub.w   d0,d5
         sub.w   d0,d7
-.no_jx: move.w  joy_dy(pc),d0
+.no_jx: move.w  joy_dy,d0
         beq.s   .chk_arr
         asl.w   #3,d0
         add.w   d0,d6
 
 .chk_arr:
-        move.b  kbd_held_raw(pc),d0
+        move.b  kbd_held_raw,d0
         cmp.b   #$4f,d0
         bne.s   .ar_r
         add.w   #14,d5
@@ -264,7 +264,7 @@ fs2_flight_update_360:
 
         tst.b   fs2_tech_demo
         beq.w   .skip_ctrl
-        move.b  kbd_held_raw(pc),d0
+        move.b  kbd_held_raw,d0
         cmp.b   #$ff,d0
         beq.s   .td_run
         cmp.b   #$59,d0                 ; F10

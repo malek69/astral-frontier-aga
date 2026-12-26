@@ -410,12 +410,12 @@ fs2_stage_intro_video:
         bne.s   .iv_end
         btst    #CD32B_BLUE,d0
         bne.s   .iv_end
-        move.b  kbd_latched_raw(pc),d0
+        move.b  kbd_latched_raw,d0
         cmp.b   #$40,d0
         beq.s   .iv_end
         cmp.b   #$44,d0
         beq.s   .iv_end
-        move.b  kbd_held_raw(pc),d0
+        move.b  kbd_held_raw,d0
         cmp.b   #$40,d0
         beq.s   .iv_end
         cmp.b   #$44,d0
@@ -605,10 +605,10 @@ fs2_stage_main_hall:
         blt.w   .mh_act4
         bra.w   .mh_ok
 
-.mh_kbd:move.b  kbd_latched_raw(pc),d0
+.mh_kbd:move.b  kbd_latched_raw,d0
         cmp.b   #$ff,d0
         bne.s   .mh_kgo
-        move.b  kbd_held_raw(pc),d0
+        move.b  kbd_held_raw,d0
 .mh_kgo:move.b  #$ff,kbd_latched_raw
         cmp.b   #$01,d0
         beq.s   .mh_act1
@@ -828,10 +828,10 @@ fs2_stage_cmd_briefing:
         btst    #CD32B_BLUE,d0          ; B -> natychmiastowy start misji
         bne.w   .cb_ok
 
-        move.b  kbd_latched_raw(pc),d0
+        move.b  kbd_latched_raw,d0
         cmp.b   #$ff,d0
         bne.s   .cb_kgo
-        move.b  kbd_held_raw(pc),d0
+        move.b  kbd_held_raw,d0
 .cb_kgo:move.b  #$ff,kbd_latched_raw
         cmp.b   #$01,d0
         bne.s   .cb_k2
@@ -1194,7 +1194,7 @@ fs2_stage_campaign_finale:
         bne.s   .fn_hng
         btst    #6,CIAAPRA
         beq.s   .fn_new
-        move.b  kbd_latched_raw(pc),d0
+        move.b  kbd_latched_raw,d0
         cmp.b   #$40,d0
         beq.s   .fn_new
         cmp.b   #$44,d0

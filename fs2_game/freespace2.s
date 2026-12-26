@@ -81,7 +81,7 @@ mainloop:
     jsr     hud_fps_tick
     ;jsr     hud_draw_overlay
 
-    move.b  kbd_held_raw(pc),d0
+    move.b  kbd_held_raw,d0
     cmp.b   #$59,d0                 ; F10 = wycisz / wlacz muzyke (nie koliduje z M = rakieta!)
     bne.s   .chk_esc
     move.b  #$ff,kbd_held_raw
@@ -125,7 +125,7 @@ fs2_update_camera_matrix:
     and.w   #$3ff,d2
     move.w  (a0,d2.w*2),d2          ; cb = cos(bank)
 
-    lea     cam_m00(pc),a1
+    lea     cam_m00,a1
 
     ; Wiersz 0: rvec (RIGHT: +X)
     ; m00 = cy*cb + sy*sp*sb

@@ -10,7 +10,7 @@ vbl_poll_kbd_lmb:
         move.b  #1,lmb_latched
 .vp_kbd:
         move.b  $bfec01,d0
-        cmp.b   kbd_last_sdr(pc),d0
+        cmp.b   kbd_last_sdr,d0
         beq.s   .vp_done
         move.b  d0,kbd_last_sdr
 
@@ -29,7 +29,7 @@ vbl_poll_kbd_lmb:
         move.b  d0,kbd_held_raw
         move.b  d0,kbd_latched_raw      ; zatrzask: nie zginie po puszczeniu klawisza!
         bra.s   .vp_done
-.vp_up: cmp.b   kbd_held_raw(pc),d0
+.vp_up: cmp.b   kbd_held_raw,d0
         bne.s   .vp_done
         move.b  #$ff,kbd_held_raw
 .vp_done:
@@ -64,6 +64,7 @@ input_update_controls:
         movem.l (sp)+,d0-d3
         rts
 
+        section fs2_input_data,data_p
         even
 user_yaw:       dc.w 0
 user_pitch:     dc.w 0
@@ -75,3 +76,4 @@ kbd_last_sdr:   dc.b $ff
 kbd_latched_raw:dc.b $ff
 lmb_latched:    dc.b 0
         even
+        section code,code
