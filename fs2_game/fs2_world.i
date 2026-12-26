@@ -75,10 +75,10 @@ fs2_dup4_ready: ds.b 1
 
 fs2_update_and_draw_world:
         move.b  kbd_held_raw,d0
-        cmp.b   #$14,d0                 ; T = nastepny cel wroga
+        cmp.b   #$14,d0                 ; T = nastepny zywy wrog (cyklowanie celow!)
         bne.s   .chk_msl_key
         move.b  #$ff,kbd_held_raw
-        bsr.w   fs2_target_nearest_enemy
+        bsr.w   fs2_cycle_next_enemy
         bra.s   .chk_fire_key
 .chk_msl_key:
         cmp.b   #$37,d0                 ; M = wystrzel rakiete
@@ -116,15 +116,17 @@ fs2_update_and_draw_world:
 .try_nx:dbf     d1,.nxt_t
         bra.s   .no_tgt
 
-        ; Jesli aktualny cel nie zyje, automatycznie namierz najblizszego wroga
+        ; Jesli aktualny cel nie zyje LUB nie jest wrogiem (team != 1), namierz najblizszego wroga!
 .chk_valid_t:
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
-        mulu.w  #FS2_SHIP_SIZE,d0
+        lsl.w   #5,d0
         lea     fs2_ships,a0
         tst.w   24(a0,d0.w)
-        bgt.s   .no_tgt
-        bsr.w   fs2_target_nearest_enemy
+        ble.s   .cv_re
+        cmp.b   #1,29(a0,d0.w)
+        beq.s   .no_tgt
+.cv_re: bsr.w   fs2_target_nearest_enemy
 .no_tgt:
 
         tst.w   fs2_fire_cd
@@ -606,6 +608,11 @@ fs2_target_nearest_enemy:
 fs2_draw_target_and_lead:
         movem.l d0-d7/a0-a3,-(sp)
         clr.b   fs2_tgt_onscreen
+        ; Nigdy nie rysuj ramki i celownika wyprzedzenia dla sojusznika (team != 1)!
+        cmp.b   #1,29(a4)
+        bne.w   .tl_dn
+        tst.w   24(a4)
+        ble.w   .tl_dn
         move.l  (a4),d0
         sub.l   cam_x,d0
         asr.l   #8,d0
@@ -663,11 +670,10 @@ fs2_draw_target_and_lead:
         add.l   #640,d3
         dbf     d4,.tl_v
 
-        ; TM-068: Prawdziwy wskaznik wyprzedzenia (Lead Indicator FSO!)
-        ;   P_lead = P_target + V_target * 12 (przeliczone do >>14: vel >> 2 * 12 = vel * 3)
+        ; Poprawiony wskaznik wyprzedzenia (Lead Indicator FSO):
+        ; P_lead = P_target + FWD (skala 1x zamiast przesadzonego 3x)
         move.w  12(a4),d0
         ext.l   d0
-        muls.w  #3,d0
         move.l  (a4),d1
         sub.l   cam_x,d1
         asr.l   #8,d1
@@ -676,7 +682,6 @@ fs2_draw_target_and_lead:
 
         move.w  14(a4),d1
         ext.l   d1
-        muls.w  #3,d1
         move.l  4(a4),d2
         sub.l   cam_y,d2
         asr.l   #8,d2
@@ -685,7 +690,6 @@ fs2_draw_target_and_lead:
 
         move.w  16(a4),d2
         ext.l   d2
-        muls.w  #3,d2
         move.l  8(a4),d3
         sub.l   cam_z,d3
         asr.l   #8,d3
@@ -695,32 +699,43 @@ fs2_draw_target_and_lead:
         bsr.w   fs2_project_pt_3d
         cmp.w   #120,d5
         ble.w   .tl_dn
-        cmp.w   #16,d3
+        cmp.w   #20,d3
         blt.w   .tl_dn
-        cmp.w   #624,d3
+        cmp.w   #620,d3
         bgt.w   .tl_dn
-        cmp.w   #16,d4
+        cmp.w   #20,d4
         blt.w   .tl_dn
-        cmp.w   #464,d4
+        cmp.w   #460,d4
         bgt.w   .tl_dn
-        ; Rysuj cyjanowy celownik wyprzedzenia (+) w kolorze 154 (IFF Solaris!)
+        ; Wyrazny, duzy celownik wyprzedzenia (cyjan 154 + bialy srodek 255, +-14 px!)
         lea     chunky_buf,a0
         move.w  d4,d0
         muls.w  #640,d0
         add.l   d3,d0
-        move.b  #154,-6(a0,d0.l)
-        move.b  #154,-5(a0,d0.l)
-        move.b  #154,-4(a0,d0.l)
-        move.b  #154,4(a0,d0.l)
-        move.b  #154,5(a0,d0.l)
-        move.b  #154,6(a0,d0.l)
-        move.b  #154,-6*640(a0,d0.l)
-        move.b  #154,-5*640(a0,d0.l)
-        move.b  #154,-4*640(a0,d0.l)
-        move.b  #154,4*640(a0,d0.l)
-        move.b  #154,5*640(a0,d0.l)
-        move.b  #154,6*640(a0,d0.l)
-        move.b  #255,(a0,d0.l)          ; bialy punkt srodkowy wyprzedzenia
+        ; Poziome ramiona (+-6..+-14 px, grubosc 2 px)
+        moveq   #8,d4
+        lea     (a0,d0.l),a1
+.ld_h:  move.b  #154,-14(a1)
+        move.b  #154,-14+640(a1)
+        move.b  #154,14(a1)
+        move.b  #154,14+640(a1)
+        addq.l  #1,a1
+        dbf     d4,.ld_h
+        ; Pionowe ramiona (+-6..+-14 px, grubosc 2 px)
+        moveq   #8,d4
+        lea     (a0,d0.l),a1
+.ld_v:  move.b  #154,-14*640(a1)
+        move.b  #154,-14*640+1(a1)
+        move.b  #154,14*640(a1)
+        move.b  #154,14*640+1(a1)
+        lea     640(a1),a1
+        dbf     d4,.ld_v
+        ; Wyrazny bialy krzyzyk w srodku
+        move.b  #255,(a0,d0.l)
+        move.b  #255,-1(a0,d0.l)
+        move.b  #255,1(a0,d0.l)
+        move.b  #255,-640(a0,d0.l)
+        move.b  #255,640(a0,d0.l)
         .tl_dn: movem.l (sp)+,d0-d7/a0-a3
         rts
 
