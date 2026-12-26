@@ -2,6 +2,23 @@
 
 > [Polski (PL)](CHANGELOG.md) | [README (EN)](README_EN.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.0.6] — 2026-12-26 (100% JIT-Clean `section code`, Turbo Rasterizer, Hardware FPS Counter & Balanced `LOD`)
+
+### Changed & Optimized
+- **100% JIT-clean `section code` (`WRITABLE labels in code section: 0 []`):** moved all remaining writable variables into `data_p`/`bss_p` (`c2p_end`, `vbl_tick`, `hw_vbl_cnt`, `draw_bpl1..8`, `disp_bpl1..8`, `cop_bpl1..8_ptr`, `cam_*`, `g_*`, `fs2_ai_tx/ty/tz`, `fs2_campaign_mission`, `hud_*`, `sky_current_theme`, `ptrail_*`, `zfog_*`, `vec_ipc_active_ptr`).
+- **True hardware FPS counter (`hw_vbl_cnt`, `50 Hz INTB_VERTB`)** in `engine/gfx_engine.i` and `fs2_game/solaris_techdemo.i` (`cnt * 50 / elapsed_hw_vbl`).
+- **Rasterizer & 3D Pipeline:**
+  - `flat-shaded textured` + `4× unroll` (`A3D_FLAT_PX`) in `draw_uv_gouraud_z_tri` (`engine/aura3d_envmap.i`).
+  - `scan_gouraud_edge` without `mulu.w #40` or in-loop clipping; steps kept in registers `d0/a0/a1/a2`.
+  - `draw_mesh_v2` without `3× mulu.w #6` per triangle (`engine/aura3d_mesh.i`) plus removed `mulu.w #40/#640` and `divs.w #3`.
+  - `12-reg movem.l` in `clear_chunky` and `clear_zbuffer_v2` (`engine/fast_clear.i`).
+  - `fs2_dup4_lut` in `fs2_render_space_skybox` (`fs2_game/fs2_world.i`).
+- **Balanced `LOD`:** full **`LOD0`** (`4027`/`3633`/`2804` tris) kept in intro & prologue; **`LOD_MID` (`1,100` tris)** in combat & techdemo (`rz = 2200..7499`); **`LOD1` (`220` tris)** from `rz >= 7500`.
+- **THEA1200 `1.0.5` `.cfg`:** `cpu_model=68020` (zero FPU/040), `cachesize=16384`, `force_jit=true`, `comp_trustbyte=indirect`, `chip=4`, `fast=8`, `z3=16`, bypassed `manhattan`, `use_gui=no`.
+- **Measured performance (`640×480`, 256 colors, `50 Hz`):** PC **`25–50 FPS`**, physical THEA1200 **`2–5 FPS`** in full battle (with `LOD_MID`), up to **`12 FPS`** with fighters only.
+
+---
+
 ## [v2.0.5] — 2026-12-26 (Aura3D v2.0.5 Engine, 14-Ship AI vs AI Battle, Real Solaris Audio)
 
 ### Added

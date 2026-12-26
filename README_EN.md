@@ -5,18 +5,18 @@
 | **English (EN)** | **README (EN)** | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |
 | **Polski (PL)** | [README (PL)](README.md) | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
 
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.0.5"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.0.6"></p>
 
 ## About the Project — *Solaris* Port for THEA1200 / Amiga AGA
 
-**Astral Frontier: Solaris AGA** is a native port of the standalone space combat game **Solaris** (*FreeSpace 2 Open*) written in **pure Motorola M68k assembly** (`vasmm68k_mot`) on top of the modular **[Aura3D AGA Engine v2.0.5](https://github.com/malek69/aura3d-aga-engine)** — with zero C++/SDL overhead — targeting **`640×480` (256 colors AGA, Non-Interlaced)**.
+**Astral Frontier: Solaris AGA** is a native port of the standalone space combat game **Solaris** (*FreeSpace 2 Open*) written in **pure Motorola M68k assembly** (`vasmm68k_mot`) on top of the modular **[Aura3D AGA Engine v2.0.6](https://github.com/malek69/aura3d-aga-engine)** — with zero C++/SDL overhead — targeting **`640×480` (256 colors AGA, Non-Interlaced, `50 Hz`)**.
 
 ### What Is *Solaris* and Where Is It Hosted?
 - **What *Solaris* Is:** a free standalone total-conversion game (*0rph3u5* / *Hard Light Productions*) built on **FreeSpace 2 Open (SCP)**, set in the **25th century** during the conflict between the *Commonwealth / Federation* and the *Qahtadnan Union*. You fly a **Viper Defender** starfighter from the carrier **FNS Artemis** (*Task Force 55*).
 - **Original Source:** **FSNebula / KnossosNET** (`fsnebula.org`, package `solaris`) and **Hard Light Productions** (`hard-light.net`).
 - **Conversion Pipeline:** tools in `tools/` (`fetch_open_pack.py`, `import_mod_pack.py`) download and convert `.pof` meshes, `.dds` textures, 29 `.fs2` missions, Visual Novel scripts, and `.ogg` audio into native Amiga AGA formats (binary `packs/` and `.hdf`/`.zip`/`.lha` artifacts are excluded from Git).
 
-## Current Status (`v2.0.5` — Actual State)
+## Current Status (`v2.0.6` — Actual State)
 
 The repository currently contains **`46` engine modules (`engine/*.i`)** and **`34` game modules (`fs2_game/*.i`)**.
 
@@ -40,13 +40,22 @@ The repository currently contains **`46` engine modules (`engine/*.i`)** and **`
   - Hangar (`Mainhall`), 29 missions (`data/m00.pak .. m28.pak`), VN briefings, `data/pilot.sav` save state, external chase cam `F2` (`solaris_tpp.i`), and **14-ship AI vs AI Techdemo** (`solaris_techdemo.i`).
 - [x] **QA & Documentation:** static M68k checker (`tools/code_police.py`), `tools/qa_solaris_audit.py` (`0` errors, `0` warnings), and automated Wiki generator (`tools/gen_wiki.py`).
 
-#### Known Issues & Work in Progress (`[?]`):
-- [?] **Performance on physical THEA1200 (top priority):** the current `640×480` 256-color build (614 KB Z-Buffer + 307 KB per-pixel `skybox` + 307 KB C2P + `LOD1 = 7500`) runs on **physical THEA1200** at **`~5 FPS` on the title screen and `~1 FPS` in the 14-ship techdemo**. Optimization is needed for `fs2_render_space_skybox`, `c2p_640x480_to_aga`, `LOD1` threshold, and checking `manhattan.cpu_speed` in `.cfg`.
-- [?] **Laser hit feel in combat:** with low FPS and a tight fighter/bomber hit-sphere radius (`140` in `fso_fvi_ray_sphere`, no *aim assist*), hitting moving targets is difficult.
-- [?] **Large `.pof` station geometry (`data/shp_6.msh`):** automatic polygon merging in the `.pof` parser still needs improvement.
-- [?] **Full playthrough & audio review of all 29 missions** and balancing `#Events` (`solaris_events.i`).
+#### Performance & Fixes in `v2.0.6`:
+- [x] **100% JIT-clean `section code` (`WRITABLE labels in code section: 0 []`):** all writable variables moved to `data_p`/`bss_p`, zero `68040`/FPU instructions — ready for Amiberry JIT and future **`Emu68` / `AGAStorm`**.
+- [x] **True hardware FPS counter (`hw_vbl_cnt`, `50 Hz INTB_VERTB`)** in techdemo.
+- [x] **Faster rasterizer & engine:** `flat-shaded textured` + `4× unroll` (`A3D_FLAT_PX`) in `draw_uv_gouraud_z_tri`, `scan_gouraud_edge` without `mulu.w #40` or in-loop clipping, `draw_mesh_v2` without `3× mulu.w #6`, removed `divs.w #3` / `mulu.w #640`, `12-reg movem.l` in `fast_clear.i`, and `fs2_dup4_lut` in skybox.
+- [x] **Balanced `LOD`:** full **`LOD0`** (`4027`/`3633`/`2804` tris) in intro & prologue, **`LOD_MID` (`1,100` tris)** in combat & techdemo (`rz = 2200..7499`), **`LOD1` (`220` tris)** from `rz >= 7500`.
+- [x] **THEA1200 `1.0.5` `.cfg`:** `cpu_model=68020`, `cpu_speed=max`, `cachesize=16384`, `force_jit=true`, `comp_trustbyte=indirect`, `chip=4`, `fast=8`, `z3=16`, bypassed `manhattan`, `use_gui=no`.
+- [x] **Measured performance (`640×480`, 256 colors, `50 Hz`):**
+  - **PC (Amiberry x86-64, identical `68020` `.cfg`):** **`25 FPS`** at start near *Artemis*, then full **`50 FPS`**.
+  - **Physical THEA1200 (Allwinner H6 + Linux + Amiberry):** **`2–5 FPS`** in full battle (with `LOD_MID`), up to **`12 FPS`** with fighters only.
 
-## Requirements & Measured Performance (`v2.0.5`)
+#### Planned for `v2.0.7`:
+- [ ] **Watertight LODs (*edge-collapse* decimation)** in `tools/solaris_pof_exporter.py` — cleaner, hole-free mid-distance meshes at lower triangle counts.
+- [ ] **Large `.pof` station geometry (`data/shp_6.msh`)** and full playthrough/audio pass across all 29 missions.
+- [ ] **Dedicated `Emu68` / `AGAStorm` / `PiStorm32` profile** in `releases/`.
+
+## Requirements & Measured Performance (`v2.0.6`)
 
 | Environment | Configuration | Measured Behavior |
 | :--- | :--- | :--- |

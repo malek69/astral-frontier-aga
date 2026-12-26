@@ -2,6 +2,23 @@
 
 > [English (EN)](CHANGELOG_EN.md) | [README (PL)](README.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.0.6] — 2026-12-26 (100% JIT-Clean `section code`, Turbo Rasteryzator, Prawdziwy Licznik FPS & Wyważony `LOD`)
+
+### Zmieniono i przyspieszono
+- **100% czyste `section code` pod JIT (`WRITABLE labels in code section: 0 []`):** przeniesiono wszystkie pozostałe zapisywalne zmienne do `data_p`/`bss_p` (`c2p_end`, `vbl_tick`, `hw_vbl_cnt`, `draw_bpl1..8`, `disp_bpl1..8`, `cop_bpl1..8_ptr`, `cam_*`, `g_*`, `fs2_ai_tx/ty/tz`, `fs2_campaign_mission`, `hud_*`, `sky_current_theme`, `ptrail_*`, `zfog_*`, `vec_ipc_active_ptr`).
+- **Prawdziwy sprzętowy licznik FPS (`hw_vbl_cnt`, `50 Hz INTB_VERTB`)** w `engine/gfx_engine.i` i `fs2_game/solaris_techdemo.i` (`cnt * 50 / elapsed_hw_vbl`).
+- **Rasteryzator i potok 3D:**
+  - `flat-shaded textured` + `unroll 4×` (`A3D_FLAT_PX`) w `draw_uv_gouraud_z_tri` (`engine/aura3d_envmap.i`).
+  - `scan_gouraud_edge` bez `mulu.w #40`, bez clippingu w pętli, kroki w rejestrach `d0/a0/a1/a2`.
+  - `draw_mesh_v2` bez `3× mulu.w #6` na trójkąt (`engine/aura3d_mesh.i`) oraz usunięte `mulu.w #40/#640` i `divs.w #3`.
+  - `12-reg movem.l` w `clear_chunky` i `clear_zbuffer_v2` (`engine/fast_clear.i`).
+  - `fs2_dup4_lut` w `fs2_render_space_skybox` (`fs2_game/fs2_world.i`).
+- **Wyważony `LOD`:** pełne **`LOD0`** (`4027`/`3633`/`2804` tris) zostaje w intro i prologu; **`LOD_MID` (`1 100` tris)** w walce i techdemo (`rz = 2200..7499`); **`LOD1` (`220` tris)** od `rz >= 7500`.
+- **Konfiguracja THEA1200 `1.0.5`:** `cpu_model=68020` (zero FPU/040), `cachesize=16384`, `force_jit=true`, `comp_trustbyte=indirect`, `chip=4`, `fast=8`, `z3=16`, bypass `manhattan`, `use_gui=no`.
+- **Zmierzona wydajność (`640×480`, 256 kol., `50 Hz`):** PC **`25–50 FPS`**, fizyczny THEA1200 **`2–5 FPS`** w pełnej bitwie (z `LOD_MID`), do **`12 FPS`** przy samych myśliwcach.
+
+---
+
 ## [v2.0.5] — 2026-12-26 (Silnik Aura3D v2.0.5, Bitwa 14 Bytów AI vs AI, Realne Audio Solaris)
 
 ### Dodano
