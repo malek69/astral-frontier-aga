@@ -32,8 +32,8 @@ fs2_render_space_skybox:
         asl.w   #1,d4                   ; u_offset (0..255)
         move.w  cam_pitch,d5
         asl.w   #1,d5                   ; v_offset (0..255)
-        moveq   #0,d6                   ; y = 0..478 (krok 2: kazdy wiersz kopiowany na y i y+1!)
-        move.w  #408,d7                 ; krok 8.8 u_step x4 (1 probka / 4 px = 2x szybciej!)
+        moveq   #0,d6                   ; y = 0..476 (krok 4: 4x szybciej na THEA1200!)
+        move.w  #816,d7                 ; krok 8.8 u_step x8 (1 probka / 8 px)
 .nb_y:  moveq   #0,d0
         move.w  d6,d0
         lsr.w   #1,d0
@@ -44,7 +44,7 @@ fs2_render_space_skybox:
         moveq   #0,d1
         move.b  d4,d1
         lsl.w   #8,d1                   ; 8.8 fixed-point u
-        move.w  #39,d2                  ; 40 x 16 px = 640 px (dup4_lut = 1 lookup / 4 px!)
+        move.w  #19,d2                  ; 20 x 32 px = 640 px
         cnop    0,4
 .nb_x:  REPT 4
         move.w  d1,d0
@@ -52,16 +52,23 @@ fs2_render_space_skybox:
         move.b  (a3,d0.w),d0            ; gora d0.w juz 0 ($00xx)
         move.l  (a0,d0.w*4),d3          ; 0xbbbbbbbb w 1 instrukcji!
         add.w   d7,d1
-        move.l  d3,640(a1)              ; ten sam wiersz do linii y+1!
-        move.l  d3,(a1)+                ; i do linii y
+        move.l  d3,1920(a1)
+        move.l  d3,1924(a1)
+        move.l  d3,1280(a1)
+        move.l  d3,1284(a1)
+        move.l  d3,640(a1)
+        move.l  d3,644(a1)
+        move.l  d3,4(a1)
+        move.l  d3,(a1)
+        addq.l  #8,a1
         ENDR
         dbf     d2,.nb_x
-        lea     640(a1),a1              ; przeskocz juz wypelniona linie y+1
-        addq.w  #2,d6
+        lea     1920(a1),a1             ; przeskocz juz wypelnione linie y+1..y+3
+        addq.w  #4,d6
         cmp.w   #480,d6
         blt.w   .nb_y
 
-        bsr.w   fso_draw_3d_starfield
+        ; Usuniete podwojne gwiazdy fso_draw_3d_starfield (zostaje lekkie aura3d_draw_starfield!)
 .sb_end:
         movem.l (sp)+,d0-d7/a0-a3
         rts
@@ -501,9 +508,9 @@ fs2_update_and_draw_world:
         jsr     draw_mesh_v2
         movem.l (sp)+,d7/a4
 
-        ; Jesli to okret liniowy lub stacja (type >= 2), narysuj obracajacy sie pierscien radarowy 3D (draw_subobject_v2)!
-        cmp.b   #2,28(a4)
-        blt.w   .no_thg
+        ; Optymalizacja THEA1200: wylaczone 3x draw_subobject_v2 (pierscien/wiezyczki
+        ; niewidoczne w tej skali, a zabieraly duzo CPU na kazdym okrecie liniowym!)
+        bra.w   .no_thg
         movem.l d0-d7/a0-a3,-(sp)
         move.w  vbl_tick+2,d0
         lsl.w   #2,d0
