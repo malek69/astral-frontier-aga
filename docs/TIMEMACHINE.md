@@ -587,3 +587,20 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+## TM-032 — 2026-12-26 01:00 — Import prawdziwych misji z oryginalnego **Solaris v3.0.2** (FSNebula) + naprawa konwertera audio
+
+### Pobrane pakiety (do lokalnego `packs/`, wykluczonego w `.gitignore`)
+- `Slrs-Core` (`6.93 MB`, `156` plików): wszystkie **`57` oryginalnych misji `.fs2`**, `34` pliki fabuły (`m1_vn.txt` – `m29a_fic.txt`), pełne tabele `ships.tbl`, `weapons.tbl`, `ai.tbl`, `ai_profiles.tbl`, `rank.tbl`, `fireball.tbl`, `hud_gauges.tbl`.
+- `Slrs-Cockpits` (`6.7 KB`) oraz `Slrs-Scripts` (`98` plików).
+
+### Zmiany
+- **`tools/solaris_audio_import.py`:** naprawiono błąd `NameError` (`RATF` → `RATE`) w resamplingu WAV → Paula `28 150 Hz` (`python3 -m py_compile tools/*.py` → `ALL_TOOLS_SYNTAX_OK`).
+- **`tools/import_solaris_missions.py`:** nowy parser sekcji `#Objects` (`$Location:`, `$Class:`, `$Team:`) oryginalnych plików `packs/slrs-core/data/missions/1.fs2` – `10.fs2`.
+- **`fs2_game/fs2_campaign_vp.i`:** wygenerowany bezpośrednio z **prawdziwych 10 misji `Solaris v3.0.2`** (`546` obiektów źródłowych w `1.fs2..10.fs2` → znormalizowane pozycje 3D, prawdziwe klasy statków i frakcje, eskalujące HP).
+
+### Weryfikacja
+- Build `PL` (`69 472` B, `fs2_vp_camp = 2 806` B) i `EN` (`69 428` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---

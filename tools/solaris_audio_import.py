@@ -17,7 +17,7 @@ def convert_wav_to_sfx16(src_wav, dst_bin, max_samples=14000, gain=0.85):
         smp = [(smp[i] + smp[i+1]) // 2 for i in range(0, len(smp) - ch + 1, ch)]
     if fr != RATE and smp:
         n = int(len(smp) * RATE / fr)
-        smp = [smp[int(i * fr / RATF)] for i in range(n)]
+        smp = [smp[int(i * fr / RATE)] for i in range(n)]
     smp = [max(-32768, min(32767, int(s * gain))) for s in smp]
     if max_samples:
         smp = smp[:max_samples]
