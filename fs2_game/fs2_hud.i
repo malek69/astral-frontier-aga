@@ -936,9 +936,10 @@ fs2_draw_mini_text:
         rts
 
 ; ============================================================================
-; fs2_draw_pad_badge: rysuje nowoczesna okragla ikonke przycisku pada 11x11 px
-; Wejscie: d0.b = 'A'/'B'/'X'/'Y', a3 = pozycja w chunky_buf
-; Wyjscie: a3 przesuniete o 14 px w prawo (gotowe na tekst obok ikonki!)
+; fs2_draw_pad_badge: duza okragla ikonka przycisku pada 15x15 px (styl THEA1200)
+; Wycentrowana pionowo wzgledem czcionki 5x10 (offset y = -2 px)
+; Wejscie: d0.b = 'A'/'B'/'X'/'Y', a3 = pozycja tekstu w chunky_buf
+; Wyjscie: a3 przesuniete o 19 px w prawo (gotowe na tekst obok ikonki!)
 ; ============================================================================
 fs2_draw_pad_badge:
         movem.l d0-d5/a0-a2,-(sp)
@@ -957,78 +958,90 @@ fs2_draw_pad_badge:
         move.b  #49,d4                  ; Y = zolty (255,170,85)
         move.b  #192,d5                 ; ciemna literka na zoltym tle
 .pb_col:
-        ; Ramka okraglego przycisku (styl karuzeli THEA1200: 1 px biala obwodka)
+        ; Start 2 linie wyzej (centrowanie 15 px ikonki z 10 px fontem)
+        lea     -2*640(a3),a2
+
+        ; Ramka okraglego przycisku 15x15 px (biala obwodka 1 px)
         lea     .pb_ring(pc),a0
-        move.l  a3,a1
-        moveq   #10,d1
-.pr_r:  move.w  (a0)+,d2
-        moveq   #10,d3
+        move.l  a2,a1
+        moveq   #14,d1
+.pr_r:  move.w  (a0)+,d2                ; bity 14..0
+        moveq   #14,d3
 .pr_c:  btst    d3,d2
         beq.s   .pr_sk
         move.b  #255,(a1)
 .pr_sk: addq.l  #1,a1
         dbf     d3,.pr_c
-        adda.w  #640-11,a1
+        adda.w  #640-15,a1
         dbf     d1,.pr_r
 
-        ; Wypelnienie kola 11x11 px kolorem przycisku THEA1200
+        ; Wypelnienie kola 15x15 px kolorem przycisku THEA1200
         lea     .pb_mask(pc),a0
-        move.l  a3,a1
-        moveq   #10,d1
-.pb_r:  move.w  (a0)+,d2                ; bity 10..0
-        moveq   #10,d3
+        move.l  a2,a1
+        moveq   #14,d1
+.pb_r:  move.w  (a0)+,d2                ; bity 14..0
+        moveq   #14,d3
 .pb_c:  btst    d3,d2
         beq.s   .pb_sk
         move.b  d4,(a1)
 .pb_sk: addq.l  #1,a1
         dbf     d3,.pb_c
-        adda.w  #640-11,a1
+        adda.w  #640-15,a1
         dbf     d1,.pb_r
 
-        ; Literka A/B/X/Y (5x5 px) wycentrowana w kolku (offset +3,+3)
+        ; Duza literka A/B/X/Y (5x10 px, jak czcionka tekstu!) wycentrowana (+5,+2)
         sub.w   #48,d0
         mulu.w  #5,d0
         lea     hud_fnt5x5(pc),a0
         add.w   d0,a0
-        lea     3*640+3(a3),a1
+        lea     2*640+5(a2),a1
         moveq   #4,d1
 .pl_y:  move.b  (a0)+,d2
         moveq   #4,d3
 .pl_x:  btst    d3,d2
         beq.s   .pl_sk
         move.b  d5,(a1)
+        move.b  d5,640(a1)
 .pl_sk: addq.l  #1,a1
         dbf     d3,.pl_x
-        adda.w  #640-5,a1
+        adda.w  #1280-5,a1
         dbf     d1,.pl_y
 
         movem.l (sp)+,d0-d5/a0-a2
-        adda.w  #14,a3
+        adda.w  #19,a3
         rts
 .pb_ring:
-        dc.w    %00011111000
-        dc.w    %00100000100
-        dc.w    %01000000010
-        dc.w    %10000000001
-        dc.w    %10000000001
-        dc.w    %10000000001
-        dc.w    %10000000001
-        dc.w    %10000000001
-        dc.w    %01000000010
-        dc.w    %00100000100
-        dc.w    %00011111000
+        dc.w    %000011111110000
+        dc.w    %001100000001100
+        dc.w    %010000000000010
+        dc.w    %010000000000010
+        dc.w    %100000000000001
+        dc.w    %100000000000001
+        dc.w    %100000000000001
+        dc.w    %100000000000001
+        dc.w    %100000000000001
+        dc.w    %100000000000001
+        dc.w    %100000000000001
+        dc.w    %010000000000010
+        dc.w    %010000000000010
+        dc.w    %001100000001100
+        dc.w    %000011111110000
 .pb_mask:
-        dc.w    %00000000000
-        dc.w    %00011111000
-        dc.w    %00111111100
-        dc.w    %01111111110
-        dc.w    %01111111110
-        dc.w    %01111111110
-        dc.w    %01111111110
-        dc.w    %01111111110
-        dc.w    %00111111100
-        dc.w    %00011111000
-        dc.w    %00000000000
+        dc.w    %000000000000000
+        dc.w    %000011111110000
+        dc.w    %001111111111100
+        dc.w    %001111111111100
+        dc.w    %011111111111110
+        dc.w    %011111111111110
+        dc.w    %011111111111110
+        dc.w    %011111111111110
+        dc.w    %011111111111110
+        dc.w    %011111111111110
+        dc.w    %011111111111110
+        dc.w    %001111111111100
+        dc.w    %001111111111100
+        dc.w    %000011111110000
+        dc.w    %000000000000000
         even
 
 ; fs2_draw_pad_hint: rysuje (przycisk) + tekst obok

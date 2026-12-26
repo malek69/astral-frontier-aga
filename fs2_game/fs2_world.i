@@ -15,7 +15,7 @@ fs2_render_space_skybox:
         move.w  cam_pitch,d5
         asl.w   #1,d5                   ; v_offset (0..255)
         moveq   #0,d6                   ; y = 0..478 (krok 2: kazdy wiersz kopiowany na y i y+1!)
-        move.w  #204,d7                 ; krok 8.8 u_step x2 (256->320x2 = 640 px, zero straty rozdzielczosci!)
+        move.w  #408,d7                 ; krok 8.8 u_step x4 (1 probka / 4 px = 2x szybciej!)
 .nb_y:  moveq   #0,d0
         move.w  d6,d0
         lsr.w   #1,d0
@@ -38,7 +38,6 @@ fs2_render_space_skybox:
         move.w  d3,d0
         swap    d3
         move.w  d0,d3
-        add.w   d7,d1
         add.w   d7,d1
         move.l  d3,640(a1)              ; ten sam wiersz do linii y+1!
         move.l  d3,(a1)+                ; i do linii y

@@ -12,7 +12,7 @@
 | `engine/aura3d_clip.i` | 262 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_envmap.i` | 1078 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_math.i` | 548 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_mesh.i` | 431 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_mesh.i` | 440 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_particles.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_physics.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_raster.i` | 348 | Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020) |
@@ -78,7 +78,7 @@
 | `fs2_game/fs2_fx_beams.i` | 321 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_gouraud.i` | 5 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_hp_models.i` | 807 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_hud.i` | 1156 | Kokpit myśliwca: celownik, radar 3D, wskaźniki tarcz, kadłuba i energii |
+| `fs2_game/fs2_hud.i` | 1169 | Kokpit myśliwca: celownik, radar 3D, wskaźniki tarcz, kadłuba i energii |
 | `fs2_game/fs2_input.i` | 77 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_intro.i` | 2745 | Animacja wektorowa 3D statków w intro oraz efekt skoku nadprzestrzennego |
 | `fs2_game/fs2_math_fso.i` | 459 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -93,7 +93,7 @@
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_title.i` | 149 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
 | `fs2_game/fs2_weapons.i` | 869 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
-| `fs2_game/fs2_world.i` | 1626 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
+| `fs2_game/fs2_world.i` | 1625 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `fs2_game/solaris_ai.i` | 181 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_events.i` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 155 | Moduł pomocniczy lub narzędzie konwersji danych |

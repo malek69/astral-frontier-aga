@@ -80,7 +80,7 @@ fs2_stage_intro_video:
         ; ====================================================================
         jsr     clear_zbuffer_v2
         lea     fs2_starfield_3d,a0
-        move.w  #128,d7
+        move.w  #64,d7
         jsr     aura3d_draw_starfield
 
         move.w  #600,d3
