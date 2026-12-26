@@ -6,6 +6,14 @@ FS2_BOLT_SIZE   equ 24
 
 fs2_render_space_skybox:
         movem.l d0-d7/a0-a3,-(sp)
+        ; Domyslnie: szybki 24-bitowy gradient kosmosu AGA z Coppera (COLOR00, 0 cykli CPU!)
+        ; + gwiazdy 3D z fso_draw_3d_starfield. Klawisz B ($35) przelacza na stara mglawice 360 st.
+        tst.b   sky_nebula_mode
+        bne.s   .use_neb
+        jsr     clear_chunky
+        bsr.w   fso_draw_3d_starfield
+        bra.w   .sb_end
+.use_neb:
         tst.b   fs2_dup4_ready
         bne.s   .d4_ok
         lea     fs2_dup4_lut,a0
@@ -70,11 +78,18 @@ fs2_render_space_skybox:
         even
 fs2_dup4_lut:   ds.l 256
 fs2_dup4_ready: ds.b 1
+sky_nebula_mode: ds.b 1
         even
         section code,code
 
 fs2_update_and_draw_world:
         move.b  kbd_held_raw,d0
+        cmp.b   #$35,d0                 ; B = przelacz tlo: Copper gradient / mglawica 360
+        bne.s   .chk_t_key
+        move.b  #$ff,kbd_held_raw
+        eor.b   #1,sky_nebula_mode
+        bra.s   .chk_fire_key
+.chk_t_key:
         cmp.b   #$14,d0                 ; T = nastepny cel wroga
         bne.s   .chk_msl_key
         move.b  #$ff,kbd_held_raw
