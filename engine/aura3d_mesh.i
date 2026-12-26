@@ -69,20 +69,20 @@ draw_mesh_v2:
     cmp.w   #511,d0
     bgt.w   .dm_skip_tri
 
-    ; Odrzucenie nienaturalnie rozciagnietych igiel (> 260 x 200 px)
+    ; Odrzucenie nienaturalnie rozciagnietych igiel (> 180 x 180 px)
     move.w  (a3),d0
     sub.w   (a4),d0
     bpl.s   .dx01
     neg.w   d0
 .dx01:
-    cmp.w   #260,d0
+    cmp.w   #180,d0
     bgt.w   .dm_skip_tri
     move.w  (a4),d0
     sub.w   (a5),d0
     bpl.s   .dx12
     neg.w   d0
 .dx12:
-    cmp.w   #260,d0
+    cmp.w   #180,d0
     bgt.w   .dm_skip_tri
 
     move.w  2(a3),d0
@@ -90,29 +90,39 @@ draw_mesh_v2:
     bpl.s   .dy01
     neg.w   d0
 .dy01:
-    cmp.w   #340,d0
+    cmp.w   #180,d0
     bgt.w   .dm_skip_tri
     move.w  (a5),d0
     sub.w   (a3),d0
     bpl.s   .dx20
     neg.w   d0
 .dx20:
-    cmp.w   #420,d0
+    cmp.w   #180,d0
     bgt.w   .dm_skip_tri
     move.w  2(a5),d0
     sub.w   2(a3),d0
     bpl.s   .dy20
     neg.w   d0
 .dy20:
-    cmp.w   #340,d0
+    cmp.w   #180,d0
     bgt.w   .dm_skip_tri
     move.w  2(a4),d0
     sub.w   2(a5),d0
     bpl.s   .dy12
     neg.w   d0
 .dy12:
-    cmp.w   #340,d0
+    cmp.w   #180,d0
     bgt.w   .dm_skip_tri
+    ; Guard przeciwko zdegenerowanym wierzcholkom w lewym gornym rogu (0,0)
+    move.w  (a3),d0
+    or.w    2(a3),d0
+    beq.w   .dm_skip_tri
+    move.w  (a4),d0
+    or.w    2(a4),d0
+    beq.w   .dm_skip_tri
+    move.w  (a5),d0
+    or.w    2(a5),d0
+    beq.w   .dm_skip_tri
 
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
     move.w  (a4),d0

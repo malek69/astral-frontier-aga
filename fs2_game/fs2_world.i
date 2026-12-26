@@ -70,7 +70,10 @@ fs2_render_space_skybox:
         even
 fs2_dup4_lut:   ds.l 256
 fs2_dup4_ready: ds.b 1
+fs2_lead_init:  ds.b 1
         even
+fs2_lead_sx:    ds.w 1
+fs2_lead_sy:    ds.w 1
         section code,code
 
 fs2_update_and_draw_world:
@@ -708,7 +711,7 @@ fs2_draw_target_and_lead:
         adda.w  d0,a3
         move.l  A3D_E_VEL_X(a3),d0
         asr.l   #8,d0
-        asr.l   #4,d0                   ; skala wyprzedzenia (~16 klatek)
+        asr.l   #6,d0                   ; spokojniejsze wyprzedzenie (~4 klatki)
         move.l  (a4),d1
         sub.l   cam_x,d1
         asr.l   #8,d1
@@ -717,7 +720,7 @@ fs2_draw_target_and_lead:
 
         move.l  A3D_E_VEL_Y(a3),d1
         asr.l   #8,d1
-        asr.l   #4,d1
+        asr.l   #6,d1
         move.l  4(a4),d2
         sub.l   cam_y,d2
         asr.l   #8,d2
@@ -726,7 +729,7 @@ fs2_draw_target_and_lead:
 
         move.l  A3D_E_VEL_Z(a3),d2
         asr.l   #8,d2
-        asr.l   #4,d2
+        asr.l   #6,d2
         move.l  8(a4),d3
         sub.l   cam_z,d3
         asr.l   #8,d3
@@ -744,6 +747,31 @@ fs2_draw_target_and_lead:
         blt.w   .tl_dn
         cmp.w   #460,d4
         bgt.w   .tl_dn
+        ; Wygladzanie EMA (3/4 stare + 1/4 nowe), zeby celownik wyprzedzenia nie skakal!
+        tst.b   fs2_lead_init
+        bne.s   .ld_ema
+        move.b  #1,fs2_lead_init
+        move.w  d3,fs2_lead_sx
+        move.w  d4,fs2_lead_sy
+        bra.s   .ld_drw
+.ld_ema:move.w  fs2_lead_sx,d0
+        move.w  d0,d1
+        add.w   d0,d0
+        add.w   d1,d0                   ; 3 * stare
+        add.w   d3,d0
+        asr.w   #2,d0
+        move.w  d0,fs2_lead_sx
+        move.w  d0,d3
+
+        move.w  fs2_lead_sy,d0
+        move.w  d0,d1
+        add.w   d0,d0
+        add.w   d1,d0                   ; 3 * stare
+        add.w   d4,d0
+        asr.w   #2,d0
+        move.w  d0,fs2_lead_sy
+        move.w  d0,d4
+.ld_drw:
         ; Wyrazny, duzy celownik wyprzedzenia (cyjan 154 + bialy srodek 255, +-14 px!)
         lea     chunky_buf,a0
         move.w  d4,d0
@@ -792,6 +820,7 @@ fs2_init_campaign_mission:
         move.b  #55,ship_throttle
         move.w  #1,fs2_msg_id
         clr.w   fs2_locked_idx
+        clr.b   fs2_lead_init
         move.w  #180,fs2_msg_timer
         clr.w   user_yaw
         clr.w   user_pitch
