@@ -893,9 +893,13 @@ fs2_update_and_draw_bolts:
         cmp.b   #2,21(a1)
         bne.s   .br_st
 .br_msl:move.b  #190,-2(a2)             ; gruba ognista smuga rakiety/torpedy
-        move.b  #255,-1(a2)
+        move.b  #25,-1(a2)
         move.b  #255,2(a2)
         move.b  #190,3(a2)
+        move.b  #25,-640(a2)
+        move.b  #25,640(a2)
+        move.b  #190,-1280(a2)
+        move.b  #190,1280(a2)
 
 .br_st: move.w  d0,d1
         add.w   d1,d1                   ; e2 = 2 * err

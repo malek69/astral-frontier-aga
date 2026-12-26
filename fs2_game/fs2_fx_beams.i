@@ -72,7 +72,7 @@ fs2_draw_explosion_3d:
         cmp.w   #460,d4
         bgt.w   .bm_pop
 
-        ; Gorace biale jadro kuli ognia
+        ; Gorace biale jadro kuli ognia + zlota korona + ognista aura
         lea     chunky_buf,a0
         move.w  d4,d0
         mulu.w  #640,d0
@@ -84,23 +84,37 @@ fs2_draw_explosion_3d:
         move.b  #255,2(a0,d0.l)
         move.b  #255,-640(a0,d0.l)
         move.b  #255,640(a0,d0.l)
+        move.b  #255,-641(a0,d0.l)
+        move.b  #255,-639(a0,d0.l)
+        move.b  #255,639(a0,d0.l)
+        move.b  #255,641(a0,d0.l)
+        move.b  #25,-1281(a0,d0.l)
         move.b  #255,-1280(a0,d0.l)
+        move.b  #25,-1279(a0,d0.l)
+        move.b  #25,1279(a0,d0.l)
         move.b  #255,1280(a0,d0.l)
-        move.b  #190,-641(a0,d0.l)
-        move.b  #190,-639(a0,d0.l)
-        move.b  #190,639(a0,d0.l)
-        move.b  #190,641(a0,d0.l)
+        move.b  #25,1281(a0,d0.l)
+        move.b  #25,-642(a0,d0.l)
+        move.b  #25,-638(a0,d0.l)
+        move.b  #25,638(a0,d0.l)
+        move.b  #25,642(a0,d0.l)
+        move.b  #25,-3(a0,d0.l)
+        move.b  #25,3(a0,d0.l)
+        move.b  #190,-1920(a0,d0.l)
+        move.b  #190,1920(a0,d0.l)
         move.b  #190,-1282(a0,d0.l)
         move.b  #190,-1278(a0,d0.l)
         move.b  #190,1278(a0,d0.l)
         move.b  #190,1282(a0,d0.l)
+        move.b  #190,-4(a0,d0.l)
+        move.b  #190,4(a0,d0.l)
 
-        ; Ogniste odlamki 3D rozlatujace sie promieniscie z kuli ognia (16 odlamkow)
-        move.w  #18,d5
+        ; Ogniste odlamki 3D rozlatujace sie promieniscie z kuli ognia (32 odlamki)
+        move.w  #20,d5
         sub.w   fs2_boom_timer,d5
-        muls.w  #3,d5                   ; promien odlamkow 3..54 px
+        muls.w  #4,d5                   ; wiekszy promien odlamkow
         lea     sin_tab_1024,a1
-        moveq   #15,d7
+        moveq   #31,d7
         moveq   #0,d6
 .deb_lp:move.w  d6,d1
         and.w   #$3ff,d1
@@ -130,9 +144,10 @@ fs2_draw_explosion_3d:
         muls.w  #640,d0
         add.l   d2,d0
         move.b  #255,(a0,d0.l)
-        move.b  #190,1(a0,d0.l)
+        move.b  #25,1(a0,d0.l)
         move.b  #190,640(a0,d0.l)
-.deb_nx:add.w   #64,d6
+        move.b  #190,641(a0,d0.l)
+.deb_nx:add.w   #32,d6
         dbf     d7,.deb_lp
 
         ; Rozszerzajacy sie pierscien fali uderzeniowej (Shockwave Ring - 16 punktow)
@@ -169,6 +184,8 @@ fs2_draw_explosion_3d:
         add.w   d1,d2
         move.b  #255,(a0,d2.l)
         move.b  #255,1(a0,d2.l)
+        move.b  #25,640(a0,d2.l)
+        move.b  #190,641(a0,d2.l)
 
 .sw_nx: add.w   #64,d6
         dbf     d7,.sw_lp
@@ -186,8 +203,8 @@ fs2_draw_capital_beams_3d:
         beq.s   .cbm_go
 .cbm_norm:
         move.w  vbl_tick+2,d0
-        and.w   #127,d0
-        cmp.w   #22,d0
+        and.w   #63,d0
+        cmp.w   #24,d0
         bge.w   .cbm_dn
 .cbm_go:
 .cbm_no_pos:
