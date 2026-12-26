@@ -470,9 +470,9 @@ transform_and_project_verts:
     move.w  (sp)+,d3                ; d3 = rx
     move.w  d0,d2                   ; d2 = rz
 
-    cmp.w   #140,d2
+    cmp.w   #220,d2
     bge.s   .z_clip_ok
-    clr.l   (a1)+
+    move.l  #$7fff7fff,(a1)+        ; bez fałszywego (0,0) przy odrzuceniu Z_NEAR!
     move.w  #$ffff,(a1)+
     dbf     d7,.tp_lp
     bra.w   .tp_done

@@ -101,12 +101,12 @@ solaris_run_techdemo:
         ; AKT I: FNS ARTEMIS + ESKORTA 2x VIPER DEFENDER (FORMACJA V)
         ; ====================================================================
 .act_1:
-        ; Kamera: plynny przejazd wzdluz prawej burty Artemis (czysty horyzont)
+        ; Kamera: plynny przejazd przed dziobem FNS Artemis (zawsze daleko od kadluba!)
         move.w  td_timer,d0
         asl.w   #3,d0
-        add.w   #-1600,d0               ; ex: -1600 -> +320
-        move.w  #280,d1                 ; ey
-        move.w  #-2800,d2               ; ez (przed dziobem!)
+        add.w   #-1800,d0               ; ex: -1800 -> +120
+        move.w  #420,d1                 ; ey
+        move.w  #-4200,d2               ; ez (bezpiecznie przed dziobem -2433!)
         moveq   #0,d3                   ; tx
         moveq   #0,d4                   ; ty
         moveq   #0,d5                   ; tz
@@ -263,12 +263,12 @@ solaris_run_techdemo:
 .act_4:
         move.w  td_timer,d0
         asl.w   #2,d0
-        add.w   #200,d0                 ; lekki odjazd w bok
-        move.w  #180,d1
+        add.w   #400,d0                 ; lekki odjazd w bok
+        move.w  #360,d1
         move.w  td_timer,d2
         asl.w   #3,d2
         neg.w   d2
-        sub.w   #2200,d2                ; odjazd w tyl: -2200 -> -4120
+        sub.w   #3800,d2                ; zawsze przed dziobem -2433: -3800 -> -5720!
         moveq   #0,d3
         moveq   #0,d4
         moveq   #0,d5

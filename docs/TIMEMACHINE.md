@@ -2604,3 +2604,10 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - Dodano kinowe pasy letterbox (`36 px` gora / `56 px` dol), polska narracje oparta o `m1_vn.txt`, prawdziwe glosy Paula 28 kHz i muzyke `pt_music`.
 - Zero modyfikacji `fs2_ships` (nie narusza stanu misji gracza). Kamera `aura3d_camera_lookat` (`Ry = 0`).
 - Weryfikacja: `PL` 73 812 B, `EN` 73 764 B, Wiki 112 modulow / 1019 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-078: Fix uciekania trojkatow do rogu (0,0) - Z_NEAR=220, ciasny Guard-band i dystanse FNS Artemis
+- Audyt wszystkich 6 modeli w `fs2_game/fs2_models.i`: `OUT_OF_RANGE=0`, `bad_lines=0` (stride dokladnie 16 B/trojkat).
+- `engine/aura3d_math.i`: podniesiono `Z_NEAR` ze `140` do `220` i zastapiono zapis `sx=0, sy=0` wartoscia sentinela `$7fff7fff` przy odrzuceniu wierzcholka za kamera.
+- `engine/aura3d_mesh.i`: zawężono Guard-band z `[-240..880]x[-180..660]` do `[-32..671]x[-32..511]` oraz limit rozpietosci do `260x200 px` (eliminacja trojkatow obcinanych do lewego gornego rogu `0,0`).
+- `fs2_game/solaris_techdemo.i`: odsunięto kamery w Aktach I i IV przed dziob `FNS Artemis` (`Z=-2433`): Akt I `ez=-4200`, Akt IV `ez=-3800..-5720` (wczesniej Akt IV startowal przy `ez=-2200`, czyli wewnatrz kadluba!).
+- Weryfikacja: `PL` 73 816 B, `EN` 73 768 B, Wiki 112 modulow / 1019 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
