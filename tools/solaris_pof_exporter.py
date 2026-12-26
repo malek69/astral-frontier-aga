@@ -101,21 +101,24 @@ def export_all():
         out += [f"{lbl}_mesh:", f"        dc.w    {len(fixed_tris)}"] + [f"        dc.w    {t[0]},{t[1]},{t[2]},${t[3]:04X},${t[4]:04X},${t[5]:04X},{t[6]},{t[7]}" for t in fixed_tris]
         print(f"[EXPORT] {lbl:13s}: verts={len(verts):4d}, tris={len(fixed_tris):4d}, FUEL={len(nozzles)}, GUNS={len(meta['guns'])}")
 
-        # TM-068: automatyczny lekki LOD1 (~220 najwiekszych trojkatow) dla poteznych okretow liniowych!
+        # TM-068/070: LOD1 zachowuje WSZYSTKIE dysze silnikow (slot=3) i szyby (slot=2)!
         if lbl in ("fs2_fenris", "fs2_capital", "fs2_deimos"):
             def _tri_area(t):
                 x0,y0,z0 = verts[t[0]]; x1,y1,z1 = verts[t[1]]; x2,y2,z2 = verts[t[2]]
                 ux,uy,uz = x1-x0,y1-y0,z1-z0; vx,vy,vz = x2-x0,y2-y0,z2-z0
                 nx,ny,nz = uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx
                 return nx*nx + ny*ny + nz*nz
-            lod_tris_raw = sorted(fixed_tris, key=_tri_area, reverse=True)[:220]
+            keep_fx = [t for t in fixed_tris if t[6] in (2, 3)]
+            hull_tris = [t for t in fixed_tris if t[6] not in (2, 3)]
+            hull_keep = sorted(hull_tris, key=_tri_area, reverse=True)[:max(160, 220 - len(keep_fx))]
+            lod_tris_raw = hull_keep + keep_fx
             used_v = sorted({vi for t in lod_tris_raw for vi in t[:3]})
             v_remap = {old: new for new, old in enumerate(used_v)}
             lod_verts = [verts[old] for old in used_v]
             lod_tris = [(v_remap[t[0]], v_remap[t[1]], v_remap[t[2]], t[3], t[4], t[5], t[6], t[7]) for t in lod_tris_raw]
             out += [f"{lbl}_lod1_vert_count equ {len(lod_verts)}", f"{lbl}_lod1_verts:"] + [f"        dc.w    {x},{y},{z}" for x, y, z in lod_verts]
             out += [f"{lbl}_lod1_mesh:", f"        dc.w    {len(lod_tris)}"] + [f"        dc.w    {t[0]},{t[1]},{t[2]},${t[3]:04X},${t[4]:04X},${t[5]:04X},{t[6]},{t[7]}" for t in lod_tris]
-            print(f"[LOD1  ] {lbl:13s}: verts={len(lod_verts):4d}, tris={len(lod_tris):4d} (oszczednosc {100-len(lod_tris)*100//len(fixed_tris)}%)")
+            print(f"[LOD1  ] {lbl:13s}: verts={len(lod_verts):4d}, tris={len(lod_tris):4d} (w tym silniki/szyby={len(keep_fx)}, oszczednosc {100-len(lod_tris)*100//len(fixed_tris)}%)")
 
     out += ["fs2_type_fuel_pts:", "        dcb.w   36,0"] + guns_tbl + eyes_tbl
     open(os.path.join(BASE, "fs2_game/fs2_models.i"), "w", encoding="utf-8").write("\n".join(out) + "\n")

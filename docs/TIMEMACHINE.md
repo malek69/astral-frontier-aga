@@ -2223,6 +2223,21 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+## TM-070 — 2026-12-26 11:27 — **Zachowanie wszystkich dysz silników (`slot=3`) i szyb (`slot=2`) w `LOD1`**
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `tools/solaris_pof_exporter.py` | `7a8aa0b9` | W `LOD1` zawsze zachowywane są wszystkie trójkąty silników (`slot=3`) i szyb (`slot=2`), resztę budżetu `220` trójkątów wypełniają największe płyty poszycia |
+| `fs2_game/fs2_models.i` | `08eb2618` | `fs2_fenris` `LOD1`: **`16`** tris silników/szyb, `fs2_capital` `LOD1`: **`32`**, `fs2_deimos` `LOD1`: **`32`** (`-87%` geometrii!) |
+
+### Build, QA i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 664 B`, `EN` `72 616 B`)
+- `python3 tools/qa_solaris_audit.py` → **`0 bledow, 0 ostrzezen`**
+- `python3 tools/gen_wiki.py` → **`WIKI OK: 112 modulow, 1016 procedur`**
+
+---
+
 ---
 
 ---

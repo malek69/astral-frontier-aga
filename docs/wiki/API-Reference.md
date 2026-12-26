@@ -1191,20 +1191,20 @@
 | 2788 | **fs2_fenris_verts** | Podprocedura modułu `fs2_models.i` |
 | 3977 | **fs2_fenris_mesh** | Podprocedura modułu `fs2_models.i` |
 | 5596 | **fs2_fenris_lod1_verts** | Podprocedura modułu `fs2_models.i` |
-| 5923 | **fs2_fenris_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
-| 6146 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
-| 7464 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
-| 9099 | **fs2_capital_lod1_verts** | Podprocedura modułu `fs2_models.i` |
-| 9412 | **fs2_capital_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
-| 9635 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
-| 10134 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
-| 11434 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
-| 12566 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
-| 14201 | **fs2_deimos_lod1_verts** | Podprocedura modułu `fs2_models.i` |
-| 14485 | **fs2_deimos_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
-| 14707 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
-| 14709 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
-| 14734 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
+| 5917 | **fs2_fenris_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
+| 6140 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
+| 7458 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
+| 9093 | **fs2_capital_lod1_verts** | Podprocedura modułu `fs2_models.i` |
+| 9391 | **fs2_capital_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
+| 9614 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
+| 10113 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
+| 11413 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
+| 12545 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
+| 14180 | **fs2_deimos_lod1_verts** | Podprocedura modułu `fs2_models.i` |
+| 14450 | **fs2_deimos_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
+| 14672 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
+| 14674 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
+| 14699 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
 
 ## `fs2_game/fs2_prologue.i` (14)
 
