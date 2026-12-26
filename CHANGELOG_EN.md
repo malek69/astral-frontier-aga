@@ -1,48 +1,71 @@
-## v2.0.4 — 2026-12-25 (Bare-Metal AGA 640×480, Paula Chip RAM Audio, 32-bit Kalms C2P & THEA1200 .HDF/.CFG)
+# Changelog — Astral Frontier: Solaris AGA
 
+> [Polski (PL)](CHANGELOG.md) | [README (EN)](README_EN.md) | [Wiki](docs/wiki/Home.md)
 
-## [v2.0.5] — 2026-12-26 (Silnik Aura3D v2.0.5, Bitwa 14 Bytow AI vs AI, Realne Audio Solaris)
-- **Migracja na modularny rdzen silnika `Aura3D v2.0.5`** (`TM-090 -> TM-100`):
-  - `solaris_obj.i` -> cienki adapter na `engine/aura3d_scene.i` (`a3d_ents`; `fs2_bss` spadl z `918 B` do **`50 B`**!).
-  - `solaris_physics.i` -> `jmp a3d_phys_step` (`0%` zaleznosci od kamery, kolizje 3-sferowe `CAPITAL` w 3 osiach `X/Y/Z`).
-  - `solaris_ai.i` -> cienki adapter na `engine/aura3d_ai.i` + waski stozek dziobu **`~+-38 st.`** + test **Line of Sight 3D** przeciwko duzym okretom liniowym.
-  - `solaris_events.i` -> lekki interpreter zdarzen i komunikatow `#Events` dla misji `M0..M9`.
-- **Bron i efekty:**
-  - Pelna rotacja macierza **`3x3`** punktow luf `fs2_ship_guns` (`fs2_weapons.i`).
-  - Znormalizowana, stala predkosc wylotowa pociskow AI (`~38` jedn./kl.) i blokada przelatywania przez wlasne duze okrety liniowe.
-  - **3 rozne sylwetki broni:** smukly **laser** (mysliwce), ciezka **kula plazmy `5x5`** (okrety liniowe), **rakieta/torpeda** z ognista smuga (bombowce).
-  - **Screen-space culling** laserow i wiazek poza ekranem (`16..623 x 12..468`) — zero rysowania po krawedziach!
-- **Aura3D Showcase (`klawisz 4` lub autostart po `10 s`):**
-  - 14 zywych statkow w **2 czystych kluczach** ponad linia okretow (*Artemis*, *Commonwealth*, *Qahtadnan*).
-  - **3 plynne ujecia rezyserskie po `6.0 s`** (`najazd wzdluz Artemis` -> `a3d_cam_follow_entity` na *Viperze* -> `panorama znad Qahtadnan`).
-  - Pulsujaca glowna wiazka `64`-krokowa (`engine/aura3d_beams.i`).
-- **Audio Paula Dual-Bus:**
-  - Wszystkie **12** plikow `sfx16_*.bin` podmienione na oryginalne nagrania z `packs/slrs-audio/`.
-  - Glosy `16 kHz` (do `4.01 s`, EQ `+4 dB @ 2.8 kHz`, kompresor `4:1`), auto-ducking muzyki (`18 -> 10`), 2-glosowy mikser addytywny SFX na `AUD2`.
-  - Zuzycie `rom_p` spadlo z `1 067 048 B` do **`617 610 B` (`-449 KB`)**.
-- **QA & Wiki:** `tools/code_police.py`, `tools/qa_solaris_audit.py` (**0 bledow, 0 ostrzezen**), Wiki **119 modulow / 1031 procedur**.
+## [v2.0.5] — 2026-12-26 (Aura3D v2.0.5 Engine, 14-Ship AI vs AI Battle, Real Solaris Audio)
 
 ### Added
-* **Full Bare-Metal AGA `640×480` (`engine/gfx_engine.i`):** custom `bm_copper` copperlist (256 colors, 24-bit palette across 8 `BPLCON3` banks, `0× LoadRGB32`), double buffering in `chip_gfx,bss_c` (`bm_bpl0`/`bm_bpl1`), `LOF` field switching in `vbl_music_server`, first-frame start on `bm_bpl0`, `DIWSTOP=$1cc1` (exact `480` lines), and hardware `VPOSR` `wait_vbl` (no `Intuition`/`WaitTOF()`).
-* **Optimized THEA1200 Configs (`releases/*.cfg`, `releases/*.uae`):** native Manhattan format (`force_jit=true`, `cachesize=8192`, `immediate_blits=true`, `fast_copper=true`, `gfx_linemode=double`), fixed `hardfile2=` RDB `.hdf` boot (`DOS\1`), and `Turbo040.uae` (`68040 JIT`).
-* **Time Machine Log (`docs/TIMEMACHINE.md`):** entries **TM-001**–**TM-021** with CRC32 hashes, `SERIAL:` profiling and `spectacle` screenshot verification.
+- **Migration to modular `Aura3D v2.0.5` core** (`TM-090 → TM-100`):
+  - `solaris_obj.i` → thin adapter over `engine/aura3d_scene.i` (`a3d_ents`; `fs2_bss` dropped from `918 B` to **`50 B`**).
+  - `solaris_physics.i` → `jmp a3d_phys_step` (`0%` camera coupling, 3-sphere `CAPITAL` collisions across `X/Y/Z`).
+  - `solaris_ai.i` → thin adapter over `engine/aura3d_ai.i` + narrow nose cone **`~±38°`** + **3D Line of Sight** check against capital ships.
+  - `solaris_events.i` → lightweight `#Events` and message interpreter for missions `M0..M9`.
+  - `engine/aura3d_clip.i` — Sutherland–Hodgman triangle clipping at `A3D_Z_NEAR = 220`.
+- **Weapons & Effects:**
+  - Full **`3×3`** matrix rotation for `fs2_ship_guns` hardpoints (`fs2_weapons.i`).
+  - Normalized constant AI projectile speed (`~38` units/frame) and blocking against friendly capital ships.
+  - **3 distinct weapon silhouettes:** slim **laser** (fighters), heavy **`5×5` plasma orb** (capital ships), and **missile/torpedo** with fiery trail (bombers).
+  - **Screen-space culling** for lasers and beams outside the viewport (`16..623 × 12..468`) — zero edge clamping artifacts.
+- **Aura3D Showcase (`key 4` or autostart after `10 s`):**
+  - 14 live ships arranged in **2 clean squadrons** flying above the capital line (*Artemis*, *Commonwealth*, *Qahtadnan*).
+  - **3 smooth director camera shots (`6.0 s` each):** flyby along *Artemis* → `a3d_cam_follow_entity` tracking a *Viper* → wide panorama above *Qahtadnan*.
+  - Pulsing `64`-step capital energy beam (`engine/aura3d_beams.i`).
+- **Dual-Bus Paula Audio:**
+  - All **12** `sfx16_*.bin` assets replaced with original recordings from `packs/slrs-audio/`.
+  - `16 kHz` pilot voiceovers (up to `4.01 s`, EQ `+4 dB @ 2.8 kHz`, `4:1` compressor), **music auto-ducking** (`18 → 10`), and a **2-voice additive SFX mixer** with `[-127..+127]` saturation on `AUD2`.
+  - `rom_p` memory footprint reduced from `1,067,048 B` to **`617,610 B` (`-449 KB`)**.
+- **QA & Wiki:** `tools/code_police.py`, `tools/qa_solaris_audit.py` (**0 errors, 0 warnings**), Wiki **119 modules / 1,031 procedures**.
 
 ### Fixed
-* **Paula Audio Chip RAM Fix (`engine/paula_hal.i`, `fs2_game/fs2_assets.i`, `engine/sys_amiga/main.s`):** restored `section chip_mod,data_c` (`MEMF_CHIP`), enlarged `P14_MUS_BLK` to **`32 768` B (`1.16 s`)**, extended DMA start wait to `4` raster lines, and raised `fs2_disk_mus_buf` from `1.25 MB` to `1.60 MB` (`data/mus_*.adp` = `signed 8-bit PCM` @ `28 150 Hz`).
-* **32-bit Mikael Kalms C2P (`engine/c2p_chunky.i`):** rewritten to single-pass `c2p1x1_8_c5` (zero lookup tables/multiplies, `1000/1000` bit-exact, `-708 B` code, **`1288 ms` → `183 ms` = `7.0×` faster** on `Turbo 68040 JIT`).
-* **Skybox & Rasterizer Optimization (`fs2_game/fs2_world.i`, `engine/aura3d_raster.i`):** `240` computed nebula rows with `move.l d3,640(a1)`, removed redundant `and.w #$ff,d0` and `moveq #0,d6`. Total frame time: `2556 ms` (`0.39 FPS`) → `766 ms` (`1.31 FPS`) = **`3.3×` faster**.
-* **Bare-Metal Palettes & Input (`fs2_game/fs2_input.i`, `fs2_game/fs2_prologue.i`, `engine/thea1200_hw.i`, `fs2_game/fs2_intro.i`):** latched `kbd_latched_raw`/`lmb_latched` polled safely in `wait_vbl` (outside Level 3 IRQ), plus `aga_apply_24bit_fade` and `vec_play_intro` switched to direct `load_aga_256_palette`.
+- Eliminated double Paula mixer ticks (`p14_last_vbl`), added a 2-raster-line `VHPOSR` delay before `AUD2/AUD3` DMA restart, fixed the `asr.l #5 → #8` AI gunpoint scaling bug, and added missing `d0=-dx, d1=dz` before `a3d_atan2_256` in `solaris_ai.i`.
+- `aura3d_camera_lookat` maintains a level horizon (`Ry = 0`) and updates `cam_yaw`/`cam_pitch` for the 360° nebula skybox.
 
-## v2.0.3 — 2026-12-14 (Universal FS2 Open Engine + Solaris 3D Workbench)
+---
+
+## [v2.0.4] — 2026-12-25 (Bare-Metal AGA 640×480, Paula Chip RAM Audio, 32-bit Kalms C2P & THEA1200 .HDF/.CFG)
 
 ### Added
-* **Browser-Based 3D & Texture Editor (`tools/solaris_workbench.py` / `start_workbench.sh`):** live 256-color AGA UV rasterizer, canopy (`Bank 2`) & hull painting with mirror symmetry `X ↔ -X`, `PILOT (EYE)` & `GPNT` gunpoint markers, 3D auto-lighting, hole patching, mesh smoothing, and live engine cone placement (`Bank 3`).
-* **Universal Mod Pipeline (`tools/fs2_mod_builder.py` + `MODDING.md`):** automated extraction of `ai.tbl` parameters (`tools/fs2_ai_extract.py`), `.pof` meshes with `FUEL` thrusters & gunpoints (`tools/solaris_pof_exporter.py`), `.ogg` audio conversion to 14-bit Paula (`tools/solaris_audio_import.py`), and `.fs2` / `.fc2` mission parsing.
-* **Full PL/EN Localization & *Solaris* Audio:** Polish VN briefings, mission objectives, and radio chatter preserving proper names, plus original weapon SFX (`cwlaser`, `maxim`), music tracks, and pilot voiceovers.
+- **Full Bare-Metal AGA `640×480` (`engine/gfx_engine.i`):** custom `bm_copper` copperlist (256 colors, 24-bit palette across 8 `BPLCON3` banks, `0× LoadRGB32`), double buffering in `chip_gfx,bss_c` (`bm_bpl0`/`bm_bpl1`), `LOF` field switching in `vbl_music_server`, first-frame start on `bm_bpl0`, `DIWSTOP=$1cc1` (exact `480` lines), and hardware `VPOSR` `wait_vbl` (no `Intuition`/`WaitTOF()`).
+- **Optimized THEA1200 Configs (`releases/*.cfg`, `releases/*.uae`):** native Manhattan format (`force_jit=true`, `cachesize=8192`, `immediate_blits=true`, `fast_copper=true`, `gfx_linemode=double`), fixed `hardfile2=` RDB `.hdf` boot (`DOS\1`), and `Turbo040.uae` (`68040 JIT`).
+- **Time Machine Log (`docs/TIMEMACHINE.md`):** entries **TM-001**–**TM-021** with CRC32 hashes, `SERIAL:` profiling, and `spectacle` screenshot verification.
 
 ### Fixed
-* **Player Laser Hardpoints (`fs2_math_fso.i`):** fixed wingtip cannon vectors so *Subach HL-7* bolts fire cleanly from the lower-left and lower-right wings toward the crosshair.
-* **3D AI Combat & Disk Mission Loader (`fs2_world.i`, `freespace2.s`):** separated faction laser colors (cyan vs crimson), added squadron formation spread, fixed disk mission packet offset (`data/m00.pak .. m28.pak`), and checked `player_hull` before triggering ejection.
+- **Paula Audio Chip RAM Fix (`engine/paula_hal.i`, `fs2_game/fs2_assets.i`, `engine/sys_amiga/main.s`):** restored `section chip_mod,data_c` (`MEMF_CHIP`), enlarged `P14_MUS_BLK` from `8192` to **`32,768` B (`1.16 s`)**, extended DMA start wait to `4` raster lines, and raised `fs2_disk_mus_buf` from `1.25 MB` to `1.60 MB` (`data/mus_*.adp` = `signed 8-bit PCM` @ `28,150 Hz`).
+- **32-bit Mikael Kalms C2P (`engine/c2p_chunky.i`):** rewritten to single-pass `c2p1x1_8_c5` (zero lookup tables/multiplies, `1000/1000` bit-exact, `-708 B` code, **`1288 ms` → `183 ms` = `7.0×` faster** on `Turbo 68040 JIT`).
+- **Skybox & Rasterizer Optimization (`fs2_game/fs2_world.i`, `engine/aura3d_raster.i`):** `240` computed nebula rows with `move.l d3,640(a1)`, removed redundant `and.w #$ff,d0` and `moveq #0,d6`. Total frame time: `2556 ms` (`0.39 FPS`) → `766 ms` (`1.31 FPS`) = **`3.3×` faster**.
+- **Bare-Metal Palettes & Input (`fs2_game/fs2_input.i`, `fs2_game/fs2_prologue.i`, `engine/thea1200_hw.i`, `fs2_game/fs2_intro.i`):** latched `kbd_latched_raw`/`lmb_latched` polled safely in `wait_vbl` (outside Level 3 IRQ), plus `aga_apply_24bit_fade` and `vec_play_intro` switched to direct `load_aga_256_palette`.
+
+---
+
+## [2026-12-15] — Modular Engine & Toolchain Architecture (THEA1200 / A1200 AGA)
+
+- **Engine (`engine/` — 16 modules):** split the 3D pipeline into `aura3d_math.i`, `aura3d_mesh.i`, `aura3d_raster.i`, `aura3d_envmap.i`, and `aura3d_particles.i`, and audio into `paula_hal.i` and `paula_mixer.i` (non-IRQ `28 kHz` DMA with `INTREQR` sync).
+- **New 3D Features:** directional sun lighting, 128 Z-tested 3D stars/dust, hierarchical 3D sub-objects (`draw_subobject_v2` — rotating turrets and radar dishes), and 3D spark particles on hits and explosions.
+- **Gameplay & UI:** unified 6DoF control axes, added 4-quadrant MFD shields, restored full Tech Demo HUD, and moved cutscenes into `fs2_game/fs2_intro.i`.
+- **Editor (`tools/workbench/`):** split *Solaris 3D & Texture Workbench* into 4 modules (`wb_io.py`, `wb_importers.py`, `wb_subobjects.py`, `wb_server.py`) with 3D turret and radar generators.
+
+---
+
+## [v2.0.3] — 2026-12-14 (Universal FS2 Open Engine + Solaris 3D Workbench)
+
+### Added
+- **Browser-Based 3D & Texture Editor (`tools/solaris_workbench.py` / `start_workbench.sh`):** live 256-color AGA UV rasterizer, canopy (`Bank 2`) & hull painting with mirror symmetry `X ↔ -X`, `PILOT (EYE)` & `GPNT` gunpoint markers, 3D auto-lighting, hole patching, mesh smoothing, and live engine cone placement (`Bank 3`).
+- **Universal Mod Pipeline (`tools/fs2_mod_builder.py` + `MODDING.md`):** automated extraction of `ai.tbl` parameters (`tools/fs2_ai_extract.py`), `.pof` meshes with `FUEL` thrusters & gunpoints (`tools/solaris_pof_exporter.py`), `.ogg` audio conversion to 14-bit Paula (`tools/solaris_audio_import.py`), and `.fs2` / `.fc2` mission parsing.
+- **Full PL/EN Localization & *Solaris* Audio:** Polish VN briefings, mission objectives, and radio chatter preserving proper names, plus original weapon SFX (`cwlaser`, `maxim`), music tracks, and pilot voiceovers.
+
+### Fixed
+- **Player Laser Hardpoints (`fs2_math_fso.i`):** fixed wingtip cannon vectors so *Subach HL-7* bolts fire cleanly from the lower-left and lower-right wings toward the crosshair.
+- **3D AI Combat & Disk Mission Loader (`fs2_world.i`, `freespace2.s`):** separated faction laser colors (cyan vs crimson), added squadron formation spread, fixed disk mission packet offset (`data/m00.pak .. m28.pak`), and checked `player_hull` before triggering ejection.
 
 ### Gallery v2.0.3 — New Scenes & Solaris 3D Workbench
 
@@ -50,21 +73,21 @@
 | :---: | :---: | :---: | :---: |
 | ![Hangar](docs/v203_shot1.png) | ![Briefing](docs/v203_shot2.png) | ![3D Combat](docs/v203_shot3.png) | ![Workbench](docs/v203_workbench.png) |
 
-## [v2.0.2] - 2026-12-13
-### Improvements & Fixes (Solaris Edition)
-- **3D Model & Texture Conversion (.pof / .dds -> AGA):** Refined `tools/fs2_tex_conv.py` pipeline with 128x128 UV textures and authentic *Solaris* fleet geometry (*Viper Defender*, *FNS Artemis*, *Sinarus*, *Qahtadnan Raider*).
-- **3D Engine Exhaust Cones & Combat Beams:** Added 3D thruster exhaust cones, continuous 3D laser beams with lead target prediction, and opaque MFD panel backgrounds.
-- **HUD Panel Optimization:** Unrolled 16-byte MFD background fills and aligned target, radar, and shield panel frames.
+---
 
-# Changelog — Astral Frontier: OpenSpace AGA
+## [v2.0.2] — 2026-12-13 (Improvements & Fixes — Solaris Edition)
+
+- **3D Model & Texture Conversion (`.pof` / `.dds` → AGA):** refined `tools/fs2_tex_conv.py` pipeline with `128×128` UV textures and authentic *Solaris* fleet geometry (*Viper Defender*, *FNS Artemis*, *Sinarus*, *Qahtadnan Raider*).
+- **3D Engine Exhaust Cones & Combat Beams:** added 3D thruster exhaust cones, continuous 3D laser beams with lead target prediction, and opaque MFD panel backgrounds.
+- **HUD Panel Optimization:** unrolled 16-byte MFD background fills and aligned target, radar, and shield panel frames.
+
+---
 
 ## [v2.0.1] — 2026-12-13 (Solaris 6DoF & Pure M68k 3D Math Update)
-
 
 | <img src="docs/v201_shot1.png" width="210"> | <img src="docs/v201_shot2.png" width="210"> | <img src="docs/v201_shot3.png" width="210"> | <img src="docs/v201_shot4.png" width="210"> |
 |:---:|:---:|:---:|:---:|
 | **1. 3D Flyby — *FNS Artemis*** | **2. 3D Hangar — *Viper Defender*** | **3. VN Briefing — *Task Force 55*** | **4. 360° Combat & 3D MFD** |
-
 
 - **Unified Matrix Pipeline `vm_angles_2_matrix` + `g3_start_instance_matrix` (`engine/aura3d_v2.i`):** ported the *FreeSpace 2 Open* instance matrix math to pure M68k assembly (`M_inst = M_cam · M_obj` computed once per ship), fixed `recip_table_32` range handling (`Z >= 512` routed to 32-bit hardware `divs.l`), and added full `X/Y` screen guard-band culling.
 - **6DoF Inertial Flight Physics & Ship-to-Ship Sphere Collision (`fs2_game/fs2_flight.i`, `fs2_game/fs2_world.i`):** added momentum-based velocity (`ship_vx/vy/vz`) with natural turn drift, elastic spherical hull bounce on proximity collision, and eliminated post-briefing trigger autofire latch.
@@ -94,5 +117,3 @@
 | **1. Main Hall v1.0** | **2. Briefing v1.0** | **3. 3D Combat v1.0** | **4. Cockpit HUD v1.0** |
 
 - Initial full release of the 3D AGA simulator (`320×256`, 256 colors) with original `.vp` archive support and Clean-Room mode with ProTracker `.MOD` audio.
-
----
