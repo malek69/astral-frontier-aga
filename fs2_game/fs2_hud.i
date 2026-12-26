@@ -154,32 +154,106 @@ fs2_draw_cockpit_hud:
         muls.w  10(a3),d5
         add.l   d5,d4
         asr.l   #8,d4           ; d4 = Y_cam
-        ; Rzutuj kierunek na obwod celownika (promien 96 px od (320, 240))
-        asr.w   #3,d3
-        asr.w   #3,d4
+        ; Rzutuj kierunek na obwod celownika (promien 118 px od (320, 240)) - wyrazna strzalka!
+        asr.w   #2,d3
+        asr.w   #2,d4
         neg.w   d4
-        cmp.w   #-96,d3
+        ; Wyznacz kierunek strzalki (dx, dy) w skali -1/0/+1
+        cmp.w   #-118,d3
         bge.s   .oi_x1
-        move.w  #-96,d3
-.oi_x1: cmp.w   #96,d3
+        move.w  #-118,d3
+.oi_x1: cmp.w   #118,d3
         ble.s   .oi_x2
-        move.w  #96,d3
-.oi_x2: cmp.w   #-84,d4
+        move.w  #118,d3
+.oi_x2: cmp.w   #-100,d4
         bge.s   .oi_y1
-        move.w  #-84,d4
-.oi_y1: cmp.w   #84,d4
+        move.w  #-100,d4
+.oi_y1: cmp.w   #100,d4
         ble.s   .oi_y2
-        move.w  #84,d4
-.oi_y2: add.w   #320,d3
+        move.w  #100,d4
+.oi_y2:
+        ; Kierunek grotu strzalki: poziomy vs pionowy
+        move.w  d3,d0
+        bpl.s   .ar_ax
+        neg.w   d0
+.ar_ax: move.w  d4,d1
+        bpl.s   .ar_ay
+        neg.w   d1
+.ar_ay: add.w   #320,d3
         add.w   #240,d4
         muls.w  #640,d4
         ext.l   d3
         add.l   d3,d4
-        move.b  #190,(a5,d4.l)
-        move.b  #255,-1(a5,d4.l)
-        move.b  #255,1(a5,d4.l)
-        move.b  #255,-640(a5,d4.l)
-        move.b  #255,640(a5,d4.l)
+        lea     (a5,d4.l),a0            ; srodek strzalki
+        ; Jasny czerwony rdzen (224) + biala krawedz (255)
+        cmp.w   d1,d0
+        blt.w   .ar_vert
+        ; Strzalka pozioma (lewo/prawo)
+        cmp.w   #320,d3
+        blt.s   .ar_left
+        ; Grot w prawo (->)
+        move.b  #255,4(a0)
+        move.b  #224,2(a0)
+        move.b  #224,3(a0)
+        move.b  #224,(a0)
+        move.b  #224,1(a0)
+        move.b  #224,-1(a0)
+        move.b  #224,-2(a0)
+        move.b  #255,-640+1(a0)
+        move.b  #255,640+1(a0)
+        move.b  #224,-640(a0)
+        move.b  #224,640(a0)
+        move.b  #255,-1280-1(a0)
+        move.b  #255,1280-1(a0)
+        bra.w   .no_off_ind
+.ar_left:
+        ; Grot w lewo (<-)
+        move.b  #255,-4(a0)
+        move.b  #224,-2(a0)
+        move.b  #224,-3(a0)
+        move.b  #224,(a0)
+        move.b  #224,-1(a0)
+        move.b  #224,1(a0)
+        move.b  #224,2(a0)
+        move.b  #255,-640-1(a0)
+        move.b  #255,640-1(a0)
+        move.b  #224,-640(a0)
+        move.b  #224,640(a0)
+        move.b  #255,-1280+1(a0)
+        move.b  #255,1280+1(a0)
+        bra.w   .no_off_ind
+.ar_vert:
+        ; Strzalka pionowa (gora/dol)
+        cmp.l   #240*640,d4
+        bgt.s   .ar_dn
+        ; Grot w gore (^)
+        move.b  #255,-2560(a0)
+        move.b  #224,-1920(a0)
+        move.b  #224,-1280(a0)
+        move.b  #224,-640(a0)
+        move.b  #224,(a0)
+        move.b  #224,640(a0)
+        move.b  #255,-640-1(a0)
+        move.b  #255,-640+1(a0)
+        move.b  #255,-2(a0)
+        move.b  #255,2(a0)
+        move.b  #224,-1(a0)
+        move.b  #224,1(a0)
+        bra.s   .no_off_ind
+.ar_dn:
+        ; Grot w dol (v)
+        move.b  #255,2560(a0)
+        move.b  #224,1920(a0)
+        move.b  #224,1280(a0)
+        move.b  #224,640(a0)
+        move.b  #224,(a0)
+        move.b  #224,-640(a0)
+        move.b  #255,640-1(a0)
+        move.b  #255,640+1(a0)
+        move.b  #255,-2(a0)
+        move.b  #255,2(a0)
+        move.b  #224,-1(a0)
+        move.b  #224,1(a0)
 .no_off_ind:
 
         ; 6. Celownik FreeSpace Open (320, 240)

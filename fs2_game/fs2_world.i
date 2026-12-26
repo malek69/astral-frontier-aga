@@ -879,26 +879,87 @@ fs2_mission_director:
 .c0_nx: adda.w  #32,a1
         dbf     d1,.c0_lp
 .st0_go:
-
-        ; Aktywuj Etap 1: Skok okretow liniowych Shivan (slot 4 oraz w Misji 2/3 takze slot 5)
+        ; Aktywuj Etap 1: Posilki wroga dokladnie 1800 jedn. PRZED nosem gracza (skala <<14!)
+        ; i aktualizacja WYŁĄCZNIE slotow 4/5 w a3d_ents (zero resetowania calej sceny!)
         move.w  #1,fs2_stage
-        move.w  4*FS2_SHIP_SIZE+26(a0),4*FS2_SHIP_SIZE+24(a0)
-        move.l  cam_x,d1
-        add.l   #420<<16,d1
-        move.l  d1,4*FS2_SHIP_SIZE(a0)
-        move.l  cam_z,d1
-        add.l   #1250<<16,d1
-        move.l  d1,4*FS2_SHIP_SIZE+8(a0)
+        movem.l d3-d6/a2-a3,-(sp)
+        lea     cam_m00,a2
+        ; Baza przed kamera: cam_pos + fwd * 1800 (<<14)
+        move.w  12(a2),d3
+        muls.w  #1800,d3
+        asl.l   #6,d3                   ; (1800*fwd >> 8) << 14 = 1800*fwd << 6!
+        add.l   cam_x,d3
+        move.w  14(a2),d4
+        muls.w  #1800,d4
+        asl.l   #6,d4
+        add.l   cam_y,d4
+        move.w  16(a2),d5
+        muls.w  #1800,d5
+        asl.l   #6,d5
+        add.l   cam_z,d5
 
+        ; Slot 4: lekko w prawo (+400*right) tylko jesli ma max_hull > 0 i jest martwy!
+        tst.w   4*FS2_SHIP_SIZE+26(a0)
+        beq.s   .sp_s5
+        tst.w   4*FS2_SHIP_SIZE+24(a0)
+        bgt.s   .sp_s5
+        move.w  4*FS2_SHIP_SIZE+26(a0),4*FS2_SHIP_SIZE+24(a0)
+        move.w  (a2),d6
+        muls.w  #400,d6
+        asl.l   #6,d6
+        add.l   d3,d6
+        move.l  d6,4*FS2_SHIP_SIZE(a0)
+        move.w  2(a2),d6
+        muls.w  #400,d6
+        asl.l   #6,d6
+        add.l   d4,d6
+        move.l  d6,4*FS2_SHIP_SIZE+4(a0)
+        move.w  4(a2),d6
+        muls.w  #400,d6
+        asl.l   #6,d6
+        add.l   d5,d6
+        move.l  d6,4*FS2_SHIP_SIZE+8(a0)
+        lea     a3d_ents+4*A3D_ENT_SIZE,a3
+        move.l  4*FS2_SHIP_SIZE(a0),A3D_E_POS_X(a3)
+        move.l  4*FS2_SHIP_SIZE+4(a0),A3D_E_POS_Y(a3)
+        move.l  4*FS2_SHIP_SIZE+8(a0),A3D_E_POS_Z(a3)
+        move.w  4*FS2_SHIP_SIZE+24(a0),A3D_E_HULL(a3)
+        or.b    #A3D_ENT_F_ALIVE,A3D_E_FLAGS(a3)
+        clr.l   A3D_E_VEL_X(a3)
+        clr.l   A3D_E_VEL_Y(a3)
+        clr.l   A3D_E_VEL_Z(a3)
+
+.sp_s5: ; Slot 5: lekko w lewo (-400*right) tylko jesli ma max_hull > 0 i jest martwy!
         tst.w   5*FS2_SHIP_SIZE+26(a0)
-        beq.s   .md_fx
+        beq.s   .sp_dn
+        tst.w   5*FS2_SHIP_SIZE+24(a0)
+        bgt.s   .sp_dn
         move.w  5*FS2_SHIP_SIZE+26(a0),5*FS2_SHIP_SIZE+24(a0)
-        move.l  cam_x,d1
-        sub.l   #480<<16,d1
-        move.l  d1,5*FS2_SHIP_SIZE(a0)
-        move.l  cam_z,d1
-        add.l   #1480<<16,d1
-        move.l  d1,5*FS2_SHIP_SIZE+8(a0)
+        move.w  (a2),d6
+        muls.w  #-400,d6
+        asl.l   #6,d6
+        add.l   d3,d6
+        move.l  d6,5*FS2_SHIP_SIZE(a0)
+        move.w  2(a2),d6
+        muls.w  #-400,d6
+        asl.l   #6,d6
+        add.l   d4,d6
+        move.l  d6,5*FS2_SHIP_SIZE+4(a0)
+        move.w  4(a2),d6
+        muls.w  #-400,d6
+        asl.l   #6,d6
+        add.l   d5,d6
+        move.l  d6,5*FS2_SHIP_SIZE+8(a0)
+        lea     a3d_ents+5*A3D_ENT_SIZE,a3
+        move.l  5*FS2_SHIP_SIZE(a0),A3D_E_POS_X(a3)
+        move.l  5*FS2_SHIP_SIZE+4(a0),A3D_E_POS_Y(a3)
+        move.l  5*FS2_SHIP_SIZE+8(a0),A3D_E_POS_Z(a3)
+        move.w  5*FS2_SHIP_SIZE+24(a0),A3D_E_HULL(a3)
+        or.b    #A3D_ENT_F_ALIVE,A3D_E_FLAGS(a3)
+        clr.l   A3D_E_VEL_X(a3)
+        clr.l   A3D_E_VEL_Y(a3)
+        clr.l   A3D_E_VEL_Z(a3)
+.sp_dn: movem.l (sp)+,d3-d6/a2-a3
 
 .md_fx: move.w  #5,fs2_msg_id
         move.w  #220,fs2_msg_timer
@@ -909,10 +970,9 @@ fs2_mission_director:
         jsr     fs2_play_boom_sfx
         jsr     fs2_play_betty_subspace
         move.w  #90,fs2_vortex_timer
-        move.l  (a0),fs2_vortex_x
-        move.l  4(a0),fs2_vortex_y
-        move.l  8(a0),fs2_vortex_z
-        clr.b   solaris_inited          ; zsynchronizuj nowa fale (slot 4 i 5) do a3d_ents!
+        move.l  4*FS2_SHIP_SIZE(a0),fs2_vortex_x
+        move.l  4*FS2_SHIP_SIZE+4(a0),fs2_vortex_y
+        move.l  4*FS2_SHIP_SIZE+8(a0),fs2_vortex_z
         bsr.w   fs2_target_nearest_enemy
         bra.s   .md_dn
 
