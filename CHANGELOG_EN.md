@@ -2,29 +2,32 @@
 
 > [Polski (PL)](CHANGELOG.md) | [README (EN)](README_EN.md) | [Wiki](docs/wiki/Home.md)
 
-## [v2.0.7-dev] — 2026-12-26 (Unreleased)
+## [v2.0.7] — 2026-12-26 (8 AGA Sprites `SPR0..7`, AI/Audio `AUD2` Fixes, Squadron Campaign & Watertight `LOD`s)
 
 ### Added
-- **Watertight `LOD_MID` & `LOD1` via *Rossignac–Borrel Vertex Clustering*** (`tools/solaris_pof_exporter.py` + automated mesh checks in `tools/qa_solaris_audit.py`): `fs2_fenris_lodm` (`286` verts, `850` tris, `open=9.7%`), `fs2_capital_lodm` (`321` verts, `850` tris, `open=9.8%`), `fs2_deimos_lodm` (`389` verts, `848` tris, `open=16.5%`), preserving the original `fs2_texbank.bin` and engine thrusters.
-- **AGA Hardware Sprite `SPR0`** (`engine/gfx_engine.i`): `16×15 px` crosshair rendered at **`50 Hz` with zero CPU cost** (`DMAF_SPRITE` enabled, `SPR1..7` blanked).
-- **Combat & Visual Improvements:**
-  - **homing missiles** with fiery 3D particle trails, `22` 3D debris fragments, and dynamic **`a3d_flash_boost`** explosion lighting in `draw_mesh_v2`;
-  - real **camera shake** (`screen_shake_cnt` applied to `cam_ox`/`cam_oy`);
-  - blinking **`LOCK`** indicator under the crosshair and subtle player laser **aim-assist** (`±24`, `fs2_weapons.i`);
-  - crisp red/white **off-screen enemy arrow** (`<-`, `->`, `^`, `v`) in `fs2_hud.i`.
-- **`Emu68` / `PiStorm32` / `AGAStorm` profile** (`releases/AstralFrontier_Solaris_AGA_{PL,EN}_Emu68.uae`), updated THEA1200 controller docs in `README.md` / `README_EN.md`, and refreshed Wiki (`docs/wiki/`).
+- **Watertight `LOD_MID` & `LOD1` via *Rossignac–Borrel Vertex Clustering*** (`tools/solaris_pof_exporter.py` + automated checks in `tools/qa_solaris_audit.py`): `fs2_fenris_lodm` (`286` verts, `850` tris, `open=9.7%`), `fs2_capital_lodm` (`321` verts, `850` tris, `open=9.8%`), `fs2_deimos_lodm` (`389` verts, `848` tris, `open=16.5%`), preserving the original `fs2_texbank.bin` and engine thrusters.
+- **All 8 AGA Hardware Sprites (`SPR0`–`SPR7`, `50 Hz`, `BPLCON4=$00ff`)** (`engine/gfx_engine.i`):
+  - `SPR0` crosshair, `SPR1` hit marker `X`, `SPR2` blinking `LOCK`, `SPR3`–`SPR6` off-screen arrows `← → ↑ ↓`, `SPR7` pulsing wave-2 `ALERT`, plus `spr_hud_timeout` watchdog.
+- **Combat, AI & Visual Enhancements:**
+  - **homing missiles** with 3D trails, `22` debris fragments, **`a3d_flash_boost`**, camera shake, laser aim-assist (`±24`), and **3-shot `CAPITAL` salvos** with thick yellow/white **`7 px` plasma (`48 DMG`)**;
+  - **cinematic `~45°` fighter banking** (`roll LERP /8`), curved `EVADE`, heavier inertia (`asr.l #5`), arena leash (`±9500`, `Z: -3500..14500`) preventing `999 km` escapes, and balanced speeds (fighters **`14`**, `CAPITAL` **`2`**);
+  - **squadron vs squadron campaign (`M0`–`M9`):** `M0`/`M1` pure dogfights, `M2`–`M9` max **`1` flagship per side** in the background (`MIN_DIST = 1981–2023`);
+  - **large yellow off-screen arrow (`#25 = #FFFF00`)** at `48 px` from crosshair, larger **EMA-smoothed lead indicator** resetting on target switch;
+  - **`Emu68` / `PiStorm32` / `AGAStorm` profile** (`releases/*_Emu68.uae`), updated THEA1200 controller docs and refreshed Wiki (`docs/wiki/`).
 
 ### Fixed
-- **Full `M0`–`M28` Campaign Fix (verified mathematically completable):**
-  - clamped `fs2_camp_vic_ptrs` (`cmp #9`, `fs2_title.i`) and **`vp_camp_titles`** (`cmp #9`, `fs2_prologue.i`);
-  - enabled `fs2_load_disk_mission` for `M1`–`M28` and removed loading the non-existent `m29.pak` before the finale (`fs2_rules.i`);
-  - fixed `fs2_mission_director` so losing `slot 1` no longer blocks `fs2_stage=2`;
-  - fixed **wave 2 (`slot 4`/`5`) spawning**: corrected scale (`<< 14` instead of `<< 16`), spawned **`1800` units ahead of the player** along `cam_m20..22` (without `clr.b solaris_inited`, which reset the scene and broke flight controls).
-- **100% read-only `section code`:** moved `vbl_int_node`, `vbl_srv_on`, `fs2_mis_fname`, and `fs2_save_buf` to `data_p` and fixed `tools/code_police.py` (**`0 critical errors`**).
+- **Critical AI & Camera Fix (`a3d_atan2_256`):** both call sites in `engine/aura3d_ai.i` and `engine/aura3d_math.i` passed `(d0, d1)` instead of **`(d1=dx, d3=dz)`**!
+- **`AUD2` Weapon SFX Dropout (`engine/paula_mixer.i`):** removed the `p14_sfx_running` block that left `AUD2` looping on silence `p14_zero_b0` after the first shot.
+- **Sprite DMA Kill Bug (`fs2_game/fs2_hud.i`):** removed per-frame `clr.l $dff140..$dff14c` and `move.w #$0020,$dff096`.
+- **Model, Cockpit & Campaign Consistency (`M0`–`M28`):**
+  - enemy capital ships (`team=1, type>=2`) always rendered as red-orange **`fs2_deimos` (bank `1`)** instead of blue `fs2_capital` (bank `0`), plus fixed `22` mismatched entries in `fs2_campaign_vp.i`;
+  - two-way `fs2_ships ↔ a3d_ents` HP sync (no ghost ships), real faction labels in MFD (`SOJUSZNIK GTVA` / `BRAK WROGOW` / `QAHTADNAN DESTROYER`);
+  - fixed **`T` key (`fs2_cycle_next_enemy`)**, `team == 1` validation, `vp_camp_titles` / `fs2_camp_vic_ptrs` clamps (`cmp #9`), `fs2_load_disk_mission` for `M1`–`M28`, removed dead `m29.pak`, removed periodic friendly damage in `fs2_mission_director`, wave-2 spawn ahead of player;
+  - `(0, 0)` degenerate vertex & `> 180 px` needle filter in `draw_mesh_v2`;
+  - `code_police.py`: **`0 critical errors, 0 warnings`**, `qa_solaris_audit.py`: **`0 errors, 0 warnings`**.
 
 ### Removed & Cleaned Up
-- Removed **`429` lines** of dead `.init_m0..m5` code from `fs2_game/fs2_world.i`.
-- Removed **`155` lines** of unused briefing pointer tables and strings from `fs2_game/fs2_story_data.i` (`fs2_camp_titles`, `fs2_camp_cmd_ptrs`, `fs2_camp_mis_ptrs`, `fs2_camp_obj1_ptrs`, `fs2_camp_obj2_ptrs`) — `code` section reduced to **`72,388 B` (PL)** / **`72,358 B` (EN)**.
+- Removed `429` lines of dead `.init_m0..m5` code (`fs2_world.i`) and `155` lines of unused tables/strings (`fs2_story_data.i`).
 - Deleted old GitHub Releases (`v2.0.5`, `v2.0.3`, `v2.0.2`), keeping **`v2.0.6` (`Latest`)** and historic **`v1.0.0`**.
 
 ---

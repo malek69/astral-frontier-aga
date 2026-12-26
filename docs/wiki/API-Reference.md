@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Procedur API (1038)
+# Indeks Procedur API (1046)
 
 ## `engine/aura3d_ai.i` (1)
 
@@ -39,15 +39,15 @@
 |---:|---|---|
 | 32 | **transform_normals_envmap** | Podprocedura modułu `aura3d_envmap.i` |
 | 144 | **draw_env_mesh_v2** | Podprocedura modułu `aura3d_envmap.i` |
-| 309 | **phong_norm_lut** | Podprocedura modułu `aura3d_envmap.i` |
-| 312 | **recip_table_32** | Podprocedura modułu `aura3d_envmap.i` |
-| 315 | **shade_lut_v2** | Podprocedura modułu `aura3d_envmap.i` |
-| 341 | **draw_gouraud_env_mesh_v2** | Podprocedura modułu `aura3d_envmap.i` |
-| 475 | **draw_uv_gouraud_z_tri** | Podprocedura modułu `aura3d_envmap.i` |
-| 752 | **scan_gouraud_edge** | Podprocedura modułu `aura3d_envmap.i` |
-| 911 | **draw_z_orb_v2** | Podprocedura modułu `aura3d_envmap.i` |
-| 1073 | **build_cam_matrix_3d** | Podprocedura modułu `aura3d_envmap.i` |
-| 1114 | **morph_verts_3d** | Podprocedura modułu `aura3d_envmap.i` |
+| 315 | **phong_norm_lut** | Podprocedura modułu `aura3d_envmap.i` |
+| 318 | **recip_table_32** | Podprocedura modułu `aura3d_envmap.i` |
+| 321 | **shade_lut_v2** | Podprocedura modułu `aura3d_envmap.i` |
+| 347 | **draw_gouraud_env_mesh_v2** | Podprocedura modułu `aura3d_envmap.i` |
+| 489 | **draw_uv_gouraud_z_tri** | Podprocedura modułu `aura3d_envmap.i` |
+| 766 | **scan_gouraud_edge** | Podprocedura modułu `aura3d_envmap.i` |
+| 925 | **draw_z_orb_v2** | Podprocedura modułu `aura3d_envmap.i` |
+| 1087 | **build_cam_matrix_3d** | Podprocedura modułu `aura3d_envmap.i` |
+| 1128 | **morph_verts_3d** | Podprocedura modułu `aura3d_envmap.i` |
 
 ## `engine/aura3d_math.i` (5)
 
@@ -57,16 +57,16 @@
 | 116 | **aura3d_set_camera_angles** | Podprocedura modułu `aura3d_math.i` |
 | 144 | **aura3d_isqrt32** | Podprocedura modułu `aura3d_math.i` |
 | 178 | **aura3d_camera_lookat** | Podprocedura modułu `aura3d_math.i` |
-| 313 | **transform_and_project_verts** | Podprocedura modułu `aura3d_math.i` |
+| 312 | **transform_and_project_verts** | Podprocedura modułu `aura3d_math.i` |
 
 ## `engine/aura3d_mesh.i` (4)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **draw_mesh_v2** | Podprocedura modułu `aura3d_mesh.i` |
-| 259 | **aura3d_draw_starfield** | Podprocedura modułu `aura3d_mesh.i` |
-| 363 | **aura3d_calc_cam_sun** | Podprocedura modułu `aura3d_mesh.i` |
-| 416 | **draw_subobject_v2** | Podprocedura modułu `aura3d_mesh.i` |
+| 269 | **aura3d_draw_starfield** | Podprocedura modułu `aura3d_mesh.i` |
+| 382 | **aura3d_calc_cam_sun** | Podprocedura modułu `aura3d_mesh.i` |
+| 435 | **draw_subobject_v2** | Podprocedura modułu `aura3d_mesh.i` |
 
 ## `engine/aura3d_particles.i` (3)
 
@@ -757,24 +757,32 @@
 |---:|---|---|
 | 2 | **flight_update_360** | Podprocedura modułu `flight_ctrl.i` |
 
-## `engine/gfx_engine.i` (14)
+## `engine/gfx_engine.i` (22)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 19 | **sys_takeover** | Podprocedura modułu `gfx_engine.i` |
 | 103 | **bm_build_copper** | Podprocedura modułu `gfx_engine.i` |
-| 183 | **bm_set_cop_planes** | Podprocedura modułu `gfx_engine.i` |
-| 199 | **bm_set_draw_planes** | Podprocedura modułu `gfx_engine.i` |
-| 210 | **sys_restore** | Podprocedura modułu `gfx_engine.i` |
-| 248 | **wait_vbl** | Podprocedura modułu `gfx_engine.i` |
-| 285 | **swap_buffers** | Podprocedura modułu `gfx_engine.i` |
-| 292 | **load_aga_256_palette** | Podprocedura modułu `gfx_engine.i` |
-| 361 | **vbl_int_node** | Podprocedura modułu `gfx_engine.i` |
-| 367 | **vbl_srv_on** | Podprocedura modułu `gfx_engine.i` |
-| 371 | **vbl_srv_name** | Podprocedura modułu `gfx_engine.i` |
-| 374 | **vbl_music_server** | Podprocedura modułu `gfx_engine.i` |
-| 402 | **bm_spr_blank** | Podprocedura modułu `gfx_engine.i` |
-| 406 | **bm_spr0_crosshair** | Podprocedura modułu `gfx_engine.i` |
+| 177 | **bm_set_cop_planes** | Podprocedura modułu `gfx_engine.i` |
+| 193 | **bm_set_draw_planes** | Podprocedura modułu `gfx_engine.i` |
+| 204 | **sys_restore** | Podprocedura modułu `gfx_engine.i` |
+| 242 | **wait_vbl** | Podprocedura modułu `gfx_engine.i` |
+| 279 | **swap_buffers** | Podprocedura modułu `gfx_engine.i` |
+| 286 | **load_aga_256_palette** | Podprocedura modułu `gfx_engine.i` |
+| 363 | **vbl_int_node** | Podprocedura modułu `gfx_engine.i` |
+| 369 | **vbl_srv_on** | Podprocedura modułu `gfx_engine.i` |
+| 373 | **vbl_srv_name** | Podprocedura modułu `gfx_engine.i` |
+| 376 | **vbl_music_server** | Podprocedura modułu `gfx_engine.i` |
+| 400 | **bm_update_sprites** | Podprocedura modułu `gfx_engine.i` |
+| 527 | **bm_spr_blank** | Podprocedura modułu `gfx_engine.i` |
+| 531 | **bm_spr0_crosshair** | Podprocedura modułu `gfx_engine.i` |
+| 551 | **bm_spr1_hitmark** | Podprocedura modułu `gfx_engine.i` |
+| 571 | **bm_spr2_lock** | Podprocedura modułu `gfx_engine.i` |
+| 587 | **bm_spr3_left** | Podprocedura modułu `gfx_engine.i` |
+| 607 | **bm_spr4_right** | Podprocedura modułu `gfx_engine.i` |
+| 627 | **bm_spr5_up** | Podprocedura modułu `gfx_engine.i` |
+| 647 | **bm_spr6_down** | Podprocedura modułu `gfx_engine.i` |
+| 667 | **bm_spr7_alert** | Podprocedura modułu `gfx_engine.i` |
 
 ## `engine/ground_grid.i` (2)
 
@@ -864,8 +872,8 @@
 |---:|---|---|
 | 8 | **p14_fill_mus_blk** | Wewnętrzna procedura buforowania audio 14-bit (`p14_fill_mus_blk`) |
 | 37 | **p14_trigger_sfx** | Wewnętrzna procedura buforowania audio 14-bit (`p14_trigger_sfx`) |
-| 162 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
-| 163 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
+| 160 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
+| 161 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
 
 ## `engine/planar_shadow.i` (3)
 
@@ -1169,17 +1177,17 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 2 | **fs2_draw_cockpit_hud** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_cockpit_hud`) |
-| 884 | **hud_draw_rect** | Podprocedura modułu `fs2_hud.i` |
-| 912 | **hud_draw_strut** | Podprocedura modułu `fs2_hud.i` |
-| 971 | **hud_mfd_box** | Podprocedura modułu `fs2_hud.i` |
-| 992 | **fs2_draw_mini_text** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mini_text`) |
-| 1029 | **fs2_draw_pad_badge** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_pad_badge`) |
-| 1134 | **fs2_draw_pad_hint** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_pad_hint`) |
-| 1139 | **fs2_u16_to_3dec** | Podprocedura modułu `fs2_hud.i` |
-| 1157 | **hud_fnt5x5** | Podprocedura modułu `fs2_hud.i` |
-| 1170 | **hud_arc_offsets** | Podprocedura modułu `fs2_hud.i` |
-| 1193 | **fs2_draw_tech_demo_banner** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_tech_demo_banner`) |
-| 1217 | **td_titles** | Podprocedura modułu `fs2_hud.i` |
+| 937 | **hud_draw_rect** | Podprocedura modułu `fs2_hud.i` |
+| 965 | **hud_draw_strut** | Podprocedura modułu `fs2_hud.i` |
+| 1024 | **hud_mfd_box** | Podprocedura modułu `fs2_hud.i` |
+| 1045 | **fs2_draw_mini_text** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mini_text`) |
+| 1082 | **fs2_draw_pad_badge** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_pad_badge`) |
+| 1187 | **fs2_draw_pad_hint** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_pad_hint`) |
+| 1192 | **fs2_u16_to_3dec** | Podprocedura modułu `fs2_hud.i` |
+| 1210 | **hud_fnt5x5** | Podprocedura modułu `fs2_hud.i` |
+| 1223 | **hud_arc_offsets** | Podprocedura modułu `fs2_hud.i` |
+| 1249 | **fs2_draw_tech_demo_banner** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_tech_demo_banner`) |
+| 1273 | **td_titles** | Podprocedura modułu `fs2_hud.i` |
 
 ## `fs2_game/fs2_input.i` (2)
 
@@ -1327,19 +1335,19 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 7 | **fs2_render_space_skybox** | Renderuje warstwę graficzną 3D w buforze chunky (`fs2_render_space_skybox`) |
-| 76 | **fs2_update_and_draw_world** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_world`) |
-| 537 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
-| 555 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
-| 602 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
-| 724 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
-| 727 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
-| 809 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
-| 1001 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
-| 1116 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
-| 1248 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
-| 1265 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
-| 1286 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
-| 1297 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
+| 79 | **fs2_update_and_draw_world** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_world`) |
+| 562 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
+| 581 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
+| 632 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
+| 810 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
+| 813 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
+| 896 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
+| 1038 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
+| 1153 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
+| 1285 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
+| 1302 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
+| 1323 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
+| 1334 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
 
 ## `fs2_game/solaris_ai.i` (1)
 
