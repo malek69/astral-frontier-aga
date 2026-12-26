@@ -12,7 +12,7 @@
 | `engine/aura3d_clip.i` | 262 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_envmap.i` | 1078 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_math.i` | 548 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_mesh.i` | 440 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_mesh.i` | 429 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_particles.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_physics.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_raster.i` | 348 | Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020) |
@@ -83,7 +83,7 @@
 | `fs2_game/fs2_intro.i` | 2745 | Animacja wektorowa 3D statków w intro oraz efekt skoku nadprzestrzennego |
 | `fs2_game/fs2_math_fso.i` | 459 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_mission_data.i` | 7 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_models.i` | 14705 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_models.i` | 21530 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_prologue.i` | 1242 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
 | `fs2_game/fs2_ptplayer.i` | 217 | Pomocniczy odtwarzacz modułów ProTracker dla przerywników |
 | `fs2_game/fs2_rules.i` | 170 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -92,7 +92,7 @@
 | `fs2_game/fs2_tables.i` | 34 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_title.i` | 149 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
-| `fs2_game/fs2_weapons.i` | 869 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
+| `fs2_game/fs2_weapons.i` | 876 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
 | `fs2_game/fs2_world.i` | 1625 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `fs2_game/solaris_ai.i` | 181 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_events.i` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |

@@ -11,12 +11,12 @@ from texbank_builder import build_texbank_128
 
 # TM-067: prawdziwa epicka skala Solaris / FreeSpace 2 (lotniskowiec 12x dluzszy od mysliwca!)
 UNITS = [
-    ("fs2_hercules", "cwfighter.pof",  260.0, 1800, 0),
-    ("fs2_mara",     "hunter.pof",     250.0, 1800, 1),
-    ("fs2_fenris",   "cwfrigate.pof", 1650.0, 1600, 0),
-    ("fs2_capital",  "cwcarrier.pof", 2400.0, 1600, 0),
-    ("fs2_nephilim", "bomber3.pof",    310.0, 1600, 1),
-    ("fs2_deimos",   "corvette2.pof", 1550.0, 1600, 1),
+    ("fs2_hercules", "cwfighter.pof",  260.0, 2000, 0),
+    ("fs2_mara",     "hunter.pof",     250.0, 2000, 1),
+    ("fs2_fenris",   "cwfrigate.pof", 1650.0, 4500, 0),
+    ("fs2_capital",  "cwcarrier.pof", 2400.0, 4500, 0),
+    ("fs2_nephilim", "bomber3.pof",    310.0, 2000, 1),
+    ("fs2_deimos",   "corvette2.pof", 1550.0, 4500, 1),
 ]
 
 FALLBACK_NOZZLES = {

@@ -1392,7 +1392,7 @@ fs2_bolts:      ds.b 64*24
 fs2_cc_sx:      ds.l 1
 fs2_cc_sy:      ds.l 1
 fs2_cc_sz:      ds.l 1
-fs2_proj_verts: ds.w 4096
+fs2_proj_verts: ds.w 8192              ; zapas do 2730 wierzcholkow (pelne okrety bez dziur!)
 fs2_fire_cd:    ds.w 1
 fs2_msl_cd:     ds.w 1
 fs2_boom_timer:  ds.w 1

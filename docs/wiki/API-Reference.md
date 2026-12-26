@@ -64,9 +64,9 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **draw_mesh_v2** | Podprocedura modułu `aura3d_mesh.i` |
-| 259 | **aura3d_draw_starfield** | Podprocedura modułu `aura3d_mesh.i` |
-| 363 | **aura3d_calc_cam_sun** | Podprocedura modułu `aura3d_mesh.i` |
-| 416 | **draw_subobject_v2** | Podprocedura modułu `aura3d_mesh.i` |
+| 248 | **aura3d_draw_starfield** | Podprocedura modułu `aura3d_mesh.i` |
+| 352 | **aura3d_calc_cam_sun** | Podprocedura modułu `aura3d_mesh.i` |
+| 405 | **draw_subobject_v2** | Podprocedura modułu `aura3d_mesh.i` |
 
 ## `engine/aura3d_particles.i` (3)
 
@@ -1227,22 +1227,22 @@
 | 1500 | **fs2_mara_verts** | Podprocedura modułu `fs2_models.i` |
 | 1925 | **fs2_mara_mesh** | Podprocedura modułu `fs2_models.i` |
 | 2788 | **fs2_fenris_verts** | Podprocedura modułu `fs2_models.i` |
-| 3977 | **fs2_fenris_mesh** | Podprocedura modułu `fs2_models.i` |
-| 5596 | **fs2_fenris_lod1_verts** | Podprocedura modułu `fs2_models.i` |
-| 5917 | **fs2_fenris_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
-| 6140 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
-| 7458 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
-| 9093 | **fs2_capital_lod1_verts** | Podprocedura modułu `fs2_models.i` |
-| 9391 | **fs2_capital_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
-| 9614 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
-| 10113 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
-| 11413 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
-| 12545 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
-| 14180 | **fs2_deimos_lod1_verts** | Podprocedura modułu `fs2_models.i` |
-| 14450 | **fs2_deimos_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
-| 14672 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
-| 14674 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
-| 14699 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
+| 4422 | **fs2_fenris_mesh** | Podprocedura modułu `fs2_models.i` |
+| 8058 | **fs2_fenris_lod1_verts** | Podprocedura modułu `fs2_models.i` |
+| 8379 | **fs2_fenris_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
+| 8602 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
+| 10445 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
+| 14475 | **fs2_capital_lod1_verts** | Podprocedura modułu `fs2_models.i` |
+| 14772 | **fs2_capital_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
+| 14995 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
+| 15494 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
+| 16794 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
+| 18191 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
+| 20998 | **fs2_deimos_lod1_verts** | Podprocedura modułu `fs2_models.i` |
+| 21275 | **fs2_deimos_lod1_mesh** | Podprocedura modułu `fs2_models.i` |
+| 21497 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
+| 21499 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
+| 21524 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
 
 ## `fs2_game/fs2_prologue.i` (15)
 
