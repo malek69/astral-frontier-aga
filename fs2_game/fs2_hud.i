@@ -56,11 +56,7 @@ fs2_draw_cockpit_hud:
         clr.w   cam_sin
         move.w  #256,cam_cos
 
-        clr.l   $dff140
-        clr.l   $dff144
-        clr.l   $dff148
-        clr.l   $dff14c
-        move.w  #$0020,$dff096
+        ; (SPR0..SPR7 sterowane przez bm_update_sprites w 50 Hz — NIE wylaczamy DMAF_SPRITE!)
 
 
         tst.b   in_title_menu
