@@ -211,18 +211,18 @@ solaris_run_techdemo:
         add.w   #128,d0
         and.w   #510,d0
         move.w  (a0,d0.w),d2            ; cos (-256..+256)
-        muls.w  #4400,d1
+        muls.w  #3400,d1
         asr.l   #8,d1                   ; cam_x
-        muls.w  #4400,d2
+        muls.w  #3400,d2
         asr.l   #8,d2
         add.w   #3800,d2                ; cam_z
-        move.w  #420,d3                 ; cam_y
+        move.w  #380,d3                 ; cam_y
         bra.s   .c_apply
 
         ; --- KAMERA 1: BOCZNY PRZELOT NAD FREGATA I LINIA OGNIA ---
 .c_side:
-        move.w  #-3800,d1
-        move.w  #650,d3
+        move.w  #-2600,d1
+        move.w  #520,d3
         move.w  #2600,d2
         move.w  td_timer,d0
         asl.w   #3,d0
@@ -244,13 +244,13 @@ solaris_run_techdemo:
         asr.l   #6,d0
         move.w  d0,d5
         move.w  d0,d3
-        add.w   #260,d3                 ; nieco nad skrzydlami
+        add.w   #210,d3                 ; nieco nad skrzydlami
         move.l  8(a0),d0
         asr.l   #8,d0
         asr.l   #6,d0
         move.w  d0,d6
         move.w  d0,d2
-        sub.w   #980,d2                 ; za rufa
+        sub.w   #780,d2                 ; za rufa
         bra.s   .c_apply
 
         ; --- KAMERA 3: WYSOKA PANORAMA CALYCH TRZECH OKRETOW ---
@@ -311,19 +311,11 @@ solaris_run_techdemo:
         moveq   #-32,d1
 .ap2:   move.w  d1,cam_pitch
 
-        ; Zbuduj macierz kamery -> skopiuj rot_m00..rot_m22 do cam_m00..cam_m22
-        clr.w   user_yaw
-        clr.w   user_pitch
+        ; Zbuduj prawdziwa macierz widoku kamery (R_cam^T) przez silnik Aura3D!
         move.w  cam_yaw,d0
         move.w  cam_pitch,d1
         moveq   #0,d2
-        jsr     build_rot_matrix_3d
-        lea     rot_m00,a0
-        lea     cam_m00,a1
-        moveq   #8,d0
-.cm_cp: move.w  (a0)+,(a1)+
-        dbf     d0,.cm_cp
-        move.b  #1,cam_3d_active
+        jsr     aura3d_set_camera_angles
         clr.w   cam_ox
         clr.w   cam_oy
         clr.w   cam_oz

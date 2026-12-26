@@ -260,3 +260,9 @@
   - automatyczny `LOD1` dla okretow liniowych przy `rz >= 4500`,
   - 4 kinowe kamery 3D (`orbita`, `boczny przelot`, `poscig za Viperem`, `panorama floty`), przelaczane co `5.0 s` lub SPACJA/LPM.
 - Weryfikacja: `PL` 73 408 B, `EN` 73 360 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-075: Wolna kamera 3D w silniku Aura3D (`aura3d_set_camera_angles`)
+- Zidentyfikowano przyczyne bledu wolnej kamery w `solaris_techdemo.i`: `cam_m00` w `transform_and_project_verts` to macierz widoku (`R_cam^T`, wiersze = `Right/Up/Forward`), a trailer kopiowal nietransponowane `rot_m00`, przez co os `Forward` miala odwrotny znak `sin(yaw)` i cel uciekal z kadru.
+- Dodano do `engine/aura3d_math.i` oficjalna procedure `aura3d_set_camera_angles` (transpozycja `3x3` z `build_rot_matrix_3d` -> `cam_m00..cam_m22`).
+- Przepieto `fs2_game/solaris_techdemo.i` na `aura3d_set_camera_angles` i zblizono dystanse kamer (`3400` orbita, `-2600` przelot boczny, `780` poscig za Viperem).
+- Weryfikacja: `PL` 73 480 B, `EN` 73 432 B, Wiki 112 modulow / 1017 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

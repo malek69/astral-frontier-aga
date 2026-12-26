@@ -109,6 +109,36 @@ build_rot_matrix_3d:
     rts
 
 ; ============================================================================
+; aura3d_set_camera_angles - wolna kamera 3D (macierz widoku M_cam = R_cam^T)
+; Input:  d0.w = yaw (0..255), d1.w = pitch (0..255), d2.w = roll (0..255)
+; Output: cam_m00..cam_m22 (wiersze = Right, Up, Forward w przestrzeni swiata)
+; ============================================================================
+aura3d_set_camera_angles:
+    movem.l d0-d2/a0-a1,-(sp)
+    move.w  user_yaw,-(sp)
+    move.w  user_pitch,-(sp)
+    clr.w   user_yaw
+    clr.w   user_pitch
+    bsr.w   build_rot_matrix_3d
+    move.w  (sp)+,user_pitch
+    move.w  (sp)+,user_yaw
+    lea     rot_m00,a0
+    lea     cam_m00,a1
+    ; Transpozycja 3x3: cam_m[row][col] = rot_m[col][row]
+    move.w  (a0),(a1)               ; m00 = r00
+    move.w  6(a0),2(a1)             ; m01 = r10
+    move.w  12(a0),4(a1)            ; m02 = r20
+    move.w  2(a0),6(a1)             ; m10 = r01
+    move.w  8(a0),8(a1)             ; m11 = r11
+    move.w  14(a0),10(a1)           ; m12 = r21
+    move.w  4(a0),12(a1)            ; m20 = r02 (Fx)
+    move.w  10(a0),14(a1)           ; m21 = r12 (Fy)
+    move.w  16(a0),16(a1)           ; m22 = r22 (Fz)
+    move.b  #1,cam_3d_active
+    movem.l (sp)+,d0-d2/a0-a1
+    rts
+
+; ============================================================================
 ; transform_and_project_verts (algorytm g3_start_instance_matrix z fs2_open)
 ; ============================================================================
 transform_and_project_verts:

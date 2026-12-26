@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Procedur API (1016)
+# Indeks Procedur API (1017)
 
 ## `engine/aura3d_clip.i` (4)
 
@@ -29,12 +29,13 @@
 | 993 | **build_cam_matrix_3d** | Podprocedura modułu `aura3d_envmap.i` |
 | 1032 | **morph_verts_3d** | Podprocedura modułu `aura3d_envmap.i` |
 
-## `engine/aura3d_math.i` (2)
+## `engine/aura3d_math.i` (3)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **build_rot_matrix_3d** | Podprocedura modułu `aura3d_math.i` |
-| 114 | **transform_and_project_verts** | Podprocedura modułu `aura3d_math.i` |
+| 116 | **aura3d_set_camera_angles** | Podprocedura modułu `aura3d_math.i` |
+| 144 | **transform_and_project_verts** | Podprocedura modułu `aura3d_math.i` |
 
 ## `engine/aura3d_mesh.i` (4)
 
