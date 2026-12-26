@@ -574,7 +574,8 @@ fs2_cycle_next_enemy:
         cmp.b   #1,29(a0,d0.w)
         beq.s   .cn_dn
 .cn_nx: dbf     d1,.cn_lp
-.cn_dn: movem.l (sp)+,d0-d1/a0
+.cn_dn: clr.b   fs2_lead_init
+        movem.l (sp)+,d0-d1/a0
         rts
 
 fs2_target_nearest_enemy:
@@ -621,6 +622,7 @@ fs2_target_nearest_enemy:
         dbf     d7,.tn_lp
 
         move.w  d5,fs2_locked_idx
+        clr.b   fs2_lead_init           ; natychmiast zresetuj EMA wyprzedzenia dla nowego celu!
         cmp.l   #$7fffffff,d6
         bne.s   .tn_ok
         clr.w   fs2_tgt_hull            ; brak zywych wrogow -> wyczysc MFD!
@@ -711,7 +713,7 @@ fs2_draw_target_and_lead:
         adda.w  d0,a3
         move.l  A3D_E_VEL_X(a3),d0
         asr.l   #8,d0
-        asr.l   #6,d0                   ; spokojniejsze wyprzedzenie (~4 klatki)
+        asr.l   #7,d0                   ; delikatne, celne wyprzedzenie (~2 klatki)
         move.l  (a4),d1
         sub.l   cam_x,d1
         asr.l   #8,d1
@@ -720,7 +722,7 @@ fs2_draw_target_and_lead:
 
         move.l  A3D_E_VEL_Y(a3),d1
         asr.l   #8,d1
-        asr.l   #6,d1
+        asr.l   #7,d1
         move.l  4(a4),d2
         sub.l   cam_y,d2
         asr.l   #8,d2
@@ -729,7 +731,7 @@ fs2_draw_target_and_lead:
 
         move.l  A3D_E_VEL_Z(a3),d2
         asr.l   #8,d2
-        asr.l   #6,d2
+        asr.l   #7,d2
         move.l  8(a4),d3
         sub.l   cam_z,d3
         asr.l   #8,d3

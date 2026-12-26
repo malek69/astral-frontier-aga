@@ -82,7 +82,7 @@ solaris_sync_from_legacy:
         move.b  #0,A3D_E_AI_MODE(a1)
         move.w  #240,A3D_E_RADIUS(a1)
         move.w  #1,A3D_E_MASS(a1)
-        move.w  #16384*10/256,A3D_E_MAX_SPD(a1)
+        move.w  #16384*28/256,A3D_E_MAX_SPD(a1)
         move.w  #1,A3D_E_TURN_RATE(a1)
         bra.s   .sfl_fwd
 .sfl_cap:
@@ -91,7 +91,7 @@ solaris_sync_from_legacy:
         move.b  #2,A3D_E_AI_MODE(a1)
         move.w  #1550,A3D_E_RADIUS(a1)
         move.w  #100,A3D_E_MASS(a1)
-        move.w  #16384*1/256,A3D_E_MAX_SPD(a1)
+        move.w  #16384*4/256,A3D_E_MAX_SPD(a1)
         move.w  #0,A3D_E_TURN_RATE(a1)
 .sfl_fwd:
         move.w  A3D_E_YAW(a1),d0

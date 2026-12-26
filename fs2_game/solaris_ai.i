@@ -21,25 +21,25 @@ solaris_ai_step:
         move.w  A3D_E_TGT_IDX(a4),d0
         bmi.w   .sa_nx
 
-        ; Czestotliwosc ognia: mysliwce co 32 kl. (w fazie ATTACK_RUN),
-        ; okrety liniowe wiezyczki co 32 kl.
+        ; Czestotliwosc ognia: mysliwce/skrzydlowi co 16 kl. (widoczna wojna w kosmosie!),
+        ; okrety liniowe 3-strzalowe salwy ciezkiej plazmy
         moveq   #0,d1
         move.b  A3D_E_PHASE(a4),d1
-        and.w   #31,d1
+        and.w   #15,d1
         btst    #1,A3D_E_FLAGS(a4)      ; CAPITAL?
         bne.s   .sa_cap
-        tst.b   A3D_E_AI_MODE(a4)       ; mysliwiec strzela tylko w ATTACK_RUN
+        tst.b   A3D_E_AI_MODE(a4)       ; mysliwiec strzela w ATTACK_RUN
         bne.w   .sa_nx
-        cmp.w   #6,d1
+        cmp.w   #4,d1
         bne.w   .sa_nx
         bra.s   .sa_fire
 .sa_cap:
         ; Potezna 3-strzalowa salwa ciezkiej plazmy okretow liniowych!
-        cmp.w   #8,d1
+        cmp.w   #2,d1
         beq.s   .sa_fire
-        cmp.w   #14,d1
+        cmp.w   #7,d1
         beq.s   .sa_fire
-        cmp.w   #20,d1
+        cmp.w   #12,d1
         bne.w   .sa_nx
 
 .sa_fire:
@@ -69,11 +69,10 @@ solaris_ai_step:
         sub.l   A3D_E_POS_Z(a4),d2
         asr.l   #8,d2
         asr.l   #6,d2
-        ; TM-100: waski, realistyczny przedni stozek dziobu (~+-38 st., zero strzelania w bok!)
-        ;   Warunek: dot(to_target, fwd) >= dist * 200 (gdzie |fwd| = 256, cos(38)=0.788)
+        ; Przedni stozek dziobu (~+-60 st., cos(60)=0.5 -> 128) zeby skrzydlowi realnie walczyli!
         movem.w d0-d2,-(sp)
         jsr     a3d_approx_dist3
-        muls.w  #200,d0                 ; d0.l = prog (dist * 200)
+        muls.w  #128,d0                 ; d0.l = prog (dist * 128)
         move.l  d0,d6
         movem.w (sp)+,d0-d2
         move.w  A3D_E_FWD_X(a4),d3
