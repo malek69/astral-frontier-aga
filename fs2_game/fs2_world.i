@@ -652,13 +652,6 @@ fs2_target_nearest_enemy:
         dbf     d7,.tn_lp
 
         move.w  d5,fs2_locked_idx
-        jsr     aura3d_update_draw_particles
-        tst.b   fs2_chase_cam
-        beq.s   .no_cc_rst
-        move.l  fs2_cc_sx,cam_x
-        move.l  fs2_cc_sy,cam_y
-        move.l  fs2_cc_sz,cam_z
-.no_cc_rst:
         movem.l (sp)+,d0-d7/a0
         rts
 

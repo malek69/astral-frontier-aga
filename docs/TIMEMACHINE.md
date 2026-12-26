@@ -704,3 +704,17 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+## TM-039 — 2026-12-26 09:19 — **KRYTYCZNY FIX: teleportowanie kamery w `fs2_target_nearest_enemy` + prawdziwe punkty dział `cwfighter.pof`**
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_world.i` | `0a51f320` | `58bfe577` | Usunięto z wnętrza `fs2_target_nearest_enemy` błędnie wklejone `jsr aura3d_update_draw_particles` (psujące tempo cząsteczek przy każdej zmianie celu) oraz reset `cam_x/y/z = fs2_cc_sx/y/z` (teleportujący kamerę gracza w widoku 3. osoby!) |
+| `fs2_game/fs2_math_fso.i` | — | `ef5dc34f` | Zaktualizowano wylot laserów `fso_calc_bolt_vectors` na dokładne współrzędne `fs2_ship_guns` z oryginalnego `cwfighter.pof` (`±52, -56, +76` zamiast `±84, -56, +52`) |
+
+### Weryfikacja
+- Build `PL` (`69 732` B) i `EN` (`69 688` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
