@@ -2686,3 +2686,10 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `engine/paula_mixer.i`: dodano pancerna deduplikacje po `vbl_tick` (`p14_last_vbl`) -> mikser nie wykona sie nigdy wiecej niz raz na ramke VBL.
 - Usunieto zduplikowane `jsr pt_music` w `fs2_game/solaris_techdemo.i`, `fs2_game/fs2_rules.i`, `fs2_game/fs2_title.i`.
 - Weryfikacja: `PL` 74 224 B, `EN` 74 176 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-090: Nowy modularny rdzen Aura3D (aura3d_scene.i, aura3d_physics.i, aura3d_camera.i)
+- Utworzono 3 niezalezne od gry i kamery moduly silnika **Aura3D** w `engine/` i podpieto je w `engine/aura3d_v2.i`:
+  - `engine/aura3d_scene.i`: generyczny rejestr bytow 3D (`A3D_MAX_ENTS=16`, `64 B/byt`, `mass`, `radius`, `flags` `ALIVE/CAPITAL/PLAYER`) + `a3d_scene_local_to_world` (pelna transformacja macierza `3x3` dla luf, szyb i dysz!).
+  - `engine/aura3d_physics.i`: czysta fizyka cial sztywnych **0% zaleznosci od `cam_x/y/z`** — integracja `pos += vel`, prawdziwe kolizje sfera<->sfera z normalna 3D w **3 osiach `X/Y/Z`** i rozdzialem wg masy (`A3D_ENT_F_CAPITAL`).
+  - `engine/aura3d_camera.i`: niezalezna wolna kamera-obserwator (`a3d_cam_look_at_pos` z `Ry=0` + synchronizacja skyboxa 360 st. oraz `a3d_cam_follow_entity` dla dowolnego bytu).
+- Weryfikacja: `PL` 74 992 B, `EN` 74 944 B, Wiki **116 modulow / 1026 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

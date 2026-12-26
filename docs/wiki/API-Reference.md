@@ -2,7 +2,14 @@
 
 ---
 
-# Indeks Procedur API (1021)
+# Indeks Procedur API (1026)
+
+## `engine/aura3d_camera.i` (2)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 18 | **a3d_cam_look_at_pos** | Podprocedura modułu `aura3d_camera.i` |
+| 52 | **a3d_cam_follow_entity** | Podprocedura modułu `aura3d_camera.i` |
 
 ## `engine/aura3d_clip.i` (4)
 
@@ -56,12 +63,25 @@
 | 25 | **aura3d_spawn_particles** | Podprocedura modułu `aura3d_particles.i` |
 | 75 | **aura3d_update_draw_particles** | Podprocedura modułu `aura3d_particles.i` |
 
+## `engine/aura3d_physics.i` (1)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 13 | **a3d_phys_step** | Podprocedura modułu `aura3d_physics.i` |
+
 ## `engine/aura3d_raster.i` (2)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **draw_uv_z_tri** | Podprocedura modułu `aura3d_raster.i` |
 | 244 | **scan_uvz_edge** | Podprocedura modułu `aura3d_raster.i` |
+
+## `engine/aura3d_scene.i` (2)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 69 | **a3d_scene_reset** | Podprocedura modułu `aura3d_scene.i` |
+| 89 | **a3d_scene_local_to_world** | Podprocedura modułu `aura3d_scene.i` |
 
 ## `engine/c2p_chunky.i` (2)
 

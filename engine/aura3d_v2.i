@@ -3,6 +3,9 @@
 ; ============================================================================
         include "aura3d_math.i"
         include "aura3d_clip.i"
+        include "aura3d_scene.i"
+        include "aura3d_physics.i"
+        include "aura3d_camera.i"
         include "aura3d_mesh.i"
         include "aura3d_raster.i"
         include "aura3d_envmap.i"
