@@ -76,14 +76,27 @@ fs2_spawn_player_bolts:
         move.w  #110,18(a1)
         clr.b   20(a1)
 
-        ; TM-068: krotki blysk wylotowy (mflash) na lewej i prawej lufie
-        movem.l d0-d3,-(sp)
+        ; TM-081: krotki blysk wylotowy (mflash) z poprawnym ABI (<<14 + cam, d7=ilosc, d6=kolor!)
+        movem.l d0-d2/d6-d7,-(sp)
         move.w  fso_r_ox,d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        add.l   cam_x,d0
         move.w  fso_r_oy,d1
+        ext.l   d1
+        asl.l   #8,d1
+        asl.l   #6,d1
+        add.l   cam_y,d1
         move.w  fso_r_oz,d2
-        moveq   #TBL_MFLASH_SPARK_COUNT,d3
+        ext.l   d2
+        asl.l   #8,d2
+        asl.l   #6,d2
+        add.l   cam_z,d2
+        moveq   #TBL_MFLASH_SPARK_COUNT,d7
+        move.b  #159,d6
         jsr     aura3d_spawn_particles
-        movem.l (sp)+,d0-d3
+        movem.l (sp)+,d0-d2/d6-d7
 .sb_dn: movem.l (sp)+,d0-d6/a0-a2
         rts
 

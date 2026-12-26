@@ -296,3 +296,12 @@
 - `engine/aura3d_raster.i`: dodano `v2_uv_anim_u/v` w galezi przycinania lewej krawedzi `xl < 0`.
 - `fs2_game/solaris_techdemo.i`: odsunieto orbite fregaty *Commonwealth* w Akcie II z `2900` na `3200`, aby caly dziob miescil sie w `0..639`.
 - Weryfikacja: `PL` 74 080 B, `EN` 74 032 B, Wiki 112 modulow / 1019 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-081: Krytyczna naprawa sprzetowego miksera Paula (AUD2/AUD3) + ABI czasteczek 3D
+- `engine/paula_mixer.i`:
+  - **KRYTYCZNY FIX**: usunieto natychmiastowe nadpisywanie `AUD2LC`/`AUD3LC` adresem `p14_zero_b0` w tej samej mikrosekundzie po wlaczeniu DMA (ktore ucinalo glosy i strzaly!). Teraz `p14_sfx_qzero`/`p14_vox_qzero` kolejkuja `p14_zero_b0` dopiero po 1 pelnej ramce VBL (`20 ms` >> 2 linie rastra Paula).
+  - Zamieniono 16-bitowe `mulu.w #50`/`divu.w #28150` na `32-bitowe` `mulu.l`/`divu.l` (brak przepelnienia dla 65536 probek).
+  - Dodano faktyczna ochrone trwajacego glosu na `AUD3` (`d1 < 5` nie przerywa komunikatu w pol slowa).
+- `fs2_game/fs2_weapons.i`: naprawiono ABI `mflash` (`aura3d_spawn_particles` wymaga 32-bit `<<14 + cam_x/y/z`, `d7=ilosc`, `d6=kolor`, wczesniej bylo `d3` bez skali!).
+- `fs2_game/solaris_techdemo.i`: szerszy przelot kamery w Aktach I (`-2800..+2936`) i III (`-2100..+2200`) oraz zsynchronizowane eksplozje czasteczkowe 3D (`d7=18, d6=191`).
+- Weryfikacja: `PL` 74 260 B, `EN` 74 212 B, Wiki 113 modulow / 1020 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

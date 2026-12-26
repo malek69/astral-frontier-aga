@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Procedur API (1019)
+# Indeks Procedur API (1020)
 
 ## `engine/aura3d_clip.i` (4)
 
@@ -829,8 +829,8 @@
 |---:|---|---|
 | 8 | **p14_fill_mus_blk** | Wewnętrzna procedura buforowania audio 14-bit (`p14_fill_mus_blk`) |
 | 37 | **p14_trigger_sfx** | Wewnętrzna procedura buforowania audio 14-bit (`p14_trigger_sfx`) |
-| 116 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
-| 117 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
+| 121 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
+| 122 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
 
 ## `engine/planar_shadow.i` (3)
 
@@ -1279,9 +1279,9 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **fs2_spawn_player_bolts** | Podprocedura modułu `fs2_weapons.i` |
-| 90 | **fs2_spawn_missile** | Podprocedura modułu `fs2_weapons.i` |
-| 117 | **fs2_spawn_enemy_bolt** | Podprocedura modułu `fs2_weapons.i` |
-| 228 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
+| 103 | **fs2_spawn_missile** | Podprocedura modułu `fs2_weapons.i` |
+| 130 | **fs2_spawn_enemy_bolt** | Podprocedura modułu `fs2_weapons.i` |
+| 241 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
 
 ## `fs2_game/fs2_world.i` (14)
 
@@ -1348,6 +1348,12 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 4 | **run_audit** | Funkcja narzędziowa `code_cop.py` |
+
+## `tools/code_police.py` (1)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 44 | **scan** | Funkcja narzędziowa `code_police.py` |
 
 ## `tools/export_solaris_disk.py` (8)
 

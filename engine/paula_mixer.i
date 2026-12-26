@@ -55,10 +55,10 @@ p14_trigger_sfx:
         move.b  d4,(a1)+
         dbf     d3,.scv
 
-        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 3
+        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 3 (32-bit!)
         move.l  d0,d3
-        mulu.w  #50,d3
-        divu.w  #28150,d3
+        mulu.l  #50,d3
+        divu.l  #28150,d3
         addq.w  #3,d3
         move.w  d3,p14_dma_active
 
@@ -69,13 +69,18 @@ p14_trigger_sfx:
         move.w  #126,$c6(a6)
         move.w  #64,$c8(a6)
         move.w  #$8204,$96(a6)          ; wlacz AUD2
-        move.l  #p14_zero_b0,$c0(a6)    ; cisza po zakonczeniu jednokrotnego strzalu
-        move.w  #64,$c4(a6)
+        ; TM-081: NIE nadpisuj AUD2LC natychmiast! Kolejkuj zero na nastepna klatke VBL!
+        move.b  #1,p14_sfx_qzero
         bra.w   .trg_done
 
 .trg_vox:
         ; --- SZYNA AUD3: GLOS / SKRZYDLOWI / BETTY / RADIO (do 2.33 s!) ---
-        ; Nie przerywaj wlasnego glosu w pol slowa jesli jeszcze trwa (chyba ze alert!)
+        ; Nie przerywaj wlasnego glosu w pol slowa jesli jeszcze trwa (chyba ze alert d1==5!)
+        cmp.w   #5,d1
+        bge.s   .v_go
+        tst.w   p14_vox_active
+        bne.w   .trg_done
+.v_go:
         cmp.l   #P14_VOX_SMP,d0
         ble.s   .vlen_ok
         move.l  #P14_VOX_SMP,d0
@@ -91,10 +96,10 @@ p14_trigger_sfx:
         move.b  d4,(a1)+
         dbf     d3,.vcv
 
-        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 4
+        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 4 (32-bit!)
         move.l  d0,d3
-        mulu.w  #50,d3
-        divu.w  #28150,d3
+        mulu.l  #50,d3
+        divu.l  #28150,d3
         addq.w  #4,d3
         move.w  d3,p14_vox_active
         move.w  d3,p14_voice_hold
@@ -106,8 +111,8 @@ p14_trigger_sfx:
         move.w  #126,$d6(a6)
         move.w  #64,$d8(a6)
         move.w  #$8208,$96(a6)          ; wlacz AUD3
-        move.l  #p14_zero_b0,$d0(a6)    ; cisza po zakonczeniu komunikatu
-        move.w  #64,$d4(a6)
+        ; TM-081: NIE nadpisuj AUD3LC natychmiast! Kolejkuj zero na nastepna klatke VBL!
+        move.b  #1,p14_vox_qzero
 
 .trg_done:
         movem.l (sp)+,d0-d4/a0-a2/a6
@@ -145,6 +150,19 @@ paula14_mix_frame:
         clr.w   $b8(a6)
 
 .chk_sfx:
+        ; TM-081: zakolejkuj p14_zero_b0 dopiero PO 1 pelnej ramce VBL (20 ms >> 2 linie rastra!)
+        tst.b   p14_sfx_qzero
+        beq.s   .no_sqz
+        clr.b   p14_sfx_qzero
+        move.l  #p14_zero_b0,$c0(a6)
+        move.w  #64,$c4(a6)
+.no_sqz:
+        tst.b   p14_vox_qzero
+        beq.s   .no_vqz
+        clr.b   p14_vox_qzero
+        move.l  #p14_zero_b0,$d0(a6)
+        move.w  #64,$d4(a6)
+.no_vqz:
         tst.w   p14_voice_hold
         beq.s   .chk_dma
         subq.w  #1,p14_voice_hold
@@ -168,6 +186,8 @@ paula14_mix_frame:
 p14_ext_mus_ptr: ds.l 1
 p14_ext_fb_ptr:  ds.l 1
 p14_mute_flag:   ds.b 1
+p14_sfx_qzero:   ds.b 1
+p14_vox_qzero:   ds.b 1
         even
 p14_buf_idx:     ds.w 1
 p14_mus_len:     ds.l 1

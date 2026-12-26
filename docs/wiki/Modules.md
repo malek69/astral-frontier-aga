@@ -2,7 +2,7 @@
 
 ---
 
-# Przegląd Modułów Kodu (112)
+# Przegląd Modułów Kodu (113)
 
 | Plik | Linie | Rola w projekcie |
 |---|---:|---|
@@ -39,7 +39,7 @@
 | `engine/particle_trail.i` | 250 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/paula14_dsp.i` | 5 | Modularny podsystem audio Paula 28 kHz (HAL + mikser) |
 | `engine/paula_hal.i` | 85 | Warstwa sprzętowa HAL układu audio Paula (DMA Chip RAM, 32 KB półbufor) |
-| `engine/paula_mixer.i` | 181 | Mikser 28 150 Hz łączący muzykę signed 8-bit PCM i efekty SFX/Betty |
+| `engine/paula_mixer.i` | 201 | Mikser 28 150 Hz łączący muzykę signed 8-bit PCM i efekty SFX/Betty |
 | `engine/planar_shadow.i` | 515 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/pt_player.i` | 220 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/realtime_3d.i` | 120 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -87,15 +87,16 @@
 | `fs2_game/fs2_tables.i` | 34 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_title.i` | 140 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
-| `fs2_game/fs2_weapons.i` | 773 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
+| `fs2_game/fs2_weapons.i` | 786 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
 | `fs2_game/fs2_world.i` | 1624 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `fs2_game/solaris_ai.i` | 389 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 185 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_physics.i` | 298 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/solaris_techdemo.i` | 455 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/solaris_techdemo.i` | 474 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_tpp.i` | 166 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/build_fs2.py` | 275 | Skrypt budujący binarkę M68k oraz paczki .hdf, .zip i .lha (PL/EN) |
 | `tools/code_cop.py` | 60 | Audytor jakości kodu asemblera (wyrównanie adresów i sekcji) |
+| `tools/code_police.py` | 159 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/export_solaris_disk.py` | 235 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/fetch_open_pack.py` | 75 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/fs2_ai_extract.py` | 82 | Moduł pomocniczy lub narzędzie konwersji danych |

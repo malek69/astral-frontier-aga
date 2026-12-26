@@ -98,14 +98,14 @@ solaris_run_techdemo:
         beq.w   .act_4
 
         ; ====================================================================
-        ; AKT I: FNS ARTEMIS + ESKORTA 2x VIPER DEFENDER (FORMACJA V)
+        ; AKT I: FNS ARTEMIS + ESKORTA 2x VIPER DEFENDER (SZEROKI PRZELOT!)
         ; ====================================================================
 .act_1:
-        ; Kamera: plynny przejazd przed dziobem FNS Artemis (zawsze daleko od kadluba!)
+        ; Kamera: wyrazny, szeroki przejazd przed dziobem FNS Artemis (-2800 -> +2960!)
         move.w  td_timer,d0
-        asl.w   #3,d0
-        add.w   #-1800,d0               ; ex: -1800 -> +120
-        move.w  #420,d1                 ; ey
+        muls.w  #24,d0
+        add.w   #-2800,d0               ; ex: -2800 -> +2936
+        move.w  #480,d1                 ; ey
         move.w  #-4200,d2               ; ez (bezpiecznie przed dziobem -2433!)
         moveq   #0,d3                   ; tx
         moveq   #0,d4                   ; ty
@@ -200,13 +200,12 @@ solaris_run_techdemo:
         ; AKT III: POSCIG VIPER VS RAIDER PRZED KORWETA QAHTADNAN
         ; ====================================================================
 .act_3:
-        ; Kamera statyczna z lekkim najazdem na starcie przed korweta
-        move.w  #-480,d0
-        move.w  #240,d1
-        move.w  #-2400,d2
-        move.w  td_timer,d3
-        asl.w   #1,d3
-        add.w   d3,d2
+        ; Kamera: szeroka plynna orbita wokol starcia przed korweta!
+        move.w  td_timer,d0
+        muls.w  #18,d0
+        add.w   #-2100,d0               ; ex: -2100 -> +2200
+        move.w  #320,d1                 ; ey
+        move.w  #-3000,d2               ; ez
         moveq   #0,d3
         moveq   #0,d4
         moveq   #0,d5
@@ -242,7 +241,7 @@ solaris_run_techdemo:
         move.w  #-560,d6
         bsr.w   .draw_mara
 
-        ; Okresowe SFX laserow i eksplozji 3D w tle bitwy
+        ; Okresowe SFX laserow i prawdziwe eksplozje czasteczkowe 3D (<<14, d7=ilosc!)
         move.w  td_timer,d0
         and.w   #63,d0
         cmp.w   #16,d0
@@ -252,6 +251,26 @@ solaris_run_techdemo:
 .a3_nf: cmp.w   #48,d0
         bne.s   .a3_dn
         jsr     fs2_play_boom_sfx
+        movem.l d0-d2/d6-d7,-(sp)
+        move.w  td_eye_x,d0
+        neg.w   d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.w  #120,d1
+        sub.w   td_eye_y,d1
+        ext.l   d1
+        asl.l   #8,d1
+        asl.l   #6,d1
+        move.w  #1200,d2
+        sub.w   td_eye_z,d2
+        ext.l   d2
+        asl.l   #8,d2
+        asl.l   #6,d2
+        moveq   #18,d7
+        move.b  #191,d6
+        jsr     aura3d_spawn_particles
+        movem.l (sp)+,d0-d2/d6-d7
 .a3_dn:
         lea     td_a3_l1(pc),a2
         lea     td_a3_l2(pc),a4
