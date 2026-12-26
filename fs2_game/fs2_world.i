@@ -26,9 +26,9 @@ fs2_render_space_skybox:
         moveq   #0,d1
         move.b  d4,d1
         lsl.w   #8,d1                   ; 8.8 fixed-point u
-        move.w  #79,d2                  ; 80 x 8 px = 640 px (petla rozwinieta 2x!)
+        move.w  #39,d2                  ; 40 x 16 px = 640 px (petla rozwinieta 4x!)
         cnop    0,4
-.nb_x:  REPT 2
+.nb_x:  REPT 4
         move.w  d1,d0
         lsr.w   #8,d0
         move.b  (a3,d0.w),d3
@@ -51,7 +51,7 @@ fs2_render_space_skybox:
         lea     640(a1),a1              ; przeskocz juz wypelniona linie y+1
         addq.w  #2,d6
         cmp.w   #480,d6
-        blt.s   .nb_y
+        blt.w   .nb_y
 
         bsr.w   fso_draw_3d_starfield
 .sb_end:

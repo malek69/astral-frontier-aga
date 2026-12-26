@@ -388,9 +388,9 @@ fs2_update_and_draw_bolts:
         asr.w   #1,d5
 
         ; Promien sfery kolizji R zalezny od klasy statku 28(a2):
-        ; 0,1,4 (mysliwiec/bombowiec) = 140 | 2,5 (korweta/fregata) = 320 | 3 (krazownik/stacja) = 540
+        ; 0,1,4 (mysliwiec/bombowiec) = 260 | 2,5 (korweta/fregata) = 380 | 3,6 (krazownik/stacja) = 620
         move.w  d6,-(sp)
-        move.w  #140,d6
+        move.w  #260,d6
         move.w  d0,-(sp)
         move.b  28(a2),d0
         cmp.b   #2,d0
@@ -403,7 +403,7 @@ fs2_update_and_draw_bolts:
         bne.s   .r_go
 .r_big: move.w  #620,d6
         bra.s   .r_go
-.r_med: move.w  #320,d6
+.r_med: move.w  #380,d6
 .r_go:  move.w  (sp)+,d0
         movem.l d7/a1-a2,-(sp)
         bsr.w   fso_fvi_ray_sphere
