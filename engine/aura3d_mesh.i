@@ -209,6 +209,8 @@ draw_mesh_v2:
     moveq   #-3,d1
 .sh_s2:
     add.w   d1,d0
+    ; v2.0.7: dynamiczny blysk eksplozji rozjasniajacy pobliskie bryly 3D!
+    add.w   a3d_flash_boost,d0
     ; Przyciemnianie odleglosciowe w mglawicy dopiero od 4200 (nie sciemniaj okretow w intro!)
     move.w  4(a4),d1                ; sz0
     cmp.w   #4200,d1
@@ -435,4 +437,9 @@ draw_subobject_v2:
 a3d_sun_lx:     ds.w 1
 a3d_sun_ly:     ds.w 1
 a3d_sun_lz:     ds.w 1
+        section code,code
+
+        section aura_3d_data,data_p
+        even
+a3d_flash_boost: dc.w 0
         section code,code

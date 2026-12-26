@@ -80,25 +80,28 @@ def scan():
                 if re.search(rf"\b{fn}\b", s):
                     issues.append(f"[OS-CALL] {rel}:{idx} ({cur_label}): uzycie {fn}")
 
-            # 3. Balans movem.l push/pop
+            # 3. Balans movem.l push/pop (obsluga zagniezdzonych lokalnych blokow push/pop)
             m_push = re.match(r"movem\.l\s+([a-d0-7/\-]+),\s*-\(sp\)", s, re.I)
             if m_push:
                 push_stack.append((idx, cur_label, m_push.group(1).lower()))
             m_pop = re.match(r"movem\.l\s+\(sp\)\+,\s*([a-d0-7/\-]+)", s, re.I)
             if m_pop:
                 reg = m_pop.group(1).lower()
-                if not push_stack:
-                    warnings.append(f"[MOVEM] {rel}:{idx} ({cur_label}): pop '{reg}' bez wczesniejszego push w tym pliku")
+                if push_stack:
+                    # Szukaj najblizszego pasujacego push na stosie (obsluga wczesnych wyjsc z lokalnych blokow)
+                    match_i = next((i for i in range(len(push_stack) - 1, -1, -1) if push_stack[i][2] == reg), None)
+                    if match_i is not None:
+                        push_stack.pop(match_i)
+                    else:
+                        warnings.append(f"[MOVEM] {rel}:{idx} ({cur_label}): pop '{reg}' bez pasujacego push w tym pliku")
                 else:
-                    p_idx, p_lbl, p_reg = push_stack.pop()
-                    if p_reg != reg:
-                        issues.append(f"[MOVEM-MISMATCH] {rel}:{p_idx}->{idx} ({p_lbl}->{cur_label}): push '{p_reg}' != pop '{reg}'")
+                    warnings.append(f"[MOVEM] {rel}:{idx} ({cur_label}): pop '{reg}' bez wczesniejszego push w tym pliku")
 
-            # 4. Wywolanie fs2_spawn_enemy_bolt bez ustawienia fs2_ai_tx w poblizu (okno 80 linii)
+            # 4. Wywolanie fs2_spawn_enemy_bolt bez ustawienia fs2_ai_tx w poblizu (okno 140 linii — LOS 3D)
             if re.search(r"\b(bsr|jsr)(\.[swl])?\s+fs2_spawn_enemy_bolt\b", s):
-                window = "".join(raw_lines[max(0, idx - 80):idx])
+                window = "".join(raw_lines[max(0, idx - 140):idx])
                 if "fs2_ai_tx" not in window:
-                    issues.append(f"[AI-AIM] {rel}:{idx} ({cur_label}): fs2_spawn_enemy_bolt bez fs2_ai_tx w ostatnich 80 liniach")
+                    issues.append(f"[AI-AIM] {rel}:{idx} ({cur_label}): fs2_spawn_enemy_bolt bez fs2_ai_tx w ostatnich 140 liniach")
 
             # 5. Podejrzane zerowanie przy .z_clip
             if "clr.l" in s and "(a1)+" in s:

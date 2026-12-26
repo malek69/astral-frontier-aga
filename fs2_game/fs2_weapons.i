@@ -278,6 +278,11 @@ fs2_spawn_enemy_bolt:
 
 fs2_update_and_draw_bolts:
         movem.l d0-d7/a0-a3,-(sp)
+        ; Plynne wygaszanie globalnego blysku eksplozji 3D (v2.0.7)
+        tst.w   a3d_flash_boost
+        ble.s   .fb_ok
+        subq.w  #1,a3d_flash_boost
+.fb_ok:
         lea     fs2_bolts,a1
         moveq   #FS2_MAX_BOLTS-1,d7
 
@@ -285,9 +290,18 @@ fs2_update_and_draw_bolts:
         ble.w   .bl_nx
         subq.w  #1,18(a1)
 
-        ; Jesli rakieta naprowadzana (OWNER == 2), koryguj kurs na namierzony cel!
+        ; Jesli rakieta naprowadzana (OWNER == 2), koryguj kurs na namierzony cel + smuga!
         cmp.b   #2,20(a1)
         bne.w   .bl_mv
+        ; Ognisto-dymna smuga czasteczek 3D za rakieta (v2.0.7)
+        movem.l d0-d2/d6-d7,-(sp)
+        move.l  (a1),d0
+        move.l  4(a1),d1
+        move.l  8(a1),d2
+        moveq   #2,d7
+        move.b  #191,d6
+        jsr     aura3d_spawn_particles
+        movem.l (sp)+,d0-d2/d6-d7
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
         lsl.w   #5,d0
@@ -299,39 +313,39 @@ fs2_update_and_draw_bolts:
         sub.l   (a1),d0
         asr.l   #8,d0
         asr.l   #6,d0
-        asr.w   #2,d0
-        cmp.w   #96,d0
+        asr.w   #1,d0
+        cmp.w   #112,d0
         ble.s   .mx_hi
-        move.w  #96,d0
-.mx_hi: cmp.w   #-96,d0
+        move.w  #112,d0
+.mx_hi: cmp.w   #-112,d0
         bge.s   .mx_lo
-        move.w  #-96,d0
+        move.w  #-112,d0
 .mx_lo: move.w  d0,12(a1)
 
         move.l  4(a2),d0
         sub.l   4(a1),d0
         asr.l   #8,d0
         asr.l   #6,d0
-        asr.w   #2,d0
-        cmp.w   #96,d0
+        asr.w   #1,d0
+        cmp.w   #112,d0
         ble.s   .my_hi
-        move.w  #96,d0
-.my_hi: cmp.w   #-96,d0
+        move.w  #112,d0
+.my_hi: cmp.w   #-112,d0
         bge.s   .my_lo
-        move.w  #-96,d0
+        move.w  #-112,d0
 .my_lo: move.w  d0,14(a1)
 
         move.l  8(a2),d0
         sub.l   8(a1),d0
         asr.l   #8,d0
         asr.l   #6,d0
-        asr.w   #2,d0
-        cmp.w   #96,d0
+        asr.w   #1,d0
+        cmp.w   #112,d0
         ble.s   .mz_hi
-        move.w  #96,d0
-.mz_hi: cmp.w   #-96,d0
+        move.w  #112,d0
+.mz_hi: cmp.w   #-112,d0
         bge.s   .mz_lo
-        move.w  #-96,d0
+        move.w  #-112,d0
 .mz_lo: move.w  d0,16(a1)
 .bl_mv:
         move.w  12(a1),d0
@@ -428,10 +442,12 @@ fs2_update_and_draw_bolts:
 .no_subd:
         cmp.b   #2,20(a1)
         bne.s   .no_mbm
-        move.w  #10,fs2_boom_timer
+        move.w  #12,fs2_boom_timer
+        move.w  #3,a3d_flash_boost
         move.l  (a2),fs2_boom_x
         move.l  4(a2),fs2_boom_y
         move.l  8(a2),fs2_boom_z
+        jsr     thea1200_trigger_shake
         jsr     fs2_play_boom_sfx
 .no_mbm:
         bset    #7,30(a2)
@@ -447,20 +463,34 @@ fs2_update_and_draw_bolts:
         moveq   #45,d0                  ; Rakieta Hornet (szybka salwa)
 .ap_dmg:sub.w   d0,24(a2)
         bgt.w   .bl_nx
-        move.w  #16,fs2_boom_timer
-        move.l  (a2),fs2_boom_x
+        ; Wzmocniona eksplozja + wstrzas kamery + seria odlamkow 3D (v2.0.7)
+        move.w  #18,fs2_boom_timer
+        move.w  #4,a3d_flash_boost
+        cmp.b   #2,28(a2)
+        beq.s   .cap_bm
+        cmp.b   #3,28(a2)
+        beq.s   .cap_bm
+        cmp.b   #5,28(a2)
+        bne.s   .std_bm
+.cap_bm:move.w  #28,fs2_boom_timer
+.std_bm:move.l  (a2),fs2_boom_x
         move.l  4(a2),fs2_boom_y
         move.l  8(a2),fs2_boom_z
+        movem.l d0-d2/d6-d7,-(sp)
+        move.l  (a2),d0
+        move.l  4(a2),d1
+        move.l  8(a2),d2
+        moveq   #22,d7
+        move.b  #224,d6
+        jsr     aura3d_spawn_particles
+        movem.l (sp)+,d0-d2/d6-d7
+        jsr     thea1200_trigger_shake
         jsr     fs2_play_boom_sfx
         addq.w  #1,fs2_kills
         move.w  #3,fs2_msg_id
         jsr     fs2_play_voice_kill
         move.w  #140,fs2_msg_timer
         bsr.w   fs2_target_nearest_enemy
-        jsr     fs2_play_boom_sfx
-        move.l  (a2),fs2_boom_x
-        move.l  4(a2),fs2_boom_y
-        move.l  8(a2),fs2_boom_z
         clr.w   24(a2)
         bra.w   .bl_nx
 
