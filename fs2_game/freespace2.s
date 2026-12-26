@@ -59,7 +59,11 @@ mainloop:
     jsr     input_update_controls
     jsr     thea1200_read_peripherals
     btst    #6,CIAAPRA
-    bne.s   .no_lmb
+    beq.s   .set_fire
+    move.l  cd32_pad_buttons,d0
+    btst    #CD32B_RED,d0
+    beq.s   .no_lmb
+.set_fire:
     st      fire_held
 .no_lmb:
 

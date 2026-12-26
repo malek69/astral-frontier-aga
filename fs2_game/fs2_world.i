@@ -124,7 +124,11 @@ fs2_update_and_draw_world:
         cmp.b   #$64,kbd_held_raw         ; Lewy Alt = rakieta
         beq.s   .do_msl
         cmp.b   #$44,kbd_held_raw         ; Enter = rakieta
-        bne.s   .chk_pr
+        beq.s   .do_msl
+        move.l  cd32_pad_buttons,d0
+        btst    #CD32B_BLUE,d0            ; B (Blue) na padzie = rakieta!
+        bne.s   .do_msl
+        bra.s   .chk_pr
 .do_msl:
         move.b  #$ff,kbd_held_raw
         move.w  #45,fs2_msl_cd

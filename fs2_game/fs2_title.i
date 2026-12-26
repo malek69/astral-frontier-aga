@@ -64,9 +64,14 @@ fs2_show_title_screen:
 
         jsr     c2p_160x128_to_aga
 
-        ; Start misji po kliknieciu LPM lub nacisnieciu Spacji ($40) / Enter ($44)
+        ; Start misji po kliknieciu LPM, A/Play na padzie lub nacisnieciu Spacji ($40) / Enter ($44)
         btst    #6,CIAAPRA
         beq.s   .tl_go
+        move.l  cd32_pad_buttons,d0
+        btst    #CD32B_RED,d0
+        bne.s   .tl_go
+        btst    #CD32B_PLAY,d0
+        bne.s   .tl_go
         cmp.b   #$40,kbd_held_raw
         beq.s   .tl_go
         cmp.b   #$44,kbd_held_raw

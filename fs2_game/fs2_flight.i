@@ -150,6 +150,37 @@ fs2_flight_update_360:
         clr.w   fs2_chase_roll
         clr.b   fs2_chase_cam
 .kbd_done:
+        ; Obsluga przyciskow pada THEA1200 / CD32 (zbocza i hamulec)
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_YELLOW,d0        ; Y (Yellow) -> przelacz kamere FPP / TPP
+        beq.s   .pad_n_y
+        eor.b   #1,fs2_chase_cam
+        jsr     fs2_play_radio_sfx
+.pad_n_y:
+        btst    #CD32B_GREEN,d0         ; X (Green) -> nastepny cel wroga
+        beq.s   .pad_n_x
+        bsr.w   fs2_cycle_next_enemy
+.pad_n_x:
+        btst    #CD32B_PLAY,d0          ; Play / Guide -> wyrownaj tarcze
+        beq.s   .pad_n_p
+        bsr.w   fs2_equalize_shields
+        jsr     fs2_play_radio_sfx
+.pad_n_p:
+        move.l  cd32_pad_buttons,d0
+        btst    #CD32B_REVERSE,d0       ; L1 (Reverse/RWD) -> hamulec / zmniejsz ciag
+        beq.s   .pad_n_l1
+        tst.b   ship_throttle
+        beq.s   .pad_n_l1
+        subq.b  #2,ship_throttle
+        bcc.s   .pad_n_l1
+        clr.b   ship_throttle
+.pad_n_l1:
+        btst    #CD32B_FORWARD,d0       ; R1 (Forward/FFW) -> zwieksz ciag (+ dopalacz nizej)
+        beq.s   .pad_n_r1
+        cmp.b   #100,ship_throttle
+        bge.s   .pad_n_r1
+        addq.b  #2,ship_throttle
+.pad_n_r1:
 
         moveq   #0,d5
         moveq   #0,d6
@@ -431,7 +462,10 @@ fs2_flight_update_360:
         cmp.b   #$42,kbd_held_raw
         beq.s   .try_ab
         btst    #2,$dff016
-        bne.s   .ab_off
+        beq.s   .try_ab
+        move.l  cd32_pad_buttons,d0
+        btst    #CD32B_FORWARD,d0       ; R1 (Forward/FFW) -> dopalacz (Afterburner)
+        beq.s   .ab_off
 .try_ab:cmp.w   #4,eng_energy
         ble.s   .ab_off
         move.b  #1,boost_held

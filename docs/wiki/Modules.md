@@ -59,13 +59,13 @@
 | `engine/sys_amiga/shuttle_mesh.i` | 1150 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/sys_amiga/torus_mesh.i` | 2026 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/terrain_3d.i` | 348 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/thea1200_hw.i` | 209 | Obsługa peryferiów i kursora myszy dla THEA1200 |
+| `engine/thea1200_hw.i` | 265 | Obsługa peryferiów i kursora myszy dla THEA1200 |
 | `engine/utility/tagitem.i` | 24 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/vec3d_engine.i` | 176 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/vec_cutscene_module.i` | 170 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/vector_engine_unified.i` | 1041 | Zunifikowany silnik 3D: transformacje macierzowe, rzutowanie, kokpit i siatki |
 | `engine/voxel_space.i` | 475 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/freespace2.s` | 239 | Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop) |
+| `fs2_game/freespace2.s` | 243 | Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop) |
 | `fs2_game/fs2_ai.i` | 541 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_assets.i` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_audio.i` | 154 | Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty) |
@@ -74,7 +74,7 @@
 | `fs2_game/fs2_cockpit_3d.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_cockpit_mesh.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_defs.i` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_flight.i` | 666 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_flight.i` | 700 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_fx_beams.i` | 321 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_gouraud.i` | 5 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_hp_models.i` | 807 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -91,9 +91,9 @@
 | `fs2_game/fs2_story_data.i` | 176 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_tables.i` | 34 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_title.i` | 139 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
+| `fs2_game/fs2_title.i` | 144 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
 | `fs2_game/fs2_weapons.i` | 869 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
-| `fs2_game/fs2_world.i` | 1624 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
+| `fs2_game/fs2_world.i` | 1628 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `fs2_game/solaris_ai.i` | 181 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_events.i` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 155 | Moduł pomocniczy lub narzędzie konwersji danych |

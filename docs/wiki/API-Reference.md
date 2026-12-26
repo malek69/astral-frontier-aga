@@ -1001,10 +1001,10 @@
 |---:|---|---|
 | 2 | **thea1200_init_hw** | Obsługa sprzętu i wejść THEA1200 (`thea1200_init_hw`) |
 | 11 | **thea1200_read_peripherals** | Obsługa sprzętu i wejść THEA1200 (`thea1200_read_peripherals`) |
-| 95 | **thea1200_trigger_shake** | Obsługa sprzętu i wejść THEA1200 (`thea1200_trigger_shake`) |
-| 99 | **thea1200_trigger_hit** | Obsługa sprzętu i wejść THEA1200 (`thea1200_trigger_hit`) |
-| 103 | **thea1200_draw_mouse_cursor** | Obsługa sprzętu i wejść THEA1200 (`thea1200_draw_mouse_cursor`) |
-| 161 | **aga_apply_24bit_fade** | Podprocedura modułu `thea1200_hw.i` |
+| 149 | **thea1200_trigger_shake** | Obsługa sprzętu i wejść THEA1200 (`thea1200_trigger_shake`) |
+| 153 | **thea1200_trigger_hit** | Obsługa sprzętu i wejść THEA1200 (`thea1200_trigger_hit`) |
+| 157 | **thea1200_draw_mouse_cursor** | Obsługa sprzętu i wejść THEA1200 (`thea1200_draw_mouse_cursor`) |
+| 217 | **aga_apply_24bit_fade** | Podprocedura modułu `thea1200_hw.i` |
 
 ## `engine/vec3d_engine.i` (2)
 
@@ -1054,7 +1054,7 @@
 |---:|---|---|
 | 5 | **start** | Podprocedura modułu `freespace2.s` |
 | 56 | **mainloop** | Podprocedura modułu `freespace2.s` |
-| 98 | **fs2_update_camera_matrix** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_camera_matrix`) |
+| 102 | **fs2_update_camera_matrix** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_camera_matrix`) |
 
 ## `fs2_game/fs2_ai.i` (1)
 
@@ -1138,8 +1138,8 @@
 |---:|---|---|
 | 2 | **fs2_flight_init_6dof** | Podprocedura modułu `fs2_flight.i` |
 | 24 | **fs2_flight_update_360** | Podprocedura modułu `fs2_flight.i` |
-| 525 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
-| 612 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
+| 559 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
+| 646 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
 
 ## `fs2_game/fs2_fx_beams.i` (3)
 
@@ -1305,7 +1305,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 12 | **fs2_show_title_screen** | Podprocedura modułu `fs2_title.i` |
-| 93 | **fs2_check_victory** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_victory`) |
+| 98 | **fs2_check_victory** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_victory`) |
 
 ## `fs2_game/fs2_weapons.i` (4)
 
@@ -1322,18 +1322,18 @@
 |---:|---|---|
 | 7 | **fs2_render_space_skybox** | Renderuje warstwę graficzną 3D w buforze chunky (`fs2_render_space_skybox`) |
 | 59 | **fs2_update_and_draw_world** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_world`) |
-| 477 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
-| 495 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
-| 542 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
-| 664 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
-| 667 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
-| 1183 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
-| 1314 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
-| 1431 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
-| 1563 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
-| 1580 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
-| 1601 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
-| 1612 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
+| 481 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
+| 499 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
+| 546 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
+| 668 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
+| 671 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
+| 1187 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
+| 1318 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
+| 1435 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
+| 1567 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
+| 1584 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
+| 1605 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
+| 1616 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
 
 ## `fs2_game/solaris_ai.i` (1)
 
