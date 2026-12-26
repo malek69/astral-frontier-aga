@@ -346,8 +346,8 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; Optymalizacja THEA1200: LOD1 od 2400 (dalekie okrety liniowe renderuja sie znacznie szybciej!)
-        cmp.w   #2400,d0
+        ; Pelne lite bryly LOD0 z bliskich/srednich dystansow (zero dziur w techdemo i walce!)
+        cmp.w   #7500,d0
         blt.s   .lod0_go
         move.b  28(a4),d1
         cmp.b   #2,d1
