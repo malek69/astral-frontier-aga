@@ -344,25 +344,49 @@ fs2_update_and_draw_world:
 .col_az:cmp.w   d3,d0
         bgt.w   .col_done
 
-        ; Wypchnij statek dokladnie poza sfere R w osi najwiekszego oddalenia (X, Y, Z)!
+        ; Wypchnij statek poza sfere R wzdluz osi wektora self - cam (TM-048: brak teleportu!)
+        move.w  d4,d0
+        bpl.s   .cl_ax
+        neg.w   d0
+.cl_ax: move.w  d6,d1
+        bpl.s   .cl_az
+        neg.w   d1
+.cl_az: cmp.w   d1,d0
+        bgt.s   .cl_push_x
+        ; Najwieksza skladowa to Z -> odepchnij wzdluz Z dokladnie na R+120
         move.w  d3,d0
-        add.w   #260,d0
+        add.w   #120,d0
+        sub.w   d1,d0
         tst.w   d6
         bpl.s   .col_pz
         neg.w   d0
 .col_pz:ext.l   d0
         asl.l   #8,d0
-        asl.l   #6,d0                   ; pelna skala >>14!
+        asl.l   #6,d0
         add.l   d0,8(a4)
-
-        move.w  #320,d0
+        bra.s   .cl_upd
+.cl_push_x:
+        ; Najwieksza skladowa to X -> odepchnij wzdluz X dokladnie na R+120
+        move.w  d3,d1
+        add.w   #120,d1
+        sub.w   d0,d1
         tst.w   d4
         bpl.s   .col_px
-        neg.w   d0
-.col_px:ext.l   d0
-        asl.l   #8,d0
-        asl.l   #6,d0
-        add.l   d0,(a4)
+        neg.w   d1
+.col_px:ext.l   d1
+        asl.l   #8,d1
+        asl.l   #6,d1
+        add.l   d1,(a4)
+.cl_upd:
+        ; Odbij predkosc gracza lekko od kadluba (fizyczne zderzenie!)
+        move.l  ship_vx,d0
+        neg.l   d0
+        asr.l   #1,d0
+        move.l  d0,ship_vx
+        move.l  ship_vz,d0
+        neg.l   d0
+        asr.l   #1,d0
+        move.l  d0,ship_vz
 
         ; Odswiez d4 i d6 dla rysowania w TEJ samej klatce (zero migniecia wewnatrz kadluba!)
         move.l  (a4),d4

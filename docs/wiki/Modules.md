@@ -60,7 +60,7 @@
 | `engine/vector_engine_unified.i` | 1041 | Zunifikowany silnik 3D: transformacje macierzowe, rzutowanie, kokpit i siatki |
 | `engine/voxel_space.i` | 475 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/freespace2.s` | 234 | Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop) |
-| `fs2_game/fs2_ai.i` | 428 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_ai.i` | 464 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_assets.i` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_audio.i` | 154 | Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty) |
 | `fs2_game/fs2_boot.i` | 300 | Wczytywanie z dysku zapisu gry, ekranów prologu, misji (.pak) i siatek (.msh) |
@@ -87,7 +87,7 @@
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_title.i` | 140 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
 | `fs2_game/fs2_weapons.i` | 709 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
-| `fs2_game/fs2_world.i` | 1698 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
+| `fs2_game/fs2_world.i` | 1722 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `tools/build_fs2.py` | 275 | Skrypt budujący binarkę M68k oraz paczki .hdf, .zip i .lha (PL/EN) |
 | `tools/code_cop.py` | 60 | Audytor jakości kodu asemblera (wyrównanie adresów i sekcji) |
 | `tools/export_solaris_disk.py` | 235 | Moduł pomocniczy lub narzędzie konwersji danych |

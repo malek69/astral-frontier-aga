@@ -941,3 +941,29 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 ### Build i Wiki
 - `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `69 956 B`, `EN` `69 908 B`)
 - `python3 tools/gen_wiki.py` → `WIKI OK: 105 modulow, 987 procedur`
+
+---
+
+## TM-048 — 2026-12-26 09:54 — **KRYTYCZNY FIX FIZYKI 3D: odwrotny znak `yaw`/`pitch` (`180°` błędu!) w `fs2_ai.i` i fizyczne odbicie kolizji**
+
+### Diagnoza (matematyczny audyt `build_rot_matrix_3d` vs `fs2_ai.i`)
+- W `engine/aura3d_math.i` (`build_rot_matrix_3d`) wektor `forward` (lokalne `(0, 0, +1)`):
+  - `m02 = -sin(yaw) * cos(pitch)`
+  - `m12 = +sin(pitch)`
+  - `m22 = +cos(yaw) * cos(pitch)`
+- W `fs2_game/fs2_ai.i` **od samego początku** było dokładnie na odwrót:
+  - `vx = +sin(yaw) * cos(pitch)` (**`180°` błędu na `yaw = 64 / 192`** — statek obrócony dziobem w lewo leciał w prawo / tyłem!)
+  - `vy = -sin(pitch)` (**`90°` błędu** — dziób w górę, lot w dół!)
+  - `atan2` dzielił tylko przez `d3` bez rozróżnienia `|x| > |z|` i bez negacji `-dx`, powodując nieustanne **kręcenie się obiektów w kółko** jak bączki!
+  - Okręty liniowe (`.ai_capital:`) również miały `+sin(yaw)` zamiast `-sin(yaw)`.
+- W `fs2_game/fs2_world.i` kolizja `gracz <-> statek` ślepo teleportowała statek naraz o `Z += R+260` i `X += 320` bez odbicia prędkości gracza.
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/fs2_ai.i` | `bf63a78a` | Dokładny 8-oktantowy `atan2_256(-dx, dz)` (`max err 4.69°` na `360°`), poprawne znaki `vx = -sin(yaw)*cos(pitch)`, `vy = +sin(pitch)`, `vz = +cos(yaw)*cos(pitch)`, poprawny `roll` i `.ai_capital:` |
+| `fs2_game/fs2_world.i` | `77b19dcd` | Fizyczna kolizja sferyczna po dominującej osi `self - cam` (bez teleportu) + odbicie i tłumienie prędkości gracza (`ship_vx`, `ship_vz`) |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `70 064 B`, `EN` `70 016 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 105 modulow, 987 procedur`

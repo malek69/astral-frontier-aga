@@ -285,34 +285,65 @@ fs2_update_shivan_ai:
         add.w   d0,d3
 
         ; --------------------------------------------------------------------
-        ; 3. STEROWANIE ORIENTACJA 3D (bezpieczne 32-bit divs.l!)
+        ; 3. STEROWANIE ORIENTACJA 3D (TM-048: 100% zgodnosc z build_rot_matrix_3d!)
+        ;    m02 = -sin(yaw)*cos(pitch), m12 = +sin(pitch), m22 = +cos(yaw)*cos(pitch)
+        ;    Dokladny atan2_256(-dx, dz) z 8 oktantami (max blad 4.7 deg na 360 deg!)
         ; --------------------------------------------------------------------
-        move.w  d4,-(sp)
+        move.w  d4,-(sp)                ; zachowaj turn_shift
         move.w  d1,d0
-        move.w  d3,d4
-        moveq   #0,d5
-        tst.w   d4
-        bge.s   .az_p
-        move.w  #128,d5
-        neg.w   d4
+        neg.w   d0                      ; x = -dx (bo m02 = -sin(yaw))
+        move.w  d3,d4                   ; z = +dz (bo m22 = +cos(yaw))
+        move.w  d0,-(sp)                ; zachowaj podpisane x
+        move.w  d4,-(sp)                ; zachowaj podpisane z
+        tst.w   d0
+        bpl.s   .ax_p
         neg.w   d0
-.az_p:  cmp.w   #8,d4
-        bge.s   .az_ok
-        moveq   #8,d4
-.az_ok: ext.l   d0
-        ext.l   d4
+.ax_p:  tst.w   d4
+        bpl.s   .az_p
+        neg.w   d4
+.az_p:  ; Jesli oba ~0, zostaw obecny yaw
+        move.w  d0,d5
+        or.w    d4,d5
+        bne.s   .at_nz
+        addq.l  #4,sp
+        move.w  18(a4),d0
+        bra.s   .at_done
+.at_nz: cmp.w   d4,d0
+        bgt.s   .at_gt
+        ; |x| <= |z|: ang = (|x| * 32) / |z|
+        ext.l   d0
         asl.l   #5,d0
-        divs.l  d4,d0
-        cmp.l   #64,d0
-        ble.s   .ay1
+        ext.l   d4
+        divs.l  d4,d0                   ; d0 = 0..32
+        bra.s   .at_quad
+.at_gt: ; |x| > |z|: ang = 64 - (|z| * 32) / |x|
+        ext.l   d4
+        asl.l   #5,d4
+        ext.l   d0
+        divs.l  d0,d4                   ; d4 = 0..32
         moveq   #64,d0
-.ay1:   cmp.l   #-64,d0
-        bge.s   .ay2
-        moveq   #-64,d0
-.ay2:   add.w   d5,d0
+        sub.w   d4,d0                   ; d0 = 32..64
+.at_quad:
+        move.w  (sp)+,d4                ; podpisane z
+        move.w  (sp)+,d5                ; podpisane x
+        tst.w   d4
+        blt.s   .at_negz
+        tst.w   d5
+        bge.s   .at_done                ; z>=0, x>=0 -> +ang
+        neg.w   d0                      ; z>=0, x<0  -> -ang
+        bra.s   .at_done
+.at_negz:
+        tst.w   d5
+        blt.s   .at_q3
+        move.w  d0,d4                   ; z<0, x>=0  -> 128 - ang
+        move.w  #128,d0
+        sub.w   d4,d0
+        bra.s   .at_done
+.at_q3: add.w   #128,d0                 ; z<0, x<0   -> 128 + ang
+.at_done:
         and.w   #255,d0
 
-        move.w  (sp)+,d5
+        move.w  (sp)+,d5                ; turn_shift
         move.w  18(a4),d4
         sub.w   d4,d0
         ext.w   d0
@@ -326,45 +357,49 @@ fs2_update_shivan_ai:
         add.w   d0,18(a4)
         and.w   #255,18(a4)
         asl.w   #3,d0
-        neg.w   d0
-        move.w  d0,22(a4)
+        move.w  d0,22(a4)               ; bank zgodnie ze skretem
 
-        ; Pitch w kierunku celu/uniku
+        ; Pitch w kierunku celu/uniku (TM-048: m12 = +sin(pitch), wiec dy > 0 -> pitch > 0!)
         move.w  d2,d0
-        asr.w   #4,d0
-        cmp.w   #48,d0
+        asr.w   #5,d0
+        cmp.w   #40,d0
         ble.s   .pt1
-        moveq   #48,d0
-.pt1:   cmp.w   #-48,d0
+        moveq   #40,d0
+.pt1:   cmp.w   #-40,d0
         bge.s   .pt2
-        moveq   #-48,d0
-.pt2:   neg.w   d0
-        move.w  20(a4),d4
+        moveq   #-40,d0
+.pt2:   move.w  20(a4),d4
         ext.w   d4
-        sub.w   d4,d0
+        cmp.w   #128,d4
+        ble.s   .pw_ok
+        sub.w   #256,d4
+.pw_ok: sub.w   d4,d0
         asr.w   #2,d0
         add.w   d0,d4
         and.w   #255,d4
         move.w  d4,20(a4)
 
-        ; Wektor predkosci 3D z orientacji mysliwca
+        ; Wektor predkosci 3D ZGODNY z build_rot_matrix_3d (m02, m12, m22):
+        ;   vx = -sin(yaw) * cos(pitch)
+        ;   vy = +sin(pitch)
+        ;   vz = +cos(yaw) * cos(pitch)
         lea     sin_tab,a0
         move.w  20(a4),d0
         add.w   d0,d0
-        move.w  (a0,d0.w),d2
-        neg.w   d2
+        move.w  (a0,d0.w),d2            ; vy = +sin(pitch)
         add.w   #128,d0
         and.w   #510,d0
-        move.w  (a0,d0.w),d4
+        move.w  (a0,d0.w),d4            ; cp = cos(pitch)
 
         move.w  18(a4),d0
         add.w   d0,d0
         move.w  (a0,d0.w),d1
+        neg.w   d1                      ; -sin(yaw)
         muls.w  d4,d1
         asr.l   #8,d1
         add.w   #128,d0
         and.w   #510,d0
-        move.w  (a0,d0.w),d3
+        move.w  (a0,d0.w),d3            ; +cos(yaw)
         muls.w  d4,d3
         asr.l   #8,d3
 
@@ -411,6 +446,7 @@ fs2_update_shivan_ai:
         move.w  18(a4),d0
         add.w   d0,d0
         move.w  (a0,d0.w),d1
+        neg.w   d1                      ; TM-048: m02 = -sin(yaw)
         add.w   #128,d0
         and.w   #510,d0
         move.w  (a0,d0.w),d3

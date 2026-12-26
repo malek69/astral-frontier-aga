@@ -1271,18 +1271,18 @@
 |---:|---|---|
 | 7 | **fs2_render_space_skybox** | Renderuje warstwę graficzną 3D w buforze chunky (`fs2_render_space_skybox`) |
 | 59 | **fs2_update_and_draw_world** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_world`) |
-| 611 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
-| 629 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
-| 676 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
-| 739 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
-| 742 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
-| 1257 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
-| 1388 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
-| 1505 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
-| 1637 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
-| 1654 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
-| 1675 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
-| 1686 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
+| 635 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
+| 653 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
+| 700 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
+| 763 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
+| 766 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
+| 1281 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
+| 1412 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
+| 1529 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
+| 1661 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
+| 1678 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
+| 1699 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
+| 1710 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
 
 ## `tools/build_fs2.py` (5)
 
