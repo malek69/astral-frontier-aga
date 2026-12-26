@@ -34,7 +34,12 @@ solaris_ai_step:
         bne.w   .sa_nx
         bra.s   .sa_fire
 .sa_cap:
-        cmp.w   #12,d1
+        ; Potezna 3-strzalowa salwa ciezkiej plazmy okretow liniowych!
+        cmp.w   #8,d1
+        beq.s   .sa_fire
+        cmp.w   #14,d1
+        beq.s   .sa_fire
+        cmp.w   #20,d1
         bne.w   .sa_nx
 
 .sa_fire:
