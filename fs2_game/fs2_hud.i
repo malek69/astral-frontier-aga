@@ -109,11 +109,13 @@ fs2_draw_cockpit_hud:
         moveq   #64,d3
         bsr.w   hud_draw_rect
 
-        ; --- Przestrzenny wskaznik kierunku do celu (ZAWSZE gdy zyje namierzony wrog!) ---
+        ; --- Przestrzenny wskaznik kierunku do celu (WIELKA ZOLTA STRZALKA #25 gdy cel POZA ekranem!) ---
         move.b  #1,spr_hud_active
         move.b  #15,spr_hud_timeout
         clr.b   spr_dir_mask
         clr.b   spr_lock_flag
+        tst.b   fs2_tgt_onscreen
+        bne.w   .no_off_ind
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
         lsl.w   #5,d0
@@ -188,106 +190,106 @@ fs2_draw_cockpit_hud:
         blt.w   .ar_vert
         tst.w   d3
         bmi.s   .ar_left
-        ; --- PRAWO (->) w (364, 240) ---
+        ; --- PRAWO (->) w (368, 240) - WIELKA ZOLTA (#25 = #FFFF00) ---
         bset    #1,spr_dir_mask
-        lea     240*640+364(a5),a0
-        moveq   #10,d0
-.rp_sh: move.b  #224,-640(a0)
-        move.b  #255,(a0)
-        move.b  #224,640(a0)
+        lea     240*640+368(a5),a0
+        moveq   #15,d0
+.rp_sh: move.b  #25,-1280(a0)
+        move.b  #25,-640(a0)
+        move.b  #25,(a0)
+        move.b  #25,640(a0)
+        move.b  #25,1280(a0)
         addq.l  #1,a0
         dbf     d0,.rp_sh
-        ; Grot 9 px wysokosci
-        move.b  #255,(a0)
-        move.b  #255,-1(a0)
-        move.b  #255,-640-1(a0)
-        move.b  #255,640-1(a0)
-        move.b  #224,-640-2(a0)
-        move.b  #224,640-2(a0)
-        move.b  #255,-1280-3(a0)
-        move.b  #255,1280-3(a0)
-        move.b  #224,-1280-4(a0)
-        move.b  #224,1280-4(a0)
-        move.b  #255,-1920-5(a0)
-        move.b  #255,1920-5(a0)
-        move.b  #255,-2560-6(a0)
-        move.b  #255,2560-6(a0)
+        moveq   #10,d1
+        move.l  a0,a1
+        move.l  a0,a2
+.rp_hd: move.b  #25,(a1)
+        move.b  #25,1(a1)
+        move.b  #25,2(a1)
+        move.b  #25,(a2)
+        move.b  #25,1(a2)
+        move.b  #25,2(a2)
+        lea     -641(a1),a1
+        lea     639(a2),a2
+        dbf     d1,.rp_hd
         bra.w   .no_off_ind
 .ar_left:
-        ; --- LEWO (<-) w (276, 240) ---
+        ; --- LEWO (<-) w (272, 240) - WIELKA ZOLTA (#25 = #FFFF00) ---
         bset    #0,spr_dir_mask
-        lea     240*640+276(a5),a0
-        moveq   #10,d0
-.lp_sh: move.b  #224,-640(a0)
-        move.b  #255,(a0)
-        move.b  #224,640(a0)
+        lea     240*640+272(a5),a0
+        moveq   #15,d0
+.lp_sh: move.b  #25,-1280(a0)
+        move.b  #25,-640(a0)
+        move.b  #25,(a0)
+        move.b  #25,640(a0)
+        move.b  #25,1280(a0)
         subq.l  #1,a0
         dbf     d0,.lp_sh
-        ; Grot 9 px wysokosci
-        move.b  #255,(a0)
-        move.b  #255,1(a0)
-        move.b  #255,-640+1(a0)
-        move.b  #255,640+1(a0)
-        move.b  #224,-640+2(a0)
-        move.b  #224,640+2(a0)
-        move.b  #255,-1280+3(a0)
-        move.b  #255,1280+3(a0)
-        move.b  #224,-1280+4(a0)
-        move.b  #224,1280+4(a0)
-        move.b  #255,-1920+5(a0)
-        move.b  #255,1920+5(a0)
-        move.b  #255,-2560+6(a0)
-        move.b  #255,2560+6(a0)
+        moveq   #10,d1
+        move.l  a0,a1
+        move.l  a0,a2
+.lp_hd: move.b  #25,(a1)
+        move.b  #25,-1(a1)
+        move.b  #25,-2(a1)
+        move.b  #25,(a2)
+        move.b  #25,-1(a2)
+        move.b  #25,-2(a2)
+        lea     -639(a1),a1
+        lea     641(a2),a2
+        dbf     d1,.lp_hd
         bra.w   .no_off_ind
 .ar_vert:
         tst.w   d4
         bgt.s   .ar_dn
-        ; --- GORA (^) w (320, 196) ---
+        ; --- GORA (^) w (320, 192) - WIELKA ZOLTA (#25 = #FFFF00) ---
         bset    #2,spr_dir_mask
-        lea     196*640+320(a5),a0
-        moveq   #10,d0
-.up_sh: move.b  #224,-1(a0)
-        move.b  #255,(a0)
-        move.b  #224,1(a0)
+        lea     192*640+320(a5),a0
+        moveq   #15,d0
+.up_sh: move.b  #25,-2(a0)
+        move.b  #25,-1(a0)
+        move.b  #25,(a0)
+        move.b  #25,1(a0)
+        move.b  #25,2(a0)
         lea     -640(a0),a0
         dbf     d0,.up_sh
-        move.b  #255,(a0)
-        move.b  #255,640-1(a0)
-        move.b  #255,640+1(a0)
-        move.b  #224,640-2(a0)
-        move.b  #224,640+2(a0)
-        move.b  #255,1280-3(a0)
-        move.b  #255,1280+3(a0)
-        move.b  #224,1280-4(a0)
-        move.b  #224,1280+4(a0)
-        move.b  #255,1920-5(a0)
-        move.b  #255,1920+5(a0)
-        move.b  #255,2560-6(a0)
-        move.b  #255,2560+6(a0)
+        moveq   #10,d1
+        move.l  a0,a1
+        move.l  a0,a2
+.up_hd: move.b  #25,(a1)
+        move.b  #25,-640(a1)
+        move.b  #25,-1280(a1)
+        move.b  #25,(a2)
+        move.b  #25,-640(a2)
+        move.b  #25,-1280(a2)
+        lea     639(a1),a1
+        lea     641(a2),a2
+        dbf     d1,.up_hd
         bra.s   .no_off_ind
 .ar_dn:
-        ; --- DOL (v) w (320, 284) ---
+        ; --- DOL (v) w (320, 288) - WIELKA ZOLTA (#25 = #FFFF00) ---
         bset    #3,spr_dir_mask
-        lea     284*640+320(a5),a0
-        moveq   #10,d0
-.dn_sh: move.b  #224,-1(a0)
-        move.b  #255,(a0)
-        move.b  #224,1(a0)
+        lea     288*640+320(a5),a0
+        moveq   #15,d0
+.dn_sh: move.b  #25,-2(a0)
+        move.b  #25,-1(a0)
+        move.b  #25,(a0)
+        move.b  #25,1(a0)
+        move.b  #25,2(a0)
         lea     640(a0),a0
         dbf     d0,.dn_sh
-        move.b  #255,(a0)
-        move.b  #255,-640-1(a0)
-        move.b  #255,-640+1(a0)
-        move.b  #224,-640-2(a0)
-        move.b  #224,-640+2(a0)
-        move.b  #255,-1280-3(a0)
-        move.b  #255,-1280+3(a0)
-        move.b  #224,-1280-4(a0)
-        move.b  #224,-1280+4(a0)
-        move.b  #255,-1920-5(a0)
-        move.b  #255,-1920+5(a0)
-        move.b  #255,-2560-6(a0)
-        move.b  #255,-2560+6(a0)
+        moveq   #10,d1
+        move.l  a0,a1
+        move.l  a0,a2
+.dn_hd: move.b  #25,(a1)
+        move.b  #25,640(a1)
+        move.b  #25,1280(a1)
+        move.b  #25,(a2)
+        move.b  #25,640(a2)
+        move.b  #25,1280(a2)
+        lea     -641(a1),a1
+        lea     -639(a2),a2
+        dbf     d1,.dn_hd
 .no_off_ind:
 
         ; 6. Celownik FreeSpace Open (320, 240)
@@ -1233,6 +1235,7 @@ hud_tgt4:     dc.b "QAHTADNAN BOMBER",0
 hud_tgt5:     dc.b "QAHTADNAN DESTROYER",0
 hud_tgt_ally: dc.b "SOJUSZNIK GTVA",0
 hud_tgt_none: dc.b "BRAK WROGOW",0
+        even
 hud_sub_ptrs: dc.l hud_sub0,hud_sub1,hud_sub2,hud_sub3
 hud_sub0:     dc.b "SYS: KADLUB GLOWNY",0
 hud_sub1:     dc.b "PODSYS  SILNIKI NAPEDOWE",0
