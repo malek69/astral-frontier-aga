@@ -117,7 +117,7 @@ solaris_sync_from_legacy:
         rts
 
 ; ----------------------------------------------------------------------------
-; solaris_sync_to_legacy: lustro jednokierunkowe a3d_ents -> fs2_ships
+; solaris_sync_to_legacy: dwustronna spojnosc HP (zero statkow-widm!)
 ; ----------------------------------------------------------------------------
 solaris_sync_to_legacy:
         movem.l d0/d7/a0-a1,-(sp)
@@ -125,8 +125,13 @@ solaris_sync_to_legacy:
         lea     fs2_ships,a1
         moveq   #SLRS_MAX_OBJS-1,d7
 .stl_lp:
+        ; Najpierw sprawdz HP w fs2_ships (tam trafia bron gracza!)
+        move.w  24(a1),d0
+        ble.s   .stl_dead
         tst.w   A3D_E_HULL(a0)
         ble.s   .stl_dead
+        ; Utrzymuj aktualne HP rowniez w a3d_ents
+        move.w  d0,A3D_E_HULL(a0)
         move.l  A3D_E_POS_X(a0),(a1)
         move.l  A3D_E_POS_Y(a0),4(a1)
         move.l  A3D_E_POS_Z(a0),8(a1)
@@ -140,6 +145,12 @@ solaris_sync_to_legacy:
         bra.s   .stl_nx
 .stl_dead:
         clr.w   24(a1)
+        clr.w   A3D_E_HULL(a0)
+        clr.b   A3D_E_FLAGS(a0)
+        clr.l   A3D_E_VEL_X(a0)
+        clr.l   A3D_E_VEL_Y(a0)
+        clr.l   A3D_E_VEL_Z(a0)
+        move.w  #-1,A3D_E_TGT_IDX(a0)
 .stl_nx:
         lea     A3D_ENT_SIZE(a0),a0
         lea     FS2_SHIP_SIZE(a1),a1

@@ -533,8 +533,8 @@ fs2_update_and_draw_bolts:
         move.w  #3,fs2_msg_id
         jsr     fs2_play_voice_kill
         move.w  #140,fs2_msg_timer
+        clr.w   24(a2)                  ; najpierw wyzeruj HP celu (nie namierzaj go ponownie!)
         bsr.w   fs2_target_nearest_enemy
-        clr.w   24(a2)
         bra.w   .bl_nx
 
 .ht_nx: lea     FS2_SHIP_SIZE(a2),a2
