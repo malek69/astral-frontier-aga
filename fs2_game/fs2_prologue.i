@@ -862,7 +862,11 @@ fs2_stage_cmd_briefing:
         jsr     fs2_select_battle_music
         rts
 
+    section fs2_pr_data,data_p
+    even
 fs2_vn_page:     dc.w 0
+    section code,code
+    even
 fs2_vn_hdr:      dc.b "KOMUNIKATOR FLOTY SOLARIS   TRANSKRYPT VN",0
 fs2_vn_goal_hdr: dc.b "CELE OPERACJI TASK FORCE 55",0
 fs2_vn_next:     dc.b "START MISJI",0
@@ -985,8 +989,12 @@ fs2_wait_release:
         move.b  #$ff,kbd_held_raw
         rts
 
+    section fs2_pr_data,data_p
+    even
 fs2_pr_timer:    dc.w 0
 fs2_mh_ang:      dc.w 0
+    section code,code
+    even
 fs2_mh_ship_lbl: dc.b "FNS ARTEMIS   VIPER DEFENDER",0
 fs2_in_a1_0:     dc.b "FNS ARTEMIS   PIATA FLOTA FEDERACJI SOLARIS",0
 fs2_in_a1_1:     dc.b "KPT GILES AHAB CAVILL   DOWODCA SKRZYDLA",0

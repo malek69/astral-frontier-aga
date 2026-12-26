@@ -47,7 +47,7 @@ ptrail_emit_twin_nozzles:
 
     ; Emituj co druga klatke, aby smuga byla dluga i plynna
     addq.w  #1,ptrail_tick
-    btst    #0,ptrail_tick+1(pc)
+    btst    #0,ptrail_tick+1
     bne.w   .emit_done
 
     lea     rot_m00,a2
@@ -127,7 +127,7 @@ ptrail_emit_twin_nozzles:
 ; d0=wx, d1=wy, d2=wz, d5=thrust_vx, d6=thrust_vy, d7=thrust_vz
 .alloc_and_write:
     lea     ptrail_pool,a0
-    move.w  ptrail_head(pc),d3
+    move.w  ptrail_head,d3
     move.w  d3,d4
     addq.w  #1,d4
     and.w   #PTRAIL_MASK,d4
@@ -141,7 +141,7 @@ ptrail_emit_twin_nozzles:
     move.w  d2,(a0)+                ; wz
 
     ; Szybki PRNG (xorshift/rol) dla turbulencji +/- 3
-    move.l  ptrail_seed(pc),d4
+    move.l  ptrail_seed,d4
     rol.l   #5,d4
     eor.l   #$a53c9621,d4
     addq.l  #7,d4
@@ -244,7 +244,10 @@ ptrail_update_and_draw:
     rts
 
 ; --- Dane bufora czasteczek ---
+    section aura_ptrail_data,data_p
+    even
 ptrail_head:    dc.w 0
 ptrail_tick:    dc.w 0
 ptrail_seed:    dc.l $19931200
+    section code,code
 

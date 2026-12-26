@@ -178,7 +178,7 @@ bm_set_cop_planes:
 ; a0 = baza 8 kolejnych bitplanow do rysowania (draw_bpl1..8)
 bm_set_draw_planes:
         movem.l d0-d1/a0-a1,-(sp)
-        lea     draw_bpl1(pc),a1
+        lea     draw_bpl1,a1
         move.l  a0,d0
         moveq   #7,d1
 .dp_lp: move.l  d0,(a1)+

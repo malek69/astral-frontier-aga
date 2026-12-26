@@ -238,6 +238,7 @@ fs2_update_camera_matrix:
     include "fs2_cockpit_mesh.i"
     include "engine_ipc.i"
 
+    section fs2_bpl_data,data_p
     even
 draw_bpl1:      dc.l 0
     include "fs2_assets.i"

@@ -193,8 +193,11 @@ fs2_select_battle_music:
         move.l  d0,p14_mus_len
 .sbm_dn:rts
 
+    section fs2_boot_data,data_p
+    even
 fs2_intro_mus_len:  dc.l 0
 fs2_battle_mus_len: dc.l 0
+    section code,code
 
 fs2_load_disk_mission:
         movem.l d0-d2/a0-a1,-(sp)

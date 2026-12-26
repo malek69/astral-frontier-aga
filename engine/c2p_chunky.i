@@ -60,10 +60,10 @@ MERGE16_A5 MACRO
 c2p_640x480_to_aga:
         movem.l d0-d7/a0-a6,-(sp)
         lea     chunky_buf,a0
-        move.l  draw_bpl1(pc),a1
-        move.l  draw_bpl2(pc),a2
-        move.l  draw_bpl3(pc),a3
-        move.l  draw_bpl4(pc),a4
+        move.l  draw_bpl1,a1
+        move.l  draw_bpl2,a2
+        move.l  draw_bpl3,a3
+        move.l  draw_bpl4,a4
         move.l  a1,d0
         add.l   #BM_PLANE_SZ,d0
         move.l  d0,c2p_end              ; koniec BPL1 (9600 * 4 = 38400 bajtow)

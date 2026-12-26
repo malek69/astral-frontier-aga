@@ -460,9 +460,12 @@ draw_gouraud_env_mesh_v2:
 .zf_ret:
     rts
 
+    section aura_env_data,data_p
+    even
 zfog_start:   dc.w 152
 zfog_shift:   dc.w 3
 zfog_enabled: dc.b 1,0
+    section code,code
 
 ; ----------------------------------------------------------------------------
 ; draw_uv_gouraud_z_tri (natywny bufor 160x128)

@@ -83,5 +83,7 @@ vec_ipc_commit_out:
     ext.l   d0
     rts
 
+    section aura_ipc_data,data_p
     cnop    0,4
 vec_ipc_active_ptr: dc.l 0
+    section code,code

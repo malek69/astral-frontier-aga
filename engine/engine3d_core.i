@@ -321,6 +321,7 @@ scan_tri_edge: cmp.w d1,d3
     cmp.w   d3,d1
     ble.s   .se_lp
 .se_ex: rts
+    section aura_3d_data,data_p
     even
 cam_ox:  dc.w 0
 cam_oy:  dc.w 0
@@ -347,6 +348,8 @@ tv_y2:   dc.w 0
 tri_y0:  dc.w 0
 tri_y1:  dc.w 0
 local_edge_buf: ds.w 512
+    section code,code
+    even
 tex_bank:
     dc.l $efdffff7
     dc.l $dff7effd
