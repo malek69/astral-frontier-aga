@@ -967,3 +967,23 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 ### Build i Wiki
 - `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `70 064 B`, `EN` `70 016 B`)
 - `python3 tools/gen_wiki.py` → `WIKI OK: 105 modulow, 987 procedur`
+
+---
+
+## TM-049 — 2026-12-26 09:56 — **Koniec trzęsienia statków AI: inercja prędkości, LERP `roll`, martwe strefy `yaw`/`pitch` i klamra `boids`**
+
+### Diagnoza
+- Część statków drgała co klatkę z 4 powodów w `fs2_game/fs2_ai.i`:
+  1. `boids` (`< 1500`, `asl.w #1`) bez klamry wywoływał nagłe przeskoki wektora celu z `0` na `±3000` między kolejnymi klatkami.
+  2. `roll` (`22(a4)`) był ustawiany bezpośrednio (`d0 << 3`) bez żadnego tłumienia — każde wahnięcie `d0` dawało natychmiastowy skok przechyłu skrzydeł.
+  3. `yaw` i `pitch` nie miały martwej strefy ani limitu prędkości kątowej.
+  4. Wektor prędkości `12(a4)..16(a4)` był nadpisywany skokowo bez bezwładności.
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/fs2_ai.i` | `c9156c50` | Łagodny `boids` (`< 1200`, `asr #1`, klamra `[-900..+900]`), martwa strefa `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), LERP `roll` (`/4`) i fizyczna inercja prędkości (`vel += (des - vel) / 4`) |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `70 248 B`, `EN` `70 200 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 105 modulow, 987 procedur`

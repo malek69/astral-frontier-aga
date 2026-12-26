@@ -60,7 +60,7 @@
 | `engine/vector_engine_unified.i` | 1041 | Zunifikowany silnik 3D: transformacje macierzowe, rzutowanie, kokpit i siatki |
 | `engine/voxel_space.i` | 475 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/freespace2.s` | 234 | Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop) |
-| `fs2_game/fs2_ai.i` | 464 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_ai.i` | 541 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_assets.i` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_audio.i` | 154 | Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty) |
 | `fs2_game/fs2_boot.i` | 300 | Wczytywanie z dysku zapisu gry, ekranów prologu, misji (.pak) i siatek (.msh) |

@@ -139,13 +139,16 @@ fs2_update_shivan_ai:
 .bz:    add.w   d4,d0
         move.w  (sp)+,d4                ; d4 = podpisane dz
 
-        ; Jesli inny statek jest blizej niz 1500 -> dodaj sile odpychania (boids!)
-        cmp.w   #1500,d0
+        ; Jesli inny statek jest blizej niz 1200 -> dodaj lagodna sile odpychania (boids!)
+        cmp.w   #1200,d0
         bge.s   .sn_tgt
         move.w  a3,d0
+        asr.w   #1,d0
         add.w   d0,fs2_ai_sep_x
         move.w  a2,d0
+        asr.w   #1,d0
         add.w   d0,fs2_ai_sep_y
+        asr.w   #1,d4
         add.w   d4,fs2_ai_sep_z
 
 .sn_tgt:
@@ -273,16 +276,33 @@ fs2_update_shivan_ai:
         moveq   #3,d4
 
 .ai_apply_boids:
-        ; Dodaj wektor separacji boids (koniec sklejania niebieskiego z czerwonym!)
+        ; TM-049: klamra wektora separacji boids [-900..+900] (koniec skokow 180 deg!)
         move.w  fs2_ai_sep_x,d0
-        asl.w   #1,d0
-        add.w   d0,d1
+        cmp.w   #900,d0
+        ble.s   .spx1
+        move.w  #900,d0
+.spx1:  cmp.w   #-900,d0
+        bge.s   .spx2
+        move.w  #-900,d0
+.spx2:  add.w   d0,d1
+
         move.w  fs2_ai_sep_y,d0
-        asl.w   #1,d0
-        add.w   d0,d2
+        cmp.w   #900,d0
+        ble.s   .spy1
+        move.w  #900,d0
+.spy1:  cmp.w   #-900,d0
+        bge.s   .spy2
+        move.w  #-900,d0
+.spy2:  add.w   d0,d2
+
         move.w  fs2_ai_sep_z,d0
-        asl.w   #1,d0
-        add.w   d0,d3
+        cmp.w   #900,d0
+        ble.s   .spz1
+        move.w  #900,d0
+.spz1:  cmp.w   #-900,d0
+        bge.s   .spz2
+        move.w  #-900,d0
+.spz2:  add.w   d0,d3
 
         ; --------------------------------------------------------------------
         ; 3. STEROWANIE ORIENTACJA 3D (TM-048: 100% zgodnosc z build_rot_matrix_3d!)
@@ -353,29 +373,69 @@ fs2_update_shivan_ai:
 .yw1:   cmp.w   #-128,d0
         bge.s   .yw2
         add.w   #256,d0
-.yw2:   asr.w   d5,d0
-        add.w   d0,18(a4)
+.yw2:   ; TM-049: martwa strefa +-1 i limit skretu +-3 na klatke (zero drgan!)
+        cmp.w   #1,d0
+        ble.s   .yd1
+        asr.w   d5,d0
+        tst.w   d0
+        bne.s   .yc1
+        moveq   #1,d0
+.yc1:   cmp.w   #3,d0
+        ble.s   .yd_ok
+        moveq   #3,d0
+        bra.s   .yd_ok
+.yd1:   cmp.w   #-1,d0
+        bge.s   .yd_z
+        asr.w   d5,d0
+        tst.w   d0
+        bne.s   .yc2
+        moveq   #-1,d0
+.yc2:   cmp.w   #-3,d0
+        bge.s   .yd_ok
+        moveq   #-3,d0
+        bra.s   .yd_ok
+.yd_z:  moveq   #0,d0
+.yd_ok: add.w   d0,18(a4)
         and.w   #255,18(a4)
+        ; TM-049: plynne tlumienie przechyłu skrzydel (LERP: bank += (tgt - bank) / 4)
         asl.w   #3,d0
-        move.w  d0,22(a4)               ; bank zgodnie ze skretem
+        move.w  22(a4),d4
+        sub.w   d4,d0
+        asr.w   #2,d0
+        add.w   d0,d4
+        move.w  d4,22(a4)
 
-        ; Pitch w kierunku celu/uniku (TM-048: m12 = +sin(pitch), wiec dy > 0 -> pitch > 0!)
+        ; Pitch w kierunku celu/uniku (TM-048/049: m12 = +sin(pitch), limit +-2 na klatke!)
         move.w  d2,d0
         asr.w   #5,d0
-        cmp.w   #40,d0
+        cmp.w   #36,d0
         ble.s   .pt1
-        moveq   #40,d0
-.pt1:   cmp.w   #-40,d0
+        moveq   #36,d0
+.pt1:   cmp.w   #-36,d0
         bge.s   .pt2
-        moveq   #-40,d0
+        moveq   #-36,d0
 .pt2:   move.w  20(a4),d4
         ext.w   d4
         cmp.w   #128,d4
         ble.s   .pw_ok
         sub.w   #256,d4
 .pw_ok: sub.w   d4,d0
-        asr.w   #2,d0
-        add.w   d0,d4
+        cmp.w   #1,d0
+        ble.s   .pd1
+        asr.w   #3,d0
+        cmp.w   #2,d0
+        ble.s   .pd_ok
+        moveq   #2,d0
+        bra.s   .pd_ok
+.pd1:   cmp.w   #-1,d0
+        bge.s   .pd_z
+        asr.w   #3,d0
+        cmp.w   #-2,d0
+        bge.s   .pd_ok
+        moveq   #-2,d0
+        bra.s   .pd_ok
+.pd_z:  moveq   #0,d0
+.pd_ok: add.w   d0,d4
         and.w   #255,d4
         move.w  d4,20(a4)
 
@@ -406,9 +466,26 @@ fs2_update_shivan_ai:
         asr.w   #3,d1
         asr.w   #3,d2
         asr.w   #3,d3
-        move.w  d1,12(a4)
-        move.w  d2,14(a4)
-        move.w  d3,16(a4)
+
+        ; TM-049: fizyczna bezwladnosc (inercja) predkosci statkow AI:
+        ;   vel_cur += (vel_desired - vel_cur) / 4
+        move.w  12(a4),d0
+        sub.w   d0,d1
+        asr.w   #2,d1
+        add.w   d1,d0
+        move.w  d0,12(a4)
+
+        move.w  14(a4),d0
+        sub.w   d0,d2
+        asr.w   #2,d2
+        add.w   d2,d0
+        move.w  d0,14(a4)
+
+        move.w  16(a4),d0
+        sub.w   d0,d3
+        asr.w   #2,d3
+        add.w   d3,d0
+        move.w  d0,16(a4)
 
         ; --------------------------------------------------------------------
         ; 4. OGIEN W FAZIE ATTACK_RUN (intensywne serie laserowe!)
