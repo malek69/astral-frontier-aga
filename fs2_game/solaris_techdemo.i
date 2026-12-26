@@ -516,36 +516,36 @@ solaris_run_techdemo:
 
 ; 14 statkow do wielkiej bitwy 3D: [x.w, y.w, z.w, yaw.w, hull.w, type.b, team.b]
 td_fleet_tbl:
-        ; TM-100: 2 czyste klucze mysliwcow wchodzace ponad okretami liniowymi!
+        ; Dwie dalekie formacje V (pelny rozbieg ~7500 jedn., zeby mysliwce sie rozpedzily i AI zalapalo!)
         ; Sojusznicy (team=0): klucz 5x Viper + FNS Artemis + Fregata Commonwealth
-        dc.w -1800,  460, 2400,  16, 220
+        dc.w -3800,  460, 1800,  52, 220
         dc.b 0,0
-        dc.w -1450,  420, 2600,  16, 220
+        dc.w -4150,  420, 1600,  52, 220
         dc.b 0,0
-        dc.w -2150,  500, 2600,  16, 220
+        dc.w -4150,  500, 2000,  52, 220
         dc.b 0,0
-        dc.w  -900,  540, 2200,  20, 220
+        dc.w -4550,  540, 1500,  54, 220
         dc.b 0,0
-        dc.w  -550,  580, 2400,  20, 220
+        dc.w -4550,  580, 2100,  54, 220
         dc.b 0,0
-        dc.w     0, -260, 4200,   8,5000     ; FNS Artemis (type=3)
+        dc.w -1600, -260, 4200,  56,5000     ; FNS Artemis (type=3)
         dc.b 3,0
-        dc.w -2600, -140, 3800,  20,3500     ; Fregata Commonwealth (type=2)
+        dc.w -3200, -140, 3600,  60,3500     ; Fregata Commonwealth (type=2)
         dc.b 2,0
         ; Wrogowie (team=1): klucz 4x Raider + 2x Bombowiec Nephilim + Korweta Qahtadnan
-        dc.w  1700,  480, 5600, 144, 180
+        dc.w  3800,  480, 5600, 180, 180
         dc.b 1,1
-        dc.w  2050,  440, 5400, 144, 180
+        dc.w  4150,  440, 5400, 180, 180
         dc.b 1,1
-        dc.w  1350,  520, 5400, 144, 180
+        dc.w  4150,  520, 5800, 180, 180
         dc.b 1,1
-        dc.w  1000,  560, 5200, 144, 180
+        dc.w  4550,  560, 5300, 180, 180
         dc.b 1,1
-        dc.w  -400,  620, 5200, 128, 260     ; Bombowiec Nephilim (type=4)
+        dc.w  3500,  620, 6000, 176, 260     ; Bombowiec Nephilim (type=4)
         dc.b 4,1
-        dc.w   400,  660, 5000, 128, 260     ; Bombowiec Nephilim (type=4)
+        dc.w  4350,  660, 6100, 176, 260     ; Bombowiec Nephilim (type=4)
         dc.b 4,1
-        dc.w  2600, -180, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
+        dc.w  2800, -180, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
         dc.b 5,1
 
 td_fps_lbl:     dc.b "FPS ",0
