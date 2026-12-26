@@ -638,3 +638,20 @@ Skonwertowano 6 głównych efektów dźwiękowych **bezpośrednio z oryginalnych
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+## TM-035 — 2026-12-26 09:07 — Czytelny font **`5×10` px** na intro, w hangarze, na planszach odpraw i w HUD
+
+### Przyczyna nieczytelności
+W `640×480` AGA (`HIRES LACE`) funkcja `fs2_draw_mini_text` (`fs2_game/fs2_hud.i`) rysowała cienkie znaki **`5×5` px** (`1` linia pionowa), które w przeplocie migotały i były trudne do odczytania na telewizorze THEA1200.
+
+### Zmiana i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_hud.i` | `26538195` | `825f0d3a` | Podwojono wysokość piksela fontu w pionie (`move.b #255,640(a1)` + `adda.w #1280-5,a1`), uzyskując ostry font **`5×10` px** bez migotania na `LACE`; zachowano krok poziomy `6 px`, dzięki czemu wszystkie 62-znakowe linie mieszczą się idealnie w panelach |
+
+### Weryfikacja
+- Build `PL` (`69 612` B) i `EN` (`69 564` B): kod `0`.
+- Zrzut intro `/tmp/amiberry_tm035b.png` (`101K`, `770×638`, `JIT=8192 KB`): ogromna poprawa czytelności i ostrości wszystkich napisów.
+- **Ważna obserwacja diagnostyczna:** przy dwukrotnym szybkim starcie Amiberry `task-1495` dał chwilowe `21K` przy zerze błędów w logu — natychmiastowy ponowny start dał czyste `101K` (warto zawsze poprzedzać `flatpak run` komendą `flatpak kill com.blitterstudio.amiberry`).
+
+---

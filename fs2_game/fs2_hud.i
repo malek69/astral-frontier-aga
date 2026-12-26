@@ -921,9 +921,10 @@ fs2_draw_mini_text:
 .mt_x:  btst    d3,d2
         beq.s   .mt_nx
         move.b  #255,(a1)
+        move.b  #255,640(a1)            ; 2x wyzszy, czytelny font 5x10 (koniec migotania na LACE!)
 .mt_nx: addq.l  #1,a1
         dbf     d3,.mt_x
-        adda.w  #640-5,a1
+        adda.w  #1280-5,a1              ; krok 2 linii w pionie (wysokosc znaku = 10 px)
         dbf     d1,.mt_y
 .mt_sp: addq.l  #6,a3
         bra.s   .mt_lp
