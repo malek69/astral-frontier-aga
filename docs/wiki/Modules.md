@@ -69,7 +69,7 @@
 | `fs2_game/fs2_cockpit_3d.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_cockpit_mesh.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_defs.i` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_flight.i` | 661 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_flight.i` | 666 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_fx_beams.i` | 321 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_gouraud.i` | 5 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_hp_models.i` | 807 | Moduł pomocniczy lub narzędzie konwersji danych |

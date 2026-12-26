@@ -1102,8 +1102,8 @@
 |---:|---|---|
 | 2 | **fs2_flight_init_6dof** | Podprocedura modułu `fs2_flight.i` |
 | 24 | **fs2_flight_update_360** | Podprocedura modułu `fs2_flight.i` |
-| 520 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
-| 607 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
+| 525 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
+| 612 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
 
 ## `fs2_game/fs2_fx_beams.i` (3)
 

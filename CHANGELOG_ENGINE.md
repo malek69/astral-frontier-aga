@@ -212,6 +212,9 @@
 - `fs2_game/fs2_prologue.i` (`ab9d074b`): wyczyszczono `kbd_held_raw`/`kbd_latched_raw` przy wejściu do `Tech Demo` (resztka `$04` natychmiast je wyłączała) i ustawiono `M2` (`3 vs 6`).
 - `fs2_game/fs2_flight.i` (`924e9d31`): dodano tolerancję na `$04` oraz `F2`/`F3` (`FPP ↔ TPP` działa teraz w `Tech Demo`) i usunięto nadpisywanie `fs2_ships+28 = 2`.
 
+## Aktualizacja 2026-12-26 (TM-065 — Płynny filmowy autopilot `Tech Demo`)
+- `fs2_game/fs2_flight.i` (`9cf55ed8`): zmniejszono gain autopilota `.td_run` z `asr.w #3` (`±24`) na `asr.w #6` (`±6` / `±5`), dodano proporcjonalny przechył skrzydeł i łagodny nawrót `6/2/3`.
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

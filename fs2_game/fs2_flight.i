@@ -296,13 +296,13 @@ fs2_flight_update_360:
         muls.w  4(a1),d4
         add.l   d4,d3
         asr.l   #8,d3
-        asr.w   #3,d3
-        cmp.w   #24,d3
+        asr.w   #6,d3                   ; TM-065: plynny filmowy poscig zamiast szarpania +-24!
+        cmp.w   #6,d3
         ble.s   .ty1
-        moveq   #24,d3
-.ty1:   cmp.w   #-24,d3
+        moveq   #6,d3
+.ty1:   cmp.w   #-6,d3
         bge.s   .ty2
-        moveq   #-24,d3
+        moveq   #-6,d3
 .ty2:   move.w  d3,d5
 
         move.w  d0,d3
@@ -314,16 +314,21 @@ fs2_flight_update_360:
         muls.w  10(a1),d4
         add.l   d4,d3
         asr.l   #8,d3
-        asr.w   #3,d3
-        cmp.w   #22,d3
+        asr.w   #6,d3
+        cmp.w   #5,d3
         ble.s   .tp1
-        moveq   #22,d3
-.tp1:   cmp.w   #-22,d3
+        moveq   #5,d3
+.tp1:   cmp.w   #-5,d3
         bge.s   .tp2
-        moveq   #-22,d3
+        moveq   #-5,d3
 .tp2:   move.w  d3,d6
 
-        ; Sprawdz Z_cam: jesli cel minal dziob (Z < 850), zrob szybki nawrot mysliwski!
+        ; Delikatny przechył skrzydel proporcjonalny do skretu
+        move.w  d5,d7
+        neg.w   d7
+        asr.w   #1,d7
+
+        ; Sprawdz Z_cam: jesli cel minal dziob (Z < 850), zrob lagodny luk mysliwski!
         move.w  d0,d4
         muls.w  12(a1),d4
         move.l  d4,-(sp)
@@ -336,9 +341,9 @@ fs2_flight_update_360:
         asr.l   #8,d4
         cmp.l   #850,d4
         bge.s   .td_front
-        moveq   #24,d5
-        moveq   #10,d6
-        moveq   #8,d7
+        moveq   #6,d5
+        moveq   #2,d6
+        moveq   #3,d7
 .td_front:
 
         ; Salwy laserowe i rakiety wyzwalajace iskry 3D (aura3d_spawn_particles)
