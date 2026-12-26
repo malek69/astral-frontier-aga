@@ -273,49 +273,87 @@ fs2_render_beam_segment:
         tst.w   d5
         ble.w   .rbs_dn
 
-        ; Ciagla 64-krokowa wiazka energetyczna z poswiata (3 px) i rozblyskami na koncach
+        ; Gruba, ciagla wiazka energetyczna 3D (dynamiczne kroki 16..256 — zero kropeczek!)
         sub.w   d0,d3                   ; dx
         sub.w   d1,d4                   ; dy
-        lea     chunky_buf,a3
-        moveq   #63,d6
-.rbs_lp:move.w  d3,d2
-        muls.w  d6,d2
-        asr.w   #6,d2
-        add.w   d0,d2                   ; px
-
+        move.w  d3,d6
+        bpl.s   .rbs_adx
+        neg.w   d6
+.rbs_adx:
         move.w  d4,d5
-        muls.w  d6,d5
-        asr.w   #6,d5
-        add.w   d1,d5                   ; py
-
+        bpl.s   .rbs_ady
+        neg.w   d5
+.rbs_ady:
+        cmp.w   d5,d6
+        bge.s   .rbs_mx
+        move.w  d5,d6                   ; d6 = max(|dx|, |dy|)
+.rbs_mx:
+        lsr.w   #1,d6                   ; 1 krok co 2 px (rdzen 2x2 jest ciagly!)
+        cmp.w   #16,d6
+        bge.s   .rbs_mn
+        moveq   #16,d6
+.rbs_mn:
+        cmp.w   #255,d6
+        ble.s   .rbs_ok
+        move.w  #255,d6
+.rbs_ok:
+        move.w  d6,d5
+        addq.w  #1,d5                   ; liczba krokow (17..256)
+        ext.l   d3
+        asl.l   #8,d3
+        divs.l  d5,d3                   ; step_x (8-bit frac)
+        ext.l   d4
+        asl.l   #8,d4
+        divs.l  d5,d4                   ; step_y (8-bit frac)
+        ext.l   d0
+        asl.l   #8,d0                   ; cur_x
+        ext.l   d1
+        asl.l   #8,d1                   ; cur_y
+        lea     chunky_buf,a3
+        move.w  d6,a2                   ; zapamietaj indeks startowy do rozblysku
+.rbs_lp:
+        move.l  d0,d2
+        asr.l   #8,d2                   ; px
         cmp.w   #26,d2
-        blt.s   .rbs_nx
-        cmp.w   #620,d2
-        bgt.s   .rbs_nx
+        blt.w   .rbs_nx
+        cmp.w   #618,d2
+        bgt.w   .rbs_nx
+        move.l  d1,d5
+        asr.l   #8,d5                   ; py
         cmp.w   #20,d5
         blt.s   .rbs_nx
-        cmp.w   #460,d5
+        cmp.w   #458,d5
         bgt.s   .rbs_nx
 
         mulu.w  #640,d5
         add.w   d2,d5
-        move.b  #255,(a3,d5.l)
-        move.b  d7,-1(a3,d5.l)
-        move.b  d7,1(a3,d5.l)
+        ; Gruby swiecacy rdzen 2x2 (bialy 255) + kolorowa otoczka 4x4 (d7)
         move.b  d7,-640(a3,d5.l)
-        move.b  d7,640(a3,d5.l)
-        ; Rozblysk na wylocie dziala (d6=63) i na tarczy celu (d6=0)
+        move.b  d7,-639(a3,d5.l)
+        move.b  d7,-1(a3,d5.l)
+        move.b  #255,(a3,d5.l)
+        move.b  #255,1(a3,d5.l)
+        move.b  d7,2(a3,d5.l)
+        move.b  d7,639(a3,d5.l)
+        move.b  #255,640(a3,d5.l)
+        move.b  #255,641(a3,d5.l)
+        move.b  d7,642(a3,d5.l)
+        move.b  d7,1280(a3,d5.l)
+        move.b  d7,1281(a3,d5.l)
+        ; Rozblysk na koncach (d6 == 0 lub d6 == start)
         tst.w   d6
         beq.s   .rbs_fl
-        cmp.w   #63,d6
+        cmp.w   a2,d6
         bne.s   .rbs_nx
-.rbs_fl:move.b  #255,-641(a3,d5.l)
-        move.b  #255,-639(a3,d5.l)
-        move.b  #255,639(a3,d5.l)
-        move.b  #255,641(a3,d5.l)
-        move.b  d7,-640(a3,d5.l)
-        move.b  d7,640(a3,d5.l)
-.rbs_nx:dbf     d6,.rbs_lp
+.rbs_fl:
+        move.b  #255,-641(a3,d5.l)
+        move.b  #255,-638(a3,d5.l)
+        move.b  #255,1279(a3,d5.l)
+        move.b  #255,1282(a3,d5.l)
+.rbs_nx:
+        add.l   d3,d0
+        add.l   d4,d1
+        dbf     d6,.rbs_lp
 .rbs_dn:movem.l (sp)+,d0-d6/a0-a3
         rts
 
