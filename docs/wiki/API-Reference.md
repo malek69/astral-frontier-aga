@@ -101,7 +101,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 60 | **c2p_640x480_to_aga** | Konwersja obrazu z Chunky na 8 bitplanów AGA (`c2p_640x480_to_aga`) |
-| 139 | **c2p_160x128_to_aga** | Konwersja obrazu z Chunky na 8 bitplanów AGA (`c2p_160x128_to_aga`) |
+| 130 | **c2p_160x128_to_aga** | Konwersja obrazu z Chunky na 8 bitplanów AGA (`c2p_160x128_to_aga`) |
 
 ## `engine/cinematic_fx.i` (6)
 
@@ -1305,7 +1305,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 12 | **fs2_show_title_screen** | Podprocedura modułu `fs2_title.i` |
-| 98 | **fs2_check_victory** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_victory`) |
+| 91 | **fs2_check_victory** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_victory`) |
 
 ## `fs2_game/fs2_weapons.i` (4)
 
@@ -1321,19 +1321,19 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 7 | **fs2_render_space_skybox** | Renderuje warstwę graficzną 3D w buforze chunky (`fs2_render_space_skybox`) |
-| 59 | **fs2_update_and_draw_world** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_world`) |
-| 481 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
-| 499 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
-| 546 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
-| 668 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
-| 671 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
-| 1187 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
-| 1318 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
-| 1435 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
-| 1567 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
-| 1584 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
-| 1605 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
-| 1616 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
+| 61 | **fs2_update_and_draw_world** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_world`) |
+| 483 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
+| 501 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
+| 548 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
+| 670 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
+| 673 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
+| 1189 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
+| 1320 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
+| 1437 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
+| 1569 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
+| 1586 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
+| 1607 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
+| 1618 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
 
 ## `fs2_game/solaris_ai.i` (1)
 

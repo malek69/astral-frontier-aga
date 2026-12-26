@@ -26,10 +26,11 @@ fs2_render_space_skybox:
         moveq   #0,d1
         move.b  d4,d1
         lsl.w   #8,d1                   ; 8.8 fixed-point u
-        move.w  #159,d2                 ; 160 x 4 piksele = 640 px
+        move.w  #79,d2                  ; 80 x 8 px = 640 px (petla rozwinieta 2x!)
         cnop    0,4
-.nb_x:  move.w  d1,d0
-        lsr.w   #8,d0                   ; 0..255 (2x szybsze probkowanie 2x1!)
+.nb_x:  REPT 2
+        move.w  d1,d0
+        lsr.w   #8,d0
         move.b  (a3,d0.w),d3
         add.w   d7,d1
         move.b  d3,d0
@@ -45,6 +46,7 @@ fs2_render_space_skybox:
         move.b  d0,d3
         move.l  d3,640(a1)              ; ten sam wiersz do linii y+1!
         move.l  d3,(a1)+                ; i do linii y
+        ENDR
         dbf     d2,.nb_x
         lea     640(a1),a1              ; przeskocz juz wypelniona linie y+1
         addq.w  #2,d6
@@ -348,8 +350,8 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; TM-086: LOD1 dopiero od 7500 -> pelne lite bryly LOD0 z bliskich/srednich dystansow!
-        cmp.w   #7500,d0
+        ; Optymalizacja THEA1200: LOD1 od 3800 (dalekie okrety liniowe renderuja sie znacznie szybciej!)
+        cmp.w   #3800,d0
         blt.s   .lod0_go
         move.b  28(a4),d1
         cmp.b   #2,d1

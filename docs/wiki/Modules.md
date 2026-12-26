@@ -18,7 +18,7 @@
 | `engine/aura3d_raster.i` | 348 | Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020) |
 | `engine/aura3d_scene.i` | 157 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_v2.i` | 14 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/c2p_chunky.i` | 149 | 32-bitowy C2P M68020 (32 piksele -> 8x move.l do bitplanow AGA) |
+| `engine/c2p_chunky.i` | 136 | 32-bitowy C2P M68020 (32 piksele -> 8x move.l do bitplanow AGA) |
 | `engine/cinematic_fx.i` | 240 | Czcionki ekranowe 5x5 / 5x7, ramki dialogowe VN i przejścia |
 | `engine/copper_sky.i` | 233 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/cutscene_export.i` | 17906 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -91,9 +91,9 @@
 | `fs2_game/fs2_story_data.i` | 176 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_tables.i` | 34 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_title.i` | 144 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
+| `fs2_game/fs2_title.i` | 137 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
 | `fs2_game/fs2_weapons.i` | 869 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
-| `fs2_game/fs2_world.i` | 1628 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
+| `fs2_game/fs2_world.i` | 1630 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `fs2_game/solaris_ai.i` | 181 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_events.i` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 155 | Moduł pomocniczy lub narzędzie konwersji danych |

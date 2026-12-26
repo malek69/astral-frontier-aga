@@ -64,11 +64,9 @@ c2p_640x480_to_aga:
         move.l  draw_bpl2(pc),a2
         move.l  draw_bpl3(pc),a3
         move.l  draw_bpl4(pc),a4
-        move.l  draw_bpl5(pc),c2p_p5
-        move.l  draw_bpl6(pc),c2p_p6
-        move.l  draw_bpl7(pc),c2p_p7
-        move.l  draw_bpl8(pc),c2p_p8
-        move.w  #9599,c2p_cnt           ; 9600 * 32 px = 307200 px (640x480)
+        move.l  a1,d0
+        add.l   #BM_PLANE_SZ,d0
+        move.l  d0,c2p_end              ; koniec BPL1 (9600 * 4 = 38400 bajtow)
         cnop    0,4
 .c2p_lp:
         ; Odczyt 32 pikseli w kolejnosci Kalmsa: (7, 5, 3, 1, 6, 4, 2, 0)
@@ -112,26 +110,19 @@ c2p_640x480_to_aga:
         MERGE   d4,d5,$55555555,1
         MERGE_A5 d6,d5,$55555555,1
 
-        ; Zapis 8 bitplanow do Chip RAM (8x 32-bit move.l)
+        ; Zapis 8 bitplanow do Chip RAM (zero odczytu/zapisu c2p_p5..p8 i c2p_cnt!)
+        move.l  #BM_PLANE_SZ*4,a6       ; BPL5..8 = BPL1..4 + 153600 B
+        move.l  d4,(a1,a6.l)            ; BPL5
+        move.l  d5,(a2,a6.l)            ; BPL6
+        move.l  d6,(a3,a6.l)            ; BPL7
+        move.l  a5,(a4,a6.l)            ; BPL8
         move.l  d0,(a1)+                ; BPL1
         move.l  d1,(a2)+                ; BPL2
         move.l  d2,(a3)+                ; BPL3
         move.l  d3,(a4)+                ; BPL4
-        move.l  c2p_p5(pc),a6
-        move.l  d4,(a6)+                ; BPL5
-        move.l  a6,c2p_p5
-        move.l  c2p_p6(pc),a6
-        move.l  d5,(a6)+                ; BPL6
-        move.l  a6,c2p_p6
-        move.l  c2p_p7(pc),a6
-        move.l  d6,(a6)+                ; BPL7
-        move.l  a6,c2p_p7
-        move.l  c2p_p8(pc),a6
-        move.l  a5,(a6)+                ; BPL8
-        move.l  a6,c2p_p8
 
-        subq.w  #1,c2p_cnt
-        bpl.w   .c2p_lp
+        cmpa.l  c2p_end(pc),a1
+        bne.w   .c2p_lp
 
         movem.l (sp)+,d0-d7/a0-a6
         rts
@@ -142,8 +133,4 @@ c2p_160x128_to_aga:
         rts
 
         cnop    0,4
-c2p_cnt:dc.w    0,0
-c2p_p5: dc.l    0
-c2p_p6: dc.l    0
-c2p_p7: dc.l    0
-c2p_p8: dc.l    0
+c2p_end:dc.l    0

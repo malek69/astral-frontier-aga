@@ -18,14 +18,7 @@ fs2_show_title_screen:
         addq.w  #2,cam_yaw
         addq.w  #1,cam_pitch
 
-        ; Wyczysc ekran na gleboka czern kosmosu
-        lea     chunky_buf,a0
-        move.w  #20479,d0
-        moveq   #0,d1
-.cl_t:  move.l  d1,(a0)+
-        dbf     d0,.cl_t
-
-        ; Rysuj gwiazdy w tle
+        ; Rysuj mglawice i gwiazdy w tle (caly bufor 640x480 jest nadpisywany — bez zbednego clear!)
         jsr     fs2_render_space_skybox
 
         ; Ramka odprawy GTVA (X=24..296, Y=48..196)
