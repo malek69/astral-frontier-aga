@@ -604,3 +604,19 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+## TM-033 — 2026-12-26 01:02 — Import 18 misji `11.fs2`–`28.fs2` + dialogi VN, 10 rang z `rank.tbl` oraz stałe z `ai_profiles.tbl`
+
+### Zmiany i CRC32
+| Plik | CRC32 | Opis |
+| :--- | :---: | :--- |
+| `tools/import_solaris_paks.py` | `e6cbeb52` | Parser misji `11.fs2`–`28.fs2` i oryginalnych dialogów VN (`m11_vn.txt`–`m28_vn.txt`) z `Slrs-Core` do `data/m10.pak`–`data/m27.pak` (zachowuje polskie `m00.pak`–`m09.pak`) |
+| `data/m10.pak`–`data/m27.pak` | zaktual. | 18 misji kampanii Solaris Akt II i III (prawdziwe tytuły, cele `#Goals` i dialogi VN) |
+| `fs2_game/fs2_tables.i` | `0d89d179` | Dodano stałe bezpośrednio z `packs/slrs-core/data/tables/ai_profiles.tbl` (`STALEMATE_DIST=800`, `CIRCLE_STRAFE_PCT=30`, `GLIDE_STRAFE_PCT=20`, `MAX_PLAYER_ATK=3`, `MAX_MSL_LOCK=2`, `KILL_PCT=30`, `AFTERBURN_RECH_X10=15`) |
+| `fs2_game/fs2_prologue.i` | `e6b67d7c` | Rozszerzono `fs2_get_pilot_rank_ptr` z 5 do pełnych **10 rang** według `packs/slrs-core/data/tables/rank.tbl` (*Chorąży* → *Admirał Floty*) |
+
+### Weryfikacja
+- Build `PL` (`69 604` B) i `EN` (`69 560` B): kod `0`.
+- Test w Amiberry (`JIT=8192 KB`, `15 s` intro → hangar) uruchomiony.
+
+---

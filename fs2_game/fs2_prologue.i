@@ -941,10 +941,21 @@ fs2_mb_go:       dc.b "SPACJA  LPM   START MISJI BOJOWEJ",0
         even
 
 fs2_get_pilot_rank_ptr:
+        ; 10 rang na podstawie packs/slrs-core/data/tables/rank.tbl (Solaris v3.0.2)
         move.w  fs2_total_kills,d0
-        cmp.w   #40,d0
+        cmp.w   #120,d0
+        bge.s   .rk9
+        cmp.w   #95,d0
+        bge.s   .rk8
+        cmp.w   #75,d0
+        bge.s   .rk7
+        cmp.w   #58,d0
+        bge.s   .rk6
+        cmp.w   #42,d0
+        bge.s   .rk5
+        cmp.w   #30,d0
         bge.s   .rk4
-        cmp.w   #25,d0
+        cmp.w   #20,d0
         bge.s   .rk3
         cmp.w   #12,d0
         bge.s   .rk2
@@ -960,13 +971,28 @@ fs2_get_pilot_rank_ptr:
         rts
 .rk4:   lea     fs2_rk4(pc),a2
         rts
+.rk5:   lea     fs2_rk5(pc),a2
+        rts
+.rk6:   lea     fs2_rk6(pc),a2
+        rts
+.rk7:   lea     fs2_rk7(pc),a2
+        rts
+.rk8:   lea     fs2_rk8(pc),a2
+        rts
+.rk9:   lea     fs2_rk9(pc),a2
+        rts
 
 
-fs2_rk0: dc.b "RANGA: KADET SOLARIS",0
-fs2_rk1: dc.b "RANGA: CHORAZY SOLARIS",0
-fs2_rk2: dc.b "RANGA: PORUCZNIK FLOTY",0
-fs2_rk3: dc.b "RANGA: KOMANDOR SOLARIS",0
-fs2_rk4: dc.b "RANGA: KAPITAN FLOTY",0
+fs2_rk0: dc.b "RANGA: CHORAZY",0
+fs2_rk1: dc.b "RANGA: PODPORUCZNIK",0
+fs2_rk2: dc.b "RANGA: PORUCZNIK",0
+fs2_rk3: dc.b "RANGA: KPT. PORUCZNIK",0
+fs2_rk4: dc.b "RANGA: KOMANDOR",0
+fs2_rk5: dc.b "RANGA: KAPITAN FLOTY",0
+fs2_rk6: dc.b "RANGA: KOMODOR",0
+fs2_rk7: dc.b "RANGA: KONTRADMIRAL",0
+fs2_rk8: dc.b "RANGA: WICEADMIRAL",0
+fs2_rk9: dc.b "RANGA: ADMIRAL FLOTY",0
         even
 
 
