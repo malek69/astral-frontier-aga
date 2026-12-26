@@ -597,17 +597,10 @@ fs2_stage_main_hall:
         jsr     fs2_load_disk_mission
         bra.w   .mh_ok
 .mh_act4:
-        move.b  #1,fs2_tech_demo
-        clr.w   fs2_td_timer
-        clr.b   fs2_chase_cam
-        move.w  #2,fs2_campaign_mission ; TM-064: M2 ma pelna eskadre (3 vs 6) na pokaz Tech Demo!
-        moveq   #2,d0
-        jsr     fs2_load_disk_mission
+        ; TM-069: samodzielny, czysty Showcase 3D wszystkich 6 modeli Solaris!
         bsr.w   fs2_wait_release
-        move.b  #$ff,kbd_held_raw       ; nie zabijaj Tech Demo resztka klawisza $04!
-        move.b  #$ff,kbd_latched_raw
-        moveq   #3,d0
-        rts
+        jsr     solaris_run_techdemo
+        bra.w   .mh_lp
 .mh_act3:
         bsr.w   fs2_wait_release
         moveq   #2,d0

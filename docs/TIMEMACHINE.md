@@ -2201,6 +2201,28 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+## TM-069 — 2026-12-26 11:25 — **Nowe, samodzielne `Tech Demo` (`fs2_game/solaris_techdemo.i` — Showcase 3D wszystkich 6 modeli!)**
+
+### Co zostało przepisane od nowa
+- **`fs2_game/solaris_techdemo.i` (`63726ef3`)**: zupełnie nowy, samodzielny showcase 3D bez żadnych zależności od AI, fizyki czy autopilota:
+  - `6` filmowych scen obracanych płynnie w `360°` na tle mgławicy i gwiazd 3D (`640×480`, `256` kolorów AGA, `50 FPS`):
+    1. `LOTNISKOWIEC FNS ARTEMIS` (`1632` tris, `21` luf `TGUN`, `Z = 6200`)
+    2. `FREGATA COMMONWEALTH` (`1616` tris, `18` luf `TGUN`, `Z = 4600`)
+    3. `KORWETA QAHTADNAN` (`1632` tris, `26` luf `TGUN`, `Z = 4200`)
+    4. `MYSLIWIEC VIPER DEFENDER` (`1022` tris, `2` lufy `GPNT`, `Z = 980`)
+    5. `MYSLIWIEC QAHTADNAN RAIDER` (`860` tris, `2` lufy `GPNT`, `Z = 1080`)
+    6. `BOMBOWIEC NEPHILIM` (`1297` tris, `4` lufy `GPNT`, `Z = 1350`)
+  - Czytelny panel informacyjny na dole (`ui_draw_panel` + font `5×10` px).
+  - Sterowanie: **`SPACJA` / `LPM`** = następny statek, **`ESC` / `PPM`** = powrót do hangaru.
+- **`fs2_game/fs2_prologue.i` (`2ff0aa40`)** & **`fs2_game/freespace2.s` (`da74e411`)**: klawisz **`4`** w hangarze wywołuje bezpośrednio `jsr solaris_run_techdemo`.
+
+### Build, QA i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 664 B`, `EN` `72 616 B`)
+- `python3 tools/qa_solaris_audit.py` → **`0 bledow, 0 ostrzezen`**
+- `python3 tools/gen_wiki.py` → **`WIKI OK: 112 modulow, 1016 procedur`**
+
+---
+
 ---
 
 ---

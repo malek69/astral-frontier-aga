@@ -230,6 +230,10 @@
 - `fs2_game/fs2_tables.i` (`99b38866`) + `fs2_game/fs2_weapons.i` (`c47bfe15`): stałe `iff_defs.tbl` / `armor.tbl` / `mflash.tbl` oraz błyski wylotowe `mflash` na lufach.
 - Zaktualizowano Wiki (`111` modułów, `1015` procedur).
 
+## Aktualizacja 2026-12-26 (TM-069 — Nowy, samodzielny moduł `Tech Demo` `solaris_techdemo.i`)
+- `fs2_game/solaris_techdemo.i` (`63726ef3`) + `fs2_game/fs2_prologue.i` (`2ff0aa40`) + `fs2_game/freespace2.s` (`da74e411`): przepisane od zera **Tech Demo** jako płynny Showcase 3D wszystkich `6` statków (lotniskowiec, fregata, korweta, 2 myśliwce, bombowiec) bez zależności od AI/fizyki. Sterowanie: `SPACJA`/`LPM` = następny statek, `ESC`/`PPM` = powrót do hangaru.
+- Zaktualizowano Wiki (`112` modułów, `1016` procedur).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).
