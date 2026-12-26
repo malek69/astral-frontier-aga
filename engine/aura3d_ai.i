@@ -56,6 +56,26 @@ a3d_ai_step:
         asr.l   #6,d2
         jsr     a3d_approx_dist3
         ext.l   d0
+        ; Wagi priorytetow celow (0% narzutu na FPS, realizm rol bitewnych!):
+        ;   * Bombowiec (type=4): CAPITAL ma 4x wyzszy priorytet (lsr #2)
+        ;   * Mysliwiec (inne):   wrogi bombowiec 4x (lsr #2), mysliwiec 2x (lsr #1),
+        ;                         CAPITAL cel ostateczny (ochrona krazownikow + dogfight!)
+        cmp.b   #4,A3D_E_TYPE(a4)
+        bne.s   .aa_p_fgt
+        btst    #1,A3D_E_FLAGS(a0)      ; kandydat CAPITAL?
+        beq.s   .aa_p_ok
+        lsr.l   #2,d0
+        bra.s   .aa_p_ok
+.aa_p_fgt:
+        cmp.b   #4,A3D_E_TYPE(a0)       ; kandydat bombowiec?
+        bne.s   .aa_p_nf
+        lsr.l   #2,d0
+        bra.s   .aa_p_ok
+.aa_p_nf:
+        btst    #1,A3D_E_FLAGS(a0)      ; kandydat mysliwiec (nie CAPITAL)?
+        bne.s   .aa_p_ok
+        lsr.l   #1,d0
+.aa_p_ok:
         cmp.l   d5,d0
         bge.s   .aa_snx
         move.l  d0,d5

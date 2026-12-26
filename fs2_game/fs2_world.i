@@ -388,12 +388,14 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; LOD_MID (~850 tris) od rz >= 1400, LOD1 (~260 tris) od rz >= 5000
-        ; (Pelne LOD0 zostaje w intro i prologu!)
+        ; LOD_MID od rz >= 1400 (duze okrety), LOD1 od rz >= 2500 (mysliwce) / 3200 (duze okrety)
         cmp.w   #1400,d0
         blt.w   .lod0_go
-        cmp.w   #5000,d0
-        bge.s   .chk_lod1
+        cmp.w   #3200,d0
+        bge.w   .chk_lod1
+        cmp.w   #2500,d0
+        bge.w   .chk_fgt_lod1
+.do_lodm:
         move.b  28(a4),d1
         cmp.b   #1,29(a4)
         bne.s   .lm_al
@@ -418,19 +420,45 @@ fs2_update_and_draw_world:
         lea     fs2_capital_lodm_verts,a0
         move.w  #fs2_capital_lodm_vert_count,d0
         lea     fs2_capital_lodm_mesh,a3
-        bra.s   .lod0_go
+        bra.w   .lod0_go
 .lodm_dei:
         lea     fs2_deimos_lodm_verts,a0
         move.w  #fs2_deimos_lodm_vert_count,d0
         lea     fs2_deimos_lodm_mesh,a3
-        bra.s   .lod0_go
+        bra.w   .lod0_go
+.chk_fgt_lod1:
+        move.b  28(a4),d1
+        cmp.b   #2,d1
+        bge.s   .do_lodm                ; duzy okret (1400..3199) -> LOD_MID
+        cmp.b   #1,d1
+        beq.s   .lod1_mara
+        cmp.b   #4,d1
+        beq.s   .lod1_neph
+        tst.b   29(a4)
+        bne.s   .lod1_mara
+        lea     fs2_hercules_lod1_verts,a0
+        move.w  #fs2_hercules_lod1_vert_count,d0
+        lea     fs2_hercules_lod1_mesh,a3
+        bra.w   .lod0_go
+.lod1_mara:
+        lea     fs2_mara_lod1_verts,a0
+        move.w  #fs2_mara_lod1_vert_count,d0
+        lea     fs2_mara_lod1_mesh,a3
+        bra.w   .lod0_go
+.lod1_neph:
+        lea     fs2_nephilim_lod1_verts,a0
+        move.w  #fs2_nephilim_lod1_vert_count,d0
+        lea     fs2_nephilim_lod1_mesh,a3
+        bra.w   .lod0_go
 .chk_lod1:
         move.b  28(a4),d1
         cmp.b   #1,29(a4)
         bne.s   .l1_al
         cmp.b   #2,d1
         bge.s   .lod1_dei
-        bra.w   .lod0_go
+        cmp.b   #4,d1
+        beq.s   .lod1_neph
+        bra.s   .lod1_mara
 .l1_al: cmp.b   #2,d1
         beq.s   .lod1_fen
         cmp.b   #3,d1
@@ -439,6 +467,11 @@ fs2_update_and_draw_world:
         beq.s   .lod1_cap
         cmp.b   #5,d1
         beq.s   .lod1_fen
+        cmp.b   #4,d1
+        beq.s   .lod1_neph
+        lea     fs2_hercules_lod1_verts,a0
+        move.w  #fs2_hercules_lod1_vert_count,d0
+        lea     fs2_hercules_lod1_mesh,a3
         bra.w   .lod0_go
 .lod1_fen:
         lea     fs2_fenris_lod1_verts,a0
