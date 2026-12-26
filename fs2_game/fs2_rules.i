@@ -61,16 +61,18 @@
         bra.s   .vc_nxm
 .vc_c10:cmp.w   #29,d0
         blt.s   .vc_nxm
-        bsr.w   fs2_load_disk_mission
+        ; Koniec kampanii (29 misji m00..m28): NIE laduj nieistniejacego m29.pak!
         jsr     fs2_stage_campaign_finale
-        tst.w   d0
-        beq.s   .vc_newc
-        clr.w   fs2_campaign_mission
+        move.w  d0,d1
+        moveq   #0,d0
+        move.w  d0,fs2_campaign_mission
+        bsr.w   fs2_load_disk_mission
+        tst.w   d1
+        beq.s   .vc_nxm2
         jsr     fs2_stage_main_hall
         bra.s   .vc_nxm2
-.vc_newc:
-        moveq   #0,d0
 .vc_nxm:move.w  d0,fs2_campaign_mission
+        bsr.w   fs2_load_disk_mission
 .vc_nxm2:
         jsr     fs2_run_mission_briefings
         jsr     fs2_init_campaign_mission

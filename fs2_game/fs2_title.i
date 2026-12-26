@@ -113,11 +113,7 @@ fs2_check_victory:
         jsr     thea1200_read_peripherals
         jsr     fs2_audio_tick
 
-        lea     chunky_buf,a0
-        lea     chunky_buf,a1
-        move.w  #20479,d0
-.cl_v:  move.l  (a0)+,(a1)+
-        dbf     d0,.cl_v
+        jsr     fs2_render_space_skybox
 
         ; Ramka podsumowania misji GTVA (X=24..296, Y=48..196)
         lea     chunky_buf+158*640+184,a0
@@ -137,9 +133,15 @@ fs2_check_victory:
         jsr     fs2_draw_mini_text
 
         move.w  fs2_campaign_mission,d0
+        cmp.w   #9,d0
+        ble.s   .vc_p_ok
+        lea     fs2_vic_2(pc),a2
+        bra.s   .vc_p_dr
+.vc_p_ok:
         lsl.w   #2,d0
         lea     fs2_camp_vic_ptrs,a0
         move.l  (a0,d0.w),a2
+.vc_p_dr:
         lea     chunky_buf+198*640+200,a3
         jsr     fs2_draw_mini_text
 

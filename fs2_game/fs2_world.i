@@ -1241,7 +1241,7 @@ fs2_init_campaign_mission:
 ; REZYSER MISJI KAMPANII (ETAP 0: MYSLIWCE -> ETAP 1: SKOK FLOTY KRYON)
 ; ============================================================================
 fs2_mission_director:
-        movem.l d0-d2/a0,-(sp)
+        movem.l d0-d2/a0-a1,-(sp)
         lea     fs2_ships,a0
 
         tst.w   3*FS2_SHIP_SIZE+24(a0)
@@ -1295,7 +1295,7 @@ fs2_mission_director:
         tst.w   1*FS2_SHIP_SIZE+24(a0)
         bgt.s   .st_eval
         clr.w   player_shield
-        bra.w   .md_dn
+        ; Nie blokuj zakonczenia misji po stracie sojusznika!
 
 .st_eval:
         move.w  fs2_stage,d0
@@ -1365,7 +1365,7 @@ fs2_mission_director:
         dbf     d1,.c1_lp
 .st1_go:
         move.w  #2,fs2_stage
-.md_dn: movem.l (sp)+,d0-d2/a0
+.md_dn: movem.l (sp)+,d0-d2/a0-a1
         rts
 
 ; ============================================================================
