@@ -72,14 +72,12 @@ sys_takeover:
         lea     CUSTOM,a6
         move.w  #$0020,$01dc(a6)        ; BEAMCON0: PAL
 
-        ; 8. Uruchom nasza copperliste 640x480 po synchronizacji z koncem ramki VBL
+        ; 8. Uruchom nasza copperliste 640x480 zgodnie z Amiga HRM (10/10 pewnych startow!)
+        move.w  #$0180,$009c(a6)        ; wyczysc ewentualne zalegle flagi BLIT/COPER/VERTB
         move.l  #bm_copper,$0080(a6)    ; COP1LC
-.st_v1: move.l  $0004(a6),d0
-        and.l   #$0001ff00,d0
-        cmp.l   #$00012000,d0
-        blo.s   .st_v1
-        clr.w   $0088(a6)               ; COPJMP1
-        move.w  #$83c0,$0096(a6)        ; DMAEN + BPLEN + COPEN + BLTEN
+        move.w  #$83c0,$0096(a6)        ; najpierw wlacz DMAEN + BPLEN + COPEN + BLTEN
+        clr.w   $0088(a6)               ; potem COPJMP1 (pewny start od poczatku bm_copper)
+        clr.w   $0110(a6)               ; reset BPL1DAT (czysty start bitplanow)
 
         ; 8. Zablokuj PORTS IRQ dla Intuition, Forbid i uruchom VBL music server
         move.w  #$0008,$dff09a

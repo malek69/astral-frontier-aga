@@ -749,6 +749,34 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 
 ---
 
+## TM-043 — 2026-12-26 09:38 — Sekwencja startowa DMA/copperlisty w `engine/gfx_engine.i` + diagnoza `SERIAL:`
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `engine/gfx_engine.i` | `c944b674` | Czyszczenie `INTREQ` (`$0180`), `COP1LC`, `DMACON=$83c0`, potem `COPJMP1` i reset `BPL1DAT` (wg Amiga HRM) |
+
+---
+
+## TM-044 — 2026-12-26 09:40 — **ROZWIĄZANIE GŁÓWNEJ ZAGADKI: `Permit()` bez `Forbid()` w `fs2_load_file_dos` (`4/4 = 100%` startów!)**
+
+### Przyczyna wszystkich losowych czarnych ekranów (`~75%` startów!)
+Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED `sys_takeover` (`$0102`)**, wewnątrz `fs2_load_file_dos` (`fs2_game/fs2_boot.i`):
+- Funkcja wywoływała `Permit()` (`-138(a6)`) **7× pod rząd bez wcześniejszego `Forbid()`**, co obniżało `ExecBase->TDNestCnt` (`295(a6)`) z `-1` aż do `-8`, niszcząc stan Exec i zawieszając ładowanie DOS.
+
+### Zmiana i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/fs2_boot.i` | `81fb9556` | Dodano `tst.b 295(a6) / bmi.s .lf_no_perm` przed `jsr -138(a6)` (`Permit()` wywoływane wyłącznie, gdy `Forbid()` było aktywne) |
+
+### Weryfikacja (`4/4` = `100.0%`!)
+- **Przed TM-044:** `1/4` (`92K`, `20K`, `20K`, `20K`).
+- **Po TM-044:** **`4/4`** (`91 695 B`, `92 231 B`, `91 695 B`, `91 695 B`) — każde uruchomienie przeszło `$0101` → `$0102` → `$0103` w `< 1.1 s`!
+- Build `PL` (`69 788` B) i `EN` (`69 740` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
+
 ## TM-042 — 2026-12-26 09:34 — Analiza nagrania `.webm`: twarda kolizja gracz ↔ statek, `4×` częstsze lasery AI i pierścień `360°` na radarze
 
 ### Wnioski z nagrania `Nagranie_ekranu_20261226_093138.webm` (`f_01.png`, `f_02.png`)
@@ -766,6 +794,34 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 
 ### Weryfikacja
 - Build `PL` (`69 792` B) i `EN` (`69 744` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
+
+## TM-043 — 2026-12-26 09:38 — Sekwencja startowa DMA/copperlisty w `engine/gfx_engine.i` + diagnoza `SERIAL:`
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `engine/gfx_engine.i` | `c944b674` | Czyszczenie `INTREQ` (`$0180`), `COP1LC`, `DMACON=$83c0`, potem `COPJMP1` i reset `BPL1DAT` (wg Amiga HRM) |
+
+---
+
+## TM-044 — 2026-12-26 09:40 — **ROZWIĄZANIE GŁÓWNEJ ZAGADKI: `Permit()` bez `Forbid()` w `fs2_load_file_dos` (`4/4 = 100%` startów!)**
+
+### Przyczyna wszystkich losowych czarnych ekranów (`~75%` startów!)
+Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED `sys_takeover` (`$0102`)**, wewnątrz `fs2_load_file_dos` (`fs2_game/fs2_boot.i`):
+- Funkcja wywoływała `Permit()` (`-138(a6)`) **7× pod rząd bez wcześniejszego `Forbid()`**, co obniżało `ExecBase->TDNestCnt` (`295(a6)`) z `-1` aż do `-8`, niszcząc stan Exec i zawieszając ładowanie DOS.
+
+### Zmiana i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/fs2_boot.i` | `81fb9556` | Dodano `tst.b 295(a6) / bmi.s .lf_no_perm` przed `jsr -138(a6)` (`Permit()` wywoływane wyłącznie, gdy `Forbid()` było aktywne) |
+
+### Weryfikacja (`4/4` = `100.0%`!)
+- **Przed TM-044:** `1/4` (`92K`, `20K`, `20K`, `20K`).
+- **Po TM-044:** **`4/4`** (`91 695 B`, `92 231 B`, `91 695 B`, `91 695 B`) — każde uruchomienie przeszło `$0101` → `$0102` → `$0103` w `< 1.1 s`!
+- Build `PL` (`69 788` B) i `EN` (`69 740` B): kod `0`.
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---

@@ -117,6 +117,10 @@
 - `fs2_game/fs2_world.i` (`71818a34`): wypchnięcie gracza i statku na pełny dystans `R+120` (`R=450`/`850`) + wyhamowanie `ship_throttle=42` przy zderzeniu.
 - `fs2_game/fs2_ai.i` (`00059e26`): `4×` częstsze serie laserowe myśliwców i skrzydłowych (`and.w #15`) oraz `2×` częstszy ogień okrętów liniowych (`and.w #31`).
 - `fs2_game/fs2_campaign_vp.i` (`fa7c3b2b`): rozmieszczenie wrogów M0 w pełnym pierścieniu `360°` wokół sektora.
+
+## Aktualizacja 2026-12-26 (TM-043/TM-044 — **KONIEC losowego czarnego ekranu przy starcie: `4/4 = 100%`**)
+- `engine/gfx_engine.i` (`c944b674`): poprawna sekwencja HRM (`INTREQ` → `COP1LC` → `DMACON=$83c0` → `COPJMP1` → `BPL1DAT=0`).
+- `fs2_game/fs2_boot.i` (`81fb9556`): **główny bug całej sesji** — w `fs2_load_file_dos` wywoływano `Permit()` 7× bez `Forbid()`, co obniżało `ExecBase->TDNestCnt` do `-8` i zawieszało DOS w `75%` startów. Zabezpieczono warunkiem `tst.b 295(a6) / bmi.s .lf_no_perm` → **`4/4` pewnych startów!**
 - `fs2_game/fs2_assets.i` (`abf5455a`) i `fs2_game/fs2_boot.i` (`ae27a243` → `1e0e3e2b`): powiększono `fs2_disk_mus_buf` i limit ładowania z `1250000` B na `1600000` B, dzięki czemu `mus_intro.adp` (`1540004` B), `mus_combat.adp` (`1400004` B) i `mus_hangar.adp` (`1260004` B) nie są już ucinane przy odczycie z dysku.
 - `engine/paula_hal.i` (`6aa940a8` → `bd394d07`): powiększono półbufor muzyki `P14_MUS_BLK` z `8192` B (`291 ms`) do `32768` B (`1.16 s`), aby wyeliminować trzaski przy niskim FPS w intro 3D (`chip_mod` = `82050` B). Zregenerowano dokumentację Wiki (`103` modułów, `983` procedur).
 - **KRYTYCZNY FIX AUDIO (`TM-004`)**: w `engine/paula_hal.i` (`00cb7fdd`), `fs2_game/fs2_assets.i` (`36944d4e`) i `engine/sys_amiga/main.s` (`b88cebfb`) przywrócono `section chip_mod,data_c` (`MEMF_CHIP` zamiast `data_p` wprowadzonego w `e5c3d37`), dzięki czemu bufory DMA Pauli (`p14_mus_b0`, `p14_mus_b1`, `p14_sfx_b0`) ponownie trafiają do prawdziwego **Chip RAM**.

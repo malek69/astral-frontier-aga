@@ -220,7 +220,11 @@ fs2_load_file_dos:
         moveq   #0,d4
         move.w  #$8008,$dff09a          ; Wlacz PORTS IRQ dla sterownika dysku Amigi (IDE/FDD/WHDLoad)
         move.l  4.w,a6
-        jsr     -138(a6)                ; Permit() na czas odczytu AmigaDOS
+        ; Bezpiecznie zachowaj stan Forbid() - nie wywoluj Permit() gdy TDNestCnt < 0!
+        tst.b   295(a6)                 ; ExecBase->TDNestCnt ($127)
+        bmi.s   .lf_no_perm
+        jsr     -138(a6)                ; Permit() tylko jesli Forbid() bylo aktywne
+.lf_no_perm:
         lea     fs2_dos_name(pc),a1
         moveq   #0,d0
         jsr     -552(a6)
