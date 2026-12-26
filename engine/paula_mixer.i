@@ -86,9 +86,7 @@ p14_trigger_sfx:
         ble.s   .scv_tm
         move.w  d3,p14_dma_active
 .scv_tm:
-        ; Jesli AUD2 juz gra, nie przerywamy DMA — nowy dzwiek jest juz zmiksowany w buforze!
-        tst.b   p14_sfx_running
-        bne.w   .trg_done
+        ; ZAWSZE restartuj DMA AUD2 na p14_sfx_b0 (bo VBL qzero przelacza AUD2LC na p14_zero_b0!)
         move.b  #1,p14_sfx_running
 
         lea     $dff000,a6

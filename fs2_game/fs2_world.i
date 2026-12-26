@@ -264,7 +264,7 @@ fs2_update_and_draw_world:
         cmp.b   #3,d0
         beq.w   .m_cap
         cmp.b   #6,d0
-        beq.w   .m_dsk6
+        beq.w   .m_cap                  ; type=6: zawsze pewny model fs2_capital (zero widm!)
         cmp.b   #7,d0
         beq.w   .m_dsk7
         cmp.b   #2,d0
@@ -388,6 +388,8 @@ fs2_update_and_draw_world:
         beq.s   .lodm_fen
         cmp.b   #3,d1
         beq.s   .lodm_cap
+        cmp.b   #6,d1
+        beq.s   .lodm_cap
         cmp.b   #5,d1
         beq.s   .lodm_dei
         bra.w   .lod0_go
@@ -411,6 +413,8 @@ fs2_update_and_draw_world:
         cmp.b   #2,d1
         beq.s   .lod1_fen
         cmp.b   #3,d1
+        beq.s   .lod1_cap
+        cmp.b   #6,d1
         beq.s   .lod1_cap
         cmp.b   #5,d1
         beq.s   .lod1_dei
@@ -809,60 +813,7 @@ fs2_init_campaign_mission:
 fs2_mission_director:
         movem.l d0-d2/a0-a1,-(sp)
         lea     fs2_ships,a0
-
-        tst.w   3*FS2_SHIP_SIZE+24(a0)
-        ble.s   .al_dn
-        move.w  vbl_tick+2,d0
-        and.w   #31,d0
-        bne.s   .al_dn
-        tst.b   fs2_wing_order
-        bne.s   .al_std
-        move.w  #FS2_MAX_SHIPS-1,d0
-        sub.w   fs2_locked_idx,d0
-        lsl.w   #5,d0
-        lea     (a0,d0.w),a1
-        cmp.b   #1,29(a1)
-        bne.s   .al_std
-        tst.w   24(a1)
-        ble.s   .al_std
-        subq.w  #7,24(a1)               ; Alpha 2 atakuje zablokowany cel gracza!
-        bra.s   .al_dn
-.al_std:
-        tst.w   24(a0)
-        ble.s   .al_t2
-        subq.w  #5,24(a0)
-        bra.s   .al_dn
-.al_t2: tst.w   2*FS2_SHIP_SIZE+24(a0)
-        ble.s   .al_t7
-        subq.w  #5,2*FS2_SHIP_SIZE+24(a0)
-        bra.s   .al_dn
-.al_t7: tst.w   7*FS2_SHIP_SIZE+24(a0)
-        ble.s   .al_dn
-        subq.w  #5,7*FS2_SHIP_SIZE+24(a0)
-.al_dn:
-
-        move.w  vbl_tick+2,d0
-        and.w   #63,d0
-        bne.s   .chk_fen_hp
-        tst.w   24(a0)
-        bgt.s   .hit_fen
-        tst.w   2*FS2_SHIP_SIZE+24(a0)
-        bgt.s   .hit_fen
-        tst.w   7*FS2_SHIP_SIZE+24(a0)
-        bgt.s   .hit_fen
-        tst.w   4*FS2_SHIP_SIZE+24(a0)
-        bgt.s   .hit_fen
-        tst.w   5*FS2_SHIP_SIZE+24(a0)
-        ble.s   .chk_fen_hp
-.hit_fen:
-        subq.w  #8,1*FS2_SHIP_SIZE+24(a0)
-
-.chk_fen_hp:
-        tst.w   1*FS2_SHIP_SIZE+24(a0)
-        bgt.s   .st_eval
-        clr.w   player_shield
-        ; Nie blokuj zakonczenia misji po stracie sojusznika!
-
+        ; (Usunieto stary skrypt auto-uszkadzajacy sojusznikow co 32/64 klatki!)
 .st_eval:
         move.w  fs2_stage,d0
         bne.w   .chk_st1
