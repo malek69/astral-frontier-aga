@@ -24,6 +24,82 @@ FALLBACK_NOZZLES = {
     "fs2_nephilim": [(-78, 12, -210, 18, 60), (78, 12, -210, 18, 60)],
 }
 
+def _cluster_lod(verts, hull_tris, keep_fx, target_tris):
+    """Szczelny LOD metoda Vertex Clustering (Rossignac-Borrel) — zero dziur w kadlubie!"""
+    hull_v_idx = sorted({vi for t in hull_tris for vi in t[:3]})
+    if not hull_v_idx:
+        return [], list(keep_fx)
+    xs = [verts[i][0] for i in hull_v_idx]
+    ys = [verts[i][1] for i in hull_v_idx]
+    zs = [verts[i][2] for i in hull_v_idx]
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
+    min_z, max_z = min(zs), max(zs)
+    span = max(max_x - min_x, max_y - min_y, max_z - min_z, 1)
+    goal = max(80, target_tris - len(keep_fx))
+
+    def build_for_cell(cell):
+        buckets = {}
+        v_to_b = {}
+        for vi in hull_v_idx:
+            x, y, z = verts[vi]
+            key = (int((x - min_x) // cell), int((y - min_y) // cell), int((z - min_z) // cell))
+            v_to_b[vi] = key
+            if key not in buckets:
+                buckets[key] = [0, 0, 0, 0]
+            b = buckets[key]
+            b[0] += x; b[1] += y; b[2] += z; b[3] += 1
+        out_tris = []
+        seen = set()
+        for t in hull_tris:
+            k0, k1, k2 = v_to_b[t[0]], v_to_b[t[1]], v_to_b[t[2]]
+            if k0 == k1 or k1 == k2 or k0 == k2:
+                continue
+            fk = tuple(sorted((k0, k1, k2)))
+            if fk in seen:
+                continue
+            seen.add(fk)
+            out_tris.append((k0, k1, k2, t[3], t[4], t[5], t[6], t[7]))
+        return buckets, out_tris
+
+    lo, hi = 1.0, float(span) * 0.5
+    best = None
+    for _ in range(18):
+        mid = (lo + hi) * 0.5
+        b, ot = build_for_cell(mid)
+        if best is None or abs(len(ot) - goal) < abs(len(best[1]) - goal):
+            best = (b, ot)
+        if len(ot) > goal:
+            lo = mid
+        else:
+            hi = mid
+    buckets, out_tris = best
+
+    # Mapuj klastry na nowe indeksy wierzcholkow
+    used_keys = sorted({k for t in out_tris for k in t[:3]})
+    k_to_idx = {}
+    lod_verts = []
+    for k in used_keys:
+        sx, sy, sz, cnt = buckets[k]
+        k_to_idx[k] = len(lod_verts)
+        lod_verts.append((round(sx / cnt), round(sy / cnt), round(sz / cnt)))
+    lod_tris = [
+        (k_to_idx[t[0]], k_to_idx[t[1]], k_to_idx[t[2]], t[3], t[4], t[5], t[6], t[7])
+        for t in out_tris
+    ]
+
+    # Doklej dysze silników (slot=3) i szyby (slot=2) w oryginalnych współrzędnych
+    fx_used = sorted({vi for t in keep_fx for vi in t[:3]})
+    fx_map = {}
+    for old_vi in fx_used:
+        fx_map[old_vi] = len(lod_verts)
+        lod_verts.append(verts[old_vi])
+    for t in keep_fx:
+        lod_tris.append((fx_map[t[0]], fx_map[t[1]], fx_map[t[2]], t[3], t[4], t[5], t[6], t[7]))
+
+    return lod_verts, lod_tris
+
+
 def export_all():
     pof_map = {
         fn.lower(): os.path.join(r, fn)
@@ -102,33 +178,17 @@ def export_all():
         out += [f"{lbl}_mesh:", f"        dc.w    {len(fixed_tris)}"] + [f"        dc.w    {t[0]},{t[1]},{t[2]},${t[3]:04X},${t[4]:04X},${t[5]:04X},{t[6]},{t[7]}" for t in fixed_tris]
         print(f"[EXPORT] {lbl:13s}: verts={len(verts):4d}, tris={len(fixed_tris):4d}, FUEL={len(nozzles)}, GUNS={len(meta['guns'])}")
 
-        # TM-068/070: LOD1 zachowuje WSZYSTKIE dysze silnikow (slot=3) i szyby (slot=2)!
+        # v2.0.7: szczelne LOD_MID i LOD1 metoda Vertex Clustering (zero dziur w kadlubie!)
         if lbl in ("fs2_fenris", "fs2_capital", "fs2_deimos"):
-            def _tri_area(t):
-                x0,y0,z0 = verts[t[0]]; x1,y1,z1 = verts[t[1]]; x2,y2,z2 = verts[t[2]]
-                ux,uy,uz = x1-x0,y1-y0,z1-z0; vx,vy,vz = x2-x0,y2-y0,z2-z0
-                nx,ny,nz = uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx
-                return nx*nx + ny*ny + nz*nz
             keep_fx = [t for t in fixed_tris if t[6] in (2, 3)]
             hull_tris = [t for t in fixed_tris if t[6] not in (2, 3)]
-            hull_keep = sorted(hull_tris, key=_tri_area, reverse=True)[:max(160, 220 - len(keep_fx))]
-            lod_tris_raw = hull_keep + keep_fx
-            used_v = sorted({vi for t in lod_tris_raw for vi in t[:3]})
-            v_remap = {old: new for new, old in enumerate(used_v)}
-            lod_verts = [verts[old] for old in used_v]
-            lod_tris = [(v_remap[t[0]], v_remap[t[1]], v_remap[t[2]], t[3], t[4], t[5], t[6], t[7]) for t in lod_tris_raw]
+            lod_verts, lod_tris = _cluster_lod(verts, hull_tris, keep_fx, 260)
             out += [f"{lbl}_lod1_vert_count equ {len(lod_verts)}", f"{lbl}_lod1_verts:"] + [f"        dc.w    {x},{y},{z}" for x, y, z in lod_verts]
             out += [f"{lbl}_lod1_mesh:", f"        dc.w    {len(lod_tris)}"] + [f"        dc.w    {t[0]},{t[1]},{t[2]},${t[3]:04X},${t[4]:04X},${t[5]:04X},{t[6]},{t[7]}" for t in lod_tris]
-            # LOD_MID: ~1100 najwiekszych trojkatow kadluba + wszystkie dysze (slot=3) i szyby (slot=2)
-            mid_keep = sorted(hull_tris, key=_tri_area, reverse=True)[:max(800, 1100 - len(keep_fx))]
-            mid_raw = mid_keep + keep_fx
-            mid_used = sorted({vi for t in mid_raw for vi in t[:3]})
-            mid_remap = {old: new for new, old in enumerate(mid_used)}
-            mid_verts = [verts[old] for old in mid_used]
-            mid_tris = [(mid_remap[t[0]], mid_remap[t[1]], mid_remap[t[2]], t[3], t[4], t[5], t[6], t[7]) for t in mid_raw]
+            mid_verts, mid_tris = _cluster_lod(verts, hull_tris, keep_fx, 850)
             out += [f"{lbl}_lodm_vert_count equ {len(mid_verts)}", f"{lbl}_lodm_verts:"] + [f"        dc.w    {x},{y},{z}" for x, y, z in mid_verts]
             out += [f"{lbl}_lodm_mesh:", f"        dc.w    {len(mid_tris)}"] + [f"        dc.w    {t[0]},{t[1]},{t[2]},${t[3]:04X},${t[4]:04X},${t[5]:04X},{t[6]},{t[7]}" for t in mid_tris]
-            print(f"[EXPORT] {lbl:13s}_lodm: verts={len(mid_verts):4d}, tris={len(mid_tris):4d}")
+            print(f"[LODM  ] {lbl:13s}: verts={len(mid_verts):4d}, tris={len(mid_tris):4d} (szczelny clustering, oszczednosc {100-len(mid_tris)*100//len(fixed_tris)}%)")
             print(f"[LOD1  ] {lbl:13s}: verts={len(lod_verts):4d}, tris={len(lod_tris):4d} (w tym silniki/szyby={len(keep_fx)}, oszczednosc {100-len(lod_tris)*100//len(fixed_tris)}%)")
 
     out += ["fs2_type_fuel_pts:", "        dcb.w   36,0"] + guns_tbl + eyes_tbl
