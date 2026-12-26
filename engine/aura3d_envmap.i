@@ -559,7 +559,24 @@ draw_uv_gouraud_z_tri:
     add.l   d0,a2
 
     move.l  g_tex_ptr,a4
+    ; Flat-shaded textured: jeden odcien na caly trojkat (s = (s0+s1+s2)/3)
+    ; Eliminuje interpolacje ds w krawedziach, wierszach i kazdym pikselu!
+    lea     g_verts,a6
+    move.w  10(a6),d0
+    add.w   22(a6),d0
+    add.w   34(a6),d0
+    ext.l   d0
+    divs.w  #3,d0
+    bpl.s   .fs_pos
+    moveq   #0,d0
+.fs_pos:
+    cmp.w   #15,d0
+    ble.s   .fs_ok
+    moveq   #15,d0
+.fs_ok:
+    lsl.w   #8,d0
     lea     shade_lut_v2,a5
+    adda.w  d0,a5                   ; a5 -> 256B wiersz palety cieniowania
 
 .gspan_y:
     move.w  (a0),d0                 ; xl
@@ -600,16 +617,8 @@ draw_uv_gouraud_z_tri:
     swap    d6
     move.l  d6,g_dv
 
-    move.l  16(a0),d6               ; sl
-    move.l  36(a0),d7               ; sr
-    sub.l   d6,d7
-    muls.l  d2,d4:d7
-    move.w  d4,d7
-    swap    d7
-    move.l  d7,g_ds
-
-    move.l  8(a0),d4                ; przywroc ul (nadpisane przez muls.l d2,d4:d6/d7!)
-    move.l  16(a0),d2               ; cur_s (16.16)
+    move.l  8(a0),d4                ; przywroc ul (nadpisane przez muls.l d2,d4:d6!)
+    moveq   #0,d2                   ; d2.w = indeks bazowy tekstury (gora zawsze 0!)
 
     tst.w   d0
     bpl.s   .gxl_ok
@@ -624,9 +633,6 @@ draw_uv_gouraud_z_tri:
     move.l  g_dv,d6
     muls.l  d0,d6
     add.l   d6,d5
-    move.l  g_ds,d6
-    muls.l  d0,d6
-    add.l   d6,d2
     moveq   #0,d0
 .gxl_ok:
     cmp.w   #639,d1
@@ -636,13 +642,12 @@ draw_uv_gouraud_z_tri:
     sub.w   d0,d1
     bmi.w   .gnext_y
 
-    movem.l a0-a2,-(sp)
+    movem.l a0-a1,-(sp)
     lea     (a1,d0.w),a3
     lea     (a2,d0.w*2),a6
     move.l  g_dz,d7
     move.l  g_du,a0
     move.l  g_dv,a1
-    move.l  g_ds,a2
 
 .gpx_lp:
     move.l  d3,d0
@@ -660,21 +665,16 @@ draw_uv_gouraud_z_tri:
     and.w   #127,d6
     or.w    d6,d0
 
-    move.l  d2,d6
-    swap    d6
-    and.w   #$0f,d6
-    lsl.w   #8,d6
-    move.b  (a4,d0.w),d6
-    move.b  (a5,d6.w),(a3)
+    move.b  (a4,d0.w),d2            ; d2.l gora zawsze 0 -> szybki lookup shade_lut_v2!
+    move.b  (a5,d2.w),(a3)
 .gpx_skip:
     addq.l  #1,a3
     addq.l  #2,a6
     add.l   d7,d3
     add.l   a0,d4
     add.l   a1,d5
-    add.l   a2,d2
     dbf     d1,.gpx_lp
-    movem.l (sp)+,a0-a2
+    movem.l (sp)+,a0-a1
 
 .gnext_y:
     move.w  g_ymax,d7
@@ -738,12 +738,6 @@ scan_gouraud_edge:
     muls.l  d6,d0
     move.l  d0,ge_dv
 
-    move.w  10(a1),d0
-    sub.w   10(a0),d0
-    ext.l   d0
-    muls.l  d6,d0
-    move.l  d0,ge_ds
-
     move.w  (a0),d4
     swap    d4
     move.w  #$8000,d4               ; cur_x
@@ -756,9 +750,6 @@ scan_gouraud_edge:
     move.w  8(a0),d7
     swap    d7
     clr.w   d7                      ; cur_v
-    move.w  10(a0),d0
-    swap    d0
-    clr.w   d0                      ; cur_s
 
     lea     v2_g_edge_buf,a2
 
@@ -785,7 +776,6 @@ scan_gouraud_edge:
     move.l  d5,4(a3)
     move.l  d6,8(a3)
     move.l  d7,12(a3)
-    move.l  d0,16(a3)
 .gchk_r:
     cmp.w   20(a3),d2
     ble.s   .gse_adv
@@ -793,14 +783,12 @@ scan_gouraud_edge:
     move.l  d5,24(a3)
     move.l  d6,28(a3)
     move.l  d7,32(a3)
-    move.l  d0,36(a3)
 
 .gse_adv:
     add.l   ge_dx,d4
     add.l   ge_dz,d5
     add.l   ge_du,d6
     add.l   ge_dv,d7
-    add.l   ge_ds,d0
     addq.w  #1,d1
     cmp.w   d3,d1
     ble.s   .gse_lp

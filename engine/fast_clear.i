@@ -2,7 +2,7 @@
 ; fast_clear.i - Błyskawiczne czyszczenie 640x480 (307200B chunky + 614400B Z)
 ; ============================================================================
 clear_chunky:
-    movem.l d0-d7/a0-a1,-(sp)
+    movem.l d0-d7/a0-a5,-(sp)
     lea     chunky_buf+307200,a0
     moveq   #0,d0
     moveq   #0,d1
@@ -12,19 +12,23 @@ clear_chunky:
     moveq   #0,d5
     moveq   #0,d6
     moveq   #0,d7
-    move.w  #480-1,a1               ; 480 * 640 bajtow = 307200 bajtow! (unroll 20x)
+    move.l  d0,a2
+    move.l  d0,a3
+    move.l  d0,a4
+    move.l  d0,a5
+    move.w  #320-1,a1               ; 320 * 20 * 48 B = 307200 B! (12 reg movem.l)
 .cc_lp:
     REPT 20
-    movem.l d0-d7,-(a0)             ; d0..d7 pozostaja zawsze rowne 0!
+    movem.l d0-d7/a2-a5,-(a0)
     ENDR
     subq.w  #1,a1
     cmpa.w  #-1,a1
     bne.s   .cc_lp
-    movem.l (sp)+,d0-d7/a0-a1
+    movem.l (sp)+,d0-d7/a0-a5
     rts
 
 clear_zbuffer_v2:
-    movem.l d0-d7/a0-a1,-(sp)
+    movem.l d0-d7/a0-a5,-(sp)
     lea     zbuf_3d+614400,a0
     move.l  #$7fff7fff,d0
     move.l  d0,d1
@@ -34,13 +38,17 @@ clear_zbuffer_v2:
     move.l  d0,d5
     move.l  d0,d6
     move.l  d0,d7
-    move.w  #960-1,a1               ; 960 * 640 bajtow = 614400 bajtow! (unroll 20x)
+    move.l  d0,a2
+    move.l  d0,a3
+    move.l  d0,a4
+    move.l  d0,a5
+    move.w  #640-1,a1               ; 640 * 20 * 48 B = 614400 B! (12 reg movem.l)
 .cz_lp:
     REPT 20
-    movem.l d0-d7,-(a0)             ; d0..d7 pozostaja zawsze rowne $7fff7fff!
+    movem.l d0-d7/a2-a5,-(a0)
     ENDR
     subq.w  #1,a1
     cmpa.w  #-1,a1
     bne.s   .cz_lp
-    movem.l (sp)+,d0-d7/a0-a1
+    movem.l (sp)+,d0-d7/a0-a5
     rts
