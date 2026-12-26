@@ -90,7 +90,12 @@ solaris_run_techdemo:
         cmp.w   #128,d0
         bne.s   .no_tvx
         jsr     fs2_play_voice_kill
+        bra.s   .no_tv2
 .no_tvx:
+        cmp.w   #200,d0
+        bne.s   .no_tv2
+        jsr     fs2_play_boom_sfx
+.no_tv2:
         ; 1. Prawdziwe AI + fizyka 3D + synchronizacja
         jsr     solaris_ai_step
         jsr     solaris_physics_step

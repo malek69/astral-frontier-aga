@@ -89,10 +89,10 @@
 | `fs2_game/fs2_title.i` | 140 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
 | `fs2_game/fs2_weapons.i` | 786 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
 | `fs2_game/fs2_world.i` | 1624 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
-| `fs2_game/solaris_ai.i` | 389 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/solaris_ai.i` | 395 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 185 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_physics.i` | 298 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/solaris_techdemo.i` | 448 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/solaris_techdemo.i` | 453 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_tpp.i` | 166 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/build_fs2.py` | 275 | Skrypt budujący binarkę M68k oraz paczki .hdf, .zip i .lha (PL/EN) |
 | `tools/code_cop.py` | 60 | Audytor jakości kodu asemblera (wyrównanie adresów i sekcji) |

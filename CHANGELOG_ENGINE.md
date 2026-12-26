@@ -342,3 +342,11 @@
   - obnizono glosnosc muzyki `AUD0/1` z `26` do `18` (wyrazniejsze glosy zalogi i SFX przy pelnym `64`).
 - `fs2_game/solaris_techdemo.i` & `fs2_game/fs2_world.i`: przesunieto prog `LOD1` z `4500` na `7500` (pelne, lite bryly `LOD0` dla *FNS Artemis*, *Commonwealth* i *Qahtadnan* bez szpar!) + cykliczny glos `fs2_play_voice_kill` co `~5 s` w bitwie.
 - Weryfikacja: `PL` 74 144 B, `EN` 74 096 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-087: KRYTYCZNY FIX AI (`a3d_atan2_256(-dx, dz)`) + dzwiek strzalow laserowych AI i wybuchow
+- `fs2_game/solaris_ai.i`:
+  - **KRYTYCZNY FIX**: przed `jsr a3d_atan2_256` w `.sai_steer` brakowalo `move.w d1,d0 / neg.w d0 / move.w d3,d1`! Przez to `a3d_atan2_256` dostawal smieci w `d0` i `dx` w `d1`, wiec **wszystkie male mysliwce krecily sie w kolko jak pileczki i zderzaly**!
+  - Wydluzono dystans odejscia `EVADE` z `1900` na `2400` i czas z `70` na `90` klatek (`1.8 s` szerokich nalotow jak we *FreeSpace 2*).
+  - Dodano `jsr fs2_play_laser_sfx` przy strzalach AI (mysliwce i wiezyczki okretow liniowych).
+- `fs2_game/solaris_techdemo.i`: dodano okresowe `fs2_play_boom_sfx` co `~5 s`.
+- Weryfikacja: `PL` 74 168 B, `EN` 74 120 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

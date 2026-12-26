@@ -76,6 +76,7 @@ solaris_ai_step:
         movem.l d7/a3-a4,-(sp)
         move.l  a3,a4
         bsr.w   fs2_spawn_enemy_bolt
+        jsr     fs2_play_laser_sfx
         movem.l (sp)+,d7/a3-a4
         bra.w   .sai_nx
 
@@ -204,10 +205,10 @@ solaris_ai_step:
         tst.b   SLRS_AI_MODE(a4)
         bne.s   .st_evade
 
-        cmp.w   #1900,d6
+        cmp.w   #2400,d6
         bge.s   .st_attack
         move.b  #1,SLRS_AI_MODE(a4)
-        move.b  #70,SLRS_AI_TIMER(a4)   ; 1.4 s szerokiego odejscia po nalocie
+        move.b  #90,SLRS_AI_TIMER(a4)   ; 1.8 s szerokiego odejscia po nalocie
         bra.s   .st_evade
 
 .st_attack:
@@ -245,6 +246,10 @@ solaris_ai_step:
         ; --------------------------------------------------------------------
 .sai_steer:
         movem.w d1-d3,-(sp)
+        ; TM-087: KRYTYCZNY FIX! a3d_atan2_256 wymaga d0 = -dx, d1 = dz!
+        move.w  d1,d0
+        neg.w   d0                      ; d0 = -dx
+        move.w  d3,d1                   ; d1 = dz
         jsr     a3d_atan2_256           ; d0 = target yaw (0..255)
         move.w  SLRS_YAW(a4),d4
         sub.w   d4,d0
@@ -350,6 +355,7 @@ solaris_ai_step:
         movem.l d7/a3-a4,-(sp)
         move.l  a3,a4
         bsr.w   fs2_spawn_enemy_bolt
+        jsr     fs2_play_laser_sfx
         movem.l (sp)+,d7/a3-a4
 
 .sai_nx:
