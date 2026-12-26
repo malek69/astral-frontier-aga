@@ -777,6 +777,24 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+## TM-045 — 2026-12-26 09:43 — Analiza nagrania `.webm`: pełna skala kolizji `>> 14`, odświeżenie `d4/d6` w tej samej klatce i dystans walki `2600`
+
+### Wnioski z nagrania `Nagranie_ekranu_20261226_094108.webm` (`f_01.png`–`f_04.png`)
+- Radar `360°` działa poprawnie, a grafika 3D jest ostra bez kurczenia do środka ekranu.
+- Przyczyną `DYSTANS 158 → 105 → 034` i wlatywania w czerwony kadłub było wypychanie ze zbyt małą skalą (`asl.l #5` zamiast pełnej `asl.l #6` = `>> 14`), brak odświeżenia `d4/d6` przed rysowaniem siatki w tej samej klatce oraz zbyt mały dystans `BREAK_OFF` (`1800`).
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_world.i` | `71818a34` | `121c1b3f` | Bezpieczny promień `R=680`/`1150`, pełne wypchnięcie w skali `>> 14` (`asl.l #6`), natychmiastowe odświeżenie `d4`/`d6` przed rysowaniem w tej samej klatce; usunięto trwałe przycinanie ciągu `ship_throttle=42` |
+| `fs2_game/fs2_ai.i` | `00059e26` | `d9209216` | Dystans odejścia `BREAK_OFF` podniesiony z `1800` na **`2600`** (`70..101` klatek), offset szyku zwiększony na **`1200`/`800`** |
+
+### Weryfikacja
+- Build `PL` (`69 808` B) i `EN` (`69 760` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
+
 ## TM-042 — 2026-12-26 09:34 — Analiza nagrania `.webm`: twarda kolizja gracz ↔ statek, `4×` częstsze lasery AI i pierścień `360°` na radarze
 
 ### Wnioski z nagrania `Nagranie_ekranu_20261226_093138.webm` (`f_01.png`, `f_02.png`)
@@ -822,6 +840,24 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - **Przed TM-044:** `1/4` (`92K`, `20K`, `20K`, `20K`).
 - **Po TM-044:** **`4/4`** (`91 695 B`, `92 231 B`, `91 695 B`, `91 695 B`) — każde uruchomienie przeszło `$0101` → `$0102` → `$0103` w `< 1.1 s`!
 - Build `PL` (`69 788` B) i `EN` (`69 740` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
+
+## TM-045 — 2026-12-26 09:43 — Analiza nagrania `.webm`: pełna skala kolizji `>> 14`, odświeżenie `d4/d6` w tej samej klatce i dystans walki `2600`
+
+### Wnioski z nagrania `Nagranie_ekranu_20261226_094108.webm` (`f_01.png`–`f_04.png`)
+- Radar `360°` działa poprawnie, a grafika 3D jest ostra bez kurczenia do środka ekranu.
+- Przyczyną `DYSTANS 158 → 105 → 034` i wlatywania w czerwony kadłub było wypychanie ze zbyt małą skalą (`asl.l #5` zamiast pełnej `asl.l #6` = `>> 14`), brak odświeżenia `d4/d6` przed rysowaniem siatki w tej samej klatce oraz zbyt mały dystans `BREAK_OFF` (`1800`).
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_world.i` | `71818a34` | `121c1b3f` | Bezpieczny promień `R=680`/`1150`, pełne wypchnięcie w skali `>> 14` (`asl.l #6`), natychmiastowe odświeżenie `d4`/`d6` przed rysowaniem w tej samej klatce; usunięto trwałe przycinanie ciągu `ship_throttle=42` |
+| `fs2_game/fs2_ai.i` | `00059e26` | `d9209216` | Dystans odejścia `BREAK_OFF` podniesiony z `1800` na **`2600`** (`70..101` klatek), offset szyku zwiększony na **`1200`/`800`** |
+
+### Weryfikacja
+- Build `PL` (`69 808` B) i `EN` (`69 760` B): kod `0`.
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---

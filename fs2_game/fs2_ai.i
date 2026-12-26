@@ -137,30 +137,30 @@ fs2_update_shivan_ai:
         btst    #6,30(a4)
         bne.s   .st_breakoff
 
-        ; STAN 0: ATTACK_RUN - gdy dystans < 1800, rozpocznij szeroki manewr odejscia
-        cmp.w   #1800,d6
+        ; STAN 0: ATTACK_RUN - gdy dystans < 2600, wykonaj szeroki przelot i odlot (zero wlatywania na twarz!)
+        cmp.w   #2600,d6
         bge.s   .st0_fly
         move.b  30(a4),d0
         and.b   #$80,d0
         move.b  31(a4),d4
         and.b   #31,d4
-        add.b   #60,d4                  ; dlugi, realistyczny odlot: 60..91 klatek (1.2-1.8s)!
+        add.b   #70,d4                  ; szeroki odlot: 70..101 klatek (1.4-2.0s)!
         or.b    #$40,d4
         or.b    d4,d0
         move.b  d0,30(a4)
         bra.s   .st_breakoff
 
 .st0_fly:
-        ; Bardzo szeroki offset szyku (koniec zbijania sie w jedna kule na srodku!)
+        ; Bardzo szeroki offset szyku (kazdy statek atakuje z innego sektora ekranu)
         move.w  d7,d0
         and.w   #3,d0
         subq.w  #1,d0
-        muls.w  #950,d0
+        muls.w  #1200,d0
         add.w   d0,d1
         move.w  d7,d0
         and.w   #1,d0
-        muls.w  #650,d0
-        sub.w   #325,d0
+        muls.w  #800,d0
+        sub.w   #400,d0
         add.w   d0,d2
         moveq   #3,d4                   ; plynne luki lotnicze (asr #3)
         bra.w   .ai_steer

@@ -314,8 +314,8 @@ fs2_update_and_draw_world:
         asr.l   #8,d6
         asr.l   #6,d6
 
-        ; --- Twarda kolizja sferyczna gracz <-> statek (nigdy nie wlecisz do srodka kadluba!) ---
-        move.w  #450,d3                 ; promien dla mysliwcow / bombowcow
+        ; --- Twarda kolizja sferyczna gracz <-> statek w osiach X,Y,Z (zero wlatywania w kadlub!) ---
+        move.w  #680,d3                 ; bezpieczny promien dla mysliwcow / bombowcow
         move.b  28(a4),d0
         cmp.b   #2,d0
         beq.s   .col_big
@@ -326,7 +326,7 @@ fs2_update_and_draw_world:
         cmp.b   #6,d0
         bne.s   .col_chk
 .col_big:
-        move.w  #850,d3                 ; promien dla korwet / fregat / krazownikow
+        move.w  #1150,d3                ; bezpieczny promien dla korwet / fregat / krazownikow
 .col_chk:
         move.w  d4,d0
         bpl.s   .col_ax
@@ -344,28 +344,41 @@ fs2_update_and_draw_world:
 .col_az:cmp.w   d3,d0
         bgt.w   .col_done
 
-        ; Wypchnij gracza i statek na pelny bezpieczny dystans poza sfere R!
+        ; Wypchnij statek dokladnie poza sfere R w osi najwiekszego oddalenia (X, Y, Z)!
         move.w  d3,d0
-        add.w   #120,d0
+        add.w   #260,d0
         tst.w   d6
         bpl.s   .col_pz
         neg.w   d0
 .col_pz:ext.l   d0
         asl.l   #8,d0
-        asl.l   #5,d0
-        add.l   d0,8(a4)                ; odepchnij statek
-        sub.l   d0,cam_z                ; odepchnij gracza
-        move.w  d4,d0
-        ext.l   d0
+        asl.l   #6,d0                   ; pelna skala >>14!
+        add.l   d0,8(a4)
+
+        move.w  #320,d0
+        tst.w   d4
+        bpl.s   .col_px
+        neg.w   d0
+.col_px:ext.l   d0
         asl.l   #8,d0
         asl.l   #6,d0
         add.l   d0,(a4)
-        move.b  #42,ship_throttle       ; wyhamowanie przy zderzeniu
+
+        ; Odswiez d4 i d6 dla rysowania w TEJ samej klatce (zero migniecia wewnatrz kadluba!)
+        move.l  (a4),d4
+        sub.l   cam_x,d4
+        asr.l   #8,d4
+        asr.l   #6,d4
+        move.l  8(a4),d6
+        sub.l   cam_z,d6
+        asr.l   #8,d6
+        asr.l   #6,d6
+
         bset    #7,30(a4)               ; blysk trafienia na statku
-        subq.w  #5,player_shield
+        subq.w  #4,player_shield
         bpl.s   .col_snd
         clr.w   player_shield
-        subq.w  #4,player_hull
+        subq.w  #3,player_hull
         bpl.s   .col_snd
         clr.w   player_hull
 .col_snd:
