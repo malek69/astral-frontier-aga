@@ -1072,11 +1072,14 @@ fs2_rk9: dc.b "RANGA: ADMIRAL FLOTY",0
         even
 
 
+        section fs2_pr_data,data_p
+        even
 fs2_campaign_mission: dc.w 0
 fs2_total_kills:      dc.w 0
 fs2_loadout_pri:      dc.b 0
 fs2_loadout_sec:      dc.b 0
         even
+        section code,code
 
 fs2_stage_chapter1_outro:
         bsr.w   ui_reset_cam
@@ -1231,9 +1234,12 @@ fs2_fin_ha: dc.b "NOWA KAMPANIA",0
 fs2_fin_hb: dc.b "POWROT DO HANGARU",0
         even
 
+        section fs2_pr_data,data_p
+        even
 fs2_wpn_primary:      dc.w 0
 fs2_wpn_secondary:    dc.w 0
         even
+        section code,code
 
         section rom_p,data_p
         even

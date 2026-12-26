@@ -226,8 +226,10 @@ sky_themes_table:
     ; Motyw 3: Pure Black
     dc.l    $00000000, $00000000, $00000000, $00000000
 
+    section aura_sky_data,data_p
     even
 sky_current_theme: dc.w 0
 
     cnop 0,4
 cop_sky_ptr: dc.l 0
+    section code,code

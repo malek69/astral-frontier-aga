@@ -1468,8 +1468,6 @@ fs2_tgt_type:   ds.b 1
 fs2_tgt_onscreen: ds.b 1
 fs2_betty_hull_warned: ds.b 1
         even
-        section code,code
-
 fs2_ai_tx:      ds.l 1
 fs2_ai_ty:      ds.l 1
 fs2_ai_tz:      ds.l 1

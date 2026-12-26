@@ -334,7 +334,11 @@ keymap_lines:
     dc.b " 1-4: NIEBO COPPER   M: LUSTRO  G: PODL "
     dc.b " C: CIENIE  F: MGLA  K: FLARA  P: PHONG "
     dc.b " L: LANG (PL/EN)  I: HUD  H: ZAMKNIJ    "
+    section hud_data_p,data_p
+    even
 hud_last_km_lang: dc.b 0,0
+    section code,code
+    even
 keymap_lines_eng:
     dc.b "  AURA-3D AGA ENGINE V1.14.1 - CONTROLS "
     dc.b " F1-F8: SCENES   TAB: NEXT SCENE        "
@@ -553,10 +557,13 @@ hud_bake_scene_info:
 scene_info_bmp: ds.b 7*40
     section code,code
 
+    section hud_data_p,data_p
     even
 info_visible:   dc.b 1,0
 hud_lang:       dc.b 0,0
 hud_last_scene: dc.w -2
+    section code,code
+    even
 scene_info_strings:
     dc.b "F1: TYTUL AGA 256 KOLOROW / DEKOMPRESJA RLE 320X256 "
     dc.b "F2: MORPHING 3D (1008 TRIS) / WODA + CIENIE + Z-BUF "
