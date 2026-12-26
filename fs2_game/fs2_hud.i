@@ -935,6 +935,109 @@ fs2_draw_mini_text:
 .mt_dn: movem.l (sp)+,d0-d4/a0-a3
         rts
 
+; ============================================================================
+; fs2_draw_pad_badge: rysuje nowoczesna okragla ikonke przycisku pada 11x11 px
+; Wejscie: d0.b = 'A'/'B'/'X'/'Y', a3 = pozycja w chunky_buf
+; Wyjscie: a3 przesuniete o 14 px w prawo (gotowe na tekst obok ikonki!)
+; ============================================================================
+fs2_draw_pad_badge:
+        movem.l d0-d5/a0-a2,-(sp)
+        move.b  #184,d4                 ; domyslnie A = czerwony (203,80,14)
+        move.b  #255,d5                 ; kolor literki (bialy)
+        cmp.b   #'B',d0
+        bne.s   .pb_x
+        move.b  #111,d4                 ; B = niebieski (36,85,255)
+        bra.s   .pb_col
+.pb_x:  cmp.b   #'X',d0
+        bne.s   .pb_y
+        move.b  #55,d4                  ; X = zielony (36,170,85)
+        bra.s   .pb_col
+.pb_y:  cmp.b   #'Y',d0
+        bne.s   .pb_col
+        move.b  #49,d4                  ; Y = zolty (255,170,85)
+        move.b  #192,d5                 ; ciemna literka na zoltym tle
+.pb_col:
+        ; Ramka okraglego przycisku (styl karuzeli THEA1200: 1 px biala obwodka)
+        lea     .pb_ring(pc),a0
+        move.l  a3,a1
+        moveq   #10,d1
+.pr_r:  move.w  (a0)+,d2
+        moveq   #10,d3
+.pr_c:  btst    d3,d2
+        beq.s   .pr_sk
+        move.b  #255,(a1)
+.pr_sk: addq.l  #1,a1
+        dbf     d3,.pr_c
+        adda.w  #640-11,a1
+        dbf     d1,.pr_r
+
+        ; Wypelnienie kola 11x11 px kolorem przycisku THEA1200
+        lea     .pb_mask(pc),a0
+        move.l  a3,a1
+        moveq   #10,d1
+.pb_r:  move.w  (a0)+,d2                ; bity 10..0
+        moveq   #10,d3
+.pb_c:  btst    d3,d2
+        beq.s   .pb_sk
+        move.b  d4,(a1)
+.pb_sk: addq.l  #1,a1
+        dbf     d3,.pb_c
+        adda.w  #640-11,a1
+        dbf     d1,.pb_r
+
+        ; Literka A/B/X/Y (5x5 px) wycentrowana w kolku (offset +3,+3)
+        sub.w   #48,d0
+        mulu.w  #5,d0
+        lea     hud_fnt5x5(pc),a0
+        add.w   d0,a0
+        lea     3*640+3(a3),a1
+        moveq   #4,d1
+.pl_y:  move.b  (a0)+,d2
+        moveq   #4,d3
+.pl_x:  btst    d3,d2
+        beq.s   .pl_sk
+        move.b  d5,(a1)
+.pl_sk: addq.l  #1,a1
+        dbf     d3,.pl_x
+        adda.w  #640-5,a1
+        dbf     d1,.pl_y
+
+        movem.l (sp)+,d0-d5/a0-a2
+        adda.w  #14,a3
+        rts
+.pb_ring:
+        dc.w    %00011111000
+        dc.w    %00100000100
+        dc.w    %01000000010
+        dc.w    %10000000001
+        dc.w    %10000000001
+        dc.w    %10000000001
+        dc.w    %10000000001
+        dc.w    %10000000001
+        dc.w    %01000000010
+        dc.w    %00100000100
+        dc.w    %00011111000
+.pb_mask:
+        dc.w    %00000000000
+        dc.w    %00011111000
+        dc.w    %00111111100
+        dc.w    %01111111110
+        dc.w    %01111111110
+        dc.w    %01111111110
+        dc.w    %01111111110
+        dc.w    %01111111110
+        dc.w    %00111111100
+        dc.w    %00011111000
+        dc.w    %00000000000
+        even
+
+; fs2_draw_pad_hint: rysuje (przycisk) + tekst obok
+; Wejscie: d0.b = 'A'/'B'/'X'/'Y', a2 = tekst, a3 = adres w chunky_buf
+fs2_draw_pad_hint:
+        bsr.w   fs2_draw_pad_badge
+        bsr.w   fs2_draw_mini_text
+        rts
+
 fs2_u16_to_3dec:
         movem.l d0-d2/a2,-(sp)
         and.l   #$ffff,d0

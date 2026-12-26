@@ -153,6 +153,14 @@ solaris_run_techdemo:
         ; 6. Eleganckie kinowe pasy letterbox + podpis
         bsr.w   .draw_letterbox
         lea     chunky_buf+436*640+44,a3
+        moveq   #'A',d0
+        lea     td_hdr_a(pc),a2
+        jsr     fs2_draw_pad_hint
+        lea     chunky_buf+436*640+160,a3
+        moveq   #'B',d0
+        lea     td_hdr_b(pc),a2
+        jsr     fs2_draw_pad_hint
+        lea     chunky_buf+436*640+286,a3
         lea     td_hdr(pc),a2
         jsr     fs2_draw_mini_text
         move.w  td_ship_idx,d0
@@ -488,7 +496,9 @@ td_fleet_tbl:
         dc.w  2600, -180, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
         dc.b 5,1
 
-td_hdr:     dc.b "AURA3D SHOWCASE   14 BYTOW   BEAMS 3D   MIKSER 2-GLOSOWY   SPACJA KAMERA   ESC",0
+td_hdr_a:   dc.b "KAMERA",0
+td_hdr_b:   dc.b "WYJSCIE",0
+td_hdr:     dc.b "AURA3D SHOWCASE   14 BYTOW   BEAMS 3D   MIKSER 2-GLOSOWY",0
 td_name_0:  dc.b "KAMERA OBSERWACYJNA   ARTEMIS   COMMONWEALTH   QAHTADNAN",0
 td_name_1:  dc.b "KAMERA FOLLOW ENTITY   VIPER DEFENDER W CENTRUM OGNIA",0
         even

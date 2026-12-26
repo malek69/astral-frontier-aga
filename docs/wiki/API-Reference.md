@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Procedur API (1031)
+# Indeks Procedur API (1033)
 
 ## `engine/aura3d_ai.i` (1)
 
@@ -1162,7 +1162,7 @@
 | 592 | **g_fs2_capital_verts** | Podprocedura modułu `fs2_hp_models.i` |
 | 680 | **g_fs2_capital_tris** | Podprocedura modułu `fs2_hp_models.i` |
 
-## `fs2_game/fs2_hud.i` (10)
+## `fs2_game/fs2_hud.i` (12)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
@@ -1171,11 +1171,13 @@
 | 827 | **hud_draw_strut** | Podprocedura modułu `fs2_hud.i` |
 | 886 | **hud_mfd_box** | Podprocedura modułu `fs2_hud.i` |
 | 907 | **fs2_draw_mini_text** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mini_text`) |
-| 938 | **fs2_u16_to_3dec** | Podprocedura modułu `fs2_hud.i` |
-| 956 | **hud_fnt5x5** | Podprocedura modułu `fs2_hud.i` |
-| 969 | **hud_arc_offsets** | Podprocedura modułu `fs2_hud.i` |
-| 992 | **fs2_draw_tech_demo_banner** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_tech_demo_banner`) |
-| 1016 | **td_titles** | Podprocedura modułu `fs2_hud.i` |
+| 943 | **fs2_draw_pad_badge** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_pad_badge`) |
+| 1036 | **fs2_draw_pad_hint** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_pad_hint`) |
+| 1041 | **fs2_u16_to_3dec** | Podprocedura modułu `fs2_hud.i` |
+| 1059 | **hud_fnt5x5** | Podprocedura modułu `fs2_hud.i` |
+| 1072 | **hud_arc_offsets** | Podprocedura modułu `fs2_hud.i` |
+| 1095 | **fs2_draw_tech_demo_banner** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_tech_demo_banner`) |
+| 1119 | **td_titles** | Podprocedura modułu `fs2_hud.i` |
 
 ## `fs2_game/fs2_input.i` (2)
 
@@ -1250,16 +1252,16 @@
 | 24 | **fs2_run_mission_briefings** | Podprocedura modułu `fs2_prologue.i` |
 | 45 | **ui_reset_cam** | Podprocedura modułu `fs2_prologue.i` |
 | 61 | **fs2_stage_intro_video** | Podprocedura modułu `fs2_prologue.i` |
-| 437 | **fs2_stage_main_hall** | Podprocedura modułu `fs2_prologue.i` |
-| 641 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
-| 849 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
-| 858 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
-| 867 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
-| 889 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
-| 920 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
-| 954 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
-| 984 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
-| 1046 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
+| 438 | **fs2_stage_main_hall** | Podprocedura modułu `fs2_prologue.i` |
+| 655 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
+| 876 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
+| 885 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
+| 894 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
+| 916 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
+| 947 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
+| 981 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
+| 1011 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
+| 1073 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
 
 ## `fs2_game/fs2_ptplayer.i` (4)
 
@@ -1274,7 +1276,7 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 83 | **fs2_check_defeat** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_defeat`) |
+| 84 | **fs2_check_defeat** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_defeat`) |
 
 ## `fs2_game/fs2_sintab10.i` (1)
 
@@ -1305,7 +1307,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 12 | **fs2_show_title_screen** | Podprocedura modułu `fs2_title.i` |
-| 91 | **fs2_check_victory** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_victory`) |
+| 92 | **fs2_check_victory** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_victory`) |
 
 ## `fs2_game/fs2_weapons.i` (4)
 
@@ -1366,7 +1368,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 17 | **solaris_run_techdemo** | Podprocedura modułu `solaris_techdemo.i` |
-| 458 | **td_fleet_tbl** | Podprocedura modułu `solaris_techdemo.i` |
+| 466 | **td_fleet_tbl** | Podprocedura modułu `solaris_techdemo.i` |
 
 ## `fs2_game/solaris_tpp.i` (1)
 

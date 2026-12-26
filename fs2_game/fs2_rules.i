@@ -13,9 +13,10 @@
         lea     chunky_buf+254*640+200,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_vic_5(pc),a2
         lea     chunky_buf+278*640+220,a3
-        jsr     fs2_draw_mini_text
+        moveq   #'A',d0
+        lea     fs2_vic_5(pc),a2
+        jsr     fs2_draw_pad_hint
 
         jsr     c2p_160x128_to_aga
 
@@ -73,7 +74,7 @@ fs2_vic_1:      dc.b "OPERACJA SOLARIS ZAKONCZONA",0
 fs2_vic_2:      dc.b "SEKTOR CAPELLA ZABEZPIECZONY",0
 fs2_vic_3:      dc.b "ESKADRA VIPER UTRZYMALA POZYCJE",0
 fs2_vic_4:      dc.b "POTWIERDZONE ZESTRZELENIA",0
-fs2_vic_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY GRAC",0
+fs2_vic_5:      dc.b "DALEJ   SPACJA   LPM",0
         even
 
 
@@ -119,9 +120,10 @@ fs2_check_defeat:
         lea     chunky_buf+216*640+200,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_def_4(pc),a2
         lea     chunky_buf+278*640+216,a3
-        jsr     fs2_draw_mini_text
+        moveq   #'A',d0
+        lea     fs2_def_4(pc),a2
+        jsr     fs2_draw_pad_hint
 
         jsr     c2p_160x128_to_aga
 
@@ -148,7 +150,7 @@ fs2_check_defeat:
 fs2_def_1:      dc.b "KADLUB PRZEBITY  KATAPULTOWANIE",0
 fs2_def_2:      dc.b "MYSLIWIEC VIPER DEFENDER ZNISZCZONY",0
 fs2_def_3:      dc.b "SEKTOR DURIUS UTRACONY",0
-fs2_def_4:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY PONOWIC",0
+fs2_def_4:      dc.b "PONOW   SPACJA   LPM",0
         even
 
 ; ============================================================================

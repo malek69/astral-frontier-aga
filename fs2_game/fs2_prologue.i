@@ -395,9 +395,10 @@ fs2_stage_intro_video:
         lea     chunky_buf+372*640+56,a3
         jsr     fs2_draw_mini_text
 
-.tx_sk: lea     fs2_pr_skip(pc),a2
-        lea     chunky_buf+412*640+150,a3
-        jsr     fs2_draw_mini_text
+.tx_sk: lea     chunky_buf+412*640+150,a3
+        moveq   #'A',d0
+        lea     fs2_pr_skip(pc),a2
+        jsr     fs2_draw_pad_hint
 
         jsr     c2p_160x128_to_aga
         tst.b   lmb_latched
@@ -545,18 +546,31 @@ fs2_stage_main_hall:
 .mh_txt:lea     fs2_hz_deck(pc),a2
         lea     chunky_buf+382*640+36,a3
         jsr     fs2_draw_mini_text
+        lea     chunky_buf+398*640+18,a3
+        moveq   #'X',d0
+        jsr     fs2_draw_pad_badge
         lea     fs2_hz_camp(pc),a2
         lea     chunky_buf+398*640+36,a3
         jsr     fs2_draw_mini_text
+        lea     chunky_buf+414*640+18,a3
+        moveq   #'Y',d0
+        jsr     fs2_draw_pad_badge
         lea     fs2_hz_test(pc),a2
         lea     chunky_buf+414*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_hz_arch(pc),a2
         lea     chunky_buf+430*640+36,a3
         jsr     fs2_draw_mini_text
+        lea     chunky_buf+446*640+18,a3
+        moveq   #'B',d0
+        jsr     fs2_draw_pad_badge
         lea     fs2_hz_tdemo(pc),a2
         lea     chunky_buf+446*640+36,a3
         jsr     fs2_draw_mini_text
+        lea     chunky_buf+462*640+18,a3
+        moveq   #'A',d0
+        lea     fs2_mh_pad_go(pc),a2
+        jsr     fs2_draw_pad_hint
 
         bsr.w   fs2_draw_mouse_cursor
         jsr     c2p_160x128_to_aga
@@ -783,9 +797,18 @@ fs2_stage_cmd_briefing:
         lea     fs2_vn_next(pc),a2
         lea     chunky_buf+402*640+30,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_vn_launch(pc),a2
         lea     chunky_buf+424*640+30,a3
-        jsr     fs2_draw_mini_text
+        moveq   #'A',d0
+        lea     fs2_vn_next(pc),a2
+        jsr     fs2_draw_pad_hint
+        lea     chunky_buf+424*640+220,a3
+        moveq   #'X',d0
+        lea     fs2_vn_pad_x(pc),a2
+        jsr     fs2_draw_pad_hint
+        lea     chunky_buf+424*640+360,a3
+        moveq   #'Y',d0
+        lea     fs2_vn_pad_y(pc),a2
+        jsr     fs2_draw_pad_hint
 
         bsr.w   fs2_draw_mouse_cursor
         jsr     c2p_160x128_to_aga
@@ -842,7 +865,11 @@ fs2_stage_cmd_briefing:
 fs2_vn_page:     dc.w 0
 fs2_vn_hdr:      dc.b "KOMUNIKATOR FLOTY SOLARIS   TRANSKRYPT VN",0
 fs2_vn_goal_hdr: dc.b "CELE OPERACJI TASK FORCE 55",0
-fs2_vn_next:     dc.b "SPACJA  LPM   START MISJI BOJOWEJ TASK FORCE 55",0
+fs2_vn_next:     dc.b "START MISJI",0
+fs2_vn_pad_x:    dc.b "BRON GL.",0
+fs2_vn_pad_y:    dc.b "RAKIETY",0
+fs2_mh_pad_go:   dc.b "START MISJI",0
+        even
 fs2_vn_launch:   dc.b "ENTER         NATYCHMIASTOWY START MISJI BOJOWEJ",0
         even
 
@@ -967,7 +994,7 @@ fs2_in_a1_2:     dc.b "WITAJ NA POKLADZIE PORUCZNIKU ROSS",0
 fs2_in_a2_0:     dc.b "ARTEMIS TO HYBRYDA KRAZOWNIKA I LOTNISKOWCA",0
 fs2_in_a2_1:     dc.b "NASZA ESKADRA LATA NA VIPERACH I HORNETACH",0
 fs2_in_a2_2:     dc.b "PRZYGOTUJ SIE DO OPERACJI EYES IN THE DARK",0
-fs2_pr_skip:     dc.b "SPACJA  LPM   PRZEJDZ DO HANGARU FNS ARTEMIS",0
+fs2_pr_skip:     dc.b "POMIN INTRO   LPM   SPACJA",0
 fs2_hz_deck:     dc.b "SPACJA  LPM   ODPRAWA KOMUNIKATORA FLOTY",0
 fs2_hz_camp:     dc.b "KLAWISZ 1     ZMIEN OPERACJE KAMPANII SOLARIS",0
 fs2_hz_test:     dc.b "KLAWISZ 2     URUCHOM POLIGON TESTOWY (3D GAUNTLET)",0

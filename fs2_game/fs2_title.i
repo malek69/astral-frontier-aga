@@ -51,9 +51,10 @@ fs2_show_title_screen:
         lea     chunky_buf+230*640+200,a3
         jsr     fs2_draw_mini_text
 
-        lea     fs2_ttl_5(pc),a2
         lea     chunky_buf+278*640+226,a3
-        jsr     fs2_draw_mini_text
+        moveq   #'A',d0
+        lea     fs2_ttl_5(pc),a2
+        jsr     fs2_draw_pad_hint
 
         jsr     c2p_160x128_to_aga
 
@@ -81,7 +82,7 @@ fs2_ttl_1:      dc.b "FREESPACE DWA EDYCJA AGA",0
 fs2_ttl_2:      dc.b "SEKTOR CAPELLA  OBRONA GTVA",0
 fs2_ttl_3:      dc.b "UZBROJENIE  DZIALKA SUBACH HL",0
 fs2_ttl_4:      dc.b "RAKIETY  GLOWICE MX PIECDZIESIAT",0
-fs2_ttl_5:      dc.b "WCISNIJ OGNIEN LUB SPACJE ABY START",0
+fs2_ttl_5:      dc.b "START   SPACJA   LPM",0
         even
 
 
