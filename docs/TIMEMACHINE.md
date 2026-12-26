@@ -689,3 +689,18 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+## TM-038 — 2026-12-26 09:15 — Kolizje sferyczne gracz ↔ statek, szerszy rozkład M0 i dynamiczniejsze AI
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_world.i` | `5fd2450b` | `0a51f320` | Dodano prawdziwą kolizję sferyczną gracz ↔ statek (`R=360` myśliwce/bombowce, `R=680` korwety/fregaty/krążowniki) ze sprężystym odbiciem gracza i statku, błyskiem trafienia, obrażeniami tarczy/kadłuba i dźwiękiem `fs2_play_boom_sfx` (eliminuje przelatywanie przez kadłuby i „rozjeżdżanie się” siatek) |
+| `fs2_game/fs2_campaign_vp.i` | `855561d0` | `c299a3ef` | Rozsunięto 14 statków misji M0 naturalnie po całym sektorze (`X=-2100..+2050`, `Y=-280..+260`, `Z=2750..6800`, 2 skrzydłowych w eskorcie `Z=950..1050`) zamiast ciasnego spawnu przed nosem |
+| `fs2_game/fs2_ai.i` | `0393f924` | `83732d76` | Szybszy zwrot w `ATTACK_RUN` (`asr #2`), zróżnicowany czas odejścia `BREAK_OFF` (`34..49` klatek zamiast stałych `48`) oraz dynamiczny kierunek uniku zależny od slotu i licznika |
+
+### Weryfikacja
+- Build `PL` (`69 776` B) i `EN` (`69 728` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---

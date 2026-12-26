@@ -137,32 +137,36 @@ fs2_update_shivan_ai:
         btst    #6,30(a4)
         bne.s   .st_breakoff
 
-        ; STAN 0: ATTACK_RUN - gdy dystans < 1250, rozpocznij szeroki manewr odejscia (48 klatek)
-        cmp.w   #1250,d6
+        ; STAN 0: ATTACK_RUN - gdy dystans < 1100, rozpocznij zroznicowany manewr odejscia
+        cmp.w   #1100,d6
         bge.s   .st0_fly
         move.b  30(a4),d0
         and.b   #$80,d0
-        or.b    #$40|48,d0
+        move.b  31(a4),d4
+        and.b   #15,d4
+        add.b   #34,d4                  ; zroznicowany czas odejscia: 34..49 klatek!
+        or.b    #$40,d4
+        or.b    d4,d0
         move.b  d0,30(a4)
         bra.s   .st_breakoff
 
 .st0_fly:
-        ; Szeroki offset szyku (kazdy slot celuje w swoj sektor obok celu -> brak zbiegania w 320,240!)
+        ; Szeroki offset szyku (kazdy slot atakuje z innego sektora)
         move.w  d7,d0
         and.w   #3,d0
         subq.w  #1,d0
-        muls.w  #420,d0
+        muls.w  #380,d0
         add.w   d0,d1
         move.w  d7,d0
         and.w   #1,d0
-        muls.w  #360,d0
-        sub.w   #180,d0
+        muls.w  #320,d0
+        sub.w   #160,d0
         add.w   d0,d2
-        moveq   #3,d4                   ; zwinnosc skretu (asr #3)
+        moveq   #2,d4                   ; dynamiczny poscig (asr #2)
         bra.w   .ai_steer
 
 .st_breakoff:
-        ; STAN 1: BREAK_OFF - odlot po szerokim luku w bok i w gore/dol przez 48 klatek
+        ; STAN 1: BREAK_OFF - dynamiczny odlot z kierunkiem zaleznym od slotu i czasu
         move.b  30(a4),d0
         move.b  d0,d4
         and.b   #$3f,d4
@@ -172,16 +176,17 @@ fs2_update_shivan_ai:
         or.b    d4,d0
         move.b  d0,30(a4)
 
-        ; Uciekaj prostopadle od celu (omija kamere z lewej lub prawej strony ekranu!)
         neg.w   d3
-        btst    #0,d7
+        move.b  31(a4),d0
+        eor.b   d7,d0
+        btst    #0,d0
         beq.s   .bo_left
-        move.w  #2200,d1
-        move.w  #850,d2
+        move.w  #1900,d1
+        move.w  #700,d2
         bra.s   .bo_go
 .bo_left:
-        move.w  #-2200,d1
-        move.w  #-750,d2
+        move.w  #-1900,d1
+        move.w  #-680,d2
 .bo_go: moveq   #2,d4                   ; szybki skret unikowy (asr #2)
         bra.w   .ai_steer
 
