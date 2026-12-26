@@ -202,6 +202,33 @@ a3d_ai_step:
         move.w  d4,A3D_E_PITCH(a4)
 
 .aa_cruising:
+        ; Bezpiecznik areny: jesli mysliwiec wyleci poza +-9500, zawroc go w strone centrum bitwy!
+        move.l  A3D_E_POS_X(a4),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        cmp.w   #9500,d0
+        bgt.s   .aa_leash
+        cmp.w   #-9500,d0
+        blt.s   .aa_leash
+        move.l  A3D_E_POS_Z(a4),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        cmp.w   #14500,d0
+        bgt.s   .aa_leash
+        cmp.w   #-3500,d0
+        bge.s   .aa_vel_go
+.aa_leash:
+        clr.b   A3D_E_AI_MODE(a4)
+        move.w  #10,A3D_E_AI_TIMER(a4)
+        move.l  A3D_E_VEL_X(a4),d0
+        asr.l   #1,d0
+        neg.l   d0
+        move.l  d0,A3D_E_VEL_X(a4)
+        move.l  A3D_E_VEL_Z(a4),d0
+        asr.l   #1,d0
+        neg.l   d0
+        move.l  d0,A3D_E_VEL_Z(a4)
+.aa_vel_go:
         bsr.s   .aa_apply_vel
 .aa_nx:
         lea     A3D_ENT_SIZE(a4),a4
