@@ -1272,7 +1272,7 @@
 | 5 | **fs2_spawn_player_bolts** | Podprocedura modułu `fs2_weapons.i` |
 | 81 | **fs2_spawn_missile** | Podprocedura modułu `fs2_weapons.i` |
 | 108 | **fs2_spawn_enemy_bolt** | Podprocedura modułu `fs2_weapons.i` |
-| 186 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
+| 219 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
 
 ## `fs2_game/fs2_world.i` (14)
 

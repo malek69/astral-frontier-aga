@@ -87,7 +87,7 @@
 | `fs2_game/fs2_tables.i` | 25 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_title.i` | 140 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
-| `fs2_game/fs2_weapons.i` | 731 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
+| `fs2_game/fs2_weapons.i` | 764 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
 | `fs2_game/fs2_world.i` | 1539 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `fs2_game/solaris_ai.i` | 347 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 185 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -109,7 +109,7 @@
 | `tools/import_solaris_paks.py` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/pof_reader.py` | 68 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_audio_import.py` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `tools/solaris_pof_exporter.py` | 106 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `tools/solaris_pof_exporter.py` | 108 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_workbench.py` | 10 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/texbank_builder.py` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/workbench/wb_importers.py` | 53 | Moduł pomocniczy lub narzędzie konwersji danych |

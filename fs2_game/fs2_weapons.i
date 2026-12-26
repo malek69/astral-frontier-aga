@@ -115,30 +115,63 @@ fs2_spawn_enemy_bolt:
         dbf     d3,.eb_lp
         bra.w   .eb_dn
 
-.eb_ok: ; TM-056: wylot laserow wroga z dziobu / luf (+vel * 6), nie ze srodka kadluba!
+.eb_ok: ; TM-061: pobierz prawdziwy punkt lufy z fs2_ship_guns wg typu statku 28(a4)
+        ; (tablica: 6 typow * 4 lufy * 6 B = 24 B na typ; faza 31(a4) wybiera lufe 0..3!)
+        movem.l d4-d6/a0,-(sp)
+        moveq   #0,d4
+        move.b  28(a4),d4
+        cmp.w   #5,d4
+        ble.s   .eb_tok
+        moveq   #5,d4
+.eb_tok:mulu.w  #24,d4
+        moveq   #0,d5
+        move.b  31(a4),d5
+        and.w   #3,d5
+        mulu.w  #6,d5
+        add.w   d5,d4
+        lea     fs2_ship_guns,a0
+        adda.w  d4,a0
+        move.w  (a0)+,d4                ; gun_x (right)
+        move.w  (a0)+,d5                ; gun_y (up)
+        move.w  (a0)+,d6                ; gun_z (fwd)
+        ; Klamra zasiegu dla bezpieczenstwa (duze okrety moga miec gun_z do +-900)
+        cmp.w   #600,d6
+        ble.s   .eb_gok
+        move.w  #600,d6
+.eb_gok:cmp.w   #-600,d6
+        bge.s   .eb_gok2
+        move.w  #-600,d6
+.eb_gok2:
+        ; Transformuj lokalne gun_z wzdluz wektora nosa 12(a4)/14(a4)/16(a4)
         move.w  12(a4),d0
+        muls.w  d6,d0
+        asr.l   #5,d0
+        add.w   d4,d0                   ; lekkie rozsuniecie luf
         ext.l   d0
-        muls.w  #6,d0
         asl.l   #8,d0
         asl.l   #6,d0
         add.l   (a4),d0
         move.l  d0,(a1)
 
         move.w  14(a4),d0
+        muls.w  d6,d0
+        asr.l   #5,d0
+        add.w   d5,d0
         ext.l   d0
-        muls.w  #6,d0
         asl.l   #8,d0
         asl.l   #6,d0
         add.l   4(a4),d0
         move.l  d0,4(a1)
 
         move.w  16(a4),d0
+        muls.w  d6,d0
+        asr.l   #5,d0
         ext.l   d0
-        muls.w  #6,d0
         asl.l   #8,d0
         asl.l   #6,d0
         add.l   8(a4),d0
         move.l  d0,8(a1)
+        movem.l (sp)+,d4-d6/a0
         ; Wylicz kierunek do celu (fs2_ai_tx/ty/tz) z ograniczeniem kroku do +/-36 jedn./klatke
         move.l  fs2_ai_tx,d0
         sub.l   (a4),d0

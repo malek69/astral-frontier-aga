@@ -75,7 +75,9 @@ def export_all():
             sc = (min_z * 0.96) / f_min_z if abs(f_min_z) > 1e-4 else 1.0
             nozzles = [(round(gx*sc), round(gy*sc), round(gz*sc), max(14, min(46, round(gr*sc*0.55))), max(75, min(200, round(gr*sc*2.3)))) for gx, gy, gz, gr in meta["fuel"]]
         else:
-            sc = 1.0
+            # TM-061: gdy model nie ma chunku FUEL (np. bomber3.pof), oszacuj skale z zasiegu GUNS!
+            g_max_z = max((abs(t[2]) for t in meta["guns"]), default=0.0)
+            sc = (max_z * 0.82) / g_max_z if g_max_z > 1e-4 else 1.0
             nozzles = FALLBACK_NOZZLES.get(lbl, [])
 
         base_v = len(verts)
