@@ -53,7 +53,7 @@ fs2_play_radio_sfx:
 fs2_play_voice_engage:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_eng,a0
-        move.l  #64000,d0
+        move.l  #18198,d0
         moveq   #4,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -62,7 +62,7 @@ fs2_play_voice_engage:
 fs2_play_voice_kill:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_kil,a0
-        move.l  #64000,d0
+        move.l  #13402,d0
         moveq   #4,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -71,7 +71,7 @@ fs2_play_voice_kill:
 fs2_play_voice_alert:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_alr,a0
-        move.l  #64000,d0
+        move.l  #3702,d0
         moveq   #5,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -80,7 +80,7 @@ fs2_play_voice_alert:
 fs2_play_voice_victory:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_vic,a0
-        move.l  #64000,d0
+        move.l  #31155,d0
         moveq   #5,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -100,7 +100,7 @@ fs2_music_adpcm: dc.l 0
 fs2_play_betty_hull:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_b_hull,a0
-        move.l  #45102,d0
+        move.l  #25635,d0
         moveq   #4,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -109,7 +109,7 @@ fs2_play_betty_hull:
 fs2_play_betty_subspace:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_b_sub,a0
-        move.l  #64000,d0
+        move.l  #53499,d0
         moveq   #5,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -118,7 +118,7 @@ fs2_play_betty_subspace:
 fs2_play_betty_comms:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_b_com,a0
-        move.l  #14000,d0
+        move.l  #4779,d0
         moveq   #5,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0

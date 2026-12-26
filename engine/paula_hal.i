@@ -57,10 +57,10 @@ paula14_init:
         move.w  #126,$c6(a6)
         clr.w   $c8(a6)
 
-        ; AUD3: dedykowany kanal GLOSOWY (skrzydlowi / Betty / radio)
+        ; AUD3: dedykowany kanal GLOSOWY 16 kHz (period=222 -> do 4.01 s pelnych zdan!)
         move.l  #p14_vox_b0,$d0(a6)
         move.w  #P14_VOX_SMP/2,$d4(a6)
-        move.w  #126,$d6(a6)
+        move.w  #222,$d6(a6)
         clr.w   $d8(a6)
 
         move.w  #$8203,$96(a6)      ; wlacz DMA AUD0 i AUD1 (muzyka)

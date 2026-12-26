@@ -37,7 +37,7 @@
 | 116 | **aura3d_set_camera_angles** | Podprocedura modułu `aura3d_math.i` |
 | 144 | **aura3d_isqrt32** | Podprocedura modułu `aura3d_math.i` |
 | 178 | **aura3d_camera_lookat** | Podprocedura modułu `aura3d_math.i` |
-| 303 | **transform_and_project_verts** | Podprocedura modułu `aura3d_math.i` |
+| 313 | **transform_and_project_verts** | Podprocedura modułu `aura3d_math.i` |
 
 ## `engine/aura3d_mesh.i` (4)
 

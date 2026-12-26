@@ -2642,3 +2642,12 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
   - Auto-odradzanie nowej fali gdy wszyscy wrogowie zostana zniszczeni.
 - Filmowa kamera `aura3d_camera_lookat` (`Ry=0`): szeroki oddychajacy lot orbitalny (`2800..4400`, `y=220..860`) + przelaczenie `SPACJA`/LPM na kamere na skrzydle *Vipera*.
 - Weryfikacja: `PL` 74 100 B, `EN` 74 052 B, Wiki 113 modulow / 1021 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-084: Obrot mglawicy 360 st. z kamera LookAt + pelne glosy Solaris 16 kHz (do 4.01 s, -457 KB!)
+- `engine/aura3d_math.i`: `aura3d_camera_lookat` aktualizuje teraz `cam_yaw` (`a3d_atan2_256(-Fx, Fz)`) i `cam_pitch` (`Fy >> 2`), dzieki czemu panoramiczna mglawica kosmiczna (`fs2_render_space_skybox`) obraca sie plynnie razem z kamera zamiast stac w miejscu!
+- Przerobiono przez `ffmpeg` 7 oryginalnych glosow z `packs/slrs-audio/` na `16 000 Hz` `s16be` (`period=222` na `AUD3` -> do `4.01 s` bez ucinania w tym samym buforze `65 536 B` Chip RAM!), z normalizacja `peak=29500` i fade-in/out:
+  - `sfx16_v_eng.bin` `18 198` smp (`1.14 s`), `sfx16_v_kil.bin` `13 402` smp (`0.84 s`), `sfx16_v_alr.bin` `3 702` smp (`0.23 s`), `sfx16_v_vic.bin` `31 155` smp (`1.95 s`),
+  - `sfx16_b_hull.bin` `25 635` smp (`1.60 s`), `sfx16_b_sub.bin` `53 499` smp (`3.34 s`), `sfx16_b_com.bin` `4 779` smp (`0.30 s`).
+- `engine/paula_hal.i` & `engine/paula_mixer.i`: `AUD3` przestawiony na `period=222` (`16 kHz`) i timer `divu.l #16000`. `AUD2` SFX nadal ostre `28 150 Hz` (`period=126`).
+- Bonus: `rom_p` spadl z `1 067 048 B` do `609 584 B` (**-457 KB**!).
+- Weryfikacja: `PL` 74 124 B, `EN` 74 076 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

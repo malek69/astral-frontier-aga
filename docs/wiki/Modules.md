@@ -8,7 +8,7 @@
 |---|---:|---|
 | `engine/aura3d_clip.i` | 145 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_envmap.i` | 1078 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_math.i` | 538 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_math.i` | 548 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_mesh.i` | 429 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_particles.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_raster.i` | 348 | Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020) |

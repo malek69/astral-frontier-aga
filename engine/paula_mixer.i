@@ -96,10 +96,10 @@ p14_trigger_sfx:
         move.b  d4,(a1)+
         dbf     d3,.vcv
 
-        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 4 (32-bit!)
+        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 16000 + 4 (AUD3 @ 16 kHz!)
         move.l  d0,d3
         mulu.l  #50,d3
-        divu.l  #28150,d3
+        divu.l  #16000,d3
         addq.w  #4,d3
         move.w  d3,p14_vox_active
         move.w  d3,p14_voice_hold
@@ -108,7 +108,7 @@ p14_trigger_sfx:
         move.w  #$0008,$96(a6)          ; wylacz tylko AUD3 (nie ruszaj AUD2!)
         move.l  #p14_vox_b0,$d0(a6)
         move.w  d2,$d4(a6)
-        move.w  #126,$d6(a6)
+        move.w  #222,$d6(a6)            ; 16 kHz (period=222 -> do 4.01 s!)
         move.w  #64,$d8(a6)
         move.w  #$8208,$96(a6)          ; wlacz AUD3
         ; TM-081: NIE nadpisuj AUD3LC natychmiast! Kolejkuj zero na nastepna klatke VBL!
