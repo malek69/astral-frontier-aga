@@ -14,10 +14,10 @@ fs2_play_laser_sfx:
         tst.w   fs2_wpn_primary
         bne.s   .pl_prm
         lea     sfx16_laser,a0
-        move.l  #10500,d0
+        move.l  #22000,d0
         bra.s   .pl_go
 .pl_prm:lea     sfx16_prom,a0
-        move.l  #12000,d0
+        move.l  #9796,d0
 .pl_go: moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -26,7 +26,7 @@ fs2_play_laser_sfx:
 fs2_play_msl_sfx:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_msl,a0
-        move.l  #16000,d0
+        move.l  #22000,d0
         moveq   #1,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -44,7 +44,7 @@ fs2_play_boom_sfx:
 fs2_play_radio_sfx:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_radio,a0
-        move.l  #14000,d0
+        move.l  #2717,d0
         moveq   #3,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0

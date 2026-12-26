@@ -371,3 +371,15 @@
   - `engine/aura3d_physics.i`: czysta fizyka cial sztywnych **0% zaleznosci od `cam_x/y/z`** — integracja `pos += vel`, prawdziwe kolizje sfera<->sfera z normalna 3D w **3 osiach `X/Y/Z`** i rozdzialem wg masy (`A3D_ENT_F_CAPITAL`).
   - `engine/aura3d_camera.i`: niezalezna wolna kamera-obserwator (`a3d_cam_look_at_pos` z `Ry=0` + synchronizacja skyboxa 360 st. oraz `a3d_cam_follow_entity` dla dowolnego bytu).
 - Weryfikacja: `PL` 74 992 B, `EN` 74 944 B, Wiki **116 modulow / 1026 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-091: Generyczny `aura3d_ai.i` + pelna rotacja 3x3 luf + oryginalne SFX Solaris
+- Nowy modul `engine/aura3d_ai.i` podpiety w `engine/aura3d_v2.i`: **0% zaleznosci od gry i kamery `cam_x/y/z`** — wyszukiwanie najblizszego wroga w `a3d_ents`, `a3d_atan2_256(-dx, dz)`, plynne `ATTACK_RUN <-> EVADE`, LERP roll `/4`, martwe strefy i 32-bitowa inercja predkosci.
+- `fs2_game/fs2_weapons.i`: `fs2_spawn_enemy_bolt` obraca teraz caly wektor lufy `(gun_x, gun_y, gun_z)` **pelna macierza 3x3 obiektu** (`build_rot_matrix_3d`) — lasery wylatuja scisle z luf modelu pod kazdym katem!
+- Podmieniono pozostale 5 SFX na **oryginalne pliki z `packs/slrs-audio/data/sounds/`** (`ffmpeg`, normalizacja `peak=29500`, fade-in/out do `0`):
+  - `sfx16_laser.bin` <- `cwlaser.ogg` (`22 000` smp @ `28 150 Hz`)
+  - `sfx16_prom.bin`  <- `cannon.ogg` (`9 796` smp @ `28 150 Hz`)
+  - `sfx16_msl.bin`   <- `missilelaunch.ogg` (`22 000` smp @ `28 150 Hz`)
+  - `sfx16_boom.bin`  <- `ExplosionDeep.ogg` (`22 000` smp @ `28 150 Hz`)
+  - `sfx16_radio.bin` <- `Comm_Voice_Start.ogg` (`2 717` smp @ `16 000 Hz`)
+- `engine/gfx_engine.i`: zamiana `bsr.w vbl_poll_kbd_lmb` na `jsr` (po przekroczeniu 32 KB zasiegu).
+- Weryfikacja: `PL` 75 624 B, `EN` 75 576 B, Wiki **117 modulow / 1027 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

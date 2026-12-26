@@ -257,7 +257,7 @@ wait_vbl:
         cmp.l   #$00002000,d0
         bhs.s   .w_v1
         addq.l  #1,vbl_tick
-        bsr.w   vbl_poll_kbd_lmb        ; bezpiecznie poza IRQ!
+        jsr     vbl_poll_kbd_lmb        ; bezpiecznie poza IRQ!
         jsr     paula14_mix_frame
         movem.l (sp)+,d0-d1/a0-a2/a6
         rts

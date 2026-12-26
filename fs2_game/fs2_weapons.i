@@ -164,35 +164,66 @@ fs2_spawn_enemy_bolt:
         bge.s   .eb_gok2
         move.w  #-600,d6
 .eb_gok2:
-        ; TM-088: transformuj lokalne gun_z wzdluz wektora nosa (-256..+256) -> asr #8!
-        move.w  12(a4),d0
-        muls.w  d6,d0
+        ; TM-091: PELNA rotacja 3x3 punktu lufy (gun_x, gun_y, gun_z) macierza obiektu!
+        ; Zero przyblizen i zero laserow wylatujacych z boku / spoza kadluba!
+        movem.l d7/a0,-(sp)
+        move.w  user_yaw,-(sp)
+        move.w  user_pitch,-(sp)
+        clr.w   user_yaw
+        clr.w   user_pitch
+        move.w  18(a4),d0
+        move.w  20(a4),d1
+        move.w  22(a4),d2
+        jsr     build_rot_matrix_3d
+        move.w  (sp)+,user_pitch
+        move.w  (sp)+,user_yaw
+
+        lea     rot_m00,a0
+        ; wx = (gun_x*r00 + gun_y*r01 + gun_z*r02) >> 8
+        move.w  d4,d0
+        muls.w  (a0),d0
+        move.w  d5,d7
+        muls.w  2(a0),d7
+        add.l   d7,d0
+        move.w  d6,d7
+        muls.w  4(a0),d7
+        add.l   d7,d0
         asr.l   #8,d0
-        add.w   d4,d0                   ; lekkie rozsuniecie luf
-        ext.l   d0
         asl.l   #8,d0
         asl.l   #6,d0
         add.l   (a4),d0
         move.l  d0,(a1)
 
-        move.w  14(a4),d0
-        muls.w  d6,d0
+        ; wy = (gun_x*r10 + gun_y*r11 + gun_z*r12) >> 8
+        move.w  d4,d0
+        muls.w  6(a0),d0
+        move.w  d5,d7
+        muls.w  8(a0),d7
+        add.l   d7,d0
+        move.w  d6,d7
+        muls.w  10(a0),d7
+        add.l   d7,d0
         asr.l   #8,d0
-        add.w   d5,d0
-        ext.l   d0
         asl.l   #8,d0
         asl.l   #6,d0
         add.l   4(a4),d0
         move.l  d0,4(a1)
 
-        move.w  16(a4),d0
-        muls.w  d6,d0
+        ; wz = (gun_x*r20 + gun_y*r21 + gun_z*r22) >> 8
+        move.w  d4,d0
+        muls.w  12(a0),d0
+        move.w  d5,d7
+        muls.w  14(a0),d7
+        add.l   d7,d0
+        move.w  d6,d7
+        muls.w  16(a0),d7
+        add.l   d7,d0
         asr.l   #8,d0
-        ext.l   d0
         asl.l   #8,d0
         asl.l   #6,d0
         add.l   8(a4),d0
         move.l  d0,8(a1)
+        movem.l (sp)+,d7/a0
         movem.l (sp)+,d4-d6/a0
         ; Wylicz kierunek do celu (fs2_ai_tx/ty/tz) z ograniczeniem kroku do +/-36 jedn./klatke
         move.l  fs2_ai_tx,d0

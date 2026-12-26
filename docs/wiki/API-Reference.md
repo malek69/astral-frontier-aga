@@ -2,7 +2,13 @@
 
 ---
 
-# Indeks Procedur API (1026)
+# Indeks Procedur API (1027)
+
+## `engine/aura3d_ai.i` (1)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 13 | **a3d_ai_step** | Podprocedura modułu `aura3d_ai.i` |
 
 ## `engine/aura3d_camera.i` (2)
 
@@ -1301,7 +1307,7 @@
 | 5 | **fs2_spawn_player_bolts** | Podprocedura modułu `fs2_weapons.i` |
 | 103 | **fs2_spawn_missile** | Podprocedura modułu `fs2_weapons.i` |
 | 130 | **fs2_spawn_enemy_bolt** | Podprocedura modułu `fs2_weapons.i` |
-| 241 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
+| 272 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
 
 ## `fs2_game/fs2_world.i` (14)
 
