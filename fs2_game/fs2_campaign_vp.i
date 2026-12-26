@@ -7,21 +7,21 @@ vp_m0_brief: dc.b "PATROL MGLAWICY DURIUS  WYKRYJ ZWIADOWCOW",0
 vp_m0_radio: dc.b "ARTEMIS  BRAK SYGNALOW NA RADARZE  OSTROZNIE",0
         even
 vp_m0_ships:
-        ; 2 skrzydlowych w szerokiej eskorcie + rozlegly sektor bojowy Solaris (2.5x wieksza przestrzen!)
+        ; 2 skrzydlowych w eskorcie + wrogie eskadry w pelnym pierscieniu 360 stopni na radarze!
         dc.w -720,-60,1100,0,0,780
         dc.w 720,-50,1250,0,0,780
-        dc.w -1400,220,3400,1,1,420
-        dc.w 1350,-180,3900,1,1,420
-        dc.w 260,380,4700,1,1,460
-        dc.w -3100,480,5600,1,1,440
-        dc.w 2950,-420,6200,1,1,440
-        dc.w -4800,-360,7600,1,1,460
-        dc.w 4650,520,8400,1,1,460
-        dc.w -2100,-620,9200,4,1,580
-        dc.w 2300,560,10100,4,1,580
-        dc.w -3900,160,11200,2,1,720
-        dc.w 4200,-240,12300,2,1,720
-        dc.w 350,280,13500,3,1,860
+        dc.w -1100,180,3200,1,1,420      ; przod lewo
+        dc.w 1150,-140,3500,1,1,420      ; przod prawo
+        dc.w 3800,320,1600,1,1,460       ; prawa flanka
+        dc.w -3900,-240,1800,1,1,440     ; lewa flanka
+        dc.w 4200,-180,-1400,1,1,440     ; prawy tyl
+        dc.w -4100,260,-1700,1,1,460     ; lewy tyl
+        dc.w 900,380,-3600,1,1,460       ; tyl prawo
+        dc.w -1100,-320,-3900,4,1,580    ; tyl lewo
+        dc.w 2900,520,5200,4,1,580       ; daleki przod prawo
+        dc.w -3100,-360,5600,2,1,720     ; daleki przod lewo
+        dc.w 2400,-260,-5400,2,1,720     ; daleki tyl
+        dc.w 0,240,6800,3,1,860          ; korweta front
 
 ; --- MISJA 1 (2.fs2, 47 obiektow zrodlowych) ---
 vp_m1_title: dc.b "FORCE YOUR WAY",0

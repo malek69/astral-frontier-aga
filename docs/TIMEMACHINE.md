@@ -748,3 +748,24 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+## TM-042 — 2026-12-26 09:34 — Analiza nagrania `.webm`: twarda kolizja gracz ↔ statek, `4×` częstsze lasery AI i pierścień `360°` na radarze
+
+### Wnioski z nagrania `Nagranie_ekranu_20261226_093138.webm` (`f_01.png`, `f_02.png`)
+1. Grafika i HUD (`5×10` px) wyglądają ostro i czytelnie (`DYSTANS 514` → `047`).
+2. Na `f_02.png` statek zbliżył się na **`DYSTANS 047`** mimo kolizji `R=360` (zbyt słabe odbicie `d4 << 13`).
+3. Na radarze (`f_01.png`) wszystkie 12 kropek wrogów leżało w jednej gromadzie na godzinie `12:00`.
+4. AI strzelało zbyt rzadko (raz na `64` klatki = `1.3 s`).
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_world.i` | `bb986785` | `71818a34` | Twarda kolizja sferyczna (`R=450`/`850`) z wypchnięciem gracza i statku na pełny dystans `R+120`, wyhamowaniem ciągu (`ship_throttle=42`, `.b`) i obrażeniami tarczy/kadłuba |
+| `fs2_game/fs2_ai.i` | `32dd5fc5` | `00059e26` | **`4×` częstszy ogień** myśliwców i skrzydłowych (`and.w #15,d0`) oraz `2×` częstszy ogień wieżyczek okrętów liniowych (`and.w #31,d0`) |
+| `fs2_game/fs2_campaign_vp.i` | `45127dab` | `fa7c3b2b` | Rozkład wrogów w M0 w pełnym pierścieniu **`360°`** na radarze (front, lewa/prawa flanka, tył, góra/dół) |
+
+### Weryfikacja
+- Build `PL` (`69 792` B) i `EN` (`69 744` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---

@@ -285,23 +285,23 @@ fs2_update_shivan_ai:
         move.w  d2,14(a4)
         move.w  d3,16(a4)
 
-        ; Ogien tylko w fazie ATTACK_RUN (bit 6 == 0) i w stozku przed dziobem
+        ; Ogien w fazie ATTACK_RUN: 4x czestsze serie laserowe (prawdziwa bitwa kosmiczna!)
         btst    #6,30(a4)
         bne.s   .ai_dn
         moveq   #0,d0
         move.b  31(a4),d0
         tst.b   29(a4)
         beq.s   .fr_f
-        and.w   #TBL_AI_HOSTILE_MASK,d0
-        cmp.w   #20,d0
+        and.w   #15,d0
+        cmp.w   #4,d0
         bne.s   .ai_dn
         bsr.w   fso_ai_check_firing_cone
         tst.l   d0
         beq.s   .ai_dn
         bsr.w   fs2_spawn_enemy_bolt
         bra.s   .ai_dn
-.fr_f:  and.w   #TBL_AI_FRIENDLY_MASK,d0
-        cmp.w   #38,d0
+.fr_f:  and.w   #15,d0
+        cmp.w   #10,d0
         bne.s   .ai_dn
         bsr.w   fso_ai_check_firing_cone
         tst.l   d0
@@ -326,8 +326,8 @@ fs2_update_shivan_ai:
         move.w  d3,16(a4)
         moveq   #0,d0
         move.b  31(a4),d0
-        and.w   #63,d0
-        cmp.w   #12,d0
+        and.w   #31,d0
+        cmp.w   #8,d0
         bne.s   .cap_dn
         bsr.w   fs2_spawn_enemy_bolt
 .cap_dn:rts
