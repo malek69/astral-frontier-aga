@@ -102,6 +102,17 @@ solaris_sync_from_legacy:
         move.w  d1,A3D_E_FWD_X(a1)
         move.w  d2,A3D_E_FWD_Y(a1)
         move.w  d3,A3D_E_FWD_Z(a1)
+        ; Pelna predkosc poczatkowa po spawnie (VEL = FWD * MAX_SPD) -> zero stania i krecenia sie w miejscu!
+        move.w  A3D_E_MAX_SPD(a1),d4
+        move.w  d1,d0
+        muls.w  d4,d0
+        move.l  d0,A3D_E_VEL_X(a1)
+        move.w  d2,d0
+        muls.w  d4,d0
+        move.l  d0,A3D_E_VEL_Y(a1)
+        move.w  d3,d0
+        muls.w  d4,d0
+        move.l  d0,A3D_E_VEL_Z(a1)
         bra.s   .sfl_nx
 .sfl_dead:
         clr.b   A3D_E_FLAGS(a1)
