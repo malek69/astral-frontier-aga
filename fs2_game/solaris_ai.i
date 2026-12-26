@@ -31,6 +31,8 @@ solaris_ai_step:
         tst.b   A3D_E_AI_MODE(a4)       ; mysliwiec strzela w ATTACK_RUN
         bne.w   .sa_nx
         cmp.w   #4,d1
+        beq.s   .sa_fire
+        cmp.w   #12,d1
         bne.w   .sa_nx
         bra.s   .sa_fire
 .sa_cap:

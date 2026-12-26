@@ -105,7 +105,17 @@ a3d_ai_step:
         asr.l   #8,d3
         asr.l   #6,d3
 
-        ; Rozproszenie formacji wg indeksu slota d7 (zero wbijania sie w jedna kupe!)
+        ; Przelaczanie stanow: ATTACK_RUN (0) <-> EVADE (1)
+        ; Mniejszy prog (1300) i krotszy luk (65 kl.) -> dluzszy nalot z ogniem!
+        tst.b   A3D_E_AI_MODE(a4)
+        bne.s   .aa_evade
+        cmp.l   #1300,d5
+        bge.s   .aa_spread
+        move.b  #1,A3D_E_AI_MODE(a4)
+        move.w  #65,A3D_E_AI_TIMER(a4)
+        bra.s   .aa_evade
+.aa_spread:
+        ; Rozproszenie formacji TYLKO na dystansie >= 1300 (na podejsciu celuje czysto w cel!)
         btst    #0,d7
         beq.s   .aa_sp_a
         add.w   #280,d2
@@ -116,19 +126,10 @@ a3d_ai_step:
         btst    #1,d7
         beq.s   .aa_sp_c
         add.w   #260,d1
-        bra.s   .aa_sp_d
+        bra.s   .aa_steer
 .aa_sp_c:
         sub.w   #260,d1
-.aa_sp_d:
-
-        ; Przelaczanie stanow: ATTACK_RUN (0) <-> EVADE (1)
-        ; Mniejszy prog (1300) i krotszy luk (65 kl.) -> dluzszy nalot z ogniem!
-        tst.b   A3D_E_AI_MODE(a4)
-        bne.s   .aa_evade
-        cmp.l   #1300,d5
-        bge.s   .aa_steer
-        move.b  #1,A3D_E_AI_MODE(a4)
-        move.w  #65,A3D_E_AI_TIMER(a4)
+        bra.s   .aa_steer
 
 .aa_evade:
         tst.w   A3D_E_AI_TIMER(a4)

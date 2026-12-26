@@ -83,7 +83,7 @@ solaris_sync_from_legacy:
         move.w  #240,A3D_E_RADIUS(a1)
         move.w  #1,A3D_E_MASS(a1)
         move.w  #16384*14/256,A3D_E_MAX_SPD(a1)
-        move.w  #1,A3D_E_TURN_RATE(a1)
+        move.w  #3,A3D_E_TURN_RATE(a1)  ; proporcjonalny plynny skret 1..3 (nie sztywne 1!)
         bra.s   .sfl_fwd
 .sfl_cap:
         ; Okret liniowy (CAPITAL -> ciezki, nieodpychalny!)
