@@ -1332,20 +1332,20 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 14 | **solaris_ai_step** | Podprocedura modułu `solaris_ai.i` |
+| 10 | **solaris_ai_step** | Podprocedura modułu `solaris_ai.i` |
 
 ## `fs2_game/solaris_obj.i` (2)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 61 | **solaris_sync_from_legacy** | Podprocedura modułu `solaris_obj.i` |
-| 141 | **solaris_sync_to_legacy** | Podprocedura modułu `solaris_obj.i` |
+| 41 | **solaris_sync_from_legacy** | Podprocedura modułu `solaris_obj.i` |
+| 122 | **solaris_sync_to_legacy** | Podprocedura modułu `solaris_obj.i` |
 
 ## `fs2_game/solaris_physics.i` (1)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 14 | **solaris_physics_step** | Podprocedura modułu `solaris_physics.i` |
+| 8 | **solaris_physics_step** | Podprocedura modułu `solaris_physics.i` |
 
 ## `fs2_game/solaris_techdemo.i` (2)
 

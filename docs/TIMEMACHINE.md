@@ -2705,3 +2705,10 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
   - `sfx16_radio.bin` <- `Comm_Voice_Start.ogg` (`2 717` smp @ `16 000 Hz`)
 - `engine/gfx_engine.i`: zamiana `bsr.w vbl_poll_kbd_lmb` na `jsr` (po przekroczeniu 32 KB zasiegu).
 - Weryfikacja: `PL` 75 624 B, `EN` 75 576 B, Wiki **117 modulow / 1027 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-092: Pelna integracja Solaris z modularnym rdzeniem Aura3D (`a3d_ents`, `a3d_phys_step`, `a3d_ai_step`)
+- `fs2_game/solaris_obj.i`: przepisany jako cienki adapter `fs2_ships <-> a3d_ents` (dane zyja w `engine/aura3d_scene.i`; `fs2_bss` spadl z `918 B` do **`22 B`**!).
+- `fs2_game/solaris_physics.i`: uproszczony do **`jmp a3d_phys_step`** (`9` linii, **0% kamery**, kolizje 3D z masa w 3 osiach `X/Y/Z`).
+- `fs2_game/solaris_ai.i`: uproszczony do cienkiego adaptera na **`a3d_ai_step`** (**0% kamery**!) + ogien z obracanych macierza `3x3` luf `fs2_ship_guns` z ograniczonym SFX.
+- Oszczednosc kodu: `75 624 B -> 74 060 B` (**-1 564 B**!).
+- Weryfikacja: `PL` 74 060 B, `EN` 74 012 B, Wiki **117 modulow / 1027 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
