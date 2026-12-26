@@ -119,8 +119,8 @@ def export_all():
             lod_tris = [(v_remap[t[0]], v_remap[t[1]], v_remap[t[2]], t[3], t[4], t[5], t[6], t[7]) for t in lod_tris_raw]
             out += [f"{lbl}_lod1_vert_count equ {len(lod_verts)}", f"{lbl}_lod1_verts:"] + [f"        dc.w    {x},{y},{z}" for x, y, z in lod_verts]
             out += [f"{lbl}_lod1_mesh:", f"        dc.w    {len(lod_tris)}"] + [f"        dc.w    {t[0]},{t[1]},{t[2]},${t[3]:04X},${t[4]:04X},${t[5]:04X},{t[6]},{t[7]}" for t in lod_tris]
-            # LOD_MID: ~550 najwiekszych trojkatow kadluba + wszystkie dysze (slot=3) i szyby (slot=2)
-            mid_keep = sorted(hull_tris, key=_tri_area, reverse=True)[:max(400, 550 - len(keep_fx))]
+            # LOD_MID: ~1100 najwiekszych trojkatow kadluba + wszystkie dysze (slot=3) i szyby (slot=2)
+            mid_keep = sorted(hull_tris, key=_tri_area, reverse=True)[:max(800, 1100 - len(keep_fx))]
             mid_raw = mid_keep + keep_fx
             mid_used = sorted({vi for t in mid_raw for vi in t[:3]})
             mid_remap = {old: new for new, old in enumerate(mid_used)}
