@@ -1,39 +1,29 @@
-**Nawigacja:** [Strona Główna](Home.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md) | [Architektura](Architecture.md) | [Dystrybucja .HDF](Distribution-HDF.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Architektura](Architecture.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [Dystrybucja .HDF](Distribution-HDF.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md)
 
 ---
 
-# freespace2-thea1200 — Encyklopedia Techniczna
+# Astral Frontier: Solaris AGA — Encyklopedia Techniczna (`v2.0.5`)
 
 | Statystyka | Wartość |
 |---|---|
-| **Katalog projektu** | `/home/malek69/freespace2-thea1200` |
-| **Pliki projektu** | **4634** |
-| **Moduły kodu** | **103** |
-| **Funkcje / Etykiety API** | **983** |
-| **Stałe sprzętowe (`equ`)** | **118** |
+| **Wersja projektu** | **`v2.0.5`** (silnik **[Aura3D AGA Engine v2.0.5](https://github.com/malek69/aura3d-aga-engine)**) |
+| **Moduły kodu (`engine/` + `fs2_game/` + `tools/`)** | **119** |
+| **Funkcje / Etykiety API** | **1 031** |
+| **Audyt QA (`tools/qa_solaris_audit.py`)** | **0 błędów, 0 ostrzeżeń** |
 
 ## Spis rozdziałów Wiki
+* **[Architektura Silnika i Gry (`Architecture.md`)](Architecture.md)** — tryby THEA1200 Bare-Metal AGA i potok klatki
+* **[AGA & Paula (`Hardware-AGA-Paula.md`)](Hardware-AGA-Paula.md)** — `640×480` bare-metal, `BPLCON3`, bezprzerwaniowe DMA `AUD0–AUD3`
+* **[Mapa Pamięci (`Memory-Map.md`)](Memory-Map.md)** — rozkład hunków Fast RAM / Chip RAM
+* **[Dystrybucja `.HDF` (`Distribution-HDF.md`)](Distribution-HDF.md)** — bootowalne obrazy FFS/RDB dla THEA1200 (PL/EN; budowanie `.lha` wstrzymane)
 * **[Przegląd modułów kodu (`Modules.md`)](Modules.md)** — opis każdego pliku źródłowego i jego roli
 * **[Stałe i adresy sprzętowe (`Constants.md`)](Constants.md)** — definicje `equ` i rejestrów
-* **[Pełny Indeks API (`API-Reference.md`)](API-Reference.md)** — wszystkie 983 procedur z podglądem kodu
+* **[Pełny Indeks API (`API-Reference.md`)](API-Reference.md)** — wszystkie 1 031 procedur
 * **[Drzewo plików (`Structure.md`)](Structure.md)** — kompletna lista plików
-* **[Architektura Silnika (`Architecture.md`)](Architecture.md)** — tryby THEA1200 Bare-Metal AGA i potok klatki
-* **[Dystrybucja `.HDF` (`Distribution-HDF.md`)](Distribution-HDF.md)** — bootowalne obrazy FFS dla THEA1200 (PL/EN)
 
----
-
-| Wersja językowa | Opis projektu | Historia zmian | Modowanie | Mapa drogowa |
-| :---: | :---: | :---: | :---: | :---: |
-| **Polski (PL)** | **README (PL)** | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
-| **English (EN)** | [README (EN)](README_EN.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |
-
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.3"></p>
-
-
-## O projekcie — Konwersja gry *Solaris* na THEA1200 / Amiga AGA
-
-**Astral Frontier: OpenSpace AGA** to dedykowany silnik 3D oraz konwersja pełnometrażowej gry kosmicznej **Solaris** napisana od podstaw w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) — bez warstw pośrednich C++/SDL — z myślą o konsoli **THEA1200 (Retro Games Ltd)** oraz rozbudowanych komputerach **Amiga AGA (MC68040/060 + Fast RAM)** w pełnej rozdzielczości **`640×480` (256 kolorów, Non-Interlaced)**.
-
-### Czym jest *Solaris* i skąd pochodzą zasoby?
-- **Co to jest *Solaris*:** *Solaris* (autorstwa *0rph3u5* i społeczności *Hard Light Productions*) to uznana, darmowa produkcja typu *total conversion / standalone mod* zbudowana na otwartym silniku **FreeSpace 2 Open (SCP)**. Gra przenosi gracza do **XXV wieku**, w sam środek konfliktu między Federacją (*Commonwealth / Federation*) a *Qahtadnan Union*. Wcielasz się w porucznika Rossa, pilota myśliwca **Viper Defender** stacjonującego na pokładzie krążownika lotniskowca **FNS Artemis** (*Task Force 55*) w układzie Durius.
-- **Gdzie znajduje się oryginalny *Solaris*:** Oficjalna wersja PC gry *Solaris* jest dystrybuowana za darmo poprzez platformę **FSNebula / KnossosNET** (`fsnebula.org` — pakiet `solaris`) oraz społeczność **Hard Light Productions** (`hard
+## Szybkie linki projektu
+* [README (PL)](../../README.md) | [README (EN)](../../README_EN.md)
+* [CHANGELOG (PL)](../../CHANGELOG.md) | [CHANGELOG (EN)](../../CHANGELOG_EN.md)
+* [ROADMAP (PL)](../../ROADMAP.md) | [ROADMAP (EN)](../../ROADMAP_EN.md)
+* [MODDING (PL)](../../MODDING.md) | [MODDING (EN)](../../MODDING_EN.md)
+* [Wiki silnika Aura3D](https://github.com/malek69/aura3d-aga-engine/tree/main/docs/wiki)

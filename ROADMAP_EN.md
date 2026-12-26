@@ -1,12 +1,17 @@
 # ROADMAP: Astral Frontier: Solaris AGA (THEA1200 Bare-Metal)
 
-## Target Architecture (21st Century / THEA1200)
-- **Hardware Target:** THEA1200 (AGA M68020 replica + 8 MB Fast RAM), direct boot from `.hdf` / `.zip` disk image.
-- **Execution Model:** AmigaDOS `LoadSeg` -> asset preload -> `sys_takeover` -> full **Bare-Metal 68020 + AGA + Paula** (WHDLoad `.lha` deferred until game completion).
+> [Polski (PL)](ROADMAP.md) | [README (EN)](README_EN.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Wiki](docs/wiki/Home.md)
 
-## Rebuild Stages (Module by Module)
-- [x] **Stage 1 — Bare-Metal Foundation (`freespace2.s`, `gfx_engine.i`, `copper_sky.i`):** custom `bm_copper` `640×480` AGA 256-color display (24-bit `BPLCON3`, `0× LoadRGB32`, `DIWSTOP=$1cc1`, `LOF` in VBL, RDB `.hdf` boot).
-- [x] **Stage 2 — Paula 28 kHz Audio (`paula_hal.i`, `paula_mixer.i`):** `signed 8-bit PCM` @ `28 150 Hz`, `32 768` B double buffer in `chip_mod,data_c` (`MEMF_CHIP`), `1.60 MB` music buffer.
-- [x] **Stage 3 — C2P & Fast Clear (`c2p_chunky.i`, `fast_clear.i`):** single-pass 32-bit Mikael Kalms C2P (`c2p1x1_8_c5`, `7.0×` faster) and `clear_zbuffer_v2` (`3 ms` on `Turbo 68040 JIT`).
-- [ ] **Stage 4 — 3D Engine & Rasterizer (`aura3d_mesh.i`, `aura3d_raster.i`, `vector_engine_unified.i`):** further scanline loop (`438 ms`), Z-buffer and backface culling optimization.
-- [ ] **Stage 5 — 6DoF Gameplay & Missions (`fs2_flight.i`, `fs2_world.i`, `fs2_hud.i`, `fs2_ai.i`):** full campaign flow, controls (LMB/kbd latches already in `wait_vbl`), AI and HUD polish.
+## Target Architecture (`v2.0.5`)
+- **Hardware Target:** **THEA1200** (Amiga AGA + `MC68040` + Fast RAM) and **Amiberry / WinUAE / FS-UAE**.
+- **Distribution:** direct boot from RDB disk image **`.hdf` + `.cfg`** (and `_FSUAE.zip` archive for emulators).
+- **WHDLoad `.lha`:** **paused** until physical THEA1200 FPS optimization and campaign completion are finished.
+
+## Rebuild Stages (Actual State `v2.0.5`)
+- [x] **Stage 1 — Bare-Metal Foundation (`freespace2.s`, `engine/gfx_engine.i`, `engine/copper_sky.i`):** custom `bm_copper` `640×480` AGA 256-color display (24-bit `BPLCON3`, `0× LoadRGB32`, `DIWSTOP=$1cc1`, `LOF` in VBL, RDB `.hdf` boot).
+- [x] **Stage 2 — Paula DMA Audio (`engine/paula_hal.i`, `engine/paula_mixer.i`):** non-IRQ DMA `AUD0–AUD3`, `28,150 Hz` music (`32,768 B` in `MEMF_CHIP`), 2-voice additive SFX mixer with `[-127..+127]` saturation, `16 kHz` voiceovers (EQ/compressor), and music auto-ducking (`18 → 10`).
+- [x] **Stage 3 — C2P & Fast Clear (`engine/c2p_chunky.i`, `engine/fast_clear.i`):** single-pass 32-bit Mikael Kalms C2P (`c2p1x1_8_c5`, `7.0×` faster) and `clear_zbuffer_v2` (`614,400 B`).
+- [x] **Stage 4 — Modular Aura3D v2.0.5 Core (`engine/aura3d_*.i`):** decoupled `aura3d_scene.i`, `aura3d_physics.i`, `aura3d_ai.i`, `aura3d_camera.i`, `aura3d_clip.i` (Sutherland–Hodgman `Z_NEAR=220`), `aura3d_beams.i`, and thin `solaris_*.i` adapters.
+- [x] **Stage 5 — 14-Ship AI vs AI Techdemo (`solaris_techdemo.i`):** 2 clean fighter squadrons, 3 director camera shots, 3D Line of Sight, 3 distinct weapon silhouettes (laser, plasma, missile), and screen-space culling.
+- [ ] **Stage 6 — Physical THEA1200 FPS Optimization (PRIORITY):** current real-hardware result is **`~5 FPS` (title) / `~1 FPS` (techdemo)**. Planned: optimize `fs2_render_space_skybox`, drop redundant buffer clear in `fs2_title.i`, keep C2P pointers/counter in registers, lower `LOD1` threshold (`7500 → ~3500–4000`), and verify `manhattan.cpu_speed` in `.cfg`.
+- [ ] **Stage 7 — Combat Feel & Campaign (`fs2_weapons.i`, `solaris_events.i`, `data/m00..m28.pak`):** enlarge fighter/bomber hit spheres (`140 → ~240–280`) and improve laser aiming feel, fix large `.pof` station geometry (`data/shp_6.msh`), and complete playthrough tests across all 29 missions.
