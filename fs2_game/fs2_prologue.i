@@ -500,9 +500,9 @@ fs2_stage_main_hall:
         cmp.l   #"SLRM",(a2)+
         beq.s   .mh_t_ok
         move.w  fs2_campaign_mission,d0
-        cmp.w   #28,d0
+        cmp.w   #9,d0
         ble.s   .mh_t_fb
-        moveq   #0,d0
+        moveq   #9,d0
 .mh_t_fb:lsl.w   #2,d0
         lea     vp_camp_titles,a0
         move.l  (a0,d0.w),a2
