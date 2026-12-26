@@ -10,7 +10,7 @@ Sprawdza:
   4. Efekty fs2_game/sfx16_*.bin (parzyste, <= limitow Dual-Bus AUD2/AUD3).
   5. Modele 3D w fs2_game/fs2_models.i (wszystkie 6 statkow, tablice GUNS/EYES).
   6. Zgodnosc bare-metal (brak LoadRGB32 / WaitTOF / OpenScreenTagList w aktywnych).
-  7. Gotowe obrazy releases/AstralFrontier_Solaris_AGA_{PL,EN}.hdf (20 MB, RDSK).
+  7. Gotowe obrazy releases/AstralFrontier_Solaris_AGA_{PL,EN}.hdf (9 MB, RDSK).
   8. Wiki docs/wiki/ (aktualne moduly i procedury).
 """
 import glob
@@ -186,12 +186,12 @@ def check_releases():
             continue
         sz = os.path.getsize(p)
         sig = open(p, "rb").read(4)
-        if sz != 20971520:
-            fail(f"{os.path.basename(p)}: rozmiar {sz} != 20971520")
+        if sz != 9437184:
+            fail(f"{os.path.basename(p)}: rozmiar {sz} != 9437184")
         elif sig != b"RDSK":
             fail(f"{os.path.basename(p)}: zla sygnatura {sig!r} (oczekiwano b'RDSK')")
         else:
-            ok(f"{os.path.basename(p)}: 20 MB, sygnatura RDSK OK")
+            ok(f"{os.path.basename(p)}: 9 MB, sygnatura RDSK OK")
         cfg = os.path.join(ROOT, f"releases/AstralFrontier_Solaris_AGA_{lang}.cfg")
         if os.path.exists(cfg):
             ok(f"{os.path.basename(cfg)}: {os.path.getsize(cfg)} B OK")
