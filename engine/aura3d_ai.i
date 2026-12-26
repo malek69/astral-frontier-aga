@@ -117,19 +117,21 @@ a3d_ai_step:
         tst.w   A3D_E_AI_TIMER(a4)
         beq.s   .aa_ev_end
         subq.w  #1,A3D_E_AI_TIMER(a4)
-        ; Szerokie odejscie lukiem w bok (wektor prostopadly, bez baczka w miejscu!)
+        ; Lagodne odejscie lukiem w bok (45 st. zamiast nagłego skoku o 90 st.!)
         move.w  d1,d0
-        move.w  d3,d1
-        neg.w   d1
-        move.w  d0,d3
+        asr.w   #1,d0
+        move.w  d3,d4
+        asr.w   #1,d4
         btst    #0,d7
         beq.s   .aa_ev_l
-        neg.w   d1
-        neg.w   d3
-        add.w   #480,d2
+        sub.w   d4,d1
+        add.w   d0,d3
+        add.w   #320,d2
         bra.s   .aa_steer
 .aa_ev_l:
-        sub.w   #480,d2
+        add.w   d4,d1
+        sub.w   d0,d3
+        sub.w   #320,d2
         bra.s   .aa_steer
 .aa_ev_end:
         clr.b   A3D_E_AI_MODE(a4)
@@ -148,11 +150,11 @@ a3d_ai_step:
         bge.s   .aa_y2
         add.w   #256,d0
 .aa_y2:
-        ; TM-097: lagodniejsza krzywa skretu (asr #4) -> gladkie filmowe luki mysliwcow!
+        ; Plynne filmowe luki: szersza martwa strefa (+-4) eliminuje drgania i szarpanie!
         move.w  A3D_E_TURN_RATE(a4),d5
-        cmp.w   #2,d0
+        cmp.w   #4,d0
         ble.s   .aa_ym
-        asr.w   #4,d0
+        asr.w   #5,d0
         cmp.w   #1,d0
         bge.s   .aa_y1c
         moveq   #1,d0
@@ -160,9 +162,9 @@ a3d_ai_step:
         ble.s   .aa_yok
         move.w  d5,d0
         bra.s   .aa_yok
-.aa_ym: cmp.w   #-2,d0
+.aa_ym: cmp.w   #-4,d0
         bge.s   .aa_yz
-        asr.w   #4,d0
+        asr.w   #5,d0
         cmp.w   #-1,d0
         ble.s   .aa_y2c
         moveq   #-1,d0
@@ -177,20 +179,31 @@ a3d_ai_step:
         and.w   #255,d4
         move.w  d4,A3D_E_YAW(a4)
 
-        ; Filmowy przechył skrzydel (roll ~45 st.) przy skrecie (plynny LERP /8)
+        ; Wyrazny, plynny przechył bank-to-turn (do +-48 ~ 67 st., LERP /4 + dokladny powrot do 0!)
         move.w  d0,d4
-        asl.w   #5,d4
+        asl.w   #4,d4
+        add.w   d0,d4                   ; +-1..3 -> +-17..51
         neg.w   d4
-        cmp.w   #36,d4
+        cmp.w   #48,d4
         ble.s   .aa_r1
-        moveq   #36,d4
-.aa_r1: cmp.w   #-36,d4
+        moveq   #48,d4
+.aa_r1: cmp.w   #-48,d4
         bge.s   .aa_r2
-        moveq   #-36,d4
+        moveq   #-48,d4
 .aa_r2: move.w  A3D_E_ROLL(a4),d5
         sub.w   d5,d4
-        asr.w   #3,d4
+        beq.s   .aa_r_st
+        asr.w   #2,d4
+        bne.s   .aa_r_add
+        move.w  A3D_E_ROLL(a4),d4
+        neg.w   d4
+        bpl.s   .aa_r_s1
+        moveq   #-1,d4
+        bra.s   .aa_r_add
+.aa_r_s1:moveq  #1,d4
+.aa_r_add:
         add.w   d4,d5
+.aa_r_st:
         move.w  d5,A3D_E_ROLL(a4)
         movem.w (sp)+,d1-d3
 
