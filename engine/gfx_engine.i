@@ -107,7 +107,7 @@ bm_build_copper:
         move.l  #$01020000,(a0)+        ; BPLCON1
         move.l  #$01040024,(a0)+        ; BPLCON2
         move.l  #$01060000,(a0)+        ; BPLCON3: bank 0, LOCT=0
-        move.l  #$010c0011,(a0)+        ; BPLCON4
+        move.l  #$010c00ff,(a0)+        ; BPLCON4: ESPRM=15, OSPRM=15 (jasny bank COLOR240..255 dla SPR0..7!)
         move.l  #$01fc0003,(a0)+        ; FMODE: 64-bit fetch AGA
         move.l  #$008e2c81,(a0)+        ; DIWSTRT (640 px HIRES, VSTRT=$2c)
         move.l  #$00901cc1,(a0)+        ; DIWSTOP (VSTOP=$11c -> dokladnie 480 linii, bez paska!)
