@@ -152,6 +152,14 @@ draw_uv_z_tri:
     move.l  d2,d6
     muls.l  d0,d6
     add.l   d6,d5
+    move.w  v2_uv_anim_u,d6
+    swap    d6
+    clr.w   d6
+    add.l   d6,d4
+    move.w  v2_uv_anim_v,d6
+    swap    d6
+    clr.w   d6
+    add.l   d6,d5
     moveq   #0,d0
     bra.s   .xr_clip
 .xl_clip_ok:

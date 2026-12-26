@@ -157,12 +157,12 @@ solaris_run_techdemo:
         and.w   #$ff,d0
         add.w   d0,d0
         move.w  (a0,d0.w),d1
-        muls.w  #2900,d1
+        muls.w  #3200,d1
         asr.l   #8,d1                   ; ex
         add.w   #128,d0
         and.w   #510,d0
         move.w  (a0,d0.w),d2
-        muls.w  #2900,d2
+        muls.w  #3200,d2
         asr.l   #8,d2
         neg.w   d2                      ; ez
         move.w  d1,d0                   ; ex

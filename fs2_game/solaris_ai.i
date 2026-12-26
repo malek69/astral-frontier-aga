@@ -24,18 +24,55 @@ solaris_ai_step:
 
         addq.b  #1,SLRS_PHASE(a4)
 
-        ; 0. Okrety liniowe: staly kurs + wiezyczki obronne
+        ; 0. Okrety liniowe: staly kurs + wiezyczki celuja w najblizszego zyw. wroga!
         cmp.b   #2,SLRS_AI_MODE(a4)
-        bne.s   .sai_fgt
+        bne.w   .sai_fgt
         clr.w   SLRS_PITCH(a4)
         clr.w   SLRS_ROLL(a4)
         bsr.w   .sai_apply_vel
-        ; Wiezyczka strzela regularnie
+        ; Wiezyczka strzela regularnie w prawdziwy cel (TM-079: fix fs2_ai_tx/ty/tz!)
         moveq   #0,d0
         move.b  SLRS_PHASE(a4),d0
         and.w   #31,d0
         cmp.w   #12,d0
         bne.w   .sai_nx
+        ; Znajdz najblizszy cel przeciwnej druzyny
+        movem.l d5-d6/a0,-(sp)
+        move.l  cam_x,fs2_ai_tx
+        move.l  cam_y,fs2_ai_ty
+        move.l  cam_z,fs2_ai_tz
+        move.l  #$7fffffff,d5
+        lea     solaris_objs,a0
+        moveq   #SLRS_MAX_OBJS-1,d6
+.cap_sc:
+        tst.w   SLRS_HULL(a0)
+        ble.s   .cap_nx
+        move.b  SLRS_TEAM(a4),d0
+        cmp.b   SLRS_TEAM(a0),d0
+        beq.s   .cap_nx
+        move.l  SLRS_POS_X(a0),d0
+        sub.l   SLRS_POS_X(a4),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  SLRS_POS_Y(a0),d1
+        sub.l   SLRS_POS_Y(a4),d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  SLRS_POS_Z(a0),d2
+        sub.l   SLRS_POS_Z(a4),d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        jsr     a3d_approx_dist3
+        ext.l   d0
+        cmp.l   d5,d0
+        bge.s   .cap_nx
+        move.l  d0,d5
+        move.l  SLRS_POS_X(a0),fs2_ai_tx
+        move.l  SLRS_POS_Y(a0),fs2_ai_ty
+        move.l  SLRS_POS_Z(a0),fs2_ai_tz
+.cap_nx:lea     SLRS_OBJ_SIZE(a0),a0
+        dbf     d6,.cap_sc
+        movem.l (sp)+,d5-d6/a0
         movem.l d7/a3-a4,-(sp)
         move.l  a3,a4
         bsr.w   fs2_spawn_enemy_bolt
@@ -136,6 +173,11 @@ solaris_ai_step:
         dbf     d6,.sc_lp
 
 .sai_tgt_ok:
+        ; TM-079: zapisz prawdziwa pozycje celu do fs2_ai_tx/ty/tz przed strzalem!
+        move.l  d1,fs2_ai_tx
+        move.l  d2,fs2_ai_ty
+        move.l  d3,fs2_ai_tz
+
         ; Wektor do celu w >>14 (d1=dx, d2=dy, d3=dz)
         sub.l   SLRS_POS_X(a4),d1
         asr.l   #8,d1

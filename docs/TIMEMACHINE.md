@@ -2611,3 +2611,10 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `engine/aura3d_mesh.i`: zawężono Guard-band z `[-240..880]x[-180..660]` do `[-32..671]x[-32..511]` oraz limit rozpietosci do `260x200 px` (eliminacja trojkatow obcinanych do lewego gornego rogu `0,0`).
 - `fs2_game/solaris_techdemo.i`: odsunięto kamery w Aktach I i IV przed dziob `FNS Artemis` (`Z=-2433`): Akt I `ez=-4200`, Akt IV `ez=-3800..-5720` (wczesniej Akt IV startowal przy `ez=-2200`, czyli wewnatrz kadluba!).
 - Weryfikacja: `PL` 73 816 B, `EN` 73 768 B, Wiki 112 modulow / 1019 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-079: Audyt #4 - naprawa 4 krytycznych bugow AI, fizyki, rasteryzera i kadrowania
+- `fs2_game/solaris_ai.i`: **KRYTYCZNY FIX** - ani mysliwce, ani okrety liniowe nigdy nie ustawialy `fs2_ai_tx/ty/tz` przed `fs2_spawn_enemy_bolt`, przez co wszystkie lasery AI lecialy w `(0,0,0)`! Teraz kazdy mysliwiec zapisuje swoj cel w `.sai_tgt_ok`, a kazdy okret liniowy skanuje najblizszego zyw. wroga.
+- `fs2_game/solaris_physics.i`: **KRYTYCZNY FIX** - w kolizji gracz<->okret liniowy odpychalo caly lotniskowiec zamiast gracza (`cam_x/y/z`); dodano rowniez os `Y` przy wyznaczaniu dominujacej osi odbicia.
+- `engine/aura3d_raster.i`: dodano `v2_uv_anim_u/v` w galezi przycinania lewej krawedzi `xl < 0`.
+- `fs2_game/solaris_techdemo.i`: odsunieto orbite fregaty *Commonwealth* w Akcie II z `2900` na `3200`, aby caly dziob miescil sie w `0..639`.
+- Weryfikacja: `PL` 74 080 B, `EN` 74 032 B, Wiki 112 modulow / 1019 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

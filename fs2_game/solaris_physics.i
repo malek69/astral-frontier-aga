@@ -214,7 +214,7 @@ solaris_physics_step:
         cmp.w   d4,d5
         bge.w   .cp_nx
 
-        ; Wypchnij statek dokladnie poza sfere w dominujacej osi
+        ; Wypchnij statek (lub gracza, gdy to okret liniowy!) poza sfere w dominujacej osi
         sub.w   d5,d4
         add.w   #48,d4
         move.w  d0,d5
@@ -223,7 +223,28 @@ solaris_physics_step:
 .pnx:   move.w  d2,d3
         bpl.s   .pnz
         neg.w   d3
-.pnz:   cmp.w   d3,d5
+.pnz:   move.w  d1,d6
+        bpl.s   .pny
+        neg.w   d6
+.pny:   cmp.w   d5,d6
+        ble.s   .p_xz
+        cmp.w   d3,d6
+        ble.s   .p_xz
+        ; Dominuje os Y
+        move.w  d4,d3
+        tst.w   d1
+        bpl.s   .ppyp
+        neg.w   d3
+.ppyp:  ext.l   d3
+        asl.l   #8,d3
+        asl.l   #6,d3
+        cmp.b   #2,SLRS_AI_MODE(a2)
+        beq.s   .ppy_pl
+        add.l   d3,SLRS_POS_Y(a2)
+        bra.s   .pp_imp
+.ppy_pl:sub.l   d3,cam_y
+        bra.s   .pp_imp
+.p_xz:  cmp.w   d3,d5
         bgt.s   .pp_x
         move.w  d4,d3
         tst.w   d2
@@ -232,7 +253,11 @@ solaris_physics_step:
 .ppzp:  ext.l   d3
         asl.l   #8,d3
         asl.l   #6,d3
+        cmp.b   #2,SLRS_AI_MODE(a2)
+        beq.s   .ppz_pl
         add.l   d3,SLRS_POS_Z(a2)
+        bra.s   .pp_imp
+.ppz_pl:sub.l   d3,cam_z
         bra.s   .pp_imp
 .pp_x:  move.w  d4,d3
         tst.w   d0
@@ -241,7 +266,11 @@ solaris_physics_step:
 .ppxp:  ext.l   d3
         asl.l   #8,d3
         asl.l   #6,d3
+        cmp.b   #2,SLRS_AI_MODE(a2)
+        beq.s   .ppx_pl
         add.l   d3,SLRS_POS_X(a2)
+        bra.s   .pp_imp
+.ppx_pl:sub.l   d3,cam_x
 .pp_imp:
         ; Odbicie pędu gracza (fizyczne zderzenie bez teleportu!)
         move.l  ship_vx,d0
