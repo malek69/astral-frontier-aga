@@ -755,31 +755,38 @@ fs2_update_and_draw_bolts:
 .cnt_c: move.w  d3,d0
         add.w   d4,d0                   ; err = dx + (-dy)
 
-        ; TM-098: 3 WYRAZNIE rozne sylwetki broni (laser / plazma / rakieta!)
+        ; Wiazka / pocisk:
         ;   21(a1) == 0: smukly laser (cyjan 154 / czerwien 188)
-        ;   21(a1) == 1: ciezka kula plazmy 5x5 (zloto/pomarancz 191 + biale jadro 255)
+        ;   21(a1) == 1: POTEZNA wiazka plazmowa okretu liniowego (gruba 5px, rdzen 255 + zloto 191/190!)
         ;   21(a1) == 2 lub 20(a1) == 2: rakieta/torpeda z pomaranczowa smuga (190)
         cmp.b   #1,21(a1)
         bne.s   .br_nrm
-        ; PLAZMA: jasna kula energetyczna na pozycji fs2_bx1, fs2_by1
-        move.w  fs2_bx1,d0
-        move.w  fs2_by1,d1
-        mulu.w  #640,d1
-        add.w   d0,d1
-        lea     (a0,d1.l),a2
-        move.b  #191,-1280(a2)
+.br_cap:
+        ; Gruba, wyrazna smuga energetyczna 5px wzdluz calego toru lotu
+        move.b  #190,-1280(a2)
         move.b  #191,-641(a2)
         move.b  #255,-640(a2)
         move.b  #191,-639(a2)
-        move.b  #191,-2(a2)
+        move.b  #190,-2(a2)
         move.b  #255,-1(a2)
         move.b  #255,(a2)
         move.b  #255,1(a2)
-        move.b  #191,2(a2)
+        move.b  #190,2(a2)
         move.b  #191,639(a2)
         move.b  #255,640(a2)
         move.b  #191,641(a2)
-        move.b  #191,1280(a2)
+        move.b  #190,1280(a2)
+        move.w  d0,d1
+        add.w   d1,d1
+        cmp.w   d4,d1
+        blt.s   .bc_y
+        add.w   d4,d0
+        adda.w  d5,a2
+.bc_y:  cmp.w   d3,d1
+        bgt.s   .bc_nx
+        add.w   d3,d0
+        adda.w  d6,a2
+.bc_nx: dbf     d7,.br_cap
         move.w  (sp)+,d7
         bra.w   .bl_nx
 .br_nrm:
