@@ -241,14 +241,14 @@ solaris_run_techdemo:
         lea     td_name_3(pc),a2
         bra.w   .td_fx
 
-        ; --- UJECIE 4: PANORAMA CALYCH TRZECH OKRETOW LINIOWYCH ---
+        ; --- UJECIE 4: PANORAMA CALYCH TRZECH OKRETOW LINIOWYCH (LOD1 = 87% szybciej) ---
 .sc_4:  move.w  td_yaw,d0
         move.w  #14,d1
         moveq   #0,d2
         moveq   #0,d4
         move.w  #260,d5
         move.w  #8800,d6
-        bsr.w   .draw_cap
+        bsr.w   .draw_cap_lod1
         move.w  td_yaw,d0
         add.w   #32,d0
         move.w  #10,d1
@@ -256,7 +256,7 @@ solaris_run_techdemo:
         move.w  #-3200,d4
         move.w  #-260,d5
         move.w  #7600,d6
-        bsr.w   .draw_fen
+        bsr.w   .draw_fen_lod1
         move.w  td_yaw,d0
         add.w   #200,d0
         move.w  #10,d1
@@ -264,7 +264,7 @@ solaris_run_techdemo:
         move.w  #3200,d4
         move.w  #-240,d5
         move.w  #7600,d6
-        bsr.w   .draw_dei
+        bsr.w   .draw_dei_lod1
         lea     td_name_4(pc),a2
         bra.w   .td_fx
 
@@ -311,14 +311,14 @@ solaris_run_techdemo:
 
 ; Rysuje kinowe smugi laserowe (cyjan sojusznik / czerwien wrog) z ruchem
 .draw_cine_lasers:
-        movem.l d0-d4/a0,-(sp)
+        movem.l d0-d5/a0,-(sp)
         move.w  td_timer,d0
         and.w   #15,d0
         cmp.w   #10,d0
         bgt.s   .cl_dn
         mulu.w  #26,d0
         lea     chunky_buf,a0
-        ; Cyjanowy laser z lewej -> do srodka
+        ; Cyjanowy laser z lewej -> do srodka (d0 zachowany przez .draw_beam_seg!)
         move.w  #180,d1
         add.w   d0,d1
         move.w  #240,d2
@@ -330,7 +330,7 @@ solaris_run_techdemo:
         move.w  #220,d2
         move.b  #190,d4
         bsr.s   .draw_beam_seg
-.cl_dn: movem.l (sp)+,d0-d4/a0
+.cl_dn: movem.l (sp)+,d0-d5/a0
         rts
 
 .draw_beam_seg:
@@ -340,12 +340,13 @@ solaris_run_techdemo:
         bgt.s   .bs_dn
         move.w  d2,d3
         muls.w  #640,d3
+        ext.l   d1
         add.l   d1,d3
-        moveq   #28,d0
+        moveq   #28,d5
 .bs_lp: move.b  d4,(a0,d3.l)
         move.b  d4,640(a0,d3.l)
         addq.l  #1,d3
-        dbf     d0,.bs_lp
+        dbf     d5,.bs_lp
 .bs_dn: rts
 
 ; --- Pomocnicze procedury rysowania modeli ---
@@ -378,6 +379,39 @@ solaris_run_techdemo:
         lea     fs2_proj_verts,a1
         jsr     transform_and_project_verts
         lea     fs2_deimos_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jmp     draw_mesh_v2
+
+.draw_cap_lod1:
+        jsr     build_rot_matrix_3d
+        lea     fs2_capital_lod1_verts,a0
+        move.w  #fs2_capital_lod1_vert_count,d7
+        lea     fs2_proj_verts,a1
+        jsr     transform_and_project_verts
+        lea     fs2_capital_lod1_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jmp     draw_mesh_v2
+
+.draw_fen_lod1:
+        jsr     build_rot_matrix_3d
+        lea     fs2_fenris_lod1_verts,a0
+        move.w  #fs2_fenris_lod1_vert_count,d7
+        lea     fs2_proj_verts,a1
+        jsr     transform_and_project_verts
+        lea     fs2_fenris_lod1_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jmp     draw_mesh_v2
+
+.draw_dei_lod1:
+        jsr     build_rot_matrix_3d
+        lea     fs2_deimos_lod1_verts,a0
+        move.w  #fs2_deimos_lod1_vert_count,d7
+        lea     fs2_proj_verts,a1
+        jsr     transform_and_project_verts
+        lea     fs2_deimos_lod1_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jmp     draw_mesh_v2
