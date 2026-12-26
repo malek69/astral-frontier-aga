@@ -101,7 +101,7 @@ sys_takeover:
 ; bm_build_copper - Buduje wlasna copperliste AGA 640x480 31.4 kHz progressive
 ; ----------------------------------------------------------------------------
 bm_build_copper:
-        movem.l d0-d4/a0-a1,-(sp)
+        movem.l d0-d4/a0,-(sp)
         lea     bm_copper,a0
         move.l  #$01008215,(a0)+        ; BPLCON0: 8 bitplanow, COLOR, HIRES, LACE, ECSENA=1
         move.l  #$01020000,(a0)+        ; BPLCON1
@@ -169,45 +169,9 @@ bm_build_copper:
         move.w  d0,(a0)+
         addq.w  #2,d2
         dbf     d1,.sp_clr
-        ; 24-bitowy gradient kosmosu AGA na COLOR00 (0 cykli CPU!)
-        ; Pasma mgławicy w banku 0 ($0180) od gory ekranu ($2c) do dolu ($f8)
-        lea     bm_sky_grad_tbl(pc),a1
-        moveq   #15,d1
-.sg_lp: move.w  (a1)+,d0                ; linia V (bezwzgledna $2c..$f8)
-        move.b  d0,(a0)+
-        move.b  #$01,(a0)+
-        move.w  #$fffe,(a0)+            ; WAIT (V, $01)
-        move.l  #$01060000,(a0)+        ; BPLCON3 bank 0, LOCT=0 (gorne 4 bity RGB)
-        move.w  #$0180,(a0)+
-        move.w  (a1)+,(a0)+             ; COLOR00 hi
-        move.l  #$01060200,(a0)+        ; BPLCON3 bank 0, LOCT=1 (dolne 4 bity RGB)
-        move.w  #$0180,(a0)+
-        move.w  (a1)+,(a0)+             ; COLOR00 lo
-        dbf     d1,.sg_lp
-        move.l  #$01060000,(a0)+        ; reset BPLCON3 do banku 0 LOCT=0
         move.l  #$fffffffe,(a0)+        ; koniec copperlisty
-        movem.l (sp)+,d0-d4/a0-a1
+        movem.l (sp)+,d0-d4/a0
         rts
-
-; Tabela 16 pasm 24-bitowego gradientu kosmosu AGA: (linia V, COLOR00_hi, COLOR00_lo)
-; Gora: gleboka noc -> srodek: pas mglawicy indygo/blekit/fiolet -> dol: ciemny kosmos
-bm_sky_grad_tbl:
-        dc.w    $002c,$0001,$0014
-        dc.w    $003c,$0002,$0127
-        dc.w    $004c,$0003,$023a
-        dc.w    $005c,$0005,$045e
-        dc.w    $006c,$0107,$0662
-        dc.w    $007c,$011a,$0875
-        dc.w    $008c,$021c,$0a78
-        dc.w    $009c,$031d,$0c7a
-        dc.w    $00ac,$021b,$0a68
-        dc.w    $00bc,$0119,$0855
-        dc.w    $00cc,$0107,$0643
-        dc.w    $00dc,$0005,$0431
-        dc.w    $00e6,$0003,$022e
-        dc.w    $00ee,$0002,$011a
-        dc.w    $00f4,$0001,$0016
-        dc.w    $00fa,$0001,$0003
 
 ; a0 = baza 8 kolejnych bitplanow (co BM_PLANE_SZ)
 bm_set_cop_planes:
