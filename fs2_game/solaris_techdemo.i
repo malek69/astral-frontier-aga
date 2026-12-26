@@ -1,30 +1,32 @@
         section code,code
 ; ============================================================================
-; solaris_techdemo.i - FILMOWE INTRO / SHOWREEL NA SILNIKU AURA3D (TM-077)
+; solaris_techdemo.i - EPICKIE IGRZYSKA: ZYWA BITWA 3D AI vs AI (TM-083)
 ;   Uruchamia sie automatycznie po 10 s w hangarze ORAZ pod klawiszem '4'.
-;   4 rezyserowane akty filmowe (bez kolizji i bez chaosu AI):
-;     - Akt I  : FNS Artemis + eskorta 2x Viper Defender (formacja V)
-;     - Akt II : Fregata Commonwealth + przelot bombowca Nephilim
-;     - Akt III: Poscig Viper vs Raider przed korweta Qahtadnan
-;     - Akt IV : Majestatyczne oddalenie od dziobu FNS Artemis + tytul
-;   Technologia:
-;     - Prawdziwa kamera filmowa aura3d_camera_lookat (plaski horyzont Ry=0)
-;     - Kinowe pasy letterbox (36 px gora / 56 px dol) + polska narracja
-;     - Muzyka pt_music + pelne glosy skrzydlowych i SFX Paula 28 kHz
-;     - Zero modyfikacji fs2_ships (nie psuje stanu misji gracza)
+;   14 zywych statkow w jednej przestrzeni 3D:
+;     - 3 okrety liniowe: FNS Artemis, Fregata Commonwealth, Korweta Qahtadnan
+;     - 5x Viper Defender (soj.) vs 4x Raider + 2x Bombowiec Nephilim (wrog)
+;   - Pelne AI (solaris_ai_step) + fizyka 3D (solaris_physics_step)
+;   - Prawdziwe wiazki laserowe 3D (Bresenham) z luf fs2_ship_guns + mflash
+;   - Prawdziwe eksplozje czasteczkowe 3D + glosy Paula 28 kHz (TM-081/082)
+;   - Filmowa kamera aura3d_camera_lookat (plaski horyzont Ry=0)
 ;   Sterowanie:
-;     SPACJA / LPM -> nastepny akt
+;     SPACJA / LPM -> przelacz: kamera orbitalna <-> kamera na skrzydle Vipera
 ;     ESC / PPM    -> powrot do hangaru
 ; ============================================================================
 
 solaris_run_techdemo:
         movem.l d0-d7/a0-a5,-(sp)
+        move.w  fs2_campaign_mission,td_saved_mission
+        move.b  fs2_chase_cam,td_saved_chase
+        clr.w   fs2_campaign_mission
+        clr.b   fs2_chase_cam
         clr.w   td_ship_idx
         clr.w   td_timer
-        clr.w   td_yaw
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
         move.b  #$ff,kbd_held_raw
+
+        bsr.w   .td_spawn_battle
         jsr     fs2_play_voice_engage
 
 .td_lp:
@@ -42,285 +44,87 @@ solaris_run_techdemo:
         btst    #2,$dff016
         beq.w   .td_exit
 
-        ; Automatyczny postep scenariusza co 240 klatek (4.8 s na akt)
+        ; Reczne przelaczanie kamery: SPACJA / LPM
         addq.w  #1,td_timer
-        cmp.w   #240,td_timer
-        bge.s   .td_next
         tst.b   lmb_latched
-        bne.s   .td_next
+        bne.s   .td_sw_cam
         cmp.b   #$40,kbd_latched_raw
-        beq.s   .td_next
+        beq.s   .td_sw_cam
         cmp.b   #$44,kbd_latched_raw
-        beq.s   .td_next
-        bra.s   .td_render
-.td_next:
-        clr.w   td_timer
+        beq.s   .td_sw_cam
+        bra.s   .td_sim
+.td_sw_cam:
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
-        addq.w  #1,td_ship_idx
-        cmp.w   #4,td_ship_idx
-        blt.s   .td_act_snd
-        clr.w   td_ship_idx
-.td_act_snd:
-        move.w  td_ship_idx,d0
-        cmp.w   #1,d0
-        beq.s   .snd_1
-        cmp.w   #2,d0
-        beq.s   .snd_2
-        cmp.w   #3,d0
-        beq.s   .snd_3
-        jsr     fs2_play_voice_engage
-        bra.s   .td_render
-.snd_1: jsr     fs2_play_radio_sfx
-        bra.s   .td_render
-.snd_2: jsr     fs2_play_voice_alert
-        bra.s   .td_render
-.snd_3: jsr     fs2_play_voice_victory
+        eor.w   #1,td_ship_idx
+        jsr     fs2_play_radio_sfx
 
-.td_render:
-        addq.w  #1,td_yaw
-        and.w   #$ff,td_yaw
+.td_sim:
+        ; Kamera-widz jest niesmiertelna
+        move.w  #1000,player_hull
+        move.w  #100,player_shield
 
-        ; 1. Tlo kosmiczne i z-buffer
+        ; Co 600 klatek (12 s) sprawdz czy wrogowie jeszcze zyja; jesli nie -> nowa fala!
+        move.w  td_timer,d0
+        and.w   #63,d0
+        bne.s   .td_run_ai
+        lea     fs2_ships,a0
+        moveq   #13,d1
+        moveq   #0,d2
+.td_cnt:tst.w   24(a0)
+        ble.s   .td_cn
+        tst.b   29(a0)
+        beq.s   .td_cn
+        addq.w  #1,d2
+.td_cn: lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d1,.td_cnt
+        tst.w   d2
+        bne.s   .td_run_ai
+        bsr.w   .td_spawn_battle
+        jsr     fs2_play_voice_alert
+
+.td_run_ai:
+        ; 1. Prawdziwe AI + fizyka 3D + synchronizacja
+        jsr     solaris_ai_step
+        jsr     solaris_physics_step
+        jsr     solaris_sync_to_legacy
+
+        ; 2. Kinowa kamera LookAt 3D (plaski horyzont Ry=0)
+        bsr.w   .td_set_camera
+
+        ; 3. Niebo kosmiczne + z-buffer + gwiazdy 3D
         jsr     fs2_render_space_skybox
         jsr     clear_zbuffer_v2
         lea     fs2_starfield_3d,a0
         move.w  #128,d7
         jsr     aura3d_draw_starfield
 
-        ; 2. Wybierz i wyrezyseruj akt filmowy
-        move.w  td_ship_idx,d0
-        cmp.w   #1,d0
-        beq.w   .act_2
-        cmp.w   #2,d0
-        beq.w   .act_3
-        cmp.w   #3,d0
-        beq.w   .act_4
+        ; 4. Render wszystkich 14 zywych statkow (z LOD1 przy rz >= 4500)
+        bsr.w   .td_draw_ships
 
-        ; ====================================================================
-        ; AKT I: FNS ARTEMIS + ESKORTA 2x VIPER DEFENDER (SZEROKI PRZELOT!)
-        ; ====================================================================
-.act_1:
-        ; Kamera: wyrazny, szeroki przejazd przed dziobem FNS Artemis (-2800 -> +2960!)
-        move.w  td_timer,d0
-        muls.w  #24,d0
-        add.w   #-2800,d0               ; ex: -2800 -> +2936
-        move.w  #480,d1                 ; ey
-        move.w  #-4200,d2               ; ez (bezpiecznie przed dziobem -2433!)
-        moveq   #0,d3                   ; tx
-        moveq   #0,d4                   ; ty
-        moveq   #0,d5                   ; tz
-        bsr.w   .td_lookat
-
-        ; FNS Artemis w centrum swiata (0, 0, 0), lekko zwrocony dziobem w lewo-przod
-        move.w  #16,d0
-        moveq   #0,d1
-        moveq   #0,d2
-        moveq   #0,d4
-        moveq   #0,d5
-        moveq   #0,d6
-        bsr.w   .draw_cap
-
-        ; Viper #1 (lewe skrzydlo formacji)
-        move.w  #16,d0
-        moveq   #0,d1
-        moveq   #-6,d2
-        move.w  #-1150,d4
-        move.w  #240,d5
-        move.w  #-420,d6
-        add.w   td_timer,d6
-        bsr.w   .draw_herc
-
-        ; Viper #2 (prawe skrzydlo formacji)
-        move.w  #16,d0
-        moveq   #0,d1
-        moveq   #6,d2
-        move.w  #1150,d4
-        move.w  #190,d5
-        move.w  #-620,d6
-        add.w   td_timer,d6
-        bsr.w   .draw_herc
-
-        lea     td_a1_l1(pc),a2
-        lea     td_a1_l2(pc),a4
-        bra.w   .td_fx
-
-        ; ====================================================================
-        ; AKT II: FREGATA COMMONWEALTH + PRZELOT BOMBOWCA NEPHILIM
-        ; ====================================================================
-.act_2:
-        ; Wolna orbita z lewej burty fregaty
-        lea     sin_tab,a0
-        move.w  td_timer,d0
-        asr.w   #2,d0
-        add.w   #40,d0
-        and.w   #$ff,d0
-        add.w   d0,d0
-        move.w  (a0,d0.w),d1
-        muls.w  #3200,d1
-        asr.l   #8,d1                   ; ex
-        add.w   #128,d0
-        and.w   #510,d0
-        move.w  (a0,d0.w),d2
-        muls.w  #3200,d2
-        asr.l   #8,d2
-        neg.w   d2                      ; ez
-        move.w  d1,d0                   ; ex
-        move.w  #360,d1                 ; ey
-        moveq   #0,d3
-        moveq   #0,d4
-        moveq   #0,d5
-        bsr.w   .td_lookat
-
-        ; Fregata Commonwealth (0, -40, 0)
-        move.w  #12,d0
-        moveq   #0,d1
-        moveq   #0,d2
-        moveq   #0,d4
-        moveq   #-40,d5
-        moveq   #0,d6
-        bsr.w   .draw_fen
-
-        ; Bombowiec Nephilim przelatujacy ponad nadbudowka (lewo -> prawo)
-        move.w  #192,d0
-        moveq   #6,d1
-        moveq   #12,d2
-        move.w  td_timer,d4
-        asl.w   #3,d4
-        sub.w   #960,d4
-        move.w  #420,d5
-        move.w  #-350,d6
-        bsr.w   .draw_nep
-
-        lea     td_a2_l1(pc),a2
-        lea     td_a2_l2(pc),a4
-        bra.w   .td_fx
-
-        ; ====================================================================
-        ; AKT III: POSCIG VIPER VS RAIDER PRZED KORWETA QAHTADNAN
-        ; ====================================================================
-.act_3:
-        ; Kamera: szeroka plynna orbita wokol starcia przed korweta!
-        move.w  td_timer,d0
-        muls.w  #18,d0
-        add.w   #-2100,d0               ; ex: -2100 -> +2200
-        move.w  #320,d1                 ; ey
-        move.w  #-3000,d2               ; ez
-        moveq   #0,d3
-        moveq   #0,d4
-        moveq   #0,d5
-        bsr.w   .td_lookat
-
-        ; Korweta Qahtadnan w tle (0, -60, 1200)
-        move.w  #210,d0
-        moveq   #0,d1
-        moveq   #0,d2
-        moveq   #0,d4
-        moveq   #-60,d5
-        move.w  #1200,d6
-        bsr.w   .draw_dei
-
-        ; Viper Defender goni Raidera (plynna trajektoria bez kolizji!)
-        move.w  td_timer,d3
-        asl.w   #3,d3
-        sub.w   #960,d3                 ; X: -960 -> +960
-        move.w  #192,d0
-        moveq   #4,d1
-        moveq   #18,d2
-        move.w  d3,d4
-        move.w  #140,d5
-        move.w  #-420,d6
-        bsr.w   .draw_herc
-
-        move.w  #192,d0
-        moveq   #-4,d1
-        moveq   #-16,d2
-        move.w  d3,d4
-        add.w   #620,d4                 ; Raider zawsze 620 jedn. przed Viperem!
-        move.w  #220,d5
-        move.w  #-560,d6
-        bsr.w   .draw_mara
-
-        ; Okresowe SFX laserow i prawdziwe eksplozje czasteczkowe 3D (<<14, d7=ilosc!)
-        move.w  td_timer,d0
-        and.w   #63,d0
-        cmp.w   #16,d0
-        bne.s   .a3_nf
-        jsr     fs2_play_laser_sfx
-        bra.s   .a3_dn
-.a3_nf: cmp.w   #48,d0
-        bne.s   .a3_dn
-        jsr     fs2_play_boom_sfx
-        movem.l d0-d2/d6-d7,-(sp)
-        move.w  td_eye_x,d0
-        neg.w   d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #6,d0
-        move.w  #120,d1
-        sub.w   td_eye_y,d1
-        ext.l   d1
-        asl.l   #8,d1
-        asl.l   #6,d1
-        move.w  #1200,d2
-        sub.w   td_eye_z,d2
-        ext.l   d2
-        asl.l   #8,d2
-        asl.l   #6,d2
-        moveq   #18,d7
-        move.b  #191,d6
-        jsr     aura3d_spawn_particles
-        movem.l (sp)+,d0-d2/d6-d7
-.a3_dn:
-        lea     td_a3_l1(pc),a2
-        lea     td_a3_l2(pc),a4
-        bra.w   .td_fx
-
-        ; ====================================================================
-        ; AKT IV: MAJESTATYCZNE ODDALENIE OD DZIOBU FNS ARTEMIS + TYTUL
-        ; ====================================================================
-.act_4:
-        move.w  td_timer,d0
-        asl.w   #2,d0
-        add.w   #400,d0                 ; lekki odjazd w bok
-        move.w  #360,d1
-        move.w  td_timer,d2
-        asl.w   #3,d2
-        neg.w   d2
-        sub.w   #3800,d2                ; zawsze przed dziobem -2433: -3800 -> -5720!
-        moveq   #0,d3
-        moveq   #0,d4
-        moveq   #0,d5
-        bsr.w   .td_lookat
-
-        move.w  #8,d0
-        moveq   #0,d1
-        moveq   #0,d2
-        moveq   #0,d4
-        moveq   #0,d5
-        moveq   #0,d6
-        bsr.w   .draw_cap
-
-        lea     td_a4_l1(pc),a2
-        lea     td_a4_l2(pc),a4
-
-.td_fx:
-        movem.l a2/a4,-(sp)
+        ; 5. Prawdziwe wiazki laserowe 3D (Bresenham), rakiety, trafienia i eksplozje!
+        jsr     fs2_update_and_draw_bolts
         jsr     aura3d_update_draw_particles
-        ; Eleganckie kinowe pasy letterbox (36 px gora, 56 px dol)
-        bsr.w   .draw_letterbox
-        movem.l (sp)+,a2/a4
 
-        lea     chunky_buf+432*640+44,a3
+        ; 6. Eleganckie kinowe pasy letterbox + podpis
+        bsr.w   .draw_letterbox
+        lea     chunky_buf+436*640+44,a3
+        lea     td_hdr(pc),a2
         jsr     fs2_draw_mini_text
-        move.l  a4,a2
-        lea     chunky_buf+450*640+44,a3
+        move.w  td_ship_idx,d0
+        bne.s   .tn_1
+        lea     td_name_0(pc),a2
+        bra.s   .tn_go
+.tn_1:  lea     td_name_1(pc),a2
+.tn_go: lea     chunky_buf+452*640+44,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
         bra.w   .td_lp
 
 .td_exit:
+        move.w  td_saved_mission,fs2_campaign_mission
+        move.b  td_saved_chase,fs2_chase_cam
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
         move.b  #$ff,kbd_held_raw
@@ -328,147 +132,331 @@ solaris_run_techdemo:
         rts
 
 ; ----------------------------------------------------------------------------
-; .td_lookat: d0,d1,d2 = eye (x,y,z), d3,d4,d5 = target (x,y,z)
-;   Ustawia cam_x/y/z = 0 (swiat wzgledny do kamery) -> przesuwa obiekty
-;   przez td_eye_x/y/z oraz buduje ortonormalna macierz widoku Ry=0!
+; .td_spawn_battle: ustawia 14 zywych statkow do wielkiej bitwy 3D
+;   [x.w, y.w, z.w, yaw.w, hull.w, type.b, team.b] = 12 B na wpis
 ; ----------------------------------------------------------------------------
-.td_lookat:
-        movem.l d0-d5,-(sp)
-        move.w  d0,td_eye_x
-        move.w  d1,td_eye_y
-        move.w  d2,td_eye_z
-        clr.l   cam_x
-        clr.l   cam_y
-        clr.l   cam_z
-        clr.w   cam_ox
-        clr.w   cam_oy
-        clr.w   cam_oz
-        clr.w   user_zoom
-        clr.w   user_yaw
-        clr.w   user_pitch
-        sub.w   d0,d3                   ; dx = tx - ex
-        sub.w   d1,d4                   ; dy = ty - ey
-        sub.w   d2,d5                   ; dz = tz - ez
-        move.w  d3,d0
-        move.w  d4,d1
-        move.w  d5,d2
-        jsr     aura3d_camera_lookat
-        movem.l (sp)+,d0-d5
+.td_spawn_battle:
+        movem.l d0-d7/a0-a2,-(sp)
+        ; Wyczysc wszystkie stare pociski
+        lea     fs2_bolts,a0
+        move.w  #(64*24/4)-1,d0
+.sb_cb: clr.l   (a0)+
+        dbf     d0,.sb_cb
+
+        lea     td_fleet_tbl(pc),a1
+        lea     fs2_ships,a0
+        moveq   #13,d7
+.sb_lp:
+        move.w  (a1)+,d0                ; x
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.l  d0,(a0)
+        move.w  (a1)+,d0                ; y
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.l  d0,4(a0)
+        move.w  (a1)+,d0                ; z
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.l  d0,8(a0)
+        clr.w   12(a0)
+        clr.w   14(a0)
+        clr.w   16(a0)
+        move.w  (a1)+,18(a0)            ; yaw
+        clr.w   20(a0)                  ; pitch
+        clr.w   22(a0)                  ; roll
+        move.w  (a1)+,24(a0)            ; hull
+        move.b  (a1)+,28(a0)            ; type
+        move.b  (a1)+,29(a0)            ; team
+        clr.b   30(a0)
+        move.b  d7,31(a0)               ; unikalna faza
+        lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d7,.sb_lp
+
+        jsr     solaris_sync_from_legacy
+        move.b  #1,solaris_inited
+        movem.l (sp)+,d0-d7/a0-a2
         rts
 
 ; ----------------------------------------------------------------------------
-; .draw_letterbox: czarne pasy filmowe (36 px gora, 56 px dol)
+; .td_set_camera: filmowa orbita (tryb 0) lub kamera na skrzydle Vipera (tryb 1)
 ; ----------------------------------------------------------------------------
+.td_set_camera:
+        movem.l d0-d6/a0,-(sp)
+        moveq   #0,d4                   ; cel: centrum bitwy (0, 0, 4000)
+        moveq   #0,d5
+        move.w  #4000,d6
+
+        tst.w   td_ship_idx
+        bne.s   .c_wing
+
+.c_orb: lea     sin_tab,a0
+        move.w  td_timer,d0
+        asr.w   #1,d0                   ; wyrazny, plynny ruch orbitalny!
+        and.w   #$ff,d0
+        add.w   d0,d0
+        move.w  (a0,d0.w),d1            ; sin
+        add.w   #128,d0
+        and.w   #510,d0
+        move.w  (a0,d0.w),d2            ; cos
+
+        ; Oddychajacy promien: 3600 + sin(t/4) * 800 (2800..4400)
+        move.w  td_timer,d0
+        asr.w   #2,d0
+        and.w   #$ff,d0
+        add.w   d0,d0
+        move.w  (a0,d0.w),d3
+        muls.w  #800,d3
+        asr.l   #8,d3
+        add.w   #3600,d3
+
+        muls.w  d3,d1
+        asr.l   #8,d1                   ; cam_x
+        muls.w  d3,d2
+        asr.l   #8,d2
+        add.w   #4000,d2                ; cam_z
+
+        ; Wysokosc filmowa: 540 + cos(t/4) * 320 (220..860)
+        add.w   #128,d0
+        and.w   #510,d0
+        move.w  (a0,d0.w),d3
+        muls.w  #320,d3
+        asr.l   #8,d3
+        add.w   #540,d3                 ; cam_y
+        bra.s   .c_apply
+
+.c_wing:
+        lea     fs2_ships,a0
+        tst.w   24(a0)
+        ble.s   .c_orb
+        move.l  (a0),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.w  d0,d4
+        move.w  d0,d1
+        add.w   #380,d1
+        move.l  4(a0),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.w  d0,d5
+        move.w  d0,d3
+        add.w   #190,d3
+        move.l  8(a0),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.w  d0,d6
+        move.w  d0,d2
+        sub.w   #820,d2
+
+.c_apply:
+        move.w  d1,d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.l  d0,cam_x
+        move.w  d3,d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.l  d0,cam_y
+        move.w  d2,d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.l  d0,cam_z
+
+        move.w  d4,d0
+        sub.w   d1,d0                   ; dx
+        move.w  d5,d1
+        sub.w   d3,d1                   ; dy
+        move.w  d2,d3
+        move.w  d6,d2
+        sub.w   d3,d2                   ; dz
+        jsr     aura3d_camera_lookat
+        clr.w   cam_ox
+        clr.w   cam_oy
+        clr.w   cam_oz
+        movem.l (sp)+,d0-d6/a0
+        rts
+
+; ----------------------------------------------------------------------------
+; .td_draw_ships: render wszystkich 14 zywych statkow z LOD1 przy rz >= 4500
+; ----------------------------------------------------------------------------
+.td_draw_ships:
+        movem.l d0-d7/a0-a4,-(sp)
+        lea     fs2_ships,a4
+        moveq   #FS2_MAX_SHIPS-1,d7
+.ts_lp: tst.w   24(a4)
+        ble.w   .ts_nx
+
+        move.l  (a4),d4
+        sub.l   cam_x,d4
+        asr.l   #8,d4
+        asr.l   #6,d4
+        move.l  4(a4),d5
+        sub.l   cam_y,d5
+        asr.l   #8,d5
+        asr.l   #6,d5
+        move.l  8(a4),d6
+        sub.l   cam_z,d6
+        asr.l   #8,d6
+        asr.l   #6,d6
+
+        lea     cam_m00,a2
+        move.w  d4,d0
+        muls.w  12(a2),d0
+        move.w  d5,d1
+        muls.w  14(a2),d1
+        add.l   d1,d0
+        move.w  d6,d2
+        muls.w  16(a2),d2
+        add.l   d2,d0
+        asr.l   #8,d0
+        cmp.w   #260,d0
+        blt.w   .ts_nx
+        cmp.w   #14000,d0
+        bgt.w   .ts_nx
+        move.w  d0,td_rz
+
+        clr.w   user_yaw
+        clr.w   user_pitch
+        move.w  18(a4),d0
+        move.w  20(a4),d1
+        move.w  22(a4),d2
+        jsr     build_rot_matrix_3d
+
+        move.b  28(a4),d0
+        cmp.b   #5,d0
+        beq.w   .tm_dei
+        cmp.b   #3,d0
+        beq.w   .tm_cap
+        cmp.b   #2,d0
+        beq.w   .tm_fen
+        cmp.b   #4,d0
+        beq.w   .tm_nep
+        cmp.b   #1,29(a4)
+        beq.w   .tm_mar
+        lea     fs2_hercules_verts,a0
+        move.w  #fs2_hercules_vert_count,d0
+        lea     fs2_hercules_mesh,a3
+        bra.w   .tm_go
+.tm_mar:lea     fs2_mara_verts,a0
+        move.w  #fs2_mara_vert_count,d0
+        lea     fs2_mara_mesh,a3
+        bra.w   .tm_go
+.tm_nep:lea     fs2_nephilim_verts,a0
+        move.w  #fs2_nephilim_vert_count,d0
+        lea     fs2_nephilim_mesh,a3
+        bra.w   .tm_go
+.tm_fen:cmp.w   #4500,td_rz
+        blt.s   .tm_f0
+        lea     fs2_fenris_lod1_verts,a0
+        move.w  #fs2_fenris_lod1_vert_count,d0
+        lea     fs2_fenris_lod1_mesh,a3
+        bra.w   .tm_go
+.tm_f0: lea     fs2_fenris_verts,a0
+        move.w  #fs2_fenris_vert_count,d0
+        lea     fs2_fenris_mesh,a3
+        bra.w   .tm_go
+.tm_cap:cmp.w   #4500,td_rz
+        blt.s   .tm_c0
+        lea     fs2_capital_lod1_verts,a0
+        move.w  #fs2_capital_lod1_vert_count,d0
+        lea     fs2_capital_lod1_mesh,a3
+        bra.w   .tm_go
+.tm_c0: lea     fs2_capital_verts,a0
+        move.w  #fs2_capital_vert_count,d0
+        lea     fs2_capital_mesh,a3
+        bra.w   .tm_go
+.tm_dei:cmp.w   #4500,td_rz
+        blt.s   .tm_d0
+        lea     fs2_deimos_lod1_verts,a0
+        move.w  #fs2_deimos_lod1_vert_count,d0
+        lea     fs2_deimos_lod1_mesh,a3
+        bra.w   .tm_go
+.tm_d0: lea     fs2_deimos_verts,a0
+        move.w  #fs2_deimos_vert_count,d0
+        lea     fs2_deimos_mesh,a3
+
+.tm_go: move.l  d7,-(sp)
+        move.w  d0,d7
+        lea     fs2_proj_verts,a1
+        jsr     transform_and_project_verts
+        move.l  (sp)+,d7
+
+        movem.l d7/a4,-(sp)
+        move.l  a3,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+        movem.l (sp)+,d7/a4
+
+.ts_nx: lea     FS2_SHIP_SIZE(a4),a4
+        dbf     d7,.ts_lp
+        movem.l (sp)+,d0-d7/a0-a4
+        rts
+
 .draw_letterbox:
         movem.l d0-d1/a0,-(sp)
         lea     chunky_buf,a0
-        move.w  #(36*640/4)-1,d0
+        move.w  #(32*640/4)-1,d0
         moveq   #0,d1
 .lb_t:  move.l  d1,(a0)+
         dbf     d0,.lb_t
-        lea     chunky_buf+424*640,a0
-        move.w  #(56*640/4)-1,d0
+        lea     chunky_buf+428*640,a0
+        move.w  #(52*640/4)-1,d0
 .lb_b:  move.l  d1,(a0)+
         dbf     d0,.lb_b
         movem.l (sp)+,d0-d1/a0
         rts
 
-; --- Pomocnicze rysowanie modeli wzgledem pozycji kamery td_eye_x/y/z ---
-.sub_eye:
-        sub.w   td_eye_x,d4
-        sub.w   td_eye_y,d5
-        sub.w   td_eye_z,d6
-        rts
+; 14 statkow do wielkiej bitwy 3D: [x.w, y.w, z.w, yaw.w, hull.w, type.b, team.b]
+td_fleet_tbl:
+        ; Sojusznicy (team=0): 5x Viper + FNS Artemis + Fregata Commonwealth
+        dc.w -1200,  200, 2600,   8, 220
+        dc.b 0,0
+        dc.w  -600, -160, 2800,  16, 220
+        dc.b 0,0
+        dc.w   600,  180, 2700, 240, 220
+        dc.b 0,0
+        dc.w  1300, -120, 2900, 232, 220
+        dc.b 0,0
+        dc.w     0,  340, 3200,   0, 220
+        dc.b 0,0
+        dc.w     0, -180, 4200,   8,5000     ; FNS Artemis (type=3)
+        dc.b 3,0
+        dc.w -2500,  140, 3800,  20,3500     ; Fregata Commonwealth (type=2)
+        dc.b 2,0
+        ; Wrogowie (team=1): 4x Raider + 2x Bombowiec Nephilim + Korweta Qahtadnan
+        dc.w  -900,  220, 5600, 128, 180
+        dc.b 1,1
+        dc.w   100, -180, 5400, 136, 180
+        dc.b 1,1
+        dc.w  1000,  260, 5500, 120, 180
+        dc.b 1,1
+        dc.w  1600,  -80, 5200, 112, 180
+        dc.b 1,1
+        dc.w -1400,  280, 4900, 108, 260     ; Bombowiec Nephilim (type=4)
+        dc.b 4,1
+        dc.w   800, -260, 4800, 144, 260     ; Bombowiec Nephilim (type=4)
+        dc.b 4,1
+        dc.w  2500,  100, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
+        dc.b 5,1
 
-.draw_cap:
-        bsr.w   .sub_eye
-        jsr     build_rot_matrix_3d
-        lea     fs2_capital_verts,a0
-        move.w  #fs2_capital_vert_count,d7
-        lea     fs2_proj_verts,a1
-        jsr     transform_and_project_verts
-        lea     fs2_capital_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jmp     draw_mesh_v2
-
-.draw_fen:
-        bsr.w   .sub_eye
-        jsr     build_rot_matrix_3d
-        lea     fs2_fenris_verts,a0
-        move.w  #fs2_fenris_vert_count,d7
-        lea     fs2_proj_verts,a1
-        jsr     transform_and_project_verts
-        lea     fs2_fenris_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jmp     draw_mesh_v2
-
-.draw_dei:
-        bsr.w   .sub_eye
-        jsr     build_rot_matrix_3d
-        lea     fs2_deimos_verts,a0
-        move.w  #fs2_deimos_vert_count,d7
-        lea     fs2_proj_verts,a1
-        jsr     transform_and_project_verts
-        lea     fs2_deimos_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jmp     draw_mesh_v2
-
-.draw_herc:
-        bsr.w   .sub_eye
-        jsr     build_rot_matrix_3d
-        lea     fs2_hercules_verts,a0
-        move.w  #fs2_hercules_vert_count,d7
-        lea     fs2_proj_verts,a1
-        jsr     transform_and_project_verts
-        lea     fs2_hercules_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jmp     draw_mesh_v2
-
-.draw_mara:
-        bsr.w   .sub_eye
-        jsr     build_rot_matrix_3d
-        lea     fs2_mara_verts,a0
-        move.w  #fs2_mara_vert_count,d7
-        lea     fs2_proj_verts,a1
-        jsr     transform_and_project_verts
-        lea     fs2_mara_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jmp     draw_mesh_v2
-
-.draw_nep:
-        bsr.w   .sub_eye
-        jsr     build_rot_matrix_3d
-        lea     fs2_nephilim_verts,a0
-        move.w  #fs2_nephilim_vert_count,d7
-        lea     fs2_proj_verts,a1
-        jsr     transform_and_project_verts
-        lea     fs2_nephilim_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jmp     draw_mesh_v2
-
-td_a1_l1: dc.b "FNS ARTEMIS   HYBRYDOWY LOTNISKOWIEC PIATEJ FLOTY FEDERACJI",0
-td_a1_l2: dc.b "KPT GILES AHAB CAVILL   WITAJ NA POKLADZIE  PILOCIE",0
-td_a2_l1: dc.b "SEKTOR DURIUS   ESKADRA VIPER DEFENDER W STANIE GOTOWOSCI",0
-td_a2_l2: dc.b "WYKRYTO NIEZNANE SYGNALY   BOMBOWCE NEPHILIM NA KURSIE",0
-td_a3_l1: dc.b "PIERWSZY KONTAKT   KORWETA QAHTADNAN I MYSLIWCE RAIDER",0
-td_a3_l2: dc.b "OGNIEM CIAGLYM   OSLANIAC ARTEMIS ZA WSZELKA CENE",0
-td_a4_l1: dc.b "ASTRAL FRONTIER   SOLARIS",0
-td_a4_l2: dc.b "SILNIK AURA3D 640X480 256 KOLOROW AGA   SPACJA AKT   ESC HANGAR",0
+td_hdr:     dc.b "ASTRAL FRONTIER SOLARIS   BITWA 3D AI VS AI   14 STATKOW   SPACJA KAMERA   ESC HANGAR",0
+td_name_0:  dc.b "KAMERA ORBITALNA   ARTEMIS   COMMONWEALTH   QAHTADNAN",0
+td_name_1:  dc.b "KAMERA NA SKRZYDLE   VIPER DEFENDER W CENTRUM OGNIA",0
         even
 
         section fs2_bss,bss_p
         even
-td_ship_idx:    ds.w 1
-td_yaw:         ds.w 1
-td_timer:       ds.w 1
-td_eye_x:       ds.w 1
-td_eye_y:       ds.w 1
-td_eye_z:       ds.w 1
-d1_tmp:         ds.w 1
+td_ship_idx:      ds.w 1
+td_timer:         ds.w 1
+td_rz:            ds.w 1
+td_saved_mission: ds.w 1
+td_saved_chase:   ds.b 1
+        even
         section code,code

@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Procedur API (1020)
+# Indeks Procedur API (1021)
 
 ## `engine/aura3d_clip.i` (4)
 
@@ -1321,11 +1321,12 @@
 |---:|---|---|
 | 14 | **solaris_physics_step** | Podprocedura modułu `solaris_physics.i` |
 
-## `fs2_game/solaris_techdemo.i` (1)
+## `fs2_game/solaris_techdemo.i` (2)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 20 | **solaris_run_techdemo** | Podprocedura modułu `solaris_techdemo.i` |
+| 17 | **solaris_run_techdemo** | Podprocedura modułu `solaris_techdemo.i` |
+| 417 | **td_fleet_tbl** | Podprocedura modułu `solaris_techdemo.i` |
 
 ## `fs2_game/solaris_tpp.i` (1)
 

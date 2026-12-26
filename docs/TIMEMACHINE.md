@@ -2633,3 +2633,12 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - Wykryto surowe ucinanie koncowki (`tail_active=303..495/500`) w 7 plikach (`b_com`, `b_hull`, `b_sub`, `boom`, `laser`, `msl`, `prom`) powodujace trzaski oraz zbyt ciche glosy (`v_vic` peak=2449, `v_alr` peak=9793, `radio` peak=10170).
 - Znormalizowano wszystkie 12 plikow do `peak=29500` (bez przesteru, max gain `4x`) oraz dodano gladki `fade-out` na ostatnich `400` probkach (`~14 ms`) do `0`.
 - Weryfikacja: `PL` 74 260 B, `EN` 74 212 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-083: Epickie igrzyska - 14-statkowa zywa bitwa 3D AI vs AI pod klawiszem 4
+- Przepisano `fs2_game/solaris_techdemo.i` na pelna 14-statkowa bitwe 3D AI vs AI (`SLRS_MAX_OBJS = 14`):
+  - Sojusznicy (7): 5x *Viper Defender*, *FNS Artemis* (`type=3`), fregata *Commonwealth* (`type=2`),
+  - Wrogowie (7): 4x *Qahtadnan Raider*, 2x bombowiec *Nephilim* (`type=4`), korweta *Qahtadnan* (`type=5`),
+  - Co klatke: `solaris_ai_step` (z fixem `fs2_ai_tx/ty/tz` z TM-079!) + `solaris_physics_step` + `solaris_sync_to_legacy` + `fs2_update_and_draw_bolts` (lasery Bresenhama 3D z luf `fs2_ship_guns`!) + `aura3d_update_draw_particles` (mflash + wybuchy),
+  - Auto-odradzanie nowej fali gdy wszyscy wrogowie zostana zniszczeni.
+- Filmowa kamera `aura3d_camera_lookat` (`Ry=0`): szeroki oddychajacy lot orbitalny (`2800..4400`, `y=220..860`) + przelaczenie `SPACJA`/LPM na kamere na skrzydle *Vipera*.
+- Weryfikacja: `PL` 74 100 B, `EN` 74 052 B, Wiki 113 modulow / 1021 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
