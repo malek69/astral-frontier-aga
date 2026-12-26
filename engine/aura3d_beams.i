@@ -69,41 +69,64 @@ a3d_draw_beam_3d:
         sub.w   d0,d4                   ; dx
         move.w  d3,d5
         sub.w   d1,d5                   ; dy
-        ; TM-097: ciagla, gladka wiazka 3D (64 kroki interpolacji 16.16 — zero przerw!)
+        ; Dynamiczna liczba krokow dopasowana do dlugosci wiazki (zero kropeczek i szybciej na 020!)
         lea     chunky_buf,a1
-        moveq   #63,d2                  ; 64 kroki interpolacji
+        move.w  d4,d2
+        bpl.s   .adx
+        neg.w   d2
+.adx:   move.w  d5,d3
+        bpl.s   .ady
+        neg.w   d3
+.ady:   cmp.w   d3,d2
+        bge.s   .amax
+        move.w  d3,d2                   ; d2 = max(|dx|, |dy|)
+.amax:  lsr.w   #1,d2                   ; 1 krok co 2 px (rdzen 2x2 jest ciagly!)
+        cmp.w   #16,d2
+        bge.s   .amin
+        moveq   #16,d2
+.amin:  cmp.w   #255,d2
+        ble.s   .amok
+        move.w  #255,d2
+.amok:  move.w  d2,d3
+        addq.w  #1,d3                   ; d3 = liczba krokow (17..256)
         ext.l   d4
         asl.l   #8,d4
-        asl.l   #3,d4
-        divs.l  #64,d4
+        divs.l  d3,d4
         ext.l   d5
         asl.l   #8,d5
-        asl.l   #3,d5
-        divs.l  #64,d5
+        divs.l  d3,d5
         ext.l   d0
         asl.l   #8,d0
-        asl.l   #3,d0
         ext.l   d1
         asl.l   #8,d1
-        asl.l   #3,d1
 .ab_lp:
         move.l  d0,d3
-        asr.l   #8,d3
-        asr.l   #3,d3                   ; sx
-        bmi.s   .ab_nx
-        cmp.w   #638,d3
+        asr.l   #8,d3                   ; sx
+        cmp.w   #2,d3
+        blt.s   .ab_nx
+        cmp.w   #636,d3
         bgt.s   .ab_nx
         move.l  d1,-(sp)
-        asr.l   #8,d1
-        asr.l   #3,d1                   ; sy
-        bmi.s   .ab_ny
-        cmp.w   #478,d1
+        asr.l   #8,d1                   ; sy
+        cmp.w   #2,d1
+        blt.s   .ab_ny
+        cmp.w   #476,d1
         bgt.s   .ab_ny
         mulu.w  #640,d1
         add.l   d3,d1
-        move.b  d6,(a1,d1.l)            ; rdzen
-        move.b  d7,640(a1,d1.l)         ; otoczka
-        move.b  d7,1(a1,d1.l)
+        ; Gruba swiecaca wiazka: bialy rdzen 2x2 + kolorowa otoczka 4x4
+        move.b  d7,-640(a1,d1.l)
+        move.b  d7,-639(a1,d1.l)
+        move.b  d7,-1(a1,d1.l)
+        move.b  d6,(a1,d1.l)
+        move.b  d6,1(a1,d1.l)
+        move.b  d7,2(a1,d1.l)
+        move.b  d7,639(a1,d1.l)
+        move.b  d6,640(a1,d1.l)
+        move.b  d6,641(a1,d1.l)
+        move.b  d7,642(a1,d1.l)
+        move.b  d7,1280(a1,d1.l)
+        move.b  d7,1281(a1,d1.l)
 .ab_ny: move.l  (sp)+,d1
 .ab_nx: add.l   d4,d0
         add.l   d5,d1
