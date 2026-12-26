@@ -150,8 +150,26 @@ solaris_run_techdemo:
 .no_beam:
         jsr     aura3d_update_draw_particles
 
-        ; 6. Eleganckie kinowe pasy letterbox + podpis
+        ; 6. Eleganckie kinowe pasy letterbox + podpis + realny licznik FPS (50 Hz VBL)
         bsr.w   .draw_letterbox
+        addq.w  #1,td_fps_cnt
+        move.w  vbl_tick+2,d0
+        sub.w   td_fps_last_vbl,d0
+        cmp.w   #50,d0
+        blt.s   .td_fps_draw
+        move.w  vbl_tick+2,td_fps_last_vbl
+        move.w  td_fps_cnt,td_fps_val
+        clr.w   td_fps_cnt
+.td_fps_draw:
+        lea     chunky_buf+14*640+524,a3
+        lea     td_fps_lbl(pc),a2
+        jsr     fs2_draw_mini_text
+        move.w  td_fps_val,d0
+        lea     fs2_num_buf,a2
+        jsr     fs2_u16_to_3dec
+        lea     fs2_num_buf,a2
+        lea     chunky_buf+14*640+554,a3
+        jsr     fs2_draw_mini_text
         lea     chunky_buf+436*640+44,a3
         moveq   #'A',d0
         lea     td_hdr_a(pc),a2
@@ -496,6 +514,10 @@ td_fleet_tbl:
         dc.w  2600, -180, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
         dc.b 5,1
 
+td_fps_lbl:     dc.b "FPS:",0
+td_fps_cnt:     dc.w 0
+td_fps_val:     dc.w 0
+td_fps_last_vbl:dc.w 0
 td_hdr_a:   dc.b "KAMERA",0
 td_hdr_b:   dc.b "WYJSCIE",0
 td_hdr:     dc.b "AURA3D SHOWCASE   14 BYTOW   BEAMS 3D   MIKSER 2-GLOSOWY",0
