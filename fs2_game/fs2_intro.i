@@ -146,6 +146,11 @@ vec_play_intro:
         bgt.w   .vci_lp
         btst    #6,CIAAPRA
         beq.s   .vci_end
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_RED,d0
+        bne.s   .vci_end
+        btst    #CD32B_BLUE,d0
+        bne.s   .vci_end
         move.b  kbd_held_raw,d0
         cmp.b   #$40,d0
         beq.s   .vci_end
@@ -315,6 +320,11 @@ vec_play_victory:
         bgt.w   .vcv_lp
         btst    #6,CIAAPRA
         beq.s   .vcv_end
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_RED,d0
+        bne.s   .vcv_end
+        btst    #CD32B_BLUE,d0
+        bne.s   .vcv_end
         move.b  kbd_held_raw,d0
         cmp.b   #$40,d0
         beq.s   .vcv_end

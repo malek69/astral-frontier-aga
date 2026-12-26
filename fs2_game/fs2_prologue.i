@@ -404,6 +404,11 @@ fs2_stage_intro_video:
         bne.s   .iv_end
         btst    #6,CIAAPRA
         beq.s   .iv_end
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_RED,d0
+        bne.s   .iv_end
+        btst    #CD32B_BLUE,d0
+        bne.s   .iv_end
         move.b  kbd_latched_raw(pc),d0
         cmp.b   #$40,d0
         beq.s   .iv_end
@@ -555,6 +560,17 @@ fs2_stage_main_hall:
 
         bsr.w   fs2_draw_mouse_cursor
         jsr     c2p_160x128_to_aga
+
+        ; Obsluga pada THEA1200 w Mainhall (wybor misji i start bez myszy!)
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_GREEN,d0         ; X -> zmien misje
+        bne.w   .mh_act1
+        btst    #CD32B_YELLOW,d0        ; Y -> poligon testowy
+        bne.w   .mh_act2
+        btst    #CD32B_BLUE,d0          ; B -> Techdemo 3D
+        bne.w   .mh_act4
+        btst    #CD32B_RED,d0           ; A -> start wybranej misji
+        bne.w   .mh_ok
 
         ; Sprawdz klikniecie LPM w menu Mainhall (mouse_y dzieli panel na 4 opcje)
         tst.b   lmb_latched
@@ -773,6 +789,21 @@ fs2_stage_cmd_briefing:
 
         bsr.w   fs2_draw_mouse_cursor
         jsr     c2p_160x128_to_aga
+
+        ; Obsluga pada THEA1200 na odprawie VN (uzbrojenie + start misji)
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_GREEN,d0         ; X -> zmien bron glowna
+        beq.s   .cb_p_y
+        eor.b   #1,fs2_loadout_pri
+        bra.w   .cb_lp
+.cb_p_y:btst    #CD32B_YELLOW,d0        ; Y -> zmien bron dodatkowa
+        beq.s   .cb_p_a
+        eor.b   #1,fs2_loadout_sec
+        bra.w   .cb_lp
+.cb_p_a:btst    #CD32B_RED,d0           ; A -> nastepna strona / start misji
+        bne.w   .cb_pg
+        btst    #CD32B_BLUE,d0          ; B -> natychmiastowy start misji
+        bne.w   .cb_ok
 
         move.b  kbd_latched_raw(pc),d0
         cmp.b   #$ff,d0

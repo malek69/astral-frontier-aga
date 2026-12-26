@@ -23,6 +23,11 @@
         bne.s   .vc_rst
         btst    #6,CIAAPRA
         beq.s   .vc_rst
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_RED,d0
+        bne.s   .vc_rst
+        btst    #CD32B_BLUE,d0
+        bne.s   .vc_rst
         cmp.b   #$40,kbd_latched_raw
         beq.s   .vc_rst
         cmp.b   #$44,kbd_latched_raw
@@ -122,6 +127,11 @@ fs2_check_defeat:
 
         btst    #6,CIAAPRA
         beq.s   .df_rst
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_RED,d0
+        bne.s   .df_rst
+        btst    #CD32B_BLUE,d0
+        bne.s   .df_rst
         cmp.b   #$40,kbd_held_raw
         beq.s   .df_rst
         cmp.b   #$45,kbd_held_raw

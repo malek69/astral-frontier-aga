@@ -1138,8 +1138,8 @@
 |---:|---|---|
 | 2 | **fs2_flight_init_6dof** | Podprocedura modułu `fs2_flight.i` |
 | 24 | **fs2_flight_update_360** | Podprocedura modułu `fs2_flight.i` |
-| 559 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
-| 646 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
+| 574 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
+| 661 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
 
 ## `fs2_game/fs2_fx_beams.i` (3)
 
@@ -1189,21 +1189,21 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **vec_play_intro** | Procedura wektorowa 3D lub efektów kosmicznych (`vec_play_intro`) |
-| 163 | **vec_play_jump** | Procedura wektorowa 3D lub efektów kosmicznych (`vec_play_jump`) |
-| 203 | **vec_play_victory** | Procedura wektorowa 3D lub efektów kosmicznych (`vec_play_victory`) |
-| 336 | **g_fs2_hercules_verts** | Podprocedura modułu `fs2_intro.i` |
-| 601 | **g_fs2_hercules_tris** | Podprocedura modułu `fs2_intro.i` |
-| 692 | **g_fs2_mara_verts** | Podprocedura modułu `fs2_intro.i` |
-| 957 | **g_fs2_mara_tris** | Podprocedura modułu `fs2_intro.i` |
-| 1048 | **g_fs2_fenris_verts** | Podprocedura modułu `fs2_intro.i` |
-| 1313 | **g_fs2_fenris_tris** | Podprocedura modułu `fs2_intro.i` |
-| 1404 | **g_fs2_capital_verts** | Podprocedura modułu `fs2_intro.i` |
-| 1669 | **g_fs2_capital_tris** | Podprocedura modułu `fs2_intro.i` |
-| 1760 | **g_af_coriolis_verts** | Podprocedura modułu `fs2_intro.i` |
-| 2025 | **g_af_coriolis_tris** | Podprocedura modułu `fs2_intro.i` |
-| 2116 | **g_af_jumpgate_verts** | Podprocedura modułu `fs2_intro.i` |
-| 2381 | **g_af_jumpgate_tris** | Podprocedura modułu `fs2_intro.i` |
-| 2472 | **vec_intro_rgb32** | Procedura wektorowa 3D lub efektów kosmicznych (`vec_intro_rgb32`) |
+| 168 | **vec_play_jump** | Procedura wektorowa 3D lub efektów kosmicznych (`vec_play_jump`) |
+| 208 | **vec_play_victory** | Procedura wektorowa 3D lub efektów kosmicznych (`vec_play_victory`) |
+| 346 | **g_fs2_hercules_verts** | Podprocedura modułu `fs2_intro.i` |
+| 611 | **g_fs2_hercules_tris** | Podprocedura modułu `fs2_intro.i` |
+| 702 | **g_fs2_mara_verts** | Podprocedura modułu `fs2_intro.i` |
+| 967 | **g_fs2_mara_tris** | Podprocedura modułu `fs2_intro.i` |
+| 1058 | **g_fs2_fenris_verts** | Podprocedura modułu `fs2_intro.i` |
+| 1323 | **g_fs2_fenris_tris** | Podprocedura modułu `fs2_intro.i` |
+| 1414 | **g_fs2_capital_verts** | Podprocedura modułu `fs2_intro.i` |
+| 1679 | **g_fs2_capital_tris** | Podprocedura modułu `fs2_intro.i` |
+| 1770 | **g_af_coriolis_verts** | Podprocedura modułu `fs2_intro.i` |
+| 2035 | **g_af_coriolis_tris** | Podprocedura modułu `fs2_intro.i` |
+| 2126 | **g_af_jumpgate_verts** | Podprocedura modułu `fs2_intro.i` |
+| 2391 | **g_af_jumpgate_tris** | Podprocedura modułu `fs2_intro.i` |
+| 2482 | **vec_intro_rgb32** | Procedura wektorowa 3D lub efektów kosmicznych (`vec_intro_rgb32`) |
 
 ## `fs2_game/fs2_math_fso.i` (6)
 
@@ -1250,16 +1250,16 @@
 | 24 | **fs2_run_mission_briefings** | Podprocedura modułu `fs2_prologue.i` |
 | 45 | **ui_reset_cam** | Podprocedura modułu `fs2_prologue.i` |
 | 61 | **fs2_stage_intro_video** | Podprocedura modułu `fs2_prologue.i` |
-| 432 | **fs2_stage_main_hall** | Podprocedura modułu `fs2_prologue.i` |
-| 625 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
-| 818 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
-| 827 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
-| 836 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
-| 858 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
-| 889 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
-| 923 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
-| 953 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
-| 1015 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
+| 437 | **fs2_stage_main_hall** | Podprocedura modułu `fs2_prologue.i` |
+| 641 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
+| 849 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
+| 858 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
+| 867 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
+| 889 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
+| 920 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
+| 954 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
+| 984 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
+| 1046 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
 
 ## `fs2_game/fs2_ptplayer.i` (4)
 
@@ -1274,7 +1274,7 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 78 | **fs2_check_defeat** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_defeat`) |
+| 83 | **fs2_check_defeat** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_defeat`) |
 
 ## `fs2_game/fs2_sintab10.i` (1)
 
@@ -1366,7 +1366,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 17 | **solaris_run_techdemo** | Podprocedura modułu `solaris_techdemo.i` |
-| 451 | **td_fleet_tbl** | Podprocedura modułu `solaris_techdemo.i` |
+| 458 | **td_fleet_tbl** | Podprocedura modułu `solaris_techdemo.i` |
 
 ## `fs2_game/solaris_tpp.i` (1)
 

@@ -36,17 +36,24 @@ solaris_run_techdemo:
         jsr     thea1200_read_peripherals
         jsr     fs2_audio_tick
 
-        ; Wyjscie: ESC ($45) lub PPM (bit 2 $dff016)
+        ; Wyjscie: ESC ($45), PPM (bit 2 $dff016) lub B / L1 na padzie
         cmp.b   #$45,kbd_latched_raw
         beq.w   .td_exit
         cmp.b   #$45,kbd_held_raw
         beq.w   .td_exit
         btst    #2,$dff016
         beq.w   .td_exit
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_BLUE,d0
+        bne.w   .td_exit
+        btst    #CD32B_REVERSE,d0
+        bne.w   .td_exit
 
-        ; Reczne przelaczanie kamery: SPACJA / LPM
+        ; Reczne przelaczanie kamery: SPACJA / LPM / A na padzie
         addq.w  #1,td_timer
         tst.b   lmb_latched
+        bne.s   .td_sw_cam
+        btst    #CD32B_RED,d0
         bne.s   .td_sw_cam
         cmp.b   #$40,kbd_latched_raw
         beq.s   .td_sw_cam
