@@ -261,23 +261,29 @@ fs2_update_and_draw_world:
         asr.l   #6,d6
 
         move.b  28(a4),d0
-        cmp.b   #5,d0
-        beq.w   .m_dei
-        cmp.b   #3,d0
-        beq.w   .m_cap
-        cmp.b   #6,d0
-        beq.w   .m_cap                  ; type=6: zawsze pewny model fs2_capital (zero widm!)
-        cmp.b   #7,d0
-        beq.w   .m_dsk7
-        cmp.b   #2,d0
-        beq.w   .m_fen
+        ; Kazdy wrogi okret liniowy (team=1, type=2/3/5/6) = CZERWONY fs2_deimos (bank 1)!
         cmp.b   #1,29(a4)
-        bne.s   .m_fed
-        cmp.b   #4,28(a4)
-        beq.s   .m_nep
+        bne.s   .m_ally
+        cmp.b   #2,d0
+        bge.w   .m_dei
+        cmp.b   #4,d0
+        beq.w   .m_nep
         lea     fs2_mara_verts,a0
         move.w  #fs2_mara_vert_count,d0
         lea     fs2_mara_mesh,a3
+        bra.w   .m_go
+.m_ally:
+        cmp.b   #2,d0
+        beq.w   .m_fen
+        cmp.b   #3,d0
+        beq.w   .m_cap
+        cmp.b   #5,d0
+        beq.w   .m_fen
+        cmp.b   #6,d0
+        beq.w   .m_cap
+        lea     fs2_hercules_verts,a0
+        move.w  #fs2_hercules_vert_count,d0
+        lea     fs2_hercules_mesh,a3
         bra.w   .m_go
 .m_fed: lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d0
@@ -386,20 +392,25 @@ fs2_update_and_draw_world:
         cmp.w   #5000,d0
         bge.s   .chk_lod1
         move.b  28(a4),d1
+        cmp.b   #1,29(a4)
+        bne.s   .lm_al
         cmp.b   #2,d1
+        bge.s   .lodm_dei               ; wrogi okret liniowy -> czerwony fs2_deimos_lodm!
+        bra.w   .lod0_go
+.lm_al: cmp.b   #2,d1
         beq.s   .lodm_fen
         cmp.b   #3,d1
         beq.s   .lodm_cap
         cmp.b   #6,d1
         beq.s   .lodm_cap
         cmp.b   #5,d1
-        beq.s   .lodm_dei
+        beq.s   .lodm_fen
         bra.w   .lod0_go
 .lodm_fen:
         lea     fs2_fenris_lodm_verts,a0
         move.w  #fs2_fenris_lodm_vert_count,d0
         lea     fs2_fenris_lodm_mesh,a3
-        bra.s   .lod0_go
+        bra.w   .lod0_go
 .lodm_cap:
         lea     fs2_capital_lodm_verts,a0
         move.w  #fs2_capital_lodm_vert_count,d0
@@ -412,15 +423,20 @@ fs2_update_and_draw_world:
         bra.s   .lod0_go
 .chk_lod1:
         move.b  28(a4),d1
+        cmp.b   #1,29(a4)
+        bne.s   .l1_al
         cmp.b   #2,d1
+        bge.s   .lod1_dei
+        bra.w   .lod0_go
+.l1_al: cmp.b   #2,d1
         beq.s   .lod1_fen
         cmp.b   #3,d1
         beq.s   .lod1_cap
         cmp.b   #6,d1
         beq.s   .lod1_cap
         cmp.b   #5,d1
-        beq.s   .lod1_dei
-        bra.s   .lod0_go
+        beq.s   .lod1_fen
+        bra.w   .lod0_go
 .lod1_fen:
         lea     fs2_fenris_lod1_verts,a0
         move.w  #fs2_fenris_lod1_vert_count,d0
@@ -673,26 +689,44 @@ fs2_draw_target_and_lead:
         add.l   #640,d3
         dbf     d4,.tl_v
 
-        ; Poprawiony wskaznik wyprzedzenia (Lead Indicator FSO):
-        ; P_lead = P_target + FWD (skala 1x zamiast przesadzonego 3x)
-        move.w  12(a4),d0
-        ext.l   d0
+        ; Celownik wyprzedzenia (Lead Indicator):
+        ; Dla stojacych okretow liniowych (type=2/3/5/6) zostaje na srodku celu;
+        ; dla mysliwcow/bombowcow liczymy z prawdziwej predkosci A3D_E_VEL!
+        move.b  28(a4),d0
+        cmp.b   #2,d0
+        beq.w   .tl_dn
+        cmp.b   #3,d0
+        beq.w   .tl_dn
+        cmp.b   #5,d0
+        beq.w   .tl_dn
+        cmp.b   #6,d0
+        beq.w   .tl_dn
+        move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #6,d0
+        lea     a3d_ents,a3
+        adda.w  d0,a3
+        move.l  A3D_E_VEL_X(a3),d0
+        asr.l   #8,d0
+        asr.l   #4,d0                   ; skala wyprzedzenia (~16 klatek)
         move.l  (a4),d1
         sub.l   cam_x,d1
         asr.l   #8,d1
         asr.l   #6,d1
         add.l   d1,d0                   ; dx_lead
 
-        move.w  14(a4),d1
-        ext.l   d1
+        move.l  A3D_E_VEL_Y(a3),d1
+        asr.l   #8,d1
+        asr.l   #4,d1
         move.l  4(a4),d2
         sub.l   cam_y,d2
         asr.l   #8,d2
         asr.l   #6,d2
         add.l   d2,d1                   ; dy_lead
 
-        move.w  16(a4),d2
-        ext.l   d2
+        move.l  A3D_E_VEL_Z(a3),d2
+        asr.l   #8,d2
+        asr.l   #4,d2
         move.l  8(a4),d3
         sub.l   cam_z,d3
         asr.l   #8,d3
