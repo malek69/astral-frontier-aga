@@ -26,54 +26,54 @@ draw_mesh_v2:
     or.w    4(a5),d0
     bmi.w   .dm_skip_tri
 
-    ; TM-054: szeroki Guard-band (koniec dziur w poszyciu duzych statkow z bliska!)
+    ; TM-066: bezpieczny Guard-band (zero przepelnien divs.w i trojkatow w rogu 0,0!)
     move.w  (a3),d0
-    cmp.w   #-640,d0
+    cmp.w   #-240,d0
     blt.w   .dm_skip_tri
-    cmp.w   #1280,d0
+    cmp.w   #880,d0
     bgt.w   .dm_skip_tri
     move.w  2(a3),d0
-    cmp.w   #-480,d0
+    cmp.w   #-180,d0
     blt.w   .dm_skip_tri
-    cmp.w   #960,d0
+    cmp.w   #660,d0
     bgt.w   .dm_skip_tri
 
     move.w  (a4),d0
-    cmp.w   #-640,d0
+    cmp.w   #-240,d0
     blt.w   .dm_skip_tri
-    cmp.w   #1280,d0
+    cmp.w   #880,d0
     bgt.w   .dm_skip_tri
     move.w  2(a4),d0
-    cmp.w   #-480,d0
+    cmp.w   #-180,d0
     blt.w   .dm_skip_tri
-    cmp.w   #960,d0
+    cmp.w   #660,d0
     bgt.w   .dm_skip_tri
 
     move.w  (a5),d0
-    cmp.w   #-640,d0
+    cmp.w   #-240,d0
     blt.w   .dm_skip_tri
-    cmp.w   #1280,d0
+    cmp.w   #880,d0
     bgt.w   .dm_skip_tri
     move.w  2(a5),d0
-    cmp.w   #-480,d0
+    cmp.w   #-180,d0
     blt.w   .dm_skip_tri
-    cmp.w   #960,d0
+    cmp.w   #660,d0
     bgt.w   .dm_skip_tri
 
-    ; Odrzucenie tylko ekstremalnych igiel (> 640 x 480 px), bez dziurawienia kadluba!
+    ; Odrzucenie nienaturalnie rozciagnietych igiel (> 380 x 280 px)
     move.w  (a3),d0
     sub.w   (a4),d0
     bpl.s   .dx01
     neg.w   d0
 .dx01:
-    cmp.w   #640,d0
+    cmp.w   #380,d0
     bgt.w   .dm_skip_tri
     move.w  (a4),d0
     sub.w   (a5),d0
     bpl.s   .dx12
     neg.w   d0
 .dx12:
-    cmp.w   #640,d0
+    cmp.w   #380,d0
     bgt.w   .dm_skip_tri
 
     move.w  2(a3),d0
@@ -81,7 +81,7 @@ draw_mesh_v2:
     bpl.s   .dy01
     neg.w   d0
 .dy01:
-    cmp.w   #480,d0
+    cmp.w   #280,d0
     bgt.w   .dm_skip_tri
     move.w  (a5),d0
     sub.w   (a3),d0

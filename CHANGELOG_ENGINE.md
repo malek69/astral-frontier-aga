@@ -215,6 +215,9 @@
 ## Aktualizacja 2026-12-26 (TM-065 — Płynny filmowy autopilot `Tech Demo`)
 - `fs2_game/fs2_flight.i` (`9cf55ed8`): zmniejszono gain autopilota `.td_run` z `asr.w #3` (`±24`) na `asr.w #6` (`±6` / `±5`), dodano proporcjonalny przechył skrzydeł i łagodny nawrót `6/2/3`.
 
+## Aktualizacja 2026-12-26 (TM-066 — Bezpieczny Guard-band w `draw_mesh_v2`)
+- `engine/aura3d_mesh.i` (`33e5c066`): zacieśniono Guard-band z `[-640..1280] × [-480..960]` na bezpieczne `[-240..880] × [-180..660]` oraz limit rozpiętości trójkąta z `640×480` na `380×280` px — eliminuje trójkąty przyciągane do rogu `(0, 0)`.
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).
