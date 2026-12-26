@@ -20,7 +20,8 @@ UNITS = [
 ]
 
 FALLBACK_NOZZLES = {
-    "fs2_nephilim": [(-165, 58, -425, 36, 120), (165, 58, -425, 36, 120)],
+    # TM-072: dopasowane do prawdziwej skali fs2_nephilim (rad=310, rufa ~-210!)
+    "fs2_nephilim": [(-78, 12, -210, 18, 60), (78, 12, -210, 18, 60)],
 }
 
 def export_all():

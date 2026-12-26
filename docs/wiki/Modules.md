@@ -111,7 +111,7 @@
 | `tools/pof_reader.py` | 68 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/qa_solaris_audit.py` | 231 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_audio_import.py` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `tools/solaris_pof_exporter.py` | 128 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `tools/solaris_pof_exporter.py` | 129 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_workbench.py` | 10 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/texbank_builder.py` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/workbench/wb_importers.py` | 53 | Moduł pomocniczy lub narzędzie konwersji danych |

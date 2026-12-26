@@ -209,29 +209,29 @@ solaris_run_techdemo:
         lea     td_name_4(pc),a2
         bra.w   .td_hud
 
-        ; --- SCENA 5: PANORAMA CALYCH TRZECH OKRETOW LINIOWYCH ---
+        ; --- SCENA 5: PANORAMA CALYCH TRZECH OKRETOW LINIOWYCH (bez przenikania!) ---
 .sc_5:  move.w  td_yaw,d0
         move.w  #14,d1
         moveq   #0,d2
         moveq   #0,d4
-        move.w  #140,d5
-        move.w  #7200,d6
+        move.w  #260,d5
+        move.w  #8800,d6
         bsr.w   .draw_cap
         move.w  td_yaw,d0
         add.w   #32,d0
         move.w  #10,d1
         moveq   #0,d2
-        move.w  #-2100,d4
-        move.w  #-180,d5
-        move.w  #6400,d6
+        move.w  #-3200,d4
+        move.w  #-260,d5
+        move.w  #7600,d6
         bsr.w   .draw_fen
         move.w  td_yaw,d0
         add.w   #200,d0
         move.w  #10,d1
         moveq   #0,d2
-        move.w  #2100,d4
-        move.w  #-160,d5
-        move.w  #6400,d6
+        move.w  #3200,d4
+        move.w  #-240,d5
+        move.w  #7600,d6
         bsr.w   .draw_dei
         lea     td_name_5(pc),a2
 

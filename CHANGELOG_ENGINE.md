@@ -241,6 +241,10 @@
 - `fs2_game/solaris_techdemo.i` (`8fdc5f86`): `6` wielookrętowych scen kinowych (w tym **Panorama floty**: `FNS Artemis` + `Fregata` + `Korweta` naraz!) z automatyczną zmianą co `4.5 s`.
 - `fs2_game/fs2_prologue.i` (`1efbbfef`): autostart kinowego samograja po `10 s` (`500` kl.) bezczynności w hangarze (oraz ręcznie pod klawiszem `4`).
 
+## Aktualizacja 2026-12-26 (TM-072 — Naprawa dysz silników `fs2_nephilim` i rozstawu floty w `Tech Demo`)
+- `tools/solaris_pof_exporter.py` + `fs2_game/fs2_models.i`: przeskalowano `FALLBACK_NOZZLES` dla `fs2_nephilim` z `Z=-425` na `Z=-210` (koniec lewitujących dysz za bombowcem; `Z ∈ [-270..+232]`).
+- `fs2_game/solaris_techdemo.i`: rozstawiono okręty w Scenie 5 na `X = ±3200, Z = 7600` (lotniskowiec `Z = 8800`), eliminując przenikanie się kadłubów.
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

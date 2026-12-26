@@ -1482,7 +1482,7 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 26 | **export_all** | Funkcja narzędziowa `solaris_pof_exporter.py` |
+| 27 | **export_all** | Funkcja narzędziowa `solaris_pof_exporter.py` |
 
 ## `tools/texbank_builder.py` (1)
 
