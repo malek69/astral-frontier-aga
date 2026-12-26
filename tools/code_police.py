@@ -55,7 +55,9 @@ def scan():
             raw_lines = f.readlines()
 
         push_stack = []
+        fn_pushes = set()
         cur_label = rel
+        fn_start_idx = 0
         for idx, raw in enumerate(raw_lines, 1):
             code = strip_comment(raw)
             s = code.strip()
@@ -71,31 +73,38 @@ def scan():
                 else:
                     global_labels[lbl] = f"{rel}:{idx}"
                 cur_label = lbl
+                fn_pushes = set()
+                fn_start_idx = idx - 1
                 s = m_lbl.group(2).strip()
                 if not s:
                     continue
+            else:
+                # Zdejmij ewentualna etykiete lokalna (.foo:) przed analiza instrukcji
+                m_loc = re.match(r"^\.[A-Za-z0-9_]+:\s*(.*)$", s)
+                if m_loc:
+                    s = m_loc.group(1).strip()
+                    if not s:
+                        continue
 
             # 2. Zakazane funkcje OS
             for fn in OS_BANNED:
                 if re.search(rf"\b{fn}\b", s):
                     issues.append(f"[OS-CALL] {rel}:{idx} ({cur_label}): uzycie {fn}")
 
-            # 3. Balans movem.l push/pop (obsluga zagniezdzonych lokalnych blokow push/pop)
+            # 3. Balans movem.l push/pop (z obsluga wielokrotnych wyjsc rts w tej samej procedurze)
             m_push = re.match(r"movem\.l\s+([a-d0-7/\-]+),\s*-\(sp\)", s, re.I)
             if m_push:
-                push_stack.append((idx, cur_label, m_push.group(1).lower()))
+                reg = m_push.group(1).lower()
+                push_stack.append((idx, cur_label, reg))
+                fn_pushes.add(reg)
             m_pop = re.match(r"movem\.l\s+\(sp\)\+,\s*([a-d0-7/\-]+)", s, re.I)
             if m_pop:
                 reg = m_pop.group(1).lower()
-                if push_stack:
-                    # Szukaj najblizszego pasujacego push na stosie (obsluga wczesnych wyjsc z lokalnych blokow)
-                    match_i = next((i for i in range(len(push_stack) - 1, -1, -1) if push_stack[i][2] == reg), None)
-                    if match_i is not None:
-                        push_stack.pop(match_i)
-                    else:
-                        warnings.append(f"[MOVEM] {rel}:{idx} ({cur_label}): pop '{reg}' bez pasujacego push w tym pliku")
-                else:
-                    warnings.append(f"[MOVEM] {rel}:{idx} ({cur_label}): pop '{reg}' bez wczesniejszego push w tym pliku")
+                match_i = next((i for i in range(len(push_stack) - 1, -1, -1) if push_stack[i][2] == reg), None)
+                if match_i is not None:
+                    push_stack.pop(match_i)
+                elif reg not in fn_pushes:
+                    warnings.append(f"[MOVEM] {rel}:{idx} ({cur_label}): pop '{reg}' bez pasujacego push w tej procedurze")
 
             # 4. Wywolanie fs2_spawn_enemy_bolt bez ustawienia fs2_ai_tx w poblizu (okno 140 linii — LOS 3D)
             if re.search(r"\b(bsr|jsr)(\.[swl])?\s+fs2_spawn_enemy_bolt\b", s):
@@ -109,13 +118,14 @@ def scan():
                 if "z_clip" in window or "cmp.w" in window and "d2" in window:
                     warnings.append(f"[ZNEAR-ZERO] {rel}:{idx} ({cur_label}): podejrzane clr.l (a1)+ przy sprawdzeniu Z")
 
-            # 6. Wykrycie potencjalnie niezabezpieczonego divs/divu
+            # 6. Wykrycie potencjalnie niezabezpieczonego divs/divu w obrebie procedury
             m_div = re.match(r"(divs|divu)(\.[wl])?\s+([^,\s]+),\s*([^,\s]+)", s, re.I)
             if m_div:
                 denom = m_div.group(3)
                 if not denom.startswith("#"):
-                    window = "".join(raw_lines[max(0, idx - 12):idx])
-                    if not re.search(r"(tst|cmp|bge|bgt|bne|ble|blt|beq|moveq\s+#1)", window, re.I):
+                    fn_window = "".join(raw_lines[max(fn_start_idx, idx - 120):idx - 1])
+                    guard_re = r"\b(tst|cmp|bge|bgt|bne|ble|blt|beq)\b"
+                    if not re.search(guard_re, fn_window, re.I):
                         warnings.append(f"[DIV-ZERO?] {rel}:{idx} ({cur_label}): {s} (brak widocznego guarda przed dzieleniem)")
 
         # Nierozliczone push movem.l na koncu pliku (tylko informacyjnie, bo funkcje moga miec wiele wyjsc)
