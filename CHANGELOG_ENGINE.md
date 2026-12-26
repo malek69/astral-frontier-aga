@@ -266,3 +266,9 @@
 - Dodano do `engine/aura3d_math.i` oficjalna procedure `aura3d_set_camera_angles` (transpozycja `3x3` z `build_rot_matrix_3d` -> `cam_m00..cam_m22`).
 - Przepieto `fs2_game/solaris_techdemo.i` na `aura3d_set_camera_angles` i zblizono dystanse kamer (`3400` orbita, `-2600` przelot boczny, `780` poscig za Viperem).
 - Weryfikacja: `PL` 73 480 B, `EN` 73 432 B, Wiki 112 modulow / 1017 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-076: Ortonormalna filmowa kamera `aura3d_camera_lookat` (plaski horyzont!) i ciagle ujecie bez ciec
+- Wykryto blad techniczny w konwersji Eulera (`aura3d_set_camera_angles`): `Right = (cy, sy*sx, sy*cx)` przekrzywial horyzont przy jednoczesnym `yaw != 0` i `pitch != 0`, a przyblizony `pitch = dy/(|dx|+|dz|)` powodowal kolysanie obrazu.
+- Dodano do `engine/aura3d_math.i` `aura3d_isqrt32` oraz `aura3d_camera_lookat(dx,dy,dz)` budujaca ortonormalna baze widoku (`F = norm(target-eye)`, `R = norm(Fz,0,-Fx)` -> `Ry == 0` zawsze!, `U = F x R`).
+- `fs2_game/solaris_techdemo.i`: usunieto automatyczne ciecia co 5 s na rzecz jednego dlugiego, plynnego filmowego lotu orbitalnego (oddychajacy promien `2500..3900` i wysokosc `160..680`) + reczne przelaczenie `SPACJA`/LPM na kamere na skrzydle *Vipera*.
+- Weryfikacja: `PL` 73 524 B, `EN` 73 476 B, Wiki 112 modulow / 1019 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

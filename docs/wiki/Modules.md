@@ -8,7 +8,7 @@
 |---|---:|---|
 | `engine/aura3d_clip.i` | 145 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_envmap.i` | 1078 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_math.i` | 379 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_math.i` | 538 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_mesh.i` | 429 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_particles.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_raster.i` | 340 | Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020) |
@@ -92,7 +92,7 @@
 | `fs2_game/solaris_ai.i` | 347 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 185 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_physics.i` | 269 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/solaris_techdemo.i` | 462 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/solaris_techdemo.i` | 412 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_tpp.i` | 166 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/build_fs2.py` | 275 | Skrypt budujący binarkę M68k oraz paczki .hdf, .zip i .lha (PL/EN) |
 | `tools/code_cop.py` | 60 | Audytor jakości kodu asemblera (wyrównanie adresów i sekcji) |

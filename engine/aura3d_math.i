@@ -139,6 +139,165 @@ aura3d_set_camera_angles:
     rts
 
 ; ============================================================================
+; aura3d_isqrt32 - dokladny calkowity pierwiastek sqrt(d0.l) -> d0.l (unsigned)
+; ============================================================================
+aura3d_isqrt32:
+    movem.l d1-d3,-(sp)
+    move.l  d0,d1                   ; reszta (op)
+    moveq   #0,d0                   ; wynik (res)
+    move.l  #$40000000,d2           ; one = 1 << 30
+.sq_skip:
+    cmp.l   d1,d2
+    ble.s   .sq_lp
+    lsr.l   #2,d2
+    bne.s   .sq_skip
+    bra.s   .sq_done
+.sq_lp:
+    move.l  d0,d3
+    add.l   d2,d3                   ; res + one
+    cmp.l   d3,d1
+    blt.s   .sq_no
+    sub.l   d3,d1
+    lsr.l   #1,d0
+    add.l   d2,d0
+    bra.s   .sq_nx
+.sq_no:
+    lsr.l   #1,d0
+.sq_nx:
+    lsr.l   #2,d2
+    bne.s   .sq_lp
+.sq_done:
+    movem.l (sp)+,d1-d3
+    rts
+
+; ============================================================================
+; aura3d_camera_lookat - ortonormalna filmowa kamera 3D (plaski horyzont!)
+; Input:  d0.w = dx = tx - ex, d1.w = dy = ty - ey, d2.w = dz = tz - ez
+; Output: cam_m00..cam_m22 (Row 0 = Right z Ry=0, Row 1 = Up, Row 2 = Forward)
+; ============================================================================
+aura3d_camera_lookat:
+    movem.l d0-d7/a0,-(sp)
+    ; Zabezpieczenie przed przepelnieniem przy mnozeniu d0*d0
+    asr.w   #1,d0
+    asr.w   #1,d1
+    asr.w   #1,d2
+    move.w  d0,d4                   ; dx
+    move.w  d1,d5                   ; dy
+    move.w  d2,d6                   ; dz
+
+    ; len = isqrt(dx^2 + dy^2 + dz^2)
+    move.w  d4,d0
+    muls.w  d0,d0
+    move.w  d5,d1
+    muls.w  d1,d1
+    add.l   d1,d0
+    move.w  d6,d1
+    muls.w  d1,d1
+    add.l   d1,d0
+    bsr.s   aura3d_isqrt32
+    tst.l   d0
+    bne.s   .la_len_ok
+    ; Degeneracja -> czysta macierz Identity
+    lea     cam_m00,a0
+    move.w  #256,(a0)+
+    clr.w   (a0)+
+    clr.w   (a0)+
+    clr.w   (a0)+
+    move.w  #256,(a0)+
+    clr.w   (a0)+
+    clr.w   (a0)+
+    clr.w   (a0)+
+    move.w  #256,(a0)+
+    move.b  #1,cam_3d_active
+    movem.l (sp)+,d0-d7/a0
+    rts
+
+.la_len_ok:
+    move.l  d0,d7                   ; d7 = len (>0)
+    ; F = (d4, d5, d6) * 256 / len
+    move.w  d4,d0
+    ext.l   d0
+    asl.l   #8,d0
+    divs.l  d7,d0
+    move.w  d0,d4                   ; Fx (-256..+256)
+
+    move.w  d5,d0
+    ext.l   d0
+    asl.l   #8,d0
+    divs.l  d7,d0
+    move.w  d0,d5                   ; Fy (-256..+256)
+
+    move.w  d6,d0
+    ext.l   d0
+    asl.l   #8,d0
+    divs.l  d7,d0
+    move.w  d0,d6                   ; Fz (-256..+256)
+
+    ; len_xz = isqrt(Fx^2 + Fz^2)
+    move.w  d4,d0
+    muls.w  d0,d0
+    move.w  d6,d1
+    muls.w  d1,d1
+    add.l   d1,d0
+    bsr.w   aura3d_isqrt32
+    tst.l   d0
+    bne.s   .la_xz_ok
+    move.w  #256,d1                 ; Rx = 256
+    moveq   #0,d3                   ; Rz = 0
+    bra.s   .la_up
+.la_xz_ok:
+    move.l  d0,d7                   ; d7 = len_xz
+    ; Rx = (Fz << 8) / len_xz, Ry = 0, Rz = (-Fx << 8) / len_xz
+    move.w  d6,d0
+    ext.l   d0
+    asl.l   #8,d0
+    divs.l  d7,d0
+    move.w  d0,d1                   ; d1 = Rx
+
+    move.w  d4,d0
+    neg.w   d0
+    ext.l   d0
+    asl.l   #8,d0
+    divs.l  d7,d0
+    move.w  d0,d3                   ; d3 = Rz
+
+.la_up:
+    lea     cam_m00,a0
+    ; Row 0: Right = (Rx, 0, Rz)  -> horyzont ZAWSZE poziomy!
+    move.w  d1,(a0)+
+    clr.w   (a0)+
+    move.w  d3,(a0)+
+
+    ; Row 1: Up = F x R = (Fy*Rz, Fz*Rx - Fx*Rz, -Fy*Rx) >> 8
+    move.w  d5,d0
+    muls.w  d3,d0
+    asr.l   #8,d0
+    move.w  d0,(a0)+                ; Ux
+
+    move.w  d6,d0
+    muls.w  d1,d0
+    move.w  d4,d2
+    muls.w  d3,d2
+    sub.l   d2,d0
+    asr.l   #8,d0
+    move.w  d0,(a0)+                ; Uy
+
+    move.w  d5,d0
+    neg.w   d0
+    muls.w  d1,d0
+    asr.l   #8,d0
+    move.w  d0,(a0)+                ; Uz
+
+    ; Row 2: Forward = (Fx, Fy, Fz)
+    move.w  d4,(a0)+
+    move.w  d5,(a0)+
+    move.w  d6,(a0)+
+
+    move.b  #1,cam_3d_active
+    movem.l (sp)+,d0-d7/a0
+    rts
+
+; ============================================================================
 ; transform_and_project_verts (algorytm g3_start_instance_matrix z fs2_open)
 ; ============================================================================
 transform_and_project_verts:

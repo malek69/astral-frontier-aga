@@ -95,10 +95,8 @@ solaris_run_techdemo:
         btst    #2,$dff016
         beq.w   .td_exit
 
-        ; Automatyczna zmiana kamery filmowej co 250 klatek (~5.0 s)
+        ; Przelaczanie trybu kamery recznie: SPACJA / LPM (bez automatycznych ciec!)
         addq.w  #1,td_timer
-        cmp.w   #250,td_timer
-        bge.s   .td_next
         tst.b   lmb_latched
         bne.s   .td_next
         cmp.b   #$40,kbd_latched_raw
@@ -107,20 +105,10 @@ solaris_run_techdemo:
         beq.s   .td_next
         bra.s   .td_sim
 .td_next:
-        clr.w   td_timer
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
-        addq.w  #1,td_ship_idx
-        cmp.w   #4,td_ship_idx
-        blt.s   .td_nx_ok
-        clr.w   td_ship_idx
-.td_nx_ok:
-        move.w  td_ship_idx,d0
-        btst    #0,d0
-        beq.s   .td_sr
-        jsr     fs2_play_voice_kill
-        bra.s   .td_sim
-.td_sr: jsr     fs2_play_radio_sfx
+        eor.w   #1,td_ship_idx
+        jsr     fs2_play_radio_sfx
 
 .td_sim:
         ; Kamera jest niesmiertelna (widz w centrum bitwy)
@@ -157,19 +145,10 @@ solaris_run_techdemo:
         jsr     fs2_draw_mini_text
 
         move.w  td_ship_idx,d0
-        cmp.w   #1,d0
-        beq.s   .tn_1
-        cmp.w   #2,d0
-        beq.s   .tn_2
-        cmp.w   #3,d0
-        beq.s   .tn_3
+        bne.s   .tn_1
         lea     td_name_0(pc),a2
         bra.s   .tn_go
 .tn_1:  lea     td_name_1(pc),a2
-        bra.s   .tn_go
-.tn_2:  lea     td_name_2(pc),a2
-        bra.s   .tn_go
-.tn_3:  lea     td_name_3(pc),a2
 .tn_go: lea     chunky_buf+452*640+56,a3
         jsr     fs2_draw_mini_text
 
@@ -186,77 +165,79 @@ solaris_run_techdemo:
         rts
 
 ; ----------------------------------------------------------------------------
-; .td_set_camera: 4 prawdziwe kinowe ujecia 3D patrzace na bitwe
+; .td_set_camera: jedno dlugie, plynne filmowe ujecie 3D z plaskim horyzontem
+;   (aura3d_camera_lookat - ZERO przekrzywiania ekranu, ZERO nerwowych ciec!)
 ; ----------------------------------------------------------------------------
 .td_set_camera:
         movem.l d0-d6/a0-a1,-(sp)
-        ; Domyslny cel patrzenia: centrum bitwy (0, 0, 3800)
+        ; Centrum akcji: FNS Artemis i srodek bitwy (0, 0, 4000)
         moveq   #0,d4                   ; tx
         moveq   #0,d5                   ; ty
-        move.w  #3800,d6                ; tz
+        move.w  #4000,d6                ; tz
 
-        move.w  td_ship_idx,d0
-        cmp.w   #1,d0
-        beq.w   .c_side
-        cmp.w   #2,d0
-        beq.w   .c_chase
-        cmp.w   #3,d0
-        beq.w   .c_top
+        tst.w   td_ship_idx
+        bne.w   .c_wing
 
-        ; --- KAMERA 0: ORBITA WOKOL CENTRUM BITWY / FNS ARTEMIS ---
+        ; --- TRYB 0: CIAGLY FILMOWY LOT ORBITALNY (oddychajacy promien + wysokosc) ---
 .c_orb: lea     sin_tab,a0
-        move.w  td_yaw,d0
+        ; Wolny obrot orbity (td_timer >> 2)
+        move.w  td_timer,d0
+        asr.w   #2,d0
+        and.w   #$ff,d0
         add.w   d0,d0
-        move.w  (a0,d0.w),d1            ; sin (-256..+256)
+        move.w  (a0,d0.w),d1            ; sin_orb (-256..+256)
         add.w   #128,d0
         and.w   #510,d0
-        move.w  (a0,d0.w),d2            ; cos (-256..+256)
-        muls.w  #3400,d1
-        asr.l   #8,d1                   ; cam_x
-        muls.w  #3400,d2
-        asr.l   #8,d2
-        add.w   #3800,d2                ; cam_z
-        move.w  #380,d3                 ; cam_y
-        bra.s   .c_apply
+        move.w  (a0,d0.w),d2            ; cos_orb (-256..+256)
 
-        ; --- KAMERA 1: BOCZNY PRZELOT NAD FREGATA I LINIA OGNIA ---
-.c_side:
-        move.w  #-2600,d1
-        move.w  #520,d3
-        move.w  #2600,d2
+        ; Oddychajacy promien: 3200 + sin(t/8) * 700 (2500..3900)
         move.w  td_timer,d0
-        asl.w   #3,d0
-        add.w   d0,d2
+        asr.w   #3,d0
+        and.w   #$ff,d0
+        add.w   d0,d0
+        move.w  (a0,d0.w),d3            ; sin_r
+        muls.w  #700,d3
+        asr.l   #8,d3
+        add.w   #3200,d3                ; d3 = promien
+
+        muls.w  d3,d1
+        asr.l   #8,d1                   ; cam_x
+        muls.w  d3,d2
+        asr.l   #8,d2
+        add.w   #4000,d2                ; cam_z
+
+        ; Plynna wysokosc filmowa: 420 + cos(t/8) * 260 (160..680)
+        add.w   #128,d0
+        and.w   #510,d0
+        move.w  (a0,d0.w),d3
+        muls.w  #260,d3
+        asr.l   #8,d3
+        add.w   #420,d3                 ; cam_y
         bra.s   .c_apply
 
-        ; --- KAMERA 2: POSCIGOWA ZA ZYWYM MYSLIWCEM VIPER (slot 0) ---
-.c_chase:
+        ; --- TRYB 1: KAMERA NA SKRZYDLE MYSLIWCA VIPER (plynny lot w bitwie) ---
+.c_wing:
         lea     fs2_ships,a0
         tst.w   24(a0)
-        ble.s   .c_orb                  ; jesli Viper zniszczony -> wroc na orbite
+        ble.s   .c_orb
         move.l  (a0),d0
         asr.l   #8,d0
         asr.l   #6,d0
-        move.w  d0,d4                   ; patrz na Vipera
+        move.w  d0,d4
         move.w  d0,d1
+        add.w   #360,d1                 ; lekko z prawej burty
         move.l  4(a0),d0
         asr.l   #8,d0
         asr.l   #6,d0
         move.w  d0,d5
         move.w  d0,d3
-        add.w   #210,d3                 ; nieco nad skrzydlami
+        add.w   #180,d3                 ; nad skrzydlem
         move.l  8(a0),d0
         asr.l   #8,d0
         asr.l   #6,d0
         move.w  d0,d6
         move.w  d0,d2
-        sub.w   #780,d2                 ; za rufa
-        bra.s   .c_apply
-
-        ; --- KAMERA 3: WYSOKA PANORAMA CALYCH TRZECH OKRETOW ---
-.c_top: moveq   #0,d1
-        move.w  #2400,d3
-        move.w  #-1600,d2
+        sub.w   #820,d2                 ; za rufa
 
 .c_apply:
         ; Zapisz cam_x/y/z w skali swiata (<<14)
@@ -278,44 +259,15 @@ solaris_run_techdemo:
         asl.l   #6,d0
         move.l  d0,cam_z
 
-        ; Oblicz yaw i pitch z pozycji kamery (d1,d3,d2) na cel (d4,d5,d6)
-        sub.w   d1,d4                   ; dx = tx - cx
-        sub.w   d3,d5                   ; dy = ty - cy
-        sub.w   d2,d6                   ; dz = tz - cz
+        ; Ortonormalna baza LookAt z plaskim horyzontem (Ry = 0!)
         move.w  d4,d0
-        neg.w   d0                      ; -dx dla konwencji build_rot_matrix_3d
-        move.w  d6,d1                   ; dz
-        jsr     a3d_atan2_256
-        move.w  d0,cam_yaw
-
-        ; Prosty pitch w kierunku celu (dy / dist_xz * 32)
-        move.w  d4,d0
-        bpl.s   .apx
-        neg.w   d0
-.apx:   move.w  d6,d1
-        bpl.s   .apz
-        neg.w   d1
-.apz:   add.w   d1,d0
-        asr.w   #5,d0
-        cmp.w   #1,d0
-        bge.s   .apok
-        moveq   #1,d0
-.apok:  move.w  d5,d1
-        ext.l   d1
-        divs.w  d0,d1
-        cmp.w   #32,d1
-        ble.s   .ap1
-        moveq   #32,d1
-.ap1:   cmp.w   #-32,d1
-        bge.s   .ap2
-        moveq   #-32,d1
-.ap2:   move.w  d1,cam_pitch
-
-        ; Zbuduj prawdziwa macierz widoku kamery (R_cam^T) przez silnik Aura3D!
-        move.w  cam_yaw,d0
-        move.w  cam_pitch,d1
-        moveq   #0,d2
-        jsr     aura3d_set_camera_angles
+        sub.w   d1,d0                   ; dx = tx - cx
+        move.w  d5,d1
+        sub.w   d3,d1                   ; dy = ty - cy
+        move.w  d2,d3                   ; zachowaj cz
+        move.w  d6,d2
+        sub.w   d3,d2                   ; dz = tz - cz
+        jsr     aura3d_camera_lookat
         clr.w   cam_ox
         clr.w   cam_oy
         clr.w   cam_oz
@@ -443,11 +395,9 @@ solaris_run_techdemo:
         movem.l (sp)+,d0-d7/a0-a4
         rts
 
-td_hdr:     dc.b "ASTRAL FRONTIER SOLARIS   BITWA AI VS AI   AURA3D 640X480 AGA   ESC HANGAR",0
-td_name_0:  dc.b "KAMERA 1 4   ORBITA WOKOL FNS ARTEMIS I BITWY ESKADR",0
-td_name_1:  dc.b "KAMERA 2 4   PRZELOT BOCZNY NAD LINIA OGNIA",0
-td_name_2:  dc.b "KAMERA 3 4   POSCIG ZA MYSLIWCEM VIPER DEFENDER",0
-td_name_3:  dc.b "KAMERA 4 4   PANORAMA FLOTY   LOD1 AKTYWNY",0
+td_hdr:     dc.b "ASTRAL FRONTIER SOLARIS   KAMERA FILMOWA LOOKAT 3D   SPACJA TRYB   ESC HANGAR",0
+td_name_0:  dc.b "CIAGLY LOT ORBITALNY   FNS ARTEMIS I BITWA ESKADR",0
+td_name_1:  dc.b "KAMERA NA SKRZYDLE   VIPER DEFENDER W WALCE",0
         even
 
         section fs2_bss,bss_p
