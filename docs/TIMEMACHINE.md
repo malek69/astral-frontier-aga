@@ -2594,3 +2594,13 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - Dodano do `engine/aura3d_math.i` `aura3d_isqrt32` oraz `aura3d_camera_lookat(dx,dy,dz)` budujaca ortonormalna baze widoku (`F = norm(target-eye)`, `R = norm(Fz,0,-Fx)` -> `Ry == 0` zawsze!, `U = F x R`).
 - `fs2_game/solaris_techdemo.i`: usunieto automatyczne ciecia co 5 s na rzecz jednego dlugiego, plynnego filmowego lotu orbitalnego (oddychajacy promien `2500..3900` i wysokosc `160..680`) + reczne przelaczenie `SPACJA`/LPM na kamere na skrzydle *Vipera*.
 - Weryfikacja: `PL` 73 524 B, `EN` 73 476 B, Wiki 112 modulow / 1019 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-077: Filmowe intro / showreel 3D (4 rezyserowane akty, zero kolizji, letterbox)
+- Przepisano `fs2_game/solaris_techdemo.i` na 4-aktowe filmowe intro na silniku Aura3D (4 x 240 klatek = 19.2 s):
+  - Akt I: *FNS Artemis* + eskorta 2x *Viper Defender* w formacji V (przejazd wzdluz burty, powitanie kpt. Cavilla),
+  - Akt II: Fregata *Commonwealth* + przelot bombowca *Nephilim* (wolna orbita z lewej burty),
+  - Akt III: Czysty poscig *Viper Defender* vs *Qahtadnan Raider* przed korweta *Qahtadnan* (bez kolizji, SFX laserow i wybuchow),
+  - Akt IV: Majestatyczne oddalenie od dziobu *FNS Artemis* + tytul *Astral Frontier: Solaris*.
+- Dodano kinowe pasy letterbox (`36 px` gora / `56 px` dol), polska narracje oparta o `m1_vn.txt`, prawdziwe glosy Paula 28 kHz i muzyke `pt_music`.
+- Zero modyfikacji `fs2_ships` (nie narusza stanu misji gracza). Kamera `aura3d_camera_lookat` (`Ry = 0`).
+- Weryfikacja: `PL` 73 812 B, `EN` 73 764 B, Wiki 112 modulow / 1019 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

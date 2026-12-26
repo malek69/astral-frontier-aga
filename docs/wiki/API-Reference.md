@@ -1325,7 +1325,7 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 18 | **solaris_run_techdemo** | Podprocedura modułu `solaris_techdemo.i` |
+| 20 | **solaris_run_techdemo** | Podprocedura modułu `solaris_techdemo.i` |
 
 ## `fs2_game/solaris_tpp.i` (1)
 
