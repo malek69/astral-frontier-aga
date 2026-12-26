@@ -63,9 +63,8 @@ a3d_phys_step:
         asr.l   #8,d2
         asr.l   #6,d2
 
-        ; TM-093: 3-sferowa kolizja wzdłuż osi FWD dla długich okrętów liniowych (CAPITAL)!
-        ;   Zamiast jednej gigantycznej sfery r=1550: 3 sfery r=820 w punktach
-        ;   (-1450, 0, +1450) * fwd -> idealne dopasowanie do kadłuba Artemis/Deimos/Fenris!
+        ; Prawdziwa 3-sferowa kolizja wzdluz osi FWD dla dlugich okretow liniowych (CAPITAL)!
+        ;   3 sfery r=820 w punktach (-1450, 0, +1450) * fwd -> koniec przelatywania przez dziob/rufe!
         btst    #1,A3D_E_FLAGS(a2)
         bne.s   .ap_3s_a2
         btst    #1,A3D_E_FLAGS(a3)
@@ -73,16 +72,20 @@ a3d_phys_step:
         ; Oba lekkie (mysliwce): pojedyncza sfera
         move.w  A3D_E_RADIUS(a2),d4
         add.w   A3D_E_RADIUS(a3),d4     ; d4 = r_sum
-        bra.s   .ap_aabb
+        bra.w   .ap_aabb
 .ap_3s_a2:
         move.w  #820,d4
         add.w   A3D_E_RADIUS(a3),d4
+        move.l  a2,a0                   ; a0 = okret CAPITAL
+        bsr.s   .ap_shift_3s
         bra.s   .ap_3s_chk
 .ap_3s_a3:
         move.w  #820,d4
         add.w   A3D_E_RADIUS(a2),d4
+        move.l  a3,a0                   ; a0 = okret CAPITAL
+        bsr.s   .ap_shift_3s
 .ap_3s_chk:
-        ; Szybkie sprawdzenie czy w ogole w poblizu kadluba (2400 + r)
+        ; Szybkie sprawdzenie czy w ogole w poblizu wybranej sfery kadluba
         move.w  d0,d5
         bpl.s   .asx
         neg.w   d5
@@ -93,6 +96,56 @@ a3d_phys_step:
         neg.w   d5
 .asz:   cmp.w   #2600,d5
         bge.w   .ap_c2x
+        bra.w   .ap_aabb
+
+; Wybiera najblizsza ze 3 sfer (-1450, 0, +1450) wzdluz osi FWD(a0)
+; Input: d0=dx, d1=dy, d2=dz (skala >> 14), a0 = byt CAPITAL
+.ap_shift_3s:
+        ; dot = (d0*fx + d1*fy + d2*fz) >> 8
+        move.w  d0,d3
+        muls.w  A3D_E_FWD_X(a0),d3
+        move.w  d1,d5
+        muls.w  A3D_E_FWD_Y(a0),d5
+        add.l   d5,d3
+        move.w  d2,d5
+        muls.w  A3D_E_FWD_Z(a0),d5
+        add.l   d5,d3
+        asr.l   #8,d3
+        cmp.w   #700,d3
+        bgt.s   .s3_sub
+        cmp.w   #-700,d3
+        blt.s   .s3_add
+        rts
+.s3_sub:
+        ; d -= fwd * 1450 / 256
+        move.w  A3D_E_FWD_X(a0),d5
+        muls.w  #1450,d5
+        asr.l   #8,d5
+        sub.w   d5,d0
+        move.w  A3D_E_FWD_Y(a0),d5
+        muls.w  #1450,d5
+        asr.l   #8,d5
+        sub.w   d5,d1
+        move.w  A3D_E_FWD_Z(a0),d5
+        muls.w  #1450,d5
+        asr.l   #8,d5
+        sub.w   d5,d2
+        rts
+.s3_add:
+        ; d += fwd * 1450 / 256
+        move.w  A3D_E_FWD_X(a0),d5
+        muls.w  #1450,d5
+        asr.l   #8,d5
+        add.w   d5,d0
+        move.w  A3D_E_FWD_Y(a0),d5
+        muls.w  #1450,d5
+        asr.l   #8,d5
+        add.w   d5,d1
+        move.w  A3D_E_FWD_Z(a0),d5
+        muls.w  #1450,d5
+        asr.l   #8,d5
+        add.w   d5,d2
+        rts
 .ap_aabb:
         move.w  d0,d5
         bpl.s   .aax
