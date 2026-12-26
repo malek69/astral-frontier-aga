@@ -642,6 +642,30 @@ draw_uv_gouraud_z_tri:
     sub.w   d0,d1
     bmi.w   .gnext_y
 
+A3D_FLAT_PX MACRO
+    move.l  d3,d0
+    swap    d0
+    cmp.w   (a6),d0
+    bge.s   .skip_\@
+    move.w  d0,(a6)
+    move.l  d5,d0
+    swap    d0
+    and.w   #127,d0
+    lsl.w   #7,d0
+    move.l  d4,d6
+    swap    d6
+    and.w   #127,d6
+    or.w    d6,d0
+    move.b  (a4,d0.w),d2
+    move.b  (a5,d2.w),(a3)
+.skip_\@:
+    addq.l  #1,a3
+    addq.l  #2,a6
+    add.l   d7,d3
+    add.l   a0,d4
+    add.l   a1,d5
+    ENDM
+
     movem.l a0-a1,-(sp)
     lea     (a1,d0.w),a3
     lea     (a2,d0.w*2),a6
@@ -649,6 +673,25 @@ draw_uv_gouraud_z_tri:
     move.l  g_du,a0
     move.l  g_dv,a1
 
+    addq.w  #1,d1                   ; liczba pikseli >= 1
+    move.w  d1,d6
+    lsr.w   #2,d6                   ; liczba blokow po 4 piksele
+    beq.w   .gpx_rem_go
+    subq.w  #1,d6
+    swap    d1                      ; zachowaj reszte (0..3) w gornym slowie d1
+    move.w  d6,d1
+    cnop    0,4
+.gpx_4:
+    A3D_FLAT_PX
+    A3D_FLAT_PX
+    A3D_FLAT_PX
+    A3D_FLAT_PX
+    dbf     d1,.gpx_4
+    swap    d1
+.gpx_rem_go:
+    and.w   #3,d1
+    beq.s   .gpx_done
+    subq.w  #1,d1
 .gpx_lp:
     move.l  d3,d0
     swap    d0
@@ -674,6 +717,7 @@ draw_uv_gouraud_z_tri:
     add.l   a0,d4
     add.l   a1,d5
     dbf     d1,.gpx_lp
+.gpx_done:
     movem.l (sp)+,a0-a1
 
 .gnext_y:

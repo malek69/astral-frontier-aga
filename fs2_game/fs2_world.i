@@ -6,7 +6,25 @@ FS2_BOLT_SIZE   equ 24
 
 fs2_render_space_skybox:
         movem.l d0-d7/a0-a3,-(sp)
+        tst.b   fs2_dup4_ready
+        bne.s   .d4_ok
+        lea     fs2_dup4_lut,a0
+        moveq   #0,d0
+.d4_lp: move.b  d0,d1
+        move.b  d0,d2
+        lsl.w   #8,d2
+        move.b  d1,d2
+        move.w  d2,d3
+        swap    d2
+        move.w  d3,d2
+        move.l  d2,(a0)+
+        addq.w  #1,d0
+        cmp.w   #256,d0
+        blt.s   .d4_lp
+        move.b  #1,fs2_dup4_ready
+.d4_ok:
         ; Panoramiczna mglawica kosmiczna 360 st. (Neb01.pcx -> 256x256 z zawijaniem wg cam_yaw/cam_pitch)
+        lea     fs2_dup4_lut,a0
         lea     chunky_buf,a1
         lea     fs2_sky_nebula,a2
         moveq   #0,d1                   ; wyzeruj starsze bity d1.w (indeks 0..255 w teksturze mglawicy!)
@@ -26,18 +44,13 @@ fs2_render_space_skybox:
         moveq   #0,d1
         move.b  d4,d1
         lsl.w   #8,d1                   ; 8.8 fixed-point u
-        move.w  #39,d2                  ; 40 x 16 px = 640 px (1 probka / 4 px = 2x szybciej!)
+        move.w  #39,d2                  ; 40 x 16 px = 640 px (dup4_lut = 1 lookup / 4 px!)
         cnop    0,4
 .nb_x:  REPT 4
         move.w  d1,d0
         lsr.w   #8,d0
-        move.b  (a3,d0.w),d3
-        move.b  d3,d0
-        lsl.w   #8,d3
-        move.b  d0,d3
-        move.w  d3,d0
-        swap    d3
-        move.w  d0,d3
+        move.b  (a3,d0.w),d0            ; gora d0.w juz 0 ($00xx)
+        move.l  (a0,d0.w*4),d3          ; 0xbbbbbbbb w 1 instrukcji!
         add.w   d7,d1
         move.l  d3,640(a1)              ; ten sam wiersz do linii y+1!
         move.l  d3,(a1)+                ; i do linii y
@@ -52,6 +65,13 @@ fs2_render_space_skybox:
 .sb_end:
         movem.l (sp)+,d0-d7/a0-a3
         rts
+
+        section fs2_bss,bss_p
+        even
+fs2_dup4_lut:   ds.l 256
+fs2_dup4_ready: ds.b 1
+        even
+        section code,code
 
 fs2_update_and_draw_world:
         move.b  kbd_held_raw,d0
