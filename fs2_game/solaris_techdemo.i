@@ -84,17 +84,27 @@ solaris_run_techdemo:
         jsr     fs2_play_voice_alert
 
 .td_run_ai:
-        ; TM-086: okresowe glosy radiowe i krotkie SFX w trakcie bitwy (zero ciszy!)
+        ; TM-088: rotacja 4 roznych glosow/alarmow co ~6.4 s (nie jeden w kolko!)
         move.w  td_timer,d0
-        and.w   #255,d0
-        cmp.w   #128,d0
-        bne.s   .no_tvx
-        jsr     fs2_play_voice_kill
+        and.w   #1023,d0
+        cmp.w   #256,d0
+        beq.s   .tv_1
+        cmp.w   #512,d0
+        beq.s   .tv_2
+        cmp.w   #768,d0
+        beq.s   .tv_3
+        cmp.w   #180,d0
+        beq.s   .tv_bm
+        cmp.w   #640,d0
+        beq.s   .tv_bm
         bra.s   .no_tv2
-.no_tvx:
-        cmp.w   #200,d0
-        bne.s   .no_tv2
-        jsr     fs2_play_boom_sfx
+.tv_1:  jsr     fs2_play_voice_kill
+        bra.s   .no_tv2
+.tv_2:  jsr     fs2_play_voice_alert
+        bra.s   .no_tv2
+.tv_3:  jsr     fs2_play_voice_victory
+        bra.s   .no_tv2
+.tv_bm: jsr     fs2_play_boom_sfx
 .no_tv2:
         ; 1. Prawdziwe AI + fizyka 3D + synchronizacja
         jsr     solaris_ai_step

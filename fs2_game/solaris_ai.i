@@ -76,7 +76,12 @@ solaris_ai_step:
         movem.l d7/a3-a4,-(sp)
         move.l  a3,a4
         bsr.w   fs2_spawn_enemy_bolt
+        ; TM-088: ogranicz SFX lasera AI (brak terkotu karabinu maszynowego!)
+        move.w  vbl_tick+2,d0
+        and.w   #31,d0
+        bne.s   .no_al_sfx
         jsr     fs2_play_laser_sfx
+.no_al_sfx:
         movem.l (sp)+,d7/a3-a4
         bra.w   .sai_nx
 
@@ -229,14 +234,14 @@ solaris_ai_step:
         tst.b   SLRS_AI_TIMER(a4)
         beq.s   .ev_end
         subq.b  #1,SLRS_AI_TIMER(a4)
+        ; TM-088: plynne odejscie od celu w przeciwna strone (bez sztywnych #2400!)
+        neg.w   d1
         neg.w   d3
         btst    #0,d7
         beq.s   .ev_l
-        move.w  #2400,d1
-        move.w  #700,d2
+        add.w   #400,d2
         bra.s   .sai_steer
-.ev_l:  move.w  #-2400,d1
-        move.w  #-700,d2
+.ev_l:  sub.w   #400,d2
         bra.s   .sai_steer
 .ev_end:
         clr.b   SLRS_AI_MODE(a4)
@@ -355,7 +360,12 @@ solaris_ai_step:
         movem.l d7/a3-a4,-(sp)
         move.l  a3,a4
         bsr.w   fs2_spawn_enemy_bolt
+        ; TM-088: ogranicz SFX lasera AI (brak terkotu karabinu maszynowego!)
+        move.w  vbl_tick+2,d0
+        and.w   #31,d0
+        bne.s   .no_al_sfx2
         jsr     fs2_play_laser_sfx
+.no_al_sfx2:
         movem.l (sp)+,d7/a3-a4
 
 .sai_nx:

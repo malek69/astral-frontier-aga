@@ -164,10 +164,10 @@ fs2_spawn_enemy_bolt:
         bge.s   .eb_gok2
         move.w  #-600,d6
 .eb_gok2:
-        ; Transformuj lokalne gun_z wzdluz wektora nosa 12(a4)/14(a4)/16(a4)
+        ; TM-088: transformuj lokalne gun_z wzdluz wektora nosa (-256..+256) -> asr #8!
         move.w  12(a4),d0
         muls.w  d6,d0
-        asr.l   #5,d0
+        asr.l   #8,d0
         add.w   d4,d0                   ; lekkie rozsuniecie luf
         ext.l   d0
         asl.l   #8,d0
@@ -177,7 +177,7 @@ fs2_spawn_enemy_bolt:
 
         move.w  14(a4),d0
         muls.w  d6,d0
-        asr.l   #5,d0
+        asr.l   #8,d0
         add.w   d5,d0
         ext.l   d0
         asl.l   #8,d0
@@ -187,7 +187,7 @@ fs2_spawn_enemy_bolt:
 
         move.w  16(a4),d0
         muls.w  d6,d0
-        asr.l   #5,d0
+        asr.l   #8,d0
         ext.l   d0
         asl.l   #8,d0
         asl.l   #6,d0

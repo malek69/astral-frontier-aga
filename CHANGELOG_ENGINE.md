@@ -350,3 +350,11 @@
   - Dodano `jsr fs2_play_laser_sfx` przy strzalach AI (mysliwce i wiezyczki okretow liniowych).
 - `fs2_game/solaris_techdemo.i`: dodano okresowe `fs2_play_boom_sfx` co `~5 s`.
 - Weryfikacja: `PL` 74 168 B, `EN` 74 120 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-088: Fix 8x bledu wylotu laserow z luf (`asr #8`), plynne EVADE AI i rotacja glosow
+- `fs2_game/fs2_weapons.i`: **KRYTYCZNY FIX** - w `fs2_spawn_enemy_bolt` transformacja `gun_z * fwd` uzywala `asr.l #5,d0` (dzielenie przez 32 zamiast 256!), przez co lasery spawnowaly sie **8x za daleko** przed dziobem okretu (na lewej krawedzi ekranu!). Zmieniono na `asr.l #8,d0`.
+- `fs2_game/solaris_ai.i`:
+  - usunieto sztywne `move.w #2400,d1 / #700,d2` w `.st_evade` na rzecz plynnego odejscia w przeciwnym kierunku (`neg.w d1 / neg.w d3`),
+  - ograniczono SFX lasera AI (`vbl_tick+2 & 31 == 0`) -> brak terkotu karabinu maszynowego!
+- `fs2_game/solaris_techdemo.i`: rotacja 4 roznych glosow/alarmow (`v_kill`, `v_alert`, `v_victory`) i wybuchow (`boom`) co `~5-6 s`.
+- Weryfikacja: `PL` 74 220 B, `EN` 74 172 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
