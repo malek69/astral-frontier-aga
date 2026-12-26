@@ -2720,3 +2720,11 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `engine/aura3d_beams.i` (nowy modul podpiety w `engine/aura3d_v2.i`): generyczny renderer wiazek energetycznych 3D z otoczka (`a3d_draw_beam_3d`, 0% zaleznosci od gry).
 - `fs2_game/solaris_events.i` (nowy modul podpiety w `fs2_game/freespace2.s`): lekki interpreter zdarzen i komunikatow `#Events` dla misji `M0..M9`.
 - Weryfikacja: `PL` 74 864 B, `EN` 74 816 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-094: Prawdziwe demo Aura3D Showcase (14 bytow, beams 3D, events, follow_entity)
+- Podpieto wszystkie nowe moduly **Aura3D** bezposrednio do `fs2_game/solaris_techdemo.i`:
+  - `a3d_ents` + `a3d_phys_step` (kolizje 3-sferowe `CAPITAL`, 0% kamery) + `a3d_ai_step` (0% kamery),
+  - `a3d_draw_beam_3d` (`engine/aura3d_beams.i`): pulsujaca glowna wiazka energetyczna miedzy *FNS Artemis* a korweta *Qahtadnan* (`rdzen 255 + otoczka 154`),
+  - `a3d_cam_follow_entity` (`engine/aura3d_camera.i`): przycisk `SPACJA`/LPM przelacza kamere ze spokojnego punktu obserwacyjnego na sledzenie zywego *Vipera*,
+  - `solaris_events_reset` / `solaris_events_step`: naturalny cykl glosow `16 kHz` na `AUD3` + 2-glosowy mikser addytywny SFX na `AUD2`.
+- Weryfikacja: `PL` 74 904 B, `EN` 74 856 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

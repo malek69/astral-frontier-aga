@@ -27,6 +27,7 @@ solaris_run_techdemo:
         move.b  #$ff,kbd_held_raw
 
         bsr.w   .td_spawn_battle
+        jsr     solaris_events_reset
         jsr     fs2_play_voice_engage
 
 .td_lp:
@@ -83,25 +84,14 @@ solaris_run_techdemo:
         jsr     fs2_play_voice_alert
 
 .td_run_ai:
-        ; TM-088: rotacja 4 roznych glosow/alarmow co ~6.4 s (nie jeden w kolko!)
+        ; TM-094: zdarzenia fabularne/radiowe ze solaris_events.i (AUD3 @ 16 kHz!)
+        jsr     solaris_events_step
         move.w  td_timer,d0
-        and.w   #1023,d0
-        cmp.w   #256,d0
-        beq.s   .tv_1
-        cmp.w   #512,d0
-        beq.s   .tv_2
-        cmp.w   #768,d0
-        beq.s   .tv_3
+        and.w   #511,d0
         cmp.w   #180,d0
         beq.s   .tv_bm
-        cmp.w   #640,d0
+        cmp.w   #420,d0
         beq.s   .tv_bm
-        bra.s   .no_tv2
-.tv_1:  jsr     fs2_play_voice_kill
-        bra.s   .no_tv2
-.tv_2:  jsr     fs2_play_voice_alert
-        bra.s   .no_tv2
-.tv_3:  jsr     fs2_play_voice_victory
         bra.s   .no_tv2
 .tv_bm: jsr     fs2_play_boom_sfx
 .no_tv2:
@@ -125,6 +115,32 @@ solaris_run_techdemo:
 
         ; 5. Prawdziwe wiazki laserowe 3D (Bresenham), rakiety, trafienia i eksplozje!
         jsr     fs2_update_and_draw_bolts
+        ; TM-094: pulsujaca glowna wiazka energetyczna (engine/aura3d_beams.i)
+        ;         miedzy FNS Artemis (slot 5) a Korweta Qahtadnan (slot 13)!
+        move.w  td_timer,d0
+        and.w   #255,d0
+        cmp.w   #140,d0
+        blt.s   .no_beam
+        cmp.w   #190,d0
+        bgt.s   .no_beam
+        lea     a3d_ents+5*A3D_ENT_SIZE,a0
+        tst.w   A3D_E_HULL(a0)
+        ble.s   .no_beam
+        lea     a3d_ents+13*A3D_ENT_SIZE,a1
+        tst.w   A3D_E_HULL(a1)
+        ble.s   .no_beam
+        lea     td_beam_pkt,a2
+        move.l  A3D_E_POS_X(a0),(a2)
+        move.l  A3D_E_POS_Y(a0),4(a2)
+        move.l  A3D_E_POS_Z(a0),8(a2)
+        move.l  A3D_E_POS_X(a1),12(a2)
+        move.l  A3D_E_POS_Y(a1),16(a2)
+        move.l  A3D_E_POS_Z(a1),20(a2)
+        move.l  a2,a0
+        move.b  #255,d6
+        move.b  #154,d7
+        jsr     a3d_draw_beam_3d
+.no_beam:
         jsr     aura3d_update_draw_particles
 
         ; 6. Eleganckie kinowe pasy letterbox + podpis
@@ -229,27 +245,15 @@ solaris_run_techdemo:
         bra.s   .c_apply
 
 .c_wing:
-        lea     fs2_ships,a0
-        tst.w   24(a0)
+        ; TM-094: uzyj generycznej kamery engine/aura3d_camera.i!
+        lea     a3d_ents,a0
+        tst.w   A3D_E_HULL(a0)
         ble.s   .c_orb
-        move.l  (a0),d0
-        asr.l   #8,d0
-        asr.l   #6,d0
-        move.w  d0,d4
-        move.w  d0,d1
-        add.w   #380,d1
-        move.l  4(a0),d0
-        asr.l   #8,d0
-        asr.l   #6,d0
-        move.w  d0,d5
-        move.w  d0,d3
-        add.w   #190,d3
-        move.l  8(a0),d0
-        asr.l   #8,d0
-        asr.l   #6,d0
-        move.w  d0,d6
-        move.w  d0,d2
-        sub.w   #820,d2
+        move.w  #880,d0
+        move.w  #210,d1
+        jsr     a3d_cam_follow_entity
+        movem.l (sp)+,d0-d6/a0
+        rts
 
 .c_apply:
         move.w  d1,d0
@@ -446,13 +450,14 @@ td_fleet_tbl:
         dc.w  2500,  100, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
         dc.b 5,1
 
-td_hdr:     dc.b "ASTRAL FRONTIER SOLARIS   BITWA 3D AI VS AI   14 STATKOW   SPACJA KAMERA   ESC HANGAR",0
-td_name_0:  dc.b "KAMERA ORBITALNA   ARTEMIS   COMMONWEALTH   QAHTADNAN",0
-td_name_1:  dc.b "KAMERA NA SKRZYDLE   VIPER DEFENDER W CENTRUM OGNIA",0
+td_hdr:     dc.b "AURA3D SHOWCASE   14 BYTOW   BEAMS 3D   MIKSER 2-GLOSOWY   SPACJA KAMERA   ESC",0
+td_name_0:  dc.b "KAMERA OBSERWACYJNA   ARTEMIS   COMMONWEALTH   QAHTADNAN",0
+td_name_1:  dc.b "KAMERA FOLLOW ENTITY   VIPER DEFENDER W CENTRUM OGNIA",0
         even
 
         section fs2_bss,bss_p
         even
+td_beam_pkt:      ds.l 6
 td_ship_idx:      ds.w 1
 td_timer:         ds.w 1
 td_rz:            ds.w 1
