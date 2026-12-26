@@ -74,6 +74,9 @@ fs2_draw_cockpit_hud:
         asr.w   #1,d6
 
         ; 1. Gorny lewy i prawy naroznik owiewki
+        ; 1. Rozporki szyby kokpitu TYLKO w widoku FPP (ukryj w TPP / Chase Cam!)
+        tst.b   fs2_chase_cam
+        bne.s   .skip_struts
         moveq   #0,d0
         move.w  #84,d1
         sub.w   d6,d1
@@ -87,6 +90,7 @@ fs2_draw_cockpit_hud:
         move.w  #84,d3
         add.w   d6,d3
         bsr.w   hud_draw_strut
+.skip_struts:
 
         ; 2. Lewy panel MFD (X=8..238, Y=412..476) - idealny prostokat!
         moveq   #8,d0

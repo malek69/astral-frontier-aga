@@ -26,6 +26,19 @@ fs2_flight_update_360:
         tst.b   cine_active
         bne.w   .skip_ctrl
 
+        move.b  kbd_latched_raw(pc),d0
+        cmp.b   #$51,d0                 ; F2 (zatrzask) -> przelacz FPP / TPP!
+        beq.s   .tgl_cam_lat
+        cmp.b   #$52,d0                 ; F3 (zatrzask) -> przelacz FPP / TPP!
+        beq.s   .tgl_cam_lat
+        bra.s   .chk_held
+.tgl_cam_lat:
+        move.b  #$ff,kbd_latched_raw
+        move.b  #$ff,kbd_held_raw
+        eor.b   #1,fs2_chase_cam
+        jsr     fs2_play_radio_sfx
+        bra.w   .kbd_done
+.chk_held:
         move.b  kbd_held_raw(pc),d0
         cmp.b   #$ff,d0
         beq.w   .kbd_done

@@ -224,6 +224,7 @@ fs2_update_camera_matrix:
     include "solaris_obj.i"
     include "solaris_physics.i"
     include "solaris_ai.i"
+    include "solaris_tpp.i"
     include "fs2_ai.i"
     include "fs2_weapons.i"
     include "fs2_fx_beams.i"

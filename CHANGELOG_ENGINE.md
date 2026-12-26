@@ -169,6 +169,12 @@
 ## Aktualizacja 2026-12-26 (TM-054 — Koniec dziur w poszyciu modeli 3D z bliska)
 - `engine/aura3d_mesh.i` (`3f08c9d5`): poszerzono Guard-band w `draw_mesh_v2` z `[-320..960] × [-240..720]` na `[-640..1280] × [-480..960]` oraz limit trójkątów-igieł z `320×240` na `640×480` px, dzięki czemu duże płyty poszycia kadłubów nie znikają z bliska.
 
+## Aktualizacja 2026-12-26 (TM-055 — Nowa kamera trzeciej osoby TPP `solaris_tpp.i`)
+- `fs2_game/solaris_tpp.i` (`e14d21cd`) + `fs2_game/fs2_world.i` (`82f369b7`) + `fs2_game/freespace2.s` (`60f3727c`): kamera cofnięta `-1450` (`-1710` z dopalaczem) i uniesiona `+340`, dynamiczny `yaw/pitch/roll` modelu gracza w zakręcie.
+- `fs2_game/fs2_flight.i` (`33e19ae1`): przełączanie `FPP ↔ TPP` na zatrzasku `kbd_latched_raw` dla `F2` (`$51`) i `F3` (`$52`) z dźwiękiem radia.
+- `fs2_game/fs2_hud.i` (`b84ab6f7`): ukrycie rozpórek szyby kokpitu w widoku `TPP`.
+- Zaktualizowano Wiki (`110` modułów, `996` procedur).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

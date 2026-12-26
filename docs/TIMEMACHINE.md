@@ -1193,3 +1193,23 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `python3 tools/gen_wiki.py` → `WIKI OK: 109 modulow, 995 procedur`
 
 ---
+
+## TM-055 — 2026-12-26 10:23 — **Nowy moduł kamery trzeciej osoby TPP (`fs2_game/solaris_tpp.i`, klawisz `F2` / `F3`)**
+
+### Diagnoza
+- Klawisz `F2` (`$51`) był sprawdzany tylko w `kbd_held_raw` (krótkie kliknięcia ginęły), a w trybie `TPP` nadal rysowały się rozpórki szyby kokpitu (`hud_draw_strut`) oraz statek gracza był sztywno przyklejony z małym offsetem kamery (`-1150 / +130`).
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/solaris_tpp.i` | `e14d21cd` | Nowa kamera TPP: cofnięta `-1450` (`-1710` z dopalaczem) i uniesiona `+340`, dynamiczny `yaw/pitch/roll` modelu gracza w zakręcie i odskok do przodu przy dopalaczu (`boost_held`) |
+| `fs2_game/fs2_flight.i` | `33e19ae1` | Przełączanie `FPP ↔ TPP` na zatrzasku `kbd_latched_raw` dla `F2` (`$51`) i `F3` (`$52`) z potwierdzeniem dźwiękowym `fs2_play_radio_sfx` |
+| `fs2_game/fs2_hud.i` | `b84ab6f7` | Ukrycie rozpórek szyby kokpitu (`hud_draw_strut`) w trybie `TPP` (`fs2_chase_cam == 1`) |
+| `fs2_game/fs2_world.i` | `82f369b7` | Zastąpienie starego bloku `.no_chase` czystym `jsr solaris_tpp_enter` |
+| `fs2_game/freespace2.s` | `60f3727c` | Podpięto `include "solaris_tpp.i"` |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 308 B`, `EN` `72 264 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
+
+---
