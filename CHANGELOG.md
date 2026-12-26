@@ -2,6 +2,33 @@
 
 > [English (EN)](CHANGELOG_EN.md) | [README (PL)](README.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.0.7-dev] — 2026-12-26 (W trakcie prac)
+
+### Dodano
+- **Szczelne `LOD_MID` i `LOD1` metodą *Rossignac–Borrel Vertex Clustering*** (`tools/solaris_pof_exporter.py` + automatyczna weryfikacja szczelności w `tools/qa_solaris_audit.py`): `fs2_fenris_lodm` (`286` verts, `850` tris, `open=9.7%`), `fs2_capital_lodm` (`321` verts, `850` tris, `open=9.8%`), `fs2_deimos_lodm` (`389` verts, `848` tris, `open=16.5%`), zachowany oryginalny `fs2_texbank.bin` i dysze silników.
+- **Sprzętowy sprite AGA `SPR0`** (`engine/gfx_engine.i`): celownik `16×15 px` odświeżany sprzętowo w **`50 Hz` bez kosztu CPU** (`DMAF_SPRITE` włączone, wyłączone `SPR1..7`).
+- **Usprawnienia walki i efektów:**
+  - rakiety **homing** z ognistą smugą cząsteczek 3D, `22` odłamki 3D i dynamiczny błysk eksplozji **`a3d_flash_boost`** w `draw_mesh_v2`;
+  - realny **wstrząs kamery** (`screen_shake_cnt` stosowany do `cam_ox`/`cam_oy`);
+  - migający napis **`LOCK`** pod celownikiem oraz delikatny **aim-assist** laserów gracza (`±24`, `fs2_weapons.i`);
+  - wyraźna czerwono-biała **strzałka kierunkowa** (`<-`, `->`, `^`, `v`) na wroga poza ekranem (`fs2_hud.i`).
+- **Profil `Emu68` / `PiStorm32` / `AGAStorm`** (`releases/AstralFrontier_Solaris_AGA_{PL,EN}_Emu68.uae`) oraz zaktualizowana dokumentacja sterowania padem THEA1200 w `README.md` / `README_EN.md` i Wiki (`docs/wiki/`).
+
+### Poprawiono
+- **Pełna naprawa kampanii `M0`–`M28` (audyt matematyczny przejścia całej gry):**
+  - zabezpieczenie granic `fs2_camp_vic_ptrs` (`cmp #9`, `fs2_title.i`) oraz **`vp_camp_titles`** (`cmp #9`, `fs2_prologue.i`);
+  - ładowanie misji `fs2_load_disk_mission` dla `M1`–`M28` i usunięcie próby odczytu nieistniejącego `m29.pak` przed finałem (`fs2_rules.i`);
+  - naprawiony `fs2_mission_director` — utrata `slot 1` nie blokuje już `fs2_stage=2`;
+  - naprawiony spawn **2. fali (`slot 4`/`5`)** — właściwa skala (`<< 14` zamiast `<< 16`), pojawianie się **`1800` jedn. przed nosem gracza** wzdłuż `cam_m20..22` (bez `clr.b solaris_inited`, który resetował całą scenę i psuł latanie).
+- **100% read-only `section code`:** przeniesione `vbl_int_node`, `vbl_srv_on`, `fs2_mis_fname` i `fs2_save_buf` do `data_p` oraz poprawiony `tools/code_police.py` (**`0 błędów krytycznych`**).
+
+### Usunięto i posprzątano
+- Usunięto **`429` linii** martwego kodu `.init_m0..m5` z `fs2_game/fs2_world.i`.
+- Usunięto **`155` linii** nieużywanych tablic i starych tekstów odpraw z `fs2_game/fs2_story_data.i` (`fs2_camp_titles`, `fs2_camp_cmd_ptrs`, `fs2_camp_mis_ptrs`, `fs2_camp_obj1_ptrs`, `fs2_camp_obj2_ptrs`) — sekcja `code` spadła do **`72 388 B` (PL)** / **`72 358 B` (EN)**.
+- Usunięto stare wydania GitHub Releases (`v2.0.5`, `v2.0.3`, `v2.0.2`), zostawiając **`v2.0.6` (`Latest`)** i historyczne **`v1.0.0`**.
+
+---
+
 ## [v2.0.6] — 2026-12-26 (100% JIT-Clean `section code`, Turbo Rasteryzator, Prawdziwy Licznik FPS & Wyważony `LOD`)
 
 ### Zmieniono i przyspieszono
