@@ -84,14 +84,14 @@
 | `fs2_game/fs2_math_fso.i` | 459 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_mission_data.i` | 7 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_models.i` | 14705 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_prologue.i` | 1118 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
+| `fs2_game/fs2_prologue.i` | 1123 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
 | `fs2_game/fs2_ptplayer.i` | 217 | Pomocniczy odtwarzacz modułów ProTracker dla przerywników |
 | `fs2_game/fs2_rules.i` | 163 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_sintab10.i` | 83 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_story_data.i` | 176 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_tables.i` | 34 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_title.i` | 138 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
+| `fs2_game/fs2_title.i` | 149 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
 | `fs2_game/fs2_weapons.i` | 869 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
 | `fs2_game/fs2_world.i` | 1626 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `fs2_game/solaris_ai.i` | 181 | Moduł pomocniczy lub narzędzie konwersji danych |

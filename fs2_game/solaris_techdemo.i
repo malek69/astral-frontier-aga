@@ -114,7 +114,7 @@ solaris_run_techdemo:
         jsr     fs2_render_space_skybox
         jsr     clear_zbuffer_v2
         lea     fs2_starfield_3d,a0
-        move.w  #128,d7
+        move.w  #64,d7
         jsr     aura3d_draw_starfield
 
         ; 4. Render wszystkich 14 zywych statkow (z LOD1 przy rz >= 4500)

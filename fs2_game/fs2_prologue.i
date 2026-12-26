@@ -1090,6 +1090,11 @@ fs2_stage_chapter1_outro:
         jsr     c2p_160x128_to_aga
         btst    #6,CIAAPRA
         beq.s   .co_dn
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_RED,d0
+        bne.s   .co_dn
+        btst    #CD32B_BLUE,d0
+        bne.s   .co_dn
         subq.w  #1,fs2_pr_timer
         bgt.s   .co_lp
 .co_dn: bsr.w   fs2_wait_release

@@ -3,6 +3,17 @@
 .chk_esc:
     cmp.b   #$45,d0
     beq.w   shutdown
+    move.l  cd32_pad_buttons,d1
+    btst    #CD32B_GREEN,d1         ; X + Y na padzie -> wyjscie (ESC)
+    beq.s   .no_pxy
+    btst    #CD32B_YELLOW,d1
+    beq.s   .no_pxy
+    move.l  cd32_pad_pressed,d1
+    btst    #CD32B_GREEN,d1
+    bne.w   shutdown
+    btst    #CD32B_YELLOW,d1
+    bne.w   shutdown
+.no_pxy:
     bra.w   mainloop
 
 

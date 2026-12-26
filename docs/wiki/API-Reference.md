@@ -1306,8 +1306,8 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 12 | **fs2_show_title_screen** | Podprocedura modułu `fs2_title.i` |
-| 92 | **fs2_check_victory** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_victory`) |
+| 23 | **fs2_show_title_screen** | Podprocedura modułu `fs2_title.i` |
+| 103 | **fs2_check_victory** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_victory`) |
 
 ## `fs2_game/fs2_weapons.i` (4)
 
