@@ -155,6 +155,50 @@ a3d_ai_step:
         clr.b   A3D_E_AI_MODE(a4)
 
 .aa_steer:
+        ; Prawdziwe odpychanie od bliskich mysliwcow/bombowcow (boids separation -> ZERO kupy!)
+        movem.l d4-d6/a0,-(sp)
+        lea     a3d_ents,a0
+        moveq   #A3D_MAX_ENTS-1,d6
+.aa_sep_lp:
+        cmpa.l  a0,a4
+        beq.s   .aa_sep_nx
+        tst.w   A3D_E_HULL(a0)
+        ble.s   .aa_sep_nx
+        btst    #1,A3D_E_FLAGS(a0)      ; ignoruj CAPITAL (maja wlasne kolizje)
+        bne.s   .aa_sep_nx
+        move.l  A3D_E_POS_X(a4),d4
+        sub.l   A3D_E_POS_X(a0),d4
+        asr.l   #8,d4
+        asr.l   #6,d4                   ; dx = ja - sasiad
+        move.w  d4,d0
+        bpl.s   .asx_p
+        neg.w   d0
+.asx_p: cmp.w   #950,d0
+        bge.s   .aa_sep_nx
+        move.l  A3D_E_POS_Z(a4),d5
+        sub.l   A3D_E_POS_Z(a0),d5
+        asr.l   #8,d5
+        asr.l   #6,d5                   ; dz = ja - sasiad
+        move.w  d5,d0
+        bpl.s   .asz_p
+        neg.w   d0
+.asz_p: cmp.w   #950,d0
+        bge.s   .aa_sep_nx
+        ; Za blisko! Odegnij wektor lotu w bok od sasiada (dx/dz * 2)
+        add.w   d4,d4
+        add.w   d4,d1
+        add.w   d5,d5
+        add.w   d5,d3
+        move.l  A3D_E_POS_Y(a4),d4
+        sub.l   A3D_E_POS_Y(a0),d4
+        asr.l   #8,d4
+        asr.l   #6,d4
+        add.w   d4,d2
+.aa_sep_nx:
+        lea     A3D_ENT_SIZE(a0),a0
+        dbf     d6,.aa_sep_lp
+        movem.l (sp)+,d4-d6/a0
+
         ; target yaw = a3d_atan2_256(d1=dx, d3=dz) - bez nadpisywania d1!
         movem.w d1-d3,-(sp)
         jsr     a3d_atan2_256
