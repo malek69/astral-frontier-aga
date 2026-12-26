@@ -25,6 +25,9 @@ solaris_run_techdemo:
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
         move.b  #$ff,kbd_held_raw
+        clr.w   td_fps_cnt
+        clr.w   td_fps_val
+        move.w  vbl_tick+2,td_fps_last_vbl
 
         bsr.w   .td_spawn_battle
         jsr     solaris_events_reset
@@ -157,8 +160,18 @@ solaris_run_techdemo:
         sub.w   td_fps_last_vbl,d0
         cmp.w   #50,d0
         blt.s   .td_fps_draw
-        move.w  vbl_tick+2,td_fps_last_vbl
+        beq.s   .td_fps_eq
+        ; Dokladne przeliczenie: fps = (td_fps_cnt * 50) / elapsed_vbl
+        moveq   #0,d1
+        move.w  td_fps_cnt,d1
+        mulu.w  #50,d1
+        divu.w  d0,d1
+        move.w  d1,td_fps_val
+        bra.s   .td_fps_rst
+.td_fps_eq:
         move.w  td_fps_cnt,td_fps_val
+.td_fps_rst:
+        move.w  vbl_tick+2,td_fps_last_vbl
         clr.w   td_fps_cnt
 .td_fps_draw:
         lea     chunky_buf+14*640+524,a3
@@ -198,6 +211,9 @@ solaris_run_techdemo:
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
         move.b  #$ff,kbd_held_raw
+        clr.w   td_fps_cnt
+        clr.w   td_fps_val
+        move.w  vbl_tick+2,td_fps_last_vbl
         movem.l (sp)+,d0-d7/a0-a5
         rts
 
@@ -514,10 +530,8 @@ td_fleet_tbl:
         dc.w  2600, -180, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
         dc.b 5,1
 
-td_fps_lbl:     dc.b "FPS:",0
-td_fps_cnt:     dc.w 0
-td_fps_val:     dc.w 0
-td_fps_last_vbl:dc.w 0
+td_fps_lbl:     dc.b "FPS ",0
+        even
 td_hdr_a:   dc.b "KAMERA",0
 td_hdr_b:   dc.b "WYJSCIE",0
 td_hdr:     dc.b "AURA3D SHOWCASE   14 BYTOW   BEAMS 3D   MIKSER 2-GLOSOWY",0
@@ -527,6 +541,9 @@ td_name_1:  dc.b "KAMERA FOLLOW ENTITY   VIPER DEFENDER W CENTRUM OGNIA",0
 
         section fs2_bss,bss_p
         even
+td_fps_cnt:       ds.w 1
+td_fps_val:       ds.w 1
+td_fps_last_vbl:  ds.w 1
 td_beam_pkt:      ds.l 6
 td_ship_idx:      ds.w 1
 td_timer:         ds.w 1
