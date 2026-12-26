@@ -162,23 +162,23 @@ solaris_ai_step:
         tst.b   SLRS_AI_MODE(a4)
         bne.s   .st_evade
 
-        cmp.w   #1400,d6
+        cmp.w   #1900,d6
         bge.s   .st_attack
         move.b  #1,SLRS_AI_MODE(a4)
-        move.b  #45,SLRS_AI_TIMER(a4)   ; 0.9 s uniku
+        move.b  #70,SLRS_AI_TIMER(a4)   ; 1.4 s szerokiego odejscia po nalocie
         bra.s   .st_evade
 
 .st_attack:
-        ; Lagodny offset korytarza lotu (kazdy mysliwiec podchodzi z innego kata)
+        ; Szeroki korytarz dolotu (kazdy mysliwiec atakuje z wlasnego kierunku)
         move.w  d7,d0
         and.w   #3,d0
         subq.w  #1,d0
-        muls.w  #650,d0
+        muls.w  #1100,d0
         add.w   d0,d1
         move.w  d7,d0
         and.w   #1,d0
-        muls.w  #420,d0
-        sub.w   #210,d0
+        muls.w  #680,d0
+        sub.w   #340,d0
         add.w   d0,d2
         bra.s   .sai_steer
 
@@ -189,11 +189,11 @@ solaris_ai_step:
         neg.w   d3
         btst    #0,d7
         beq.s   .ev_l
-        move.w  #1800,d1
-        move.w  #600,d2
+        move.w  #2400,d1
+        move.w  #700,d2
         bra.s   .sai_steer
-.ev_l:  move.w  #-1800,d1
-        move.w  #-600,d2
+.ev_l:  move.w  #-2400,d1
+        move.w  #-700,d2
         bra.s   .sai_steer
 .ev_end:
         clr.b   SLRS_AI_MODE(a4)

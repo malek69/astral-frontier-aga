@@ -103,16 +103,49 @@ def parse_mission(idx: int):
     zs = [s[2] for s in selected]
     cx, cy, cz = sum(xs)/len(xs), sum(ys)/len(ys), sum(zs)/len(zs)
     span = max(max(xs)-min(xs), max(ys)-min(ys), max(zs)-min(zs), 1.0)
-    # Skalowanie izotropowe 1:1 (zachowuje oryginalne proporcje formacji Solarisa!)
-    scale = 4800.0 / span
+    # TM-052: duzy sektor bojowy Solaris (span -> 11000 jedn.)!
+    scale = 11000.0 / span
 
     out = []
     for x, y, z, stype, fac, hp in selected:
-        nx = int((x - cx) * scale)
-        ny = max(-420, min(420, int((y - cy) * scale)))
-        nz = int(4200 + (z - cz) * scale)
-        out.append((nx, ny, nz, stype, fac, hp))
-    return title, len(ships), out
+        nx = (x - cx) * scale
+        ny = max(-900.0, min(900.0, (y - cy) * scale))
+        # Sojusznicy blisko eskorty gracza, wrogowie wyraznie przed graczem
+        if fac == 0:
+            nz = max(1600.0, min(3200.0, 2200.0 + (z - cz) * scale * 0.25))
+        else:
+            nz = max(4200.0, min(11500.0, 6800.0 + (z - cz) * scale * 0.55))
+        out.append([nx, ny, nz, stype, fac, hp])
+
+    # Deterministyczna relaksacja sfer: gwarantowany MIN_DIST (zero statkow w kupie!)
+    import math
+    for _ in range(40):
+        moved = False
+        for i in range(len(out)):
+            for j in range(i + 1, len(out)):
+                ri = 1800.0 if out[i][3] in (2, 3, 5, 6) else 1100.0
+                rj = 1800.0 if out[j][3] in (2, 3, 5, 6) else 1100.0
+                min_d = ri + rj
+                dx = out[i][0] - out[j][0]
+                dy = out[i][1] - out[j][1]
+                dz = out[i][2] - out[j][2]
+                d = math.sqrt(dx*dx + dy*dy + dz*dz)
+                if d < min_d:
+                    if d < 1.0:
+                        dx, dy, dz, d = 1.0, 0.2, 0.5, 1.14
+                    push = (min_d - d) * 0.52
+                    nx, ny, nz = dx / d, dy / d, dz / d
+                    out[i][0] += nx * push
+                    out[i][1] = max(-1100.0, min(1100.0, out[i][1] + ny * push * 0.5))
+                    out[i][2] = max(1500.0, min(13000.0, out[i][2] + nz * push))
+                    out[j][0] -= nx * push
+                    out[j][1] = max(-1100.0, min(1100.0, out[j][1] - ny * push * 0.5))
+                    out[j][2] = max(1500.0, min(13000.0, out[j][2] - nz * push))
+                    moved = True
+        if not moved:
+            break
+
+    return title, len(ships), [(int(s[0]), int(s[1]), int(s[2]), s[3], s[4], s[5]) for s in out]
 
 
 def main():

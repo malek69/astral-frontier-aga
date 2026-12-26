@@ -157,6 +157,10 @@
 - `tools/import_solaris_missions.py` (`5f446182`) + `fs2_game/fs2_campaign_vp.i` (`e14b5b33`): skalowanie izotropowe `1:1` i priorytet okrętów liniowych z `1.fs2`–`10.fs2`.
 - Zaktualizowano Wiki (`109` modułów, `995` procedur).
 
+## Aktualizacja 2026-12-26 (TM-052 — Duży sektor bojowy i `MIN_DIST >= 2198` w każdej misji)
+- `tools/import_solaris_missions.py` (`845f7b75`) + `fs2_game/fs2_campaign_vp.i` (`798f586b`): powiększono sektor do `span → 11 000` (`Z = 1500..11 800`) i dodano relaksację sfer (wcześniej statki w `M0` startowały w odległości `36` jedn. przy `r_sum = 840`!). Wszystkie 10 misji mają teraz `MIN_DIST = 2198..2200`.
+- `fs2_game/solaris_ai.i` (`48a1b105`): szersze naloty i odejścia (`EVADE` od `1900`, `70` klatek = `1.4 s`, łuk `±2400` / `±700`).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

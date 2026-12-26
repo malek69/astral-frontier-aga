@@ -1032,3 +1032,22 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 ### Build i Wiki
 - `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 196 B`, `EN` `72 152 B`)
 - `python3 tools/gen_wiki.py` → `WIKI OK: 109 modulow, 995 procedur`
+
+---
+
+## TM-052 — 2026-12-26 10:11 — **Duży sektor bojowy `Z=1500..11800` i gwarantowany odstęp `MIN_DIST >= 2198` (koniec walki w kupie!)**
+
+### Diagnoza
+- Po `TM-051` w `fs2_game/fs2_campaign_vp.i` dwie pary wrogów w `M0` startowały w odległości **`36` i `38` jednostek** od siebie (vs `r_sum = 840` dla myśliwców — **`23×` za blisko!**).
+- Przez to wszystkie 14 statków wpadało na siebie w pierwszej klatce, odbijało się od sfer kolizji i kręciło się w kupie bez miejsca na naloty.
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `tools/import_solaris_missions.py` | `845f7b75` | Powiększenie sektora (`span → 11 000`) + deterministyczna relaksacja sfer (`MIN_DIST >= 2200` myśliwce, `>= 3600` okręty liniowe); sojusznicy w eskorcie (`Z = 1600..3200`), wrogowie przed graczem (`Z = 4200..11500`) |
+| `fs2_game/fs2_campaign_vp.i` | `798f586b` | Przebudowane wszystkie 10 misji (`M0..M9`, każda zweryfikowana: `MIN_DIST = 2198..2200`) |
+| `fs2_game/solaris_ai.i` | `48a1b105` | Szerokie naloty bojowe: `EVADE` od `1900` (`70` klatek = `1.4 s`), łuk boczny `±2400` / `±700`, offset korytarza dolotu `1100` / `680` |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 196 B`, `EN` `72 152 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 109 modulow, 995 procedur`
