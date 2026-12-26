@@ -400,7 +400,7 @@ solaris_run_techdemo:
         move.w  #fs2_nephilim_vert_count,d0
         lea     fs2_nephilim_mesh,a3
         bra.w   .tm_go
-.tm_fen:cmp.w   #3800,td_rz
+.tm_fen:cmp.w   #2400,td_rz
         blt.s   .tm_f0
         lea     fs2_fenris_lod1_verts,a0
         move.w  #fs2_fenris_lod1_vert_count,d0
@@ -410,7 +410,7 @@ solaris_run_techdemo:
         move.w  #fs2_fenris_vert_count,d0
         lea     fs2_fenris_mesh,a3
         bra.w   .tm_go
-.tm_cap:cmp.w   #3800,td_rz
+.tm_cap:cmp.w   #2400,td_rz
         blt.s   .tm_c0
         lea     fs2_capital_lod1_verts,a0
         move.w  #fs2_capital_lod1_vert_count,d0
@@ -420,7 +420,7 @@ solaris_run_techdemo:
         move.w  #fs2_capital_vert_count,d0
         lea     fs2_capital_mesh,a3
         bra.w   .tm_go
-.tm_dei:cmp.w   #3800,td_rz
+.tm_dei:cmp.w   #2400,td_rz
         blt.s   .tm_d0
         lea     fs2_deimos_lod1_verts,a0
         move.w  #fs2_deimos_lod1_vert_count,d0

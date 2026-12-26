@@ -122,6 +122,8 @@ draw_mesh_v2:
     bpl.s   .dm_pos_area
     neg.l   d0
 .dm_pos_area:
+    cmp.l   #12,d0                  ; odrzuc mikrotrojkaty (<6 px^2 na 640x480)
+    blt.w   .dm_skip_tri
 
     ; Zbuduj pakiet 3 wierzcholkow dla draw_uv_z_tri w v2_tri_pkt
     lea     v2_tri_pkt,a6

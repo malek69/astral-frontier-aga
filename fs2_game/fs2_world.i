@@ -26,24 +26,20 @@ fs2_render_space_skybox:
         moveq   #0,d1
         move.b  d4,d1
         lsl.w   #8,d1                   ; 8.8 fixed-point u
-        move.w  #39,d2                  ; 40 x 16 px = 640 px (petla rozwinieta 4x!)
+        move.w  #39,d2                  ; 40 x 16 px = 640 px (1 probka / 4 px = 2x szybciej!)
         cnop    0,4
 .nb_x:  REPT 4
         move.w  d1,d0
         lsr.w   #8,d0
         move.b  (a3,d0.w),d3
-        add.w   d7,d1
         move.b  d3,d0
         lsl.w   #8,d3
         move.b  d0,d3
+        move.w  d3,d0
         swap    d3
-        move.w  d1,d0
-        lsr.w   #8,d0
-        move.b  (a3,d0.w),d3
+        move.w  d0,d3
         add.w   d7,d1
-        move.b  d3,d0
-        lsl.w   #8,d3
-        move.b  d0,d3
+        add.w   d7,d1
         move.l  d3,640(a1)              ; ten sam wiersz do linii y+1!
         move.l  d3,(a1)+                ; i do linii y
         ENDR
@@ -350,8 +346,8 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; Optymalizacja THEA1200: LOD1 od 3800 (dalekie okrety liniowe renderuja sie znacznie szybciej!)
-        cmp.w   #3800,d0
+        ; Optymalizacja THEA1200: LOD1 od 2400 (dalekie okrety liniowe renderuja sie znacznie szybciej!)
+        cmp.w   #2400,d0
         blt.s   .lod0_go
         move.b  28(a4),d1
         cmp.b   #2,d1
