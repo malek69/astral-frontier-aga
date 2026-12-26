@@ -218,6 +218,12 @@
 ## Aktualizacja 2026-12-26 (TM-066 — Bezpieczny Guard-band w `draw_mesh_v2`)
 - `engine/aura3d_mesh.i` (`33e5c066`): zacieśniono Guard-band z `[-640..1280] × [-480..960]` na bezpieczne `[-240..880] × [-180..660]` oraz limit rozpiętości trójkąta z `640×480` na `380×280` px — eliminuje trójkąty przyciągane do rogu `(0, 0)`.
 
+## Aktualizacja 2026-12-26 (TM-067 — Prawdziwa epicka skala okrętów `10.9×` vs myśliwce i czyszczenie `freespace2.s`)
+- `tools/solaris_pof_exporter.py` (`9ccea9ef`) + `fs2_game/fs2_models.i` (`29f5b22b`): przeskalowano flotę do proporcji *FreeSpace 2* (`fs2_hercules` `Z=436`, `fs2_fenris` `Z=3358`, `fs2_deimos` `Z=2679`, `fs2_capital` `Z=4759` — **`10.9×` dłuższy od myśliwca!**).
+- `fs2_game/solaris_obj.i` (`9c738117`): dopasowane `SLRS_RADIUS` (`240` myśliwce, `1550` okręty liniowe).
+- `fs2_game/fs2_math_fso.i` (`0b2a2475`): dopasowane lufy gracza `(±80, -20, +210)`.
+- `fs2_game/freespace2.s` (`f13d8133`): usunięto martwe `include "fs2_ai.i"` (`-1276 B` kodu).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

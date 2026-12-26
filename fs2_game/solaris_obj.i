@@ -99,16 +99,16 @@ solaris_sync_from_legacy:
         beq.s   .sfl_cap
         cmp.b   #6,d1
         beq.s   .sfl_cap
-        ; Mysliwiec / bombowiec
+        ; Mysliwiec / bombowiec (skala TM-067: rad=260..310)
         move.b  #0,SLRS_AI_MODE(a1)     ; ATTACK_RUN
-        move.w  #420,SLRS_RADIUS(a1)    ; 420 jedn. bezpieczenstwa sfery
+        move.w  #240,SLRS_RADIUS(a1)    ; zwrotna sfera mysliwca
         move.w  #16384*8/256,SLRS_MAX_SPD(a1) ; 8.0 jedn./kl.
         move.w  #2,SLRS_TURN_RATE(a1)   ; plynny max 2 kroki/kl.
         bra.s   .sfl_fwd
 .sfl_cap:
-        ; Okret liniowy
+        ; Okret liniowy (skala TM-067: fregata/korweta/lotniskowiec 1550..2400!)
         move.b  #2,SLRS_AI_MODE(a1)     ; CAPITAL
-        move.w  #980,SLRS_RADIUS(a1)    ; duza sfera kolizji
+        move.w  #1550,SLRS_RADIUS(a1)   ; potezna sfera okretu liniowego
         move.w  #16384*1/256,SLRS_MAX_SPD(a1) ; 1.0 jedn./kl.
         move.w  #0,SLRS_TURN_RATE(a1)
 .sfl_fwd:

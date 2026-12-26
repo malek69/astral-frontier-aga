@@ -60,7 +60,7 @@
 | `engine/vec_cutscene_module.i` | 170 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/vector_engine_unified.i` | 1041 | Zunifikowany silnik 3D: transformacje macierzowe, rzutowanie, kokpit i siatki |
 | `engine/voxel_space.i` | 475 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/freespace2.s` | 238 | Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop) |
+| `fs2_game/freespace2.s` | 237 | Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop) |
 | `fs2_game/fs2_ai.i` | 541 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_assets.i` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_audio.i` | 154 | Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty) |
@@ -78,7 +78,7 @@
 | `fs2_game/fs2_intro.i` | 2735 | Animacja wektorowa 3D statków w intro oraz efekt skoku nadprzestrzennego |
 | `fs2_game/fs2_math_fso.i` | 459 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_mission_data.i` | 7 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_models.i` | 12569 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_models.i` | 13147 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_prologue.i` | 1054 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
 | `fs2_game/fs2_ptplayer.i` | 217 | Pomocniczy odtwarzacz modułów ProTracker dla przerywników |
 | `fs2_game/fs2_rules.i` | 152 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -110,7 +110,7 @@
 | `tools/pof_reader.py` | 68 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/qa_solaris_audit.py` | 231 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_audio_import.py` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `tools/solaris_pof_exporter.py` | 108 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `tools/solaris_pof_exporter.py` | 109 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_workbench.py` | 10 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/texbank_builder.py` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/workbench/wb_importers.py` | 53 | Moduł pomocniczy lub narzędzie konwersji danych |

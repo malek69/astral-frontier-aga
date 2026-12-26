@@ -1185,20 +1185,20 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **fs2_hercules_verts** | Podprocedura modułu `fs2_models.i` |
-| 616 | **fs2_hercules_mesh** | Podprocedura modułu `fs2_models.i` |
-| 1942 | **fs2_mara_verts** | Podprocedura modułu `fs2_models.i` |
-| 2549 | **fs2_mara_mesh** | Podprocedura modułu `fs2_models.i` |
-| 3679 | **fs2_fenris_verts** | Podprocedura modułu `fs2_models.i` |
-| 4276 | **fs2_fenris_mesh** | Podprocedura modułu `fs2_models.i` |
-| 5843 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
-| 6449 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
-| 7974 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
-| 8635 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
-| 10208 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
-| 10902 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
-| 12536 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
-| 12538 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
-| 12563 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
+| 475 | **fs2_hercules_mesh** | Podprocedura modułu `fs2_models.i` |
+| 1500 | **fs2_mara_verts** | Podprocedura modułu `fs2_models.i` |
+| 1925 | **fs2_mara_mesh** | Podprocedura modułu `fs2_models.i` |
+| 2788 | **fs2_fenris_verts** | Podprocedura modułu `fs2_models.i` |
+| 3977 | **fs2_fenris_mesh** | Podprocedura modułu `fs2_models.i` |
+| 5596 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
+| 6914 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
+| 8549 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
+| 9048 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
+| 10348 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
+| 11480 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
+| 13114 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
+| 13116 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
+| 13141 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
 
 ## `fs2_game/fs2_prologue.i` (14)
 
@@ -1470,7 +1470,7 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 25 | **export_all** | Funkcja narzędziowa `solaris_pof_exporter.py` |
+| 26 | **export_all** | Funkcja narzędziowa `solaris_pof_exporter.py` |
 
 ## `tools/texbank_builder.py` (1)
 
