@@ -6,7 +6,7 @@
 
 | Plik | Linie | Rola w projekcie |
 |---|---:|---|
-| `engine/aura3d_ai.i` | 229 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_ai.i` | 230 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_beams.i` | 182 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_camera.i` | 85 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_clip.i` | 262 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -94,11 +94,11 @@
 | `fs2_game/fs2_title.i` | 139 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
 | `fs2_game/fs2_weapons.i` | 869 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
 | `fs2_game/fs2_world.i` | 1624 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
-| `fs2_game/solaris_ai.i` | 174 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/solaris_ai.i` | 181 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_events.i` | 47 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 155 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_physics.i` | 9 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/solaris_techdemo.i` | 497 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/solaris_techdemo.i` | 498 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_tpp.i` | 166 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/build_fs2.py` | 275 | Skrypt budujący binarkę M68k oraz paczki .hdf, .zip i .lha (PL/EN) |
 | `tools/code_cop.py` | 60 | Audytor jakości kodu asemblera (wyrównanie adresów i sekcji) |

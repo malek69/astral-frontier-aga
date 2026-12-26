@@ -2760,3 +2760,9 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `fs2_game/solaris_ai.i`: dodano szybki geometryczny test **Line of Sight** (nierownosc trojkata 3D: `dist(S,C) + dist(C,T) <= dist(S,T) + 520` bez dzieleń i mnożeń!) dla kazdego duzego okretu liniowego (`A3D_ENT_F_CAPITAL`).
 - Mysliwiec/bombowiec wstrzymuje ogien, gdy na linii `strzelec -> cel` stoi kadlub duzego okretu liniowego (zero strzelania "na slepo" przez giganta!).
 - Weryfikacja: `PL` 75 480 B, `EN` 75 432 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-100: Czyste klucze mysliwcow ponad okretami liniowymi + waski stozek dziobu (~+-38 st.)
+- `fs2_game/solaris_ai.i`: zawezono przedni stozek ognia mysliwcow i bombowcow z `+-90 st.` (`dot > 0`) do **`~+-38 st.` (`dot >= dist * 200`)** — zero strzelania w bok!
+- `engine/aura3d_ai.i`: w stanie `.aa_evade` zwiekszono odchylenie pionowe z `+-360` do **`+-680`** -> mysliwce omijaja duze okrety lukiem gora/dol zamiast chowac sie za kadlubem!
+- `fs2_game/solaris_techdemo.i`: rozstawiono eskadry w **2 czystych kluczach** (5x *Viper* po lewej `Y=+420..+580`, 4x *Raider* + 2x *Nephilim* po prawej `Y=+440..+660`) ponad linia okretow liniowych (`Y=-260..-140`).
+- Weryfikacja: `PL` 75 496 B, `EN` 75 448 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

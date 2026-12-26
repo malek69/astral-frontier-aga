@@ -64,12 +64,19 @@ solaris_ai_step:
         sub.l   A3D_E_POS_Z(a4),d2
         asr.l   #8,d2
         asr.l   #6,d2
+        ; TM-100: waski, realistyczny przedni stozek dziobu (~+-38 st., zero strzelania w bok!)
+        ;   Warunek: dot(to_target, fwd) >= dist * 200 (gdzie |fwd| = 256, cos(38)=0.788)
+        movem.w d0-d2,-(sp)
+        jsr     a3d_approx_dist3
+        muls.w  #200,d0                 ; d0.l = prog (dist * 200)
+        move.l  d0,d6
+        movem.w (sp)+,d0-d2
         move.w  A3D_E_FWD_X(a4),d3
         move.w  A3D_E_FWD_Y(a4),d4
         move.w  A3D_E_FWD_Z(a4),d5
         jsr     a3d_vec3_dot
-        tst.l   d0
-        ble.w   .sa_nx                  ; cel z boku lub z tylu -> nie strzelaj!
+        cmp.l   d6,d0
+        blt.w   .sa_nx                  ; cel poza waskim stozkiem dziobu -> nie strzelaj!
 
         ; TM-099: test linii strzalu (Line of Sight) przeciwko duzym okretom liniowym!
         ;   Nierownosc trojkata 3D: jesli dist(S,C) + dist(C,T) <= dist(S,T) + 520,

@@ -97,14 +97,15 @@ a3d_ai_step:
         tst.w   A3D_E_AI_TIMER(a4)
         beq.s   .aa_ev_end
         subq.w  #1,A3D_E_AI_TIMER(a4)
+        ; TM-100: wysokie odejscie lukiem ponad/pod okretami (nie chowanie sie za kadlubem!)
         neg.w   d1
         neg.w   d3
         btst    #0,d7
         beq.s   .aa_ev_l
-        add.w   #360,d2
+        add.w   #680,d2
         bra.s   .aa_steer
 .aa_ev_l:
-        sub.w   #360,d2
+        sub.w   #680,d2
         bra.s   .aa_steer
 .aa_ev_end:
         clr.b   A3D_E_AI_MODE(a4)

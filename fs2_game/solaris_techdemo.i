@@ -449,35 +449,36 @@ solaris_run_techdemo:
 
 ; 14 statkow do wielkiej bitwy 3D: [x.w, y.w, z.w, yaw.w, hull.w, type.b, team.b]
 td_fleet_tbl:
-        ; Sojusznicy (team=0): 5x Viper + FNS Artemis + Fregata Commonwealth
-        dc.w -1200,  200, 2600,   8, 220
+        ; TM-100: 2 czyste klucze mysliwcow wchodzace ponad okretami liniowymi!
+        ; Sojusznicy (team=0): klucz 5x Viper + FNS Artemis + Fregata Commonwealth
+        dc.w -1800,  460, 2400,  16, 220
         dc.b 0,0
-        dc.w  -600, -160, 2800,  16, 220
+        dc.w -1450,  420, 2600,  16, 220
         dc.b 0,0
-        dc.w   600,  180, 2700, 240, 220
+        dc.w -2150,  500, 2600,  16, 220
         dc.b 0,0
-        dc.w  1300, -120, 2900, 232, 220
+        dc.w  -900,  540, 2200,  20, 220
         dc.b 0,0
-        dc.w     0,  340, 3200,   0, 220
+        dc.w  -550,  580, 2400,  20, 220
         dc.b 0,0
-        dc.w     0, -180, 4200,   8,5000     ; FNS Artemis (type=3)
+        dc.w     0, -260, 4200,   8,5000     ; FNS Artemis (type=3)
         dc.b 3,0
-        dc.w -2500,  140, 3800,  20,3500     ; Fregata Commonwealth (type=2)
+        dc.w -2600, -140, 3800,  20,3500     ; Fregata Commonwealth (type=2)
         dc.b 2,0
-        ; Wrogowie (team=1): 4x Raider + 2x Bombowiec Nephilim + Korweta Qahtadnan
-        dc.w  -900,  220, 5600, 128, 180
+        ; Wrogowie (team=1): klucz 4x Raider + 2x Bombowiec Nephilim + Korweta Qahtadnan
+        dc.w  1700,  480, 5600, 144, 180
         dc.b 1,1
-        dc.w   100, -180, 5400, 136, 180
+        dc.w  2050,  440, 5400, 144, 180
         dc.b 1,1
-        dc.w  1000,  260, 5500, 120, 180
+        dc.w  1350,  520, 5400, 144, 180
         dc.b 1,1
-        dc.w  1600,  -80, 5200, 112, 180
+        dc.w  1000,  560, 5200, 144, 180
         dc.b 1,1
-        dc.w -1400,  280, 4900, 108, 260     ; Bombowiec Nephilim (type=4)
+        dc.w  -400,  620, 5200, 128, 260     ; Bombowiec Nephilim (type=4)
         dc.b 4,1
-        dc.w   800, -260, 4800, 144, 260     ; Bombowiec Nephilim (type=4)
+        dc.w   400,  660, 5000, 128, 260     ; Bombowiec Nephilim (type=4)
         dc.b 4,1
-        dc.w  2500,  100, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
+        dc.w  2600, -180, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
         dc.b 5,1
 
 td_hdr:     dc.b "AURA3D SHOWCASE   14 BYTOW   BEAMS 3D   MIKSER 2-GLOSOWY   SPACJA KAMERA   ESC",0
