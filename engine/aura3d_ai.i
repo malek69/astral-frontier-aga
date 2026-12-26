@@ -150,7 +150,8 @@ a3d_ai_step:
         bge.s   .aa_y2
         add.w   #256,d0
 .aa_y2:
-        ; Plynne filmowe luki: szersza martwa strefa (+-4) eliminuje drgania i szarpanie!
+        ; Plynne filmowe luki: zachowaj ciagly blad kursu d6 = yaw_err dla analogowego bank-to-turn!
+        move.w  d0,d6                   ; d6 = ciagly blad kursu (-128..+128)
         move.w  A3D_E_TURN_RATE(a4),d5
         cmp.w   #4,d0
         ble.s   .aa_ym
@@ -179,10 +180,8 @@ a3d_ai_step:
         and.w   #255,d4
         move.w  d4,A3D_E_YAW(a4)
 
-        ; Wyrazny, plynny przechył bank-to-turn (do +-48 ~ 67 st., LERP /4 + dokladny powrot do 0!)
-        move.w  d0,d4
-        asl.w   #4,d4
-        add.w   d0,d4                   ; +-1..3 -> +-17..51
+        ; Ciagly, analogowy przechył bank-to-turn prosto z yaw_err (zero schodkow +-17!)
+        move.w  d6,d4
         neg.w   d4
         cmp.w   #48,d4
         ble.s   .aa_r1
@@ -191,23 +190,28 @@ a3d_ai_step:
         bge.s   .aa_r2
         moveq   #-48,d4
 .aa_r2: move.w  A3D_E_ROLL(a4),d5
-        sub.w   d5,d4
+        cmp.w   #128,d5
+        ble.s   .aa_rw
+        sub.w   #256,d5
+.aa_rw: sub.w   d5,d4
         beq.s   .aa_r_st
-        asr.w   #2,d4
+        asr.w   #3,d4
         bne.s   .aa_r_add
-        move.w  A3D_E_ROLL(a4),d4
+        move.w  d6,d4
         neg.w   d4
-        bpl.s   .aa_r_s1
+        cmp.w   d5,d4
+        bgt.s   .aa_r_p1
         moveq   #-1,d4
         bra.s   .aa_r_add
-.aa_r_s1:moveq  #1,d4
+.aa_r_p1:moveq  #1,d4
 .aa_r_add:
         add.w   d4,d5
 .aa_r_st:
+        and.w   #255,d5
         move.w  d5,A3D_E_ROLL(a4)
         movem.w (sp)+,d1-d3
 
-        ; Pitch w kierunku celu
+        ; Pitch w kierunku celu (szersza martwa strefa +-4 -> zero podskakiwania gora/dol!)
         move.w  d2,d0
         asr.w   #5,d0
         cmp.w   #32,d0
@@ -221,11 +225,11 @@ a3d_ai_step:
         ble.s   .aa_pw
         sub.w   #256,d4
 .aa_pw: sub.w   d4,d0
-        cmp.w   #2,d0
+        cmp.w   #4,d0
         ble.s   .aa_pm
         moveq   #1,d0
         bra.s   .aa_pok
-.aa_pm: cmp.w   #-2,d0
+.aa_pm: cmp.w   #-4,d0
         bge.s   .aa_pz
         moveq   #-1,d0
         bra.s   .aa_pok
