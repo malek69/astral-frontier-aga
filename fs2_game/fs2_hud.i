@@ -424,20 +424,20 @@ fs2_draw_cockpit_hud:
         cmp.b   #4,d0
         beq.s   .m3_nep
         cmp.b   #1,d0
-; Domyslnie Qahtadnan Raider
-.m3_mar:lea     fs2_mara_verts,a0
-        lea     fs2_mara_mesh,a3
-        move.w  #fs2_mara_vert_count,d7
+; Domyslnie Qahtadnan Raider (LOD1: 47 wierzch. zamiast 424 — 9x szybciej w MFD!)
+.m3_mar:lea     fs2_mara_lod1_verts,a0
+        lea     fs2_mara_lod1_mesh,a3
+        move.w  #fs2_mara_lod1_vert_count,d7
         move.w  #6200,d6
         bra.s   .m3_go
-.m3_nep:lea     fs2_nephilim_verts,a0
-        lea     fs2_nephilim_mesh,a3
-        move.w  #fs2_nephilim_vert_count,d7
+.m3_nep:lea     fs2_nephilim_lod1_verts,a0
+        lea     fs2_nephilim_lod1_mesh,a3
+        move.w  #fs2_nephilim_lod1_vert_count,d7
         move.w  #6800,d6
         bra.s   .m3_go
-.m3_dei:lea     fs2_deimos_verts,a0
-        lea     fs2_deimos_mesh,a3
-        move.w  #fs2_deimos_vert_count,d7
+.m3_dei:lea     fs2_deimos_lod1_verts,a0
+        lea     fs2_deimos_lod1_mesh,a3
+        move.w  #fs2_deimos_lod1_vert_count,d7
         move.w  #8800,d6
 .m3_go:
         ; Wyczysc tlo i Z-bufor dokladnie w prostokacie okienka MFD (X=171..239, Y=419..473)
@@ -497,11 +497,11 @@ fs2_draw_cockpit_hud:
         beq.s   .v_dei
         cmp.b   #4,d0
         beq.s   .v_nep
-        lea     fs2_mara_verts,a0
+        lea     fs2_mara_lod1_verts,a0
         bra.s   .v_prj
-.v_nep: lea     fs2_nephilim_verts,a0
+.v_nep: lea     fs2_nephilim_lod1_verts,a0
         bra.s   .v_prj
-.v_dei: lea     fs2_deimos_verts,a0
+.v_dei: lea     fs2_deimos_lod1_verts,a0
 .v_prj: lea     v2_proj_buf,a1
         jsr     transform_and_project_verts
         move.l  a3,a0
