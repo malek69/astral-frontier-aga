@@ -19,11 +19,17 @@ a3d_ai_step:
         ble.w   .aa_nx
         addq.b  #1,A3D_E_PHASE(a4)
 
-        ; Okret liniowy (CAPITAL): spokojny kurs, bez skretow
+        ; Okret liniowy (CAPITAL): spokojne, dostojne krazenie po duzej orbicie
         btst    #1,A3D_E_FLAGS(a4)
         beq.s   .aa_fgt
         clr.w   A3D_E_PITCH(a4)
         clr.w   A3D_E_ROLL(a4)
+        move.b  A3D_E_PHASE(a4),d0
+        and.b   #15,d0
+        bne.s   .aa_cap_mv
+        addq.w  #1,A3D_E_YAW(a4)
+        and.w   #255,A3D_E_YAW(a4)
+.aa_cap_mv:
         bsr.w   .aa_apply_vel
         bra.w   .aa_nx
 
@@ -97,15 +103,19 @@ a3d_ai_step:
         tst.w   A3D_E_AI_TIMER(a4)
         beq.s   .aa_ev_end
         subq.w  #1,A3D_E_AI_TIMER(a4)
-        ; TM-100: wysokie odejscie lukiem ponad/pod okretami (nie chowanie sie za kadlubem!)
+        ; Szerokie odejscie lukiem w bok (wektor prostopadly, bez baczka w miejscu!)
+        move.w  d1,d0
+        move.w  d3,d1
         neg.w   d1
-        neg.w   d3
+        move.w  d0,d3
         btst    #0,d7
         beq.s   .aa_ev_l
-        add.w   #680,d2
+        neg.w   d1
+        neg.w   d3
+        add.w   #480,d2
         bra.s   .aa_steer
 .aa_ev_l:
-        sub.w   #680,d2
+        sub.w   #480,d2
         bra.s   .aa_steer
 .aa_ev_end:
         clr.b   A3D_E_AI_MODE(a4)
@@ -203,12 +213,13 @@ a3d_ai_step:
         rts
 
 .aa_apply_vel:
+        ; Prawdziwa bezwladnosc silnikow w kosmosie (asr #5 -> plynny drift po luku!)
         move.w  A3D_E_MAX_SPD(a4),d4
         move.w  A3D_E_FWD_X(a4),d0
         muls.w  d4,d0
         move.l  A3D_E_VEL_X(a4),d1
         sub.l   d1,d0
-        asr.l   #3,d0
+        asr.l   #5,d0
         add.l   d0,d1
         move.l  d1,A3D_E_VEL_X(a4)
 
@@ -216,7 +227,7 @@ a3d_ai_step:
         muls.w  d4,d0
         move.l  A3D_E_VEL_Y(a4),d1
         sub.l   d1,d0
-        asr.l   #3,d0
+        asr.l   #5,d0
         add.l   d0,d1
         move.l  d1,A3D_E_VEL_Y(a4)
 
@@ -224,7 +235,7 @@ a3d_ai_step:
         muls.w  d4,d0
         move.l  A3D_E_VEL_Z(a4),d1
         sub.l   d1,d0
-        asr.l   #3,d0
+        asr.l   #5,d0
         add.l   d0,d1
         move.l  d1,A3D_E_VEL_Z(a4)
         rts
