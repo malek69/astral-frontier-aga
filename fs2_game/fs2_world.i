@@ -264,32 +264,27 @@ fs2_update_and_draw_world:
         lea     fs2_starfield_3d,a0
         move.w  #128,d7
         jsr     aura3d_draw_starfield
+        ; ====================================================================
+        ; TM-050: NOWY SWIAT 3D OPENFREESPACE / SOLARIS
+        ;   1. solaris_ai_step       (czyste AI FSO, zero skokowego boids)
+        ;   2. solaris_physics_step  (integracja 32-bit, kolizje sfera<->sfera)
+        ;   3. solaris_sync_to_legacy (jedno zrodlo prawdy dla HUD/radaru/3D)
+        ; ====================================================================
+        tst.b   solaris_inited
+        bne.s   .slrs_rdy
+        jsr     solaris_sync_from_legacy
+.slrs_rdy:
+        jsr     solaris_ai_step
+        jsr     solaris_physics_step
+        jsr     solaris_sync_to_legacy
+
         lea     fs2_ships,a4
         moveq   #FS2_MAX_SHIPS-1,d7
 
 .sh_lp: tst.w   24(a4)
         ble.w   .sh_nx
 
-        addq.b  #1,31(a4)
-        bsr.w   fs2_update_shivan_ai
-
 .mv_ship:
-        move.w  12(a4),d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #4,d0
-        add.l   d0,(a4)
-        move.w  14(a4),d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #4,d0
-        add.l   d0,4(a4)
-        move.w  16(a4),d0
-        ext.l   d0
-        asl.l   #8,d0
-        asl.l   #4,d0
-        add.l   d0,8(a4)
-
         move.w  user_yaw,-(sp)
         move.w  user_pitch,-(sp)
         clr.w   user_yaw
@@ -313,101 +308,6 @@ fs2_update_and_draw_world:
         sub.l   cam_z,d6
         asr.l   #8,d6
         asr.l   #6,d6
-
-        ; --- Twarda kolizja sferyczna gracz <-> statek w osiach X,Y,Z (zero wlatywania w kadlub!) ---
-        move.w  #680,d3                 ; bezpieczny promien dla mysliwcow / bombowcow
-        move.b  28(a4),d0
-        cmp.b   #2,d0
-        beq.s   .col_big
-        cmp.b   #3,d0
-        beq.s   .col_big
-        cmp.b   #5,d0
-        beq.s   .col_big
-        cmp.b   #6,d0
-        bne.s   .col_chk
-.col_big:
-        move.w  #1150,d3                ; bezpieczny promien dla korwet / fregat / krazownikow
-.col_chk:
-        move.w  d4,d0
-        bpl.s   .col_ax
-        neg.w   d0
-.col_ax:cmp.w   d3,d0
-        bgt.w   .col_done
-        move.w  d5,d0
-        bpl.s   .col_ay
-        neg.w   d0
-.col_ay:cmp.w   d3,d0
-        bgt.w   .col_done
-        move.w  d6,d0
-        bpl.s   .col_az
-        neg.w   d0
-.col_az:cmp.w   d3,d0
-        bgt.w   .col_done
-
-        ; Wypchnij statek poza sfere R wzdluz osi wektora self - cam (TM-048: brak teleportu!)
-        move.w  d4,d0
-        bpl.s   .cl_ax
-        neg.w   d0
-.cl_ax: move.w  d6,d1
-        bpl.s   .cl_az
-        neg.w   d1
-.cl_az: cmp.w   d1,d0
-        bgt.s   .cl_push_x
-        ; Najwieksza skladowa to Z -> odepchnij wzdluz Z dokladnie na R+120
-        move.w  d3,d0
-        add.w   #120,d0
-        sub.w   d1,d0
-        tst.w   d6
-        bpl.s   .col_pz
-        neg.w   d0
-.col_pz:ext.l   d0
-        asl.l   #8,d0
-        asl.l   #6,d0
-        add.l   d0,8(a4)
-        bra.s   .cl_upd
-.cl_push_x:
-        ; Najwieksza skladowa to X -> odepchnij wzdluz X dokladnie na R+120
-        move.w  d3,d1
-        add.w   #120,d1
-        sub.w   d0,d1
-        tst.w   d4
-        bpl.s   .col_px
-        neg.w   d1
-.col_px:ext.l   d1
-        asl.l   #8,d1
-        asl.l   #6,d1
-        add.l   d1,(a4)
-.cl_upd:
-        ; Odbij predkosc gracza lekko od kadluba (fizyczne zderzenie!)
-        move.l  ship_vx,d0
-        neg.l   d0
-        asr.l   #1,d0
-        move.l  d0,ship_vx
-        move.l  ship_vz,d0
-        neg.l   d0
-        asr.l   #1,d0
-        move.l  d0,ship_vz
-
-        ; Odswiez d4 i d6 dla rysowania w TEJ samej klatce (zero migniecia wewnatrz kadluba!)
-        move.l  (a4),d4
-        sub.l   cam_x,d4
-        asr.l   #8,d4
-        asr.l   #6,d4
-        move.l  8(a4),d6
-        sub.l   cam_z,d6
-        asr.l   #8,d6
-        asr.l   #6,d6
-
-        bset    #7,30(a4)               ; blysk trafienia na statku
-        subq.w  #4,player_shield
-        bpl.s   .col_snd
-        clr.w   player_shield
-        subq.w  #3,player_hull
-        bpl.s   .col_snd
-        clr.w   player_hull
-.col_snd:
-        jsr     fs2_play_boom_sfx
-.col_done:
 
         move.b  28(a4),d0
         cmp.b   #5,d0
@@ -768,6 +668,7 @@ fs2_init_campaign_mission:
         clr.w   fs2_kills
         clr.w   fs2_boom_timer
         clr.b   fs2_betty_hull_warned
+        clr.b   solaris_inited          ; TM-050: przebuduj solaris_objs dla nowej misji!
         clr.w   fs2_stage
         move.w  #100,player_shield
         ; TM-047: startowy ciag 55 (plynne wejscie do walki bez mijania formacji)

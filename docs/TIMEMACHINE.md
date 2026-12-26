@@ -987,3 +987,25 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 ### Build i Wiki
 - `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `70 248 B`, `EN` `70 200 B`)
 - `python3 tools/gen_wiki.py` → `WIKI OK: 105 modulow, 987 procedur`
+
+---
+
+## TM-050 — 2026-12-26 10:03 — **Nowa architektura świata 3D OpenFreeSpace / Solaris (`aura3d_clip.i` + `solaris_obj/physics/ai.i`)**
+
+### Co zostało zbudowane od zera
+- **`engine/aura3d_clip.i` (`06dd6d6e`)** — nowy moduł silnika Aura3D włączony do `engine/aura3d_v2.i` (`e252efd1`):
+  - `a3d_atan2_256`: dokładny 8-oktantowy `atan2` zgodny z `build_rot_matrix_3d` (`max` błąd `4.69°` na `360°`).
+  - `a3d_rot_forward`: jedno źródło prawdy dla wektora dziobu (`fwd_x = -sin(yaw)*cos(pitch)`, `fwd_y = +sin(pitch)`, `fwd_z = +cos(yaw)*cos(pitch)`).
+  - `a3d_approx_dist3`: szybki dystans 3D Euklidesowy (`max + 0.5*mid + 0.25*min`).
+  - `a3d_vec3_dot`: bezpieczny 32-bitowy iloczyn skalarny.
+- **`fs2_game/solaris_obj.i` (`fb21573b`)** — nowa struktura obiektów `64` bajty (`SLRS_MAX_OBJS = 14`, `SLRS_OBJ_SIZE = 64`): pozycja i prędkość `32-bit`, orientacja, zapisany wektor `fwd`, kadłub, promień kolizji sfery, typ, frakcja, stan AI, timer, cel, prędkość max, zwrotność, `tgt_roll`, tarcza, faza.
+- **`fs2_game/solaris_physics.i` (`f4ee1598`)** — nowy silnik fizyki ciał sztywnych FSO:
+  - Integracja `pos += vel` dla wszystkich żywych obiektów przed rysowaniem.
+  - **Prawdziwe kolizje sfera ↔ sfera między wszystkimi parami statków** (`i < j`) z rozdzieleniem poza `r_i + r_j` i tłumieniem pędu (okręty liniowe są cięższe).
+  - **Prawdziwa kolizja sfera ↔ sfera gracz ↔ statek** w dominującej osi z fizycznym odbiciem `ship_vx`, `ship_vz`.
+- **`fs2_game/solaris_ai.i` (`96ea6478`)** — czyste AI OpenFreeSpace (bez skokowego `boids`, z `a3d_atan2_256`, martwymi strefami `±2`, limitami skrętu `SLRS_TURN_RATE`, LERP `roll /4`, inercją prędkości `/8`, limitem `3` atakujących gracza oraz ogniem ściśle w przednim stożku).
+- **`fs2_game/fs2_world.i` (`52e8daa3`)** & **`fs2_game/freespace2.s` (`2e7d9201`)** — podpięto nową 4-fazową pętlę (`solaris_ai_step` → `solaris_physics_step` → `solaris_sync_to_legacy` → rysowanie 3D), usunięto z `.sh_lp:` stare AI i teleportującą kolizję.
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 100 B`, `EN` `72 056 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 109 modulow, 995 procedur`
