@@ -5,66 +5,68 @@
 | **Polski (PL)** | **README (PL)** | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
 | **English (EN)** | [README (EN)](README_EN.md) | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |
 
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: OpenSpace AGA v2.0.5"></p>
-
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.0.5"></p>
 
 ## O projekcie — Konwersja gry *Solaris* na THEA1200 / Amiga AGA
 
-**Astral Frontier: OpenSpace AGA** to dedykowany silnik 3D oraz konwersja pełnometrażowej gry kosmicznej **Solaris** napisana od podstaw w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) — bez warstw pośrednich C++/SDL — z myślą o konsoli **THEA1200 (Retro Games Ltd)** oraz rozbudowanych komputerach **Amiga AGA (MC68040/060 + Fast RAM)** w pełnej rozdzielczości **`640×480` (256 kolorów, Non-Interlaced)**.
+**Astral Frontier: Solaris AGA** to port gry kosmicznej **Solaris** (*FreeSpace 2 Open*) napisany w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) na bazie modułowego silnika **[Aura3D AGA Engine v2.0.5](https://github.com/malek69/aura3d-aga-engine)** — bez warstw C++/SDL — w natywnej rozdzielczości **`640×480` (256 kolorów AGA, Non-Interlaced)**.
 
 ### Czym jest *Solaris* i skąd pochodzą zasoby?
-- **Co to jest *Solaris*:** *Solaris* (autorstwa *0rph3u5* i społeczności *Hard Light Productions*) to uznana, darmowa produkcja typu *total conversion / standalone mod* zbudowana na otwartym silniku **FreeSpace 2 Open (SCP)**. Gra przenosi gracza do **XXV wieku**, w sam środek konfliktu między Federacją (*Commonwealth / Federation*) a *Qahtadnan Union*. Wcielasz się w porucznika Rossa, pilota myśliwca **Viper Defender** stacjonującego na pokładzie krążownika lotniskowca **FNS Artemis** (*Task Force 55*) w układzie Durius.
-- **Gdzie znajduje się oryginalny *Solaris*:** Oficjalna wersja PC gry *Solaris* jest dystrybuowana za darmo poprzez platformę **FSNebula / KnossosNET** (`fsnebula.org` — pakiet `solaris`) oraz społeczność **Hard Light Productions** (`hard-light.net`).
-- **Jak działa konwersja na Amigę:** Repo zawiera w 100% autorski kod silnika M68k oraz narzędzia konwertujące (`tools/fetch_open_pack.py`, `tools/import_mod_pack.py`), które automatycznie pobierają oryginalne paczki z repozytorium **FSNebula**, ekstrahują modele `.pof`, tekstury `.dds`, 29 misji `.fs2`, dialogi Visual Novel oraz ścieżkę dźwiękową `.ogg` i kompilują je do natywnych plików Amiga AGA.
+- **Co to jest *Solaris*:** darmowa gra typu *standalone total conversion* (*0rph3u5* / *Hard Light Productions*) na silniku **FreeSpace 2 Open (SCP)**, osadzona w **XXV wieku** w konflikcie między *Commonwealth / Federation* a *Qahtadnan Union*. Wcielasz się w pilota myśliwca **Viper Defender** na pokładzie **FNS Artemis** (*Task Force 55*).
+- **Źródło oryginału:** **FSNebula / KnossosNET** (`fsnebula.org`, pakiet `solaris`) oraz społeczność **Hard Light Productions** (`hard-light.net`).
+- **Potok konwersji:** narzędzia w `tools/` (`fetch_open_pack.py`, `import_mod_pack.py`) pobierają i konwertują oryginalne modele `.pof`, tekstury `.dds`, 29 misji `.fs2`, skrypty VN oraz audio `.ogg` do formatów Amiga AGA (w repo nie ma binarnych paczek `packs/` ani `.hdf`/`.zip`/`.lha`).
 
-### Na jakim etapie jesteśmy (`v2.0.5` — Bare-Metal AGA 640×480, Audio Paula Chip RAM & 32-bit C2P Kalms)
+## Aktualny stan projektu (`v2.0.5` — stan faktyczny)
 
-Projekt posiada w pełni grywalną pętlę rozgrywki od przelotu wprowadzającego i hangaru *FNS Artemis*, przez odprawę taktyczną, aż po bitwy 3D w przestrzeni kosmicznej i zapis postępów pilota.
+Repozytorium obejmuje **`46` modułów silnika `engine/*.i`** oraz **`34` moduły gry `fs2_game/*.i`**.
 
-#### Co jest faktycznie zweryfikowane w praktyce (`[x]`):
+#### Zaimplementowane (`[x]`):
+- [x] **Modularny silnik Aura3D (`engine/aura3d_*.i`):**
+  - `aura3d_scene.i` — scena 3D niezależna od kamery (`16` encji × `64 B`), transformacja `local→world`.
+  - `aura3d_physics.i` — 3-osiowa fizyka `X/Y/Z`, masa okrętów `CAPITAL`, 3-sferowa kolizja kadłuba.
+  - `aura3d_ai.i` — generyczne AI walki niezależne od kamery (adaptery `solaris_ai.i`, `solaris_physics.i`, `solaris_obj.i`).
+  - `aura3d_camera.i` & `aura3d_math.i` — kamera `LookAt` z płaskim horyzontem (`Ry=0`), `a3d_cam_follow_entity`, macierze `3×3`, `Z_NEAR = 220`, sentinel `$7fff7fff`.
+  - `aura3d_clip.i` — przycinanie Sutherland–Hodgman przy `Z_NEAR = 220`.
+  - `aura3d_beams.i` — wiązki energetyczne 3D z szybkim odrzucaniem poza ekranem.
+  - `aura3d_mesh.i`, `aura3d_raster.i`, `aura3d_particles.i` — rasteryzer UV `64×64`/`128×128`, 16-bitowy Z-Buffer (`614 400 B`), oświetlenie kierunkowe, cząsteczki 3D, `LOD1` od `7500`.
+- [x] **Bezprzerwaniowy podsystem audio Paula DMA (`engine/paula_hal.i`, `engine/paula_mixer.i`):**
+  - `AUD0`/`AUD1` — strumieniowana muzyka stereo `28 kHz` z podwójnym buforowaniem w Chip RAM.
+  - `AUD2` — **2-głosowy mikser addytywny SFX** z saturacją `[-127..+127]` i znormalizowanymi próbkami z *Solaris* (`packs/slrs-audio/`).
+  - `AUD3` — priorytetowy kanał głosowy `16 kHz` (`s16be`, korekcja EQ/kompresor) z **auto-duckingiem muzyki** (`18 → 10`) podczas komunikatów.
+  - Zabezpieczenie przed podwójnym tickiem miksera (`p14_last_vbl`) i 2-liniowy odstęp rastra `VHPOSR` przed restartem DMA.
+- [x] **Rozgrywka, AI, broń i kampania (`fs2_game/`):**
+  - 6 modeli floty *Solaris* (*Viper Defender*, *FNS Artemis*, *Sinarus*, *Qahtadnan Raider*, bombowiec, korweta).
+  - Test trafień promień–sfera (`fso_fvi_ray_sphere`), pełna rotacja `3×3` luf działek (`fs2_weapons.i`), znormalizowana prędkość pocisków AI, blokada strzelania przez własne okręty liniowe, test **Line of Sight 3D** oraz 3 sylwetki broni (laser, plazma, rakieta).
+  - Hangar (`Mainhall`), 29 misji (`data/m00.pak .. m28.pak`), odprawy VN, zapis `data/pilot.sav`, kamera zewnętrzna `F2` (`solaris_tpp.i`) i **Techdemo AI vs AI 14 statków** (`solaris_techdemo.i`).
+- [x] **Audyt jakości i dokumentacja:** statyczny policjant kodu (`tools/code_police.py`), `tools/qa_solaris_audit.py` (`0` błędów, `0` ostrzeżeń) oraz automatyczne Wiki (`tools/gen_wiki.py`).
 
-- [x] **Natywny rasteryzer 3D `640×480` AGA (256 kolorów):** teksturowanie UV `128×128`, 16-bitowy Z-Buffer (`614 KB`), pełny *guard-band* ekranowy i konwerter Chunky-to-Planar (`engine/aura3d_v2.i`).
-- [x] **Dynamiczne oświetlenie kierunkowe 3D i zanik w mgławicy:** rozjaśnianie ścianek bryły od strony słońca oraz przyciemnianie odległościowe (`engine/aura3d_v2.i`).
-- [x] **6 modeli 3D floty *Solaris*:** *Viper Defender*, lotniskowiec *FNS Artemis*, fregata *Sinarus*, myśliwiec *Qahtadnan Raider*, bombowiec i korweta (`fs2_models.i`, `fs2_texbank.bin`).
-- [x] **Własne lasery Subach HL-7, rakiety MX-50 oraz wiązki okrętów liniowych (`Capital Beams`):** detekcja trafień promień–sfera (`fso_fvi_ray_sphere`), iskrzenie na pancerzu i zliczanie zestrzeleń (`fs2_world.i`).
-- [x] **Interaktywny Hangar (`Mainhall`), 29 misji kampanii i Poligon Testowy:** klikalne menu wyboru operacji (`data/m00.pak .. m29.pak`), odprawa VN, zapis stanu pilota i edytor **Solaris 3D Workbench** (`./start_workbench.sh`).
-- [x] **Mikser audio Paula `28 000 Hz`:** wielokanałowe SFX i strumieniowanie muzyki `.adp` z dysku (`paula14_dsp.i`).
-- [x] **Stanowe AI walki kołowej i wieżyczek `TGUN` (`fs2_update_shivan_ai`):** maszyna stanów przelot–odejście–nawrót (`ATTACK_RUN -> BREAK_OFF -> RE_ENGAGE_TURN`) dla myśliwców oraz stabilny kurs okrętów liniowych (`fs2_world.i`).
-- [x] **Poprawione rzutowanie pocisków AI/skrzydłowych (`fs2_update_and_draw_bolts`):** wyeliminowanie błędu `divs.l` przyklejającego wiązki do celownika `(320, 240)` oraz naprawa licznika pętli detekcji trafień (`fs2_world.i`).
-- [x] **Pełna fizyka 6DoF 360° i kamera zewnętrzna `F2` (`fs2_flight.i`):** lokalna rotacja bazy `Right/Up/Forward` z re-ortonormalizacją (pętle i beczki `Z`/`X` bez *gimbal lock*) oraz kamera `F2` cofnięta za rufę myśliwca.
+#### Wymaga optymalizacji i dopracowania (`[?]`):
+- [?] **Wydajność na fizycznym THEA1200 (priorytet):** obecny build `640×480` 256 kol. (Z-Buffer `614 KB` + per-pikselowe tło `skybox` `307 KB` + C2P `307 KB` + `LOD1 = 7500`) działa na sprzęcie **THEA1200** w **`~5 FPS` na planszy tytułowej i `~1 FPS` w techdemie 14 statków**. Wymaga optymalizacji `fs2_render_space_skybox`, pętli `c2p_640x480_to_aga`, obniżenia progu `LOD1` oraz weryfikacji parametru `manhattan.cpu_speed` w `.cfg`.
+- [?] **Wyważenie celowania laserami w locie:** przy niskim FPS oraz małym promieniu trafienia myśliwców/bombowców (`140` w `fso_fvi_ray_sphere`, brak *aim assist*) trudno trafiać cele w ruchu.
+- [?] **Geometria dużych stacji `.pof` (`data/shp_6.msh`):** automatyczny parser wymaga poprawy łączenia wielokątów.
+- [?] **Pełne testy odsłuchowe i przejścia wszystkich 29 misji** oraz weryfikacja balansu zdarzeń `#Events` (`solaris_events.i`).
 
-#### Co wymaga przebudowy i jest w trakcie prac (`[?]`):
+## Wymagania i wydajność (stan realny `v2.0.5`)
 
-
-- [?] **Gładka geometria modeli doczytywanych z dysku (`data/shp_6.msh`):** automatyczny parser `.pof` wymaga lepszego łączenia wielokątów dla dużych stacji orbitalnych.
-- [?] **Komunikaty głosowe komputera pokładowego *Betty* (`28 kHz`) i zdarzenia misji (`#Events`):** podpięte w kodzie, wymagają weryfikacji odsłuchowej i testów w misjach.
-
-## Pobieranie — Wersja Polska (`PL`) (v2.0.5 — THEA1200 / Amiga AGA)
-
-| Platforma | Paczka (`PL` — Wersja Polska) | Opis |
+| Środowisko | Konfiguracja | Zachowanie `v2.0.5` |
 | :--- | :--- | :--- |
-| **THEA1200 / WHDLoad** | [`AstralFrontier_Solaris_AGA_PL.lha`](https://github.com/AstralFrontier_Solaris_AGA_PL.lha) | **Polska wersja (`PL`)** na pendrive USB (FAT32/exFAT) do karuzeli THEA1200 / AmigaOS |
-| **FS-UAE / WinUAE** | [`AstralFrontier_Solaris_AGA_PL_THEA1200.zip`](https://github.com/AstralFrontier_Solaris_AGA_PL_THEA1200.zip) | **Polska wersja (`PL`)** — gotowy dysk twardy `DH0:` pod emulator (MC68040 + AGA) |
+| **PC (Amiberry / WinUAE / FS-UAE)** | `MC68040` + **JIT `8192 KB`**, `4 MB Chip`, `8 MB Fast`, `16 MB Z3`, AGA `640×480` | Działa płynnie (testowany profil `releases/AstralFrontier_Solaris_AGA_PL_Turbo040.uae`). |
+| **Fizyczny THEA1200 (USB)** | `AstralFrontier_Solaris_AGA_PL.hdf` + `.cfg` (`68040`, `cpu_speed=max`, `chipmem=4`, `fastmem=8`, `z3mem=16`) | **~5 FPS** na planszy tytułowej, **~1 FPS** w techdemie 14 statków (wymaga optymalizacji). Uwaga: tryb obrazu *„dynamiczny”* w TV/monitorze może wycinać ciemne odcienie fioletowej mgławicy. |
 
-> Szukasz wersji angielskiej (`EN`)? Przejdź do [README_EN.md](README_EN.md).  
-> 📖 **Tworzenie własnych konwersji modów:** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md) oraz uruchom `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
+## Paczki lokalne (`releases/`) i pobieranie
 
-## Galeria v2.0.5 ( 640×480 Non-Interlaced AGA — *Solaris Edition* )
+Gotowe obrazy bootowalne `.hdf` (20 MB RDB) oraz paczki `.zip` budowane są lokalnie przez narzędzia w `tools/` (pliki binarne nie są przechowywane w repozytorium Git):
+- **Wersja PL:** `releases/AstralFrontier_Solaris_AGA_PL.hdf`, `AstralFrontier_Solaris_AGA_PL.cfg`, `AstralFrontier_Solaris_AGA_PL_FSUAE.zip`, `AstralFrontier_Solaris_AGA_PL_Turbo040.uae`
+- **Wersja EN:** `releases/AstralFrontier_Solaris_AGA_EN.hdf`, `AstralFrontier_Solaris_AGA_EN.cfg`, `AstralFrontier_Solaris_AGA_EN_FSUAE.zip`, `AstralFrontier_Solaris_AGA_EN.uae`
+- **Opublikowane wydania GitHub:** [github.com/malek69/astral-frontier-aga/releases](https://github.com/malek69/astral-frontier-aga/releases)
+
+> 📖 **Tworzenie własnych konwersji modów:** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md) oraz `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
+
+## Galeria (640×480 Non-Interlaced AGA)
 
 | ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
 | :---: | :---: | :---: | :---: |
 | **1. Hangar 3D — *Viper Defender*** | **2. Odprawa VN — *Task Force 55*** | **3. Walka 360° — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
-
-## Autorski Silnik 3D OpenSpace AGA & Narzędzia
-
-**Astral Frontier: OpenSpace AGA** powstał w 100% od zera w czystym asemblerze **Motorola M68k (`vasmm68k_mot`)** na bazie naszych własnych, autorskich podsystemów napisanych bez żadnych zewnętrznych bibliotek ani narzutu C/C++:
-
-* **Autorski Rasteryzer 3D Aura3D (`640×480` AGA, 256 kolorów):** pełny potok macierzowy 3D, mapowanie tekstur UV `128×128` z obsługą przezroczystości, 16-bitowy Z-Buffer (`614 KB`) eliminujący błędy sortowania brył, pełne przycinanie ekranowe *guard-band* oraz superszybki 8-bitplanowy konwerter **Chunky-to-Planar (C2P)** zoptymalizowany pod THEA1200 i procesory 030/060.
-* **Autorski Silnik Dźwięku Paula 14-bit (`28 kHz`):** wielokanałowy mikser programowy w czasie rzeczywistym na przerwaniu Audio IRQ z podwójnym buforowaniem w ChipRAM — odtwarza jednocześnie efekty broni, komunikaty głosowe pilotów oraz strumieniowaną z dysku ścieżkę muzyczną `.ogg` / `.adp`.
-* **Zaawansowana Fizyka Lotu 6DoF i Walka Kosmiczna:** bezwładnościowy model lotu z dryfem w zakrętach, dopalaczem, sprężystymi kolizjami sferycznymi statek–statek, 4-kwadrantowymi tarczami, systemem zarządzania energią **ETS**, rakietami samonaprowadzającymi, kamerą zewnętrzną **3D Chase Cam (`F2`)** oraz obracającym się **holoprojektorem 3D celu** w kokpicie MFD.
-* **Uniwersalna Platforma pod Mody FreeSpace 2 Open:** silnik dynamicznie doczytuje z dysku kampanie `.fc2`, misje `.fs2` (`data/m00.pak .. m28.pak`), tabele AI (`ai.tbl`), geometrię `.pof` wraz z dyszami silników i punktami działek oraz udostępnia własny przeglądarkowy edytor **Solaris 3D & Texture Workbench**.
-
-📖 **Szczegółowa specyfikacja techniczna, szybki start i opis wszystkich narzędzi (`tools/`):** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md).
 
 ## Sterowanie
 
