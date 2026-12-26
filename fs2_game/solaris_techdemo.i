@@ -194,38 +194,17 @@ solaris_run_techdemo:
         bne.s   .c_wing
 
 .c_orb: lea     sin_tab,a0
+        ; TM-085: spokojna kamera obserwacyjna (16x wolniejszy dryf, zero "pralki"!)
         move.w  td_timer,d0
-        asr.w   #1,d0                   ; wyrazny, plynny ruch orbitalny!
+        asr.w   #4,d0
         and.w   #$ff,d0
         add.w   d0,d0
-        move.w  (a0,d0.w),d1            ; sin
-        add.w   #128,d0
-        and.w   #510,d0
-        move.w  (a0,d0.w),d2            ; cos
-
-        ; Oddychajacy promien: 3600 + sin(t/4) * 800 (2800..4400)
-        move.w  td_timer,d0
-        asr.w   #2,d0
-        and.w   #$ff,d0
-        add.w   d0,d0
-        move.w  (a0,d0.w),d3
-        muls.w  #800,d3
-        asr.l   #8,d3
-        add.w   #3600,d3
-
-        muls.w  d3,d1
-        asr.l   #8,d1                   ; cam_x
-        muls.w  d3,d2
-        asr.l   #8,d2
-        add.w   #4000,d2                ; cam_z
-
-        ; Wysokosc filmowa: 540 + cos(t/4) * 320 (220..860)
-        add.w   #128,d0
-        and.w   #510,d0
-        move.w  (a0,d0.w),d3
-        muls.w  #320,d3
-        asr.l   #8,d3
-        add.w   #540,d3                 ; cam_y
+        move.w  (a0,d0.w),d1            ; bardzo powolny dryf boczny (-256..+256)
+        muls.w  #600,d1
+        asr.l   #8,d1
+        add.w   #-2200,d1               ; cam_x: spokojny punkt z boku (-2800..-1600)
+        move.w  #1100,d2                ; cam_z: stabilny dystans przed polem bitwy
+        move.w  #680,d3                 ; cam_y: lekko z gory nad linia okretow
         bra.s   .c_apply
 
 .c_wing:

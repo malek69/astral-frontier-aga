@@ -2651,3 +2651,8 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `engine/paula_hal.i` & `engine/paula_mixer.i`: `AUD3` przestawiony na `period=222` (`16 kHz`) i timer `divu.l #16000`. `AUD2` SFX nadal ostre `28 150 Hz` (`period=126`).
 - Bonus: `rom_p` spadl z `1 067 048 B` do `609 584 B` (**-457 KB**!).
 - Weryfikacja: `PL` 74 124 B, `EN` 74 076 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-085: Spokojna kinowa kamera obserwacyjna w bitwie 3D (koniec z "pralka")
+- `fs2_game/solaris_techdemo.i`: zastapiono szybki obrot 360 st. co 10 s spokojnym punktem obserwacyjnym z boku pola bitwy (`cam_x = -2200 +/- 600`, `cam_y = 680`, `cam_z = 1100`, 16x wolniejszy dryf boczny `td_timer >> 4`).
+- Kosmos, mglawica i wielkie okrety liniowe (*FNS Artemis*, *Commonwealth*, *Qahtadnan*) sa stabilne i majestatyczne, a cala akcja 14 statkow AI vs AI dzieje sie przed obiektywem!
+- Weryfikacja: `PL` 74 068 B, `EN` 74 020 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
