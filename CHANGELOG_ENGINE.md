@@ -108,6 +108,10 @@
 - `engine/aura3d_math.i` (`dfa98bdb`): usunięto zbędny drugi `asr.l #8` w `recip_table_32` i podniesiono próg do `2048` — wyeliminowano kurczenie się obiektów `256×` w stronę środka ekranu przy bliskim przelocie (`Z = 140..511`).
 - `fs2_game/fs2_world.i` (`bb986785`): przywrócono `cam_x/y/z` z `fs2_cc_sx/y/z` po renderowaniu kamery 3. osoby (`F2`) oraz `aura3d_update_draw_particles` dokładnie raz na klatkę.
 - `engine/gfx_engine.i` (`4bff054a`): dodano synchronizację z końcem ramki VBL przed `COPJMP1` i włączeniem DMA w `sys_takeover`.
+
+## Aktualizacja 2026-12-26 (TM-041 — `2.5×` większy sektor M0 i płynniejsze łuki AI)
+- `fs2_game/fs2_campaign_vp.i` (`45127dab`): powiększono sektor bojowy M0 (`X=-4800..+4650`, `Z=3400..13500`).
+- `fs2_game/fs2_ai.i` (`32dd5fc5`): `BREAK_OFF` od dystansu `1800`, czas odlotu `60..91` klatek, offset szyku `950`/`650` i płynne łuki `asr #3` (koniec zbijania się wszystkich statków w środku).
 - `fs2_game/fs2_assets.i` (`abf5455a`) i `fs2_game/fs2_boot.i` (`ae27a243` → `1e0e3e2b`): powiększono `fs2_disk_mus_buf` i limit ładowania z `1250000` B na `1600000` B, dzięki czemu `mus_intro.adp` (`1540004` B), `mus_combat.adp` (`1400004` B) i `mus_hangar.adp` (`1260004` B) nie są już ucinane przy odczycie z dysku.
 - `engine/paula_hal.i` (`6aa940a8` → `bd394d07`): powiększono półbufor muzyki `P14_MUS_BLK` z `8192` B (`291 ms`) do `32768` B (`1.16 s`), aby wyeliminować trzaski przy niskim FPS w intro 3D (`chip_mod` = `82050` B). Zregenerowano dokumentację Wiki (`103` modułów, `983` procedur).
 - **KRYTYCZNY FIX AUDIO (`TM-004`)**: w `engine/paula_hal.i` (`00cb7fdd`), `fs2_game/fs2_assets.i` (`36944d4e`) i `engine/sys_amiga/main.s` (`b88cebfb`) przywrócono `section chip_mod,data_c` (`MEMF_CHIP` zamiast `data_p` wprowadzonego w `e5c3d37`), dzięki czemu bufory DMA Pauli (`p14_mus_b0`, `p14_mus_b1`, `p14_sfx_b0`) ponownie trafiają do prawdziwego **Chip RAM**.

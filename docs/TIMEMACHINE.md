@@ -734,3 +734,17 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+## TM-041 — 2026-12-26 09:31 — `2.5×` większy sektor bojowy M0 i szerokie łuki AI (koniec kręcenia w kółko)
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_campaign_vp.i` | `c299a3ef` | `45127dab` | Rozsunięto sektor M0 **`2.5×` szerzej**: `X=-4800..+4650`, `Y=-620..+560`, `Z=3400..13500` (skrzydłowi `±720, Z=1100..1250`) |
+| `fs2_game/fs2_ai.i` | `83732d76` | `32dd5fc5` | Podniesiono dystans odejścia `BREAK_OFF` z `1100` na `1800`, wydłużono odlot do **`60..91` klatek**, zwiększono offset szyku z `380`/`320` na **`950`/`650`** oraz złagodzono zwroty na płynne łuki `asr #3` |
+
+### Weryfikacja
+- Build `PL` (`69 792` B) i `EN` (`69 744` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---

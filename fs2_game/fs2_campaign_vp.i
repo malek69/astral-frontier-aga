@@ -7,21 +7,21 @@ vp_m0_brief: dc.b "PATROL MGLAWICY DURIUS  WYKRYJ ZWIADOWCOW",0
 vp_m0_radio: dc.b "ARTEMIS  BRAK SYGNALOW NA RADARZE  OSTROZNIE",0
         even
 vp_m0_ships:
-        ; 2 skrzydlowych w szyku eskorty + wrogie eskadry rozsiane naturalnie po sektorze
-        dc.w -480,-40,950,0,0,780
-        dc.w 480,-30,1050,0,0,780
-        dc.w -620,110,2750,1,1,420
-        dc.w 580,-90,3050,1,1,420
-        dc.w 110,190,3450,1,1,460
-        dc.w -1550,240,3900,1,1,440
-        dc.w 1480,-210,4150,1,1,440
-        dc.w -2100,-180,4700,1,1,460
-        dc.w 2050,260,5050,1,1,460
-        dc.w -850,-280,5300,4,1,580
-        dc.w 920,240,5650,4,1,580
-        dc.w -1600,60,6000,2,1,720
-        dc.w 1750,-110,6350,2,1,720
-        dc.w 120,140,6800,3,1,860
+        ; 2 skrzydlowych w szerokiej eskorcie + rozlegly sektor bojowy Solaris (2.5x wieksza przestrzen!)
+        dc.w -720,-60,1100,0,0,780
+        dc.w 720,-50,1250,0,0,780
+        dc.w -1400,220,3400,1,1,420
+        dc.w 1350,-180,3900,1,1,420
+        dc.w 260,380,4700,1,1,460
+        dc.w -3100,480,5600,1,1,440
+        dc.w 2950,-420,6200,1,1,440
+        dc.w -4800,-360,7600,1,1,460
+        dc.w 4650,520,8400,1,1,460
+        dc.w -2100,-620,9200,4,1,580
+        dc.w 2300,560,10100,4,1,580
+        dc.w -3900,160,11200,2,1,720
+        dc.w 4200,-240,12300,2,1,720
+        dc.w 350,280,13500,3,1,860
 
 ; --- MISJA 1 (2.fs2, 47 obiektow zrodlowych) ---
 vp_m1_title: dc.b "FORCE YOUR WAY",0

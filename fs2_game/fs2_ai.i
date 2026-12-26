@@ -137,36 +137,36 @@ fs2_update_shivan_ai:
         btst    #6,30(a4)
         bne.s   .st_breakoff
 
-        ; STAN 0: ATTACK_RUN - gdy dystans < 1100, rozpocznij zroznicowany manewr odejscia
-        cmp.w   #1100,d6
+        ; STAN 0: ATTACK_RUN - gdy dystans < 1800, rozpocznij szeroki manewr odejscia
+        cmp.w   #1800,d6
         bge.s   .st0_fly
         move.b  30(a4),d0
         and.b   #$80,d0
         move.b  31(a4),d4
-        and.b   #15,d4
-        add.b   #34,d4                  ; zroznicowany czas odejscia: 34..49 klatek!
+        and.b   #31,d4
+        add.b   #60,d4                  ; dlugi, realistyczny odlot: 60..91 klatek (1.2-1.8s)!
         or.b    #$40,d4
         or.b    d4,d0
         move.b  d0,30(a4)
         bra.s   .st_breakoff
 
 .st0_fly:
-        ; Szeroki offset szyku (kazdy slot atakuje z innego sektora)
+        ; Bardzo szeroki offset szyku (koniec zbijania sie w jedna kule na srodku!)
         move.w  d7,d0
         and.w   #3,d0
         subq.w  #1,d0
-        muls.w  #380,d0
+        muls.w  #950,d0
         add.w   d0,d1
         move.w  d7,d0
         and.w   #1,d0
-        muls.w  #320,d0
-        sub.w   #160,d0
+        muls.w  #650,d0
+        sub.w   #325,d0
         add.w   d0,d2
-        moveq   #2,d4                   ; dynamiczny poscig (asr #2)
+        moveq   #3,d4                   ; plynne luki lotnicze (asr #3)
         bra.w   .ai_steer
 
 .st_breakoff:
-        ; STAN 1: BREAK_OFF - dynamiczny odlot z kierunkiem zaleznym od slotu i czasu
+        ; STAN 1: BREAK_OFF - szeroki odlot w rozne sektory nieba
         move.b  30(a4),d0
         move.b  d0,d4
         and.b   #$3f,d4
@@ -181,13 +181,13 @@ fs2_update_shivan_ai:
         eor.b   d7,d0
         btst    #0,d0
         beq.s   .bo_left
-        move.w  #1900,d1
-        move.w  #700,d2
+        move.w  #3800,d1
+        move.w  #1250,d2
         bra.s   .bo_go
 .bo_left:
-        move.w  #-1900,d1
-        move.w  #-680,d2
-.bo_go: moveq   #2,d4                   ; szybki skret unikowy (asr #2)
+        move.w  #-3800,d1
+        move.w  #-1200,d2
+.bo_go: moveq   #3,d4                   ; plynny szeroki luk odejscia (asr #3)
         bra.w   .ai_steer
 
 .bo_done:
