@@ -602,7 +602,10 @@ fs2_target_nearest_enemy:
         dbf     d7,.tn_lp
 
         move.w  d5,fs2_locked_idx
-        movem.l (sp)+,d0-d7/a0
+        cmp.l   #$7fffffff,d6
+        bne.s   .tn_ok
+        clr.w   fs2_tgt_hull            ; brak zywych wrogow -> wyczysc MFD!
+.tn_ok: movem.l (sp)+,d0-d7/a0
         rts
 
 fs2_draw_target_and_lead:

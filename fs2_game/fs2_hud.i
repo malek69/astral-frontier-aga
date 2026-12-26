@@ -583,15 +583,30 @@ fs2_draw_cockpit_hud:
         move.b  #62,640(a0,d1.l)
         dbf     d7,.rcp
 
-        ; 8. Teksty MFD (Lewy panel X=18..166 ->zero kolizji z oknem 3D celu!)
+        ; 8. Teksty MFD (Lewy panel X=18..166 -> sprawdzaj REALNA druzyne team=29(a4) i HP!)
+        tst.w   fs2_tgt_hull
+        bgt.s   .tt_live
+        lea     hud_tgt_none(pc),a2
+        bra.s   .tt_drw
+.tt_live:
+        move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #5,d0
+        lea     fs2_ships,a0
+        cmp.b   #1,29(a0,d0.w)
+        beq.s   .tt_ene
+        lea     hud_tgt_ally(pc),a2
+        bra.s   .tt_drw
+.tt_ene:
         moveq   #0,d0
         move.b  fs2_tgt_type,d0
         cmp.w   #5,d0
         ble.s   .tt_ok
-        moveq   #1,d0
+        moveq   #3,d0                   ; type=6 -> QAHTADNAN DESTROYER (nie RAIDER!)
 .tt_ok: lsl.w   #2,d0
         lea     hud_tgt_ptrs(pc),a0
         move.l  (a0,d0.w),a2
+.tt_drw:
         move.l  a5,a3
         adda.l  #422*640+18,a3
         bsr.w   fs2_draw_mini_text
@@ -1216,6 +1231,8 @@ hud_tgt2:     dc.b "QAHTADNAN DESTROYER",0
 hud_tgt3:     dc.b "QAHTADNAN DESTROYER",0
 hud_tgt4:     dc.b "QAHTADNAN BOMBER",0
 hud_tgt5:     dc.b "QAHTADNAN DESTROYER",0
+hud_tgt_ally: dc.b "SOJUSZNIK GTVA",0
+hud_tgt_none: dc.b "BRAK WROGOW",0
 hud_sub_ptrs: dc.l hud_sub0,hud_sub1,hud_sub2,hud_sub3
 hud_sub0:     dc.b "SYS: KADLUB GLOWNY",0
 hud_sub1:     dc.b "PODSYS  SILNIKI NAPEDOWE",0
