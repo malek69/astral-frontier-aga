@@ -1,68 +1,146 @@
         section code,code
 ; ============================================================================
+; WIAZKI HITSCAN 3D (AI + CIAGLY LASER GRACZA — ZERO FIZYCZNYCH KROPEK!)
+; Slot: 28 bajtow: [x1.l(0), y1.l(4), z1.l(8), x2.l(12), y2.l(16), z2.l(20), col.b(24), timer.b(25), pad.w(26)]
+; ============================================================================
+FS2_MAX_HBEAMS  equ 16
+FS2_HBEAM_SIZE  equ 28
+
+; Dodaje wiazke hitscan miedzy dwoma bytami: a4 (strzelec) -> a0 (cel), d7.b = kolor, d6.b = timer
+fs2_add_hitscan_beam_ents:
+        movem.l d0/a1,-(sp)
+        lea     fs2_hbeams,a1
+        moveq   #FS2_MAX_HBEAMS-1,d0
+.ah_lp: tst.b   25(a1)
+        beq.s   .ah_put
+        lea     FS2_HBEAM_SIZE(a1),a1
+        dbf     d0,.ah_lp
+        lea     fs2_hbeams,a1           ; jesli pelne, nadpisz slot 0
+.ah_put:
+        move.l  A3D_E_POS_X(a4),(a1)
+        move.l  A3D_E_POS_Y(a4),4(a1)
+        move.l  A3D_E_POS_Z(a4),8(a1)
+        move.l  A3D_E_POS_X(a0),12(a1)
+        move.l  A3D_E_POS_Y(a0),16(a1)
+        move.l  A3D_E_POS_Z(a0),20(a1)
+        move.b  d7,24(a1)
+        move.b  d6,25(a1)
+        movem.l (sp)+,d0/a1
+        rts
+
+; Rysuje wszystkie aktywne wiazki hitscan 3D (gruby rdzen 2x2 + otoczka 4x4)
+fs2_draw_hitscan_beams:
+        movem.l d0-d7/a0-a1,-(sp)
+        lea     fs2_hbeams,a1
+        moveq   #FS2_MAX_HBEAMS-1,d5
+.dhb_lp:
+        tst.b   25(a1)
+        beq.s   .dhb_nx
+        subq.b  #1,25(a1)
+        move.l  a1,a0
+        move.b  #255,d6
+        move.b  24(a1),d7
+        jsr     a3d_draw_beam_3d
+.dhb_nx:
+        lea     FS2_HBEAM_SIZE(a1),a1
+        dbf     d5,.dhb_lp
+        movem.l (sp)+,d0-d7/a0-a1
+        rts
+
+; ============================================================================
 ; MODUL UZBROJENIA, RAKIET MX-50, KOLIZJI RAY-SPHERE I POCISKOW 3D
 ; ============================================================================
 fs2_spawn_player_bolts:
-        movem.l d0-d6/a0-a2,-(sp)
+        movem.l d0-d7/a0-a2,-(sp)
         bsr.w   fso_calc_bolt_vectors
-        ; v2.0.7: delikatny aim-assist dla namierzonego wroga (komfort walki na padzie THEA1200!)
+
+        ; Wyznacz punkt trafienia gracza (namierzony cel -> natychmiastowe trafienie + iskry!)
+        lea     fs2_hbeams,a1
+        moveq   #FS2_MAX_HBEAMS-1,d0
+.pb_f:  tst.b   25(a1)
+        beq.s   .pb_ok
+        lea     FS2_HBEAM_SIZE(a1),a1
+        dbf     d0,.pb_f
+        lea     fs2_hbeams,a1
+.pb_ok:
+        ; Start: lewa gondola gracza (wzgledem kamery)
+        move.w  fso_l_ox,d3
+        ext.l   d3
+        asl.l   #8,d3
+        asl.l   #6,d3
+        add.l   cam_x,d3
+        move.l  d3,(a1)
+        move.w  fso_l_oy,d3
+        ext.l   d3
+        asl.l   #8,d3
+        asl.l   #6,d3
+        add.l   cam_y,d3
+        move.l  d3,4(a1)
+        move.w  fso_l_oz,d3
+        ext.l   d3
+        asl.l   #8,d3
+        asl.l   #6,d3
+        add.l   cam_z,d3
+        move.l  d3,8(a1)
+
+        ; Jesli wróg na ekranie -> natychmiastowy HITSCAN w cel + DMG + hit marker!
         tst.b   fs2_tgt_onscreen
-        beq.w   .no_aa
+        beq.w   .pb_miss
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
         lsl.w   #5,d0
         lea     fs2_ships,a2
         adda.w  d0,a2
         tst.w   24(a2)
-        ble.w   .no_aa
+        ble.s   .pb_miss
+        cmp.b   #1,29(a2)               ; tylko wróg (team == 1)
+        bne.s   .pb_miss
+        move.l  (a2),12(a1)
+        move.l  4(a2),16(a1)
+        move.l  8(a2),20(a1)
+        move.b  #154,24(a1)             ; cyjanowy ciagly laser gracza
+        move.b  #3,25(a1)
+        ; Natychmiastowe DMG + iskry + hit marker SPR1
+        sub.w   #12,24(a2)
+        bgt.s   .pb_hit
+        clr.w   24(a2)
+        addq.w  #1,fs2_kills
+        jsr     fs2_play_voice_kill
+        move.l  (a2),fs2_boom_x
+        move.l  4(a2),fs2_boom_y
+        move.l  8(a2),fs2_boom_z
+        move.w  #18,fs2_boom_timer
+.pb_hit:
+        move.b  #8,spr_hit_timer
         move.l  (a2),d0
-        sub.l   cam_x,d0
-        asr.l   #8,d0
-        asr.l   #6,d0
         move.l  4(a2),d1
-        sub.l   cam_y,d1
-        asr.l   #8,d1
-        asr.l   #6,d1
         move.l  8(a2),d2
-        sub.l   cam_z,d2
-        asr.l   #8,d2
-        asr.l   #6,d2
-        ; Krotki krok korekty wektora wylotowego w strone namierzonego celu
-        asr.w   #5,d0
-        asr.w   #5,d1
-        asr.w   #5,d2
-        cmp.w   #24,d0
-        ble.s   .aa_x1
-        moveq   #24,d0
-.aa_x1: cmp.w   #-24,d0
-        bge.s   .aa_x2
-        moveq   #-24,d0
-.aa_x2: cmp.w   #24,d1
-        ble.s   .aa_y1
-        moveq   #24,d1
-.aa_y1: cmp.w   #-24,d1
-        bge.s   .aa_y2
-        moveq   #-24,d1
-.aa_y2: add.w   d0,fso_l_vx
-        add.w   d1,fso_l_vy
-        add.w   d0,fso_r_vx
-        add.w   d1,fso_r_vy
-.no_aa:
-
-        ; Lewy laser (wylot z lewej dolnej gondoli -> zbieznosc na celownik 320,240)
-        lea     fs2_bolts,a1
-        moveq   #FS2_MAX_BOLTS-1,d0
-.sb1:   tst.w   18(a1)
-        ble.s   .ok1
-        lea     FS2_BOLT_SIZE(a1),a1
-        dbf     d0,.sb1
+        moveq   #6,d7
+        move.b  #191,d6
+        jsr     aura3d_spawn_particles
         bra.w   .sb_dn
-.ok1:   move.w  fso_l_ox,d3
-        ext.l   d3
-        asl.l   #8,d3
+
+.pb_miss:
+        ; Brak celu na ekranie -> ciagly laser wzdluz osi celownika na dystans 4000
+        lea     cam_m00,a2
+        move.w  12(a2),d3
+        muls.w  #4000,d3
         asl.l   #6,d3
         add.l   cam_x,d3
-        move.l  d3,(a1)
+        move.l  d3,12(a1)
+        move.w  14(a2),d3
+        muls.w  #4000,d3
+        asl.l   #6,d3
+        add.l   cam_y,d3
+        move.l  d3,16(a1)
+        move.w  16(a2),d3
+        muls.w  #4000,d3
+        asl.l   #6,d3
+        add.l   cam_z,d3
+        move.l  d3,20(a1)
+        move.b  #154,24(a1)
+        move.b  #3,25(a1)
+        bra.w   .sb_dn
 
         move.w  fso_l_oy,d5
         ext.l   d5
@@ -140,7 +218,7 @@ fs2_spawn_player_bolts:
         move.b  #159,d6
         jsr     aura3d_spawn_particles
         movem.l (sp)+,d0-d2/d6-d7
-.sb_dn: movem.l (sp)+,d0-d6/a0-a2
+.sb_dn: movem.l (sp)+,d0-d7/a0-a2
         rts
 
 fs2_spawn_missile:

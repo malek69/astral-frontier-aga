@@ -582,6 +582,7 @@ fs2_update_and_draw_world:
         dbf     d7,.sh_lp
 
         bsr.w   fs2_update_and_draw_bolts
+        bsr.w   fs2_draw_hitscan_beams
         bsr.w   fs2_draw_explosion_3d
         jsr     aura3d_update_draw_particles
         ; vortex on wave arrival only
@@ -1152,6 +1153,7 @@ fs2_draw_subspace_vortex:
         even
 fs2_ships:      ds.b 14*32
 fs2_bolts:      ds.b 64*24
+fs2_hbeams:     ds.b 16*28              ; 16 aktywnych wiazek hitscan 3D (x1,y1,z1,x2,y2,z2,col,timer,pad)
 fs2_cc_sx:      ds.l 1
 fs2_cc_sy:      ds.l 1
 fs2_cc_sz:      ds.l 1

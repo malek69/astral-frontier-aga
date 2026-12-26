@@ -159,25 +159,40 @@ solaris_ai_step:
         bra.w   .sa_nx
 
 .sa_do_fire:
+        ; Natychmiastowa wiazka hitscan 3D (a4 -> a0) + DMG + iskry (zero pociskow-kropek!)
+        movem.l d0-d7/a1-a3,-(sp)
+        move.b  #154,d7                 ; cyjan GTVA (team=0)
+        tst.b   A3D_E_TEAM(a4)
+        beq.s   .hs_col
+        move.b  #190,d7                 ; karmazyn/pomarancz wrog (team=1)
+.hs_col:
+        moveq   #5,d6                   ; czas trwania blysku wiazki (5 klatek)
+        jsr     fs2_add_hitscan_beam_ents
 
-        ; Zsynchronizuj aktualna pozycje/rotacje strzelca do lustra a3 przed strzalem
-        move.l  A3D_E_POS_X(a4),(a3)
-        move.l  A3D_E_POS_Y(a4),4(a3)
-        move.l  A3D_E_POS_Z(a4),8(a3)
-        move.w  A3D_E_YAW(a4),18(a3)
-        move.w  A3D_E_PITCH(a4),20(a3)
-        move.w  A3D_E_ROLL(a4),22(a3)
-        move.b  A3D_E_PHASE(a4),31(a3)
+        ; Natychmiastowe obrazenia z synchronizacja a3d_ents <-> fs2_ships
+        moveq   #8,d0
+        btst    #1,A3D_E_FLAGS(a4)
+        beq.s   .hs_dmg
+        moveq   #28,d0                  ; ciezka salwa okretu liniowego
+.hs_dmg:
+        sub.w   d0,A3D_E_HULL(a0)
+        bgt.s   .hs_alive
+        clr.w   A3D_E_HULL(a0)
+.hs_alive:
+        ; Iskry w miejscu trafienia
+        move.l  A3D_E_POS_X(a0),d0
+        move.l  A3D_E_POS_Y(a0),d1
+        move.l  A3D_E_POS_Z(a0),d2
+        moveq   #4,d7
+        move.b  #191,d6
+        jsr     aura3d_spawn_particles
 
-        movem.l d7/a3-a4,-(sp)
-        move.l  a3,a4
-        bsr.w   fs2_spawn_enemy_bolt
         move.w  vbl_tick+2,d0
         and.w   #31,d0
         bne.s   .sa_nosfx
         jsr     fs2_play_laser_sfx
 .sa_nosfx:
-        movem.l (sp)+,d7/a3-a4
+        movem.l (sp)+,d0-d7/a1-a3
 
 .sa_nx:
         lea     A3D_ENT_SIZE(a4),a4
