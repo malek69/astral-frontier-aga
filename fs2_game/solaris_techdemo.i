@@ -27,7 +27,7 @@ solaris_run_techdemo:
         move.b  #$ff,kbd_held_raw
         clr.w   td_fps_cnt
         clr.w   td_fps_val
-        move.w  vbl_tick+2,td_fps_last_vbl
+        move.w  hw_vbl_cnt+2,td_fps_last_vbl
 
         bsr.w   .td_spawn_battle
         jsr     solaris_events_reset
@@ -156,12 +156,12 @@ solaris_run_techdemo:
         ; 6. Eleganckie kinowe pasy letterbox + podpis + realny licznik FPS (50 Hz VBL)
         bsr.w   .draw_letterbox
         addq.w  #1,td_fps_cnt
-        move.w  vbl_tick+2,d0
+        move.w  hw_vbl_cnt+2,d0
         sub.w   td_fps_last_vbl,d0
         cmp.w   #50,d0
         blt.s   .td_fps_draw
         beq.s   .td_fps_eq
-        ; Dokladne przeliczenie: fps = (td_fps_cnt * 50) / elapsed_vbl
+        ; Dokladne przeliczenie: fps = (td_fps_cnt * 50) / elapsed_hw_vbl
         moveq   #0,d1
         move.w  td_fps_cnt,d1
         mulu.w  #50,d1
@@ -171,7 +171,7 @@ solaris_run_techdemo:
 .td_fps_eq:
         move.w  td_fps_cnt,td_fps_val
 .td_fps_rst:
-        move.w  vbl_tick+2,td_fps_last_vbl
+        move.w  hw_vbl_cnt+2,td_fps_last_vbl
         clr.w   td_fps_cnt
 .td_fps_draw:
         lea     chunky_buf+14*640+524,a3
@@ -213,7 +213,7 @@ solaris_run_techdemo:
         move.b  #$ff,kbd_held_raw
         clr.w   td_fps_cnt
         clr.w   td_fps_val
-        move.w  vbl_tick+2,td_fps_last_vbl
+        move.w  hw_vbl_cnt+2,td_fps_last_vbl
         movem.l (sp)+,d0-d7/a0-a5
         rts
 

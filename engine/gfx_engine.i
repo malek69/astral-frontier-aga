@@ -317,6 +317,7 @@ load_aga_256_palette:
 
         cnop    0,4
 vbl_tick:        dc.l 0
+hw_vbl_cnt:      dc.l 0
 vbr_base:        dc.l 0
 swap_ready:      dc.b 0
 hal_is_embedded: dc.b 0
@@ -346,6 +347,7 @@ vbl_srv_on:
         even
 vbl_music_server:
         movem.l d0-d7/a0-a6,-(sp)
+        addq.l  #1,hw_vbl_cnt           ; prawdziwy sprzetowy zegar 50 Hz PAL (niezalezny od wait_vbl!)
         move.w  #$0020,$dff096
         ; Aktualizacja pol interlace (LOF bit 15 VPOSR) niezaleznie od FPS
         move.l  bm_disp_ptr(pc),d0

@@ -769,10 +769,10 @@
 | 228 | **wait_vbl** | Podprocedura modułu `gfx_engine.i` |
 | 265 | **swap_buffers** | Podprocedura modułu `gfx_engine.i` |
 | 272 | **load_aga_256_palette** | Podprocedura modułu `gfx_engine.i` |
-| 336 | **vbl_int_node** | Podprocedura modułu `gfx_engine.i` |
-| 342 | **vbl_srv_name** | Podprocedura modułu `gfx_engine.i` |
-| 344 | **vbl_srv_on** | Podprocedura modułu `gfx_engine.i` |
-| 347 | **vbl_music_server** | Podprocedura modułu `gfx_engine.i` |
+| 337 | **vbl_int_node** | Podprocedura modułu `gfx_engine.i` |
+| 343 | **vbl_srv_name** | Podprocedura modułu `gfx_engine.i` |
+| 345 | **vbl_srv_on** | Podprocedura modułu `gfx_engine.i` |
+| 348 | **vbl_music_server** | Podprocedura modułu `gfx_engine.i` |
 
 ## `engine/ground_grid.i` (2)
 
