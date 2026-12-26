@@ -157,17 +157,6 @@ draw_mesh_v2:
     lea     (a2,d1.l),a5
 
     move.w  (a0)+,d0                ; gladki shade bazowy (6..15)
-    ; Optymalizacja: dla bardzo malych trojkatow (|cross|<40) uzyj neutralnego swiatla
-    ; bez 4x muls.w — ZERO dziur (trojkat nadal trafia do Z-buffera!), duzo mniej pracy CPU!
-    cmp.l   #40,d0
-    bge.s   .dm_lit_go
-    move.w  d7,-(sp)
-    moveq   #10,d7
-    jsr     draw_uv_z_tri
-    move.w  (sp)+,d7
-    dbf     d7,.dm_tri_lp
-    bra.w   .dm_done
-.dm_lit_go:
     ; Prawdziwe oswietlenie kierunkowe 3D: dot(N_3d, L_cam) wzgledem stalego slonca w przestrzeni!
     ; v2_tri_pkt: [sx0(0), sy0(2), sz0(4), u0(6), v0(8), sx1(10), sy1(12), sz1(14), ..., sx2(20), sy2(22), sz2(24)]
     lea     v2_tri_pkt,a4
