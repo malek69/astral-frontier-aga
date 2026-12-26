@@ -85,7 +85,6 @@ fs2_check_defeat:
 .df_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
-        jsr     pt_music
         jsr     fs2_audio_tick
 
         jsr     fs2_render_space_skybox

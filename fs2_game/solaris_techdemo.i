@@ -33,7 +33,6 @@ solaris_run_techdemo:
         jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
-        jsr     pt_music
         jsr     fs2_audio_tick
 
         ; Wyjscie: ESC ($45) lub PPM (bit 2 $dff016)

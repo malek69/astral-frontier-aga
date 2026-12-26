@@ -2680,3 +2680,9 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
   - ograniczono SFX lasera AI (`vbl_tick+2 & 31 == 0`) -> brak terkotu karabinu maszynowego!
 - `fs2_game/solaris_techdemo.i`: rotacja 4 roznych glosow/alarmow (`v_kill`, `v_alert`, `v_victory`) i wybuchow (`boom`) co `~5-6 s`.
 - Weryfikacja: `PL` 74 220 B, `EN` 74 172 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-089: KRYTYCZNY FIX podwojnego ticku miksera Paula (`pt_music` + `fs2_audio_tick`)
+- Zidentyfikowano glowna przyczyne ucinania glosow i SFX w polowie czasu: `pt_music` to alias tej samej funkcji `paula14_mix_frame` co `fs2_audio_tick`, wiec `solaris_techdemo.i`, `fs2_rules.i` i `fs2_title.i` wywolywaly mikser **2x w kazdej klatce VBL** (przez co timery `p14_vox_active` i `p14_dma_active` odliczaly sie 2x za szybko!).
+- `engine/paula_mixer.i`: dodano pancerna deduplikacje po `vbl_tick` (`p14_last_vbl`) -> mikser nie wykona sie nigdy wiecej niz raz na ramke VBL.
+- Usunieto zduplikowane `jsr pt_music` w `fs2_game/solaris_techdemo.i`, `fs2_game/fs2_rules.i`, `fs2_game/fs2_title.i`.
+- Weryfikacja: `PL` 74 224 B, `EN` 74 176 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

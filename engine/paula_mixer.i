@@ -140,6 +140,13 @@ p14_trigger_sfx:
 pt_music:
 paula14_mix_frame:
         movem.l d0/a2/a6,-(sp)
+        ; TM-089: KRYTYCZNY FIX! Zabezpieczenie przed podwojnym tickiem w jednej ramce VBL!
+        ; (Wczesniej pt_music + fs2_audio_tick odliczaly timery glosow i SFX 2x za szybko!)
+        move.l  vbl_tick,d0
+        cmp.l   p14_last_vbl,d0
+        beq.w   .mx_dn
+        move.l  d0,p14_last_vbl
+
         lea     $dff000,a6
         tst.b   p14_mute_flag
         bne.s   .m_off
@@ -204,6 +211,7 @@ paula14_mix_frame:
         even
 p14_ext_mus_ptr: ds.l 1
 p14_ext_fb_ptr:  ds.l 1
+p14_last_vbl:    ds.l 1
 p14_mute_flag:   ds.b 1
 p14_sfx_qzero:   ds.b 1
 p14_vox_qzero:   ds.b 1
