@@ -212,6 +212,17 @@ fs2_draw_cockpit_hud:
         move.b  #190,5*640+5(a0)
         move.b  #190,6*640+6(a0)
 .no_hm:
+        ; v2.0.7: migajacy wskaznik LOCK przy celowniku dla rakiet samonaprowadzajacych!
+        tst.b   fs2_tgt_onscreen
+        beq.s   .no_lk_txt
+        btst    #2,vbl_tick+3
+        beq.s   .no_lk_txt
+        movem.l d0-d3/a0-a3,-(sp)
+        lea     chunky_buf+260*640+308,a3
+        lea     fs2_hud_lock_lbl,a2
+        jsr     fs2_draw_mini_text
+        movem.l (sp)+,d0-d3/a0-a3
+.no_lk_txt:
 
         lea     hud_ady(pc),a1
         lea     hud_adx(pc),a2
@@ -1161,6 +1172,9 @@ hud_t_alp: dc.b "ESKADRA ALPHA  1 2 3 4",0
 hud_t_cmd: dc.b "DOWODZTWO SOLARIS  OPERACJA SOLARIS",0
         even
         section fs2_hud_vars,data_p
+        even
+fs2_hud_lock_lbl: dc.b "LOCK",0
+        even
         even
 fs2_num_buf:    dc.b "000",0,0,0
 weapon_energy:  dc.w 100

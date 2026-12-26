@@ -196,6 +196,18 @@ fs2_update_and_draw_world:
         move.w  d0,cam_ox
         move.w  d0,cam_oy
 .no_shk:
+        ; v2.0.7: prawdziwy wstrzas kamery od eksplozji i rakiet (screen_shake_cnt!)
+        tst.w   screen_shake_cnt
+        ble.s   .no_exp_shk
+        subq.w  #1,screen_shake_cnt
+        move.w  vbl_tick+2,d0
+        and.w   #3,d0
+        subq.w  #1,d0
+        asl.w   #2,d0                   ; skala +-4..+-8
+        add.w   d0,cam_ox
+        neg.w   d0
+        add.w   d0,cam_oy
+.no_exp_shk:
 
         ; ====================================================================
         ; TM-057: Kolejnosc OpenFreeSpace:

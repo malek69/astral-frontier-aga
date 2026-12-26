@@ -5,6 +5,49 @@
 fs2_spawn_player_bolts:
         movem.l d0-d6/a0-a2,-(sp)
         bsr.w   fso_calc_bolt_vectors
+        ; v2.0.7: delikatny aim-assist dla namierzonego wroga (komfort walki na padzie THEA1200!)
+        tst.b   fs2_tgt_onscreen
+        beq.w   .no_aa
+        move.w  #FS2_MAX_SHIPS-1,d0
+        sub.w   fs2_locked_idx,d0
+        lsl.w   #5,d0
+        lea     fs2_ships,a2
+        adda.w  d0,a2
+        tst.w   24(a2)
+        ble.w   .no_aa
+        move.l  (a2),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a2),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a2),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        ; Krotki krok korekty wektora wylotowego w strone namierzonego celu
+        asr.w   #5,d0
+        asr.w   #5,d1
+        asr.w   #5,d2
+        cmp.w   #24,d0
+        ble.s   .aa_x1
+        moveq   #24,d0
+.aa_x1: cmp.w   #-24,d0
+        bge.s   .aa_x2
+        moveq   #-24,d0
+.aa_x2: cmp.w   #24,d1
+        ble.s   .aa_y1
+        moveq   #24,d1
+.aa_y1: cmp.w   #-24,d1
+        bge.s   .aa_y2
+        moveq   #-24,d1
+.aa_y2: add.w   d0,fso_l_vx
+        add.w   d1,fso_l_vy
+        add.w   d0,fso_r_vx
+        add.w   d1,fso_r_vy
+.no_aa:
 
         ; Lewy laser (wylot z lewej dolnej gondoli -> zbieznosc na celownik 320,240)
         lea     fs2_bolts,a1
