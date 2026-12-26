@@ -503,6 +503,8 @@ fs2_update_and_draw_bolts:
         move.w  16(a1),d4
         cmp.b   #2,20(a1)
         beq.s   .t_len
+        tst.b   fs2_chase_cam           ; TM-059: w TPP krotszy ogon smugi (zero wejscia w kadlub!)
+        bne.s   .t_len
         asl.w   #1,d6
         asl.w   #1,d3
         asl.w   #1,d4

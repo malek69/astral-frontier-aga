@@ -137,70 +137,71 @@ fso_draw_3d_starfield:
 ; ----------------------------------------------------------------------------
 fso_calc_bolt_vectors:
         lea     cam_m00,a0
-        ; Prawa gondola (z oryginalnego cwfighter.pof fs2_ship_guns: +52, -56, +76)
+        ; TM-059: prawdziwy wylot z luf (cwfighter: X=+-502, Z=[-447..+388])!
+        ; Prawa lufa (+165, -40, +420 -> przed dziobem +388, zero przelotu przez pulpit!)
         move.w  (a0),d0
-        muls.w  #52,d0
+        muls.w  #165,d0
         move.w  6(a0),d1
-        muls.w  #56,d1
+        muls.w  #40,d1
         sub.l   d1,d0
         move.w  12(a0),d1
-        muls.w  #76,d1
+        muls.w  #420,d1
         add.l   d1,d0
         asr.l   #8,d0
         move.w  d0,fso_r_ox
 
         move.w  2(a0),d0
-        muls.w  #52,d0
+        muls.w  #165,d0
         move.w  8(a0),d1
-        muls.w  #56,d1
+        muls.w  #40,d1
         sub.l   d1,d0
         move.w  14(a0),d1
-        muls.w  #76,d1
+        muls.w  #420,d1
         add.l   d1,d0
         asr.l   #8,d0
         move.w  d0,fso_r_oy
 
         move.w  4(a0),d0
-        muls.w  #52,d0
+        muls.w  #165,d0
         move.w  10(a0),d1
-        muls.w  #56,d1
+        muls.w  #40,d1
         sub.l   d1,d0
         move.w  16(a0),d1
-        muls.w  #76,d1
+        muls.w  #420,d1
         add.l   d1,d0
         asr.l   #8,d0
         move.w  d0,fso_r_oz
 
-        ; Lewa gondola (z oryginalnego cwfighter.pof fs2_ship_guns: -52, -56, +76)
+        ; Lewa lufa (-165, -40, +420)
         move.w  (a0),d0
-        muls.w  #-52,d0
+        muls.w  #-165,d0
         move.w  6(a0),d1
-        muls.w  #56,d1
+        muls.w  #40,d1
         sub.l   d1,d0
         move.w  12(a0),d1
-        muls.w  #76,d1
+        muls.w  #420,d1
         add.l   d1,d0
         asr.l   #8,d0
         move.w  d0,fso_l_ox
 
         move.w  2(a0),d0
-        muls.w  #-52,d0
+        muls.w  #-165,d0
         move.w  8(a0),d1
-        muls.w  #56,d1
+        muls.w  #40,d1
         sub.l   d1,d0
         move.w  14(a0),d1
-        muls.w  #76,d1
+        muls.w  #420,d1
         add.l   d1,d0
         asr.l   #8,d0
         move.w  d0,fso_l_oy
 
         move.w  4(a0),d0
-        muls.w  #-52,d0
+        muls.w  #-165,d0
         move.w  10(a0),d1
-        muls.w  #56,d1
+        muls.w  #40,d1
         sub.l   d1,d0
         move.w  16(a0),d1
-        muls.w  #76,d1
+        muls.w  #420,d1
         add.l   d1,d0
         asr.l   #8,d0
         move.w  d0,fso_l_oz

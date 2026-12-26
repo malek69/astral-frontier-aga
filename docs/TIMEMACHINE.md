@@ -1264,3 +1264,21 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
 
 ---
+
+## TM-059 — 2026-12-26 10:34 — **Przesunięcie luf `fs2_hercules` przed dziób (`±165, -40, +420`) — koniec laserów wylatujących z pulpitu!**
+
+### Diagnoza (na podstawie prawdziwych granic `fs2_models.i`)
+- Rzeczywiste granice wyeksportowanego `fs2_hercules` (`610` wierzchołków): `X ∈ [-502..+502]`, `Y ∈ [-132..+130]`, **`Z ∈ [-447..+388]`**.
+- Wcześniejszy punkt spawnu `(±52, -56, +76)` leżał **głęboko w środku kadłuba pod pulpitem**, a ogon smugi (`2 * vel = 512` jedn.) cofał się aż do **`Z = -434`** — dokładnie przez cały kokpit gracza!
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/fs2_math_fso.i` | `62582e35` | Nowe współrzędne wylotu luf: **`(±165, -40, +420)`** (`+32` jedn. przed czubkiem dziobu `+388`!) |
+| `fs2_game/fs2_weapons.i` | `e371f209` | W trybie `TPP` długość ogona smugi skrócona z `2 * vel` do `1 * vel`, aby smuga nigdy nie cofała się do wnętrza kadłuba |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 492 B`, `EN` `72 448 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
+
+---

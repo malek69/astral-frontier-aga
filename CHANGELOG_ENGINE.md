@@ -186,6 +186,10 @@
 ## Aktualizacja 2026-12-26 (TM-058 — Synchronizacja laserów TPP z przesunięciem modelu `fs2_hercules`)
 - `fs2_game/fs2_math_fso.i` (`47cb3cde`): w trybie `TPP` `fso_calc_bolt_vectors` uwzględnia teraz `tpp_lag_yaw * 2` (right), `tpp_lag_pitch * 2 + 100` (up) oraz `boost_held` (`+200` fwd), dzięki czemu oba lasery wylatują spod gondoli poruszającego się statku także w ostrym zakręcie.
 
+## Aktualizacja 2026-12-26 (TM-059 — Lufy przed dziobem `fs2_hercules` `(±165, -40, +420)`)
+- `fs2_game/fs2_math_fso.i` (`62582e35`): przesunięto wylot laserów z wnętrza kadłuba (`Z=+76`, przy dziobie `Z=+388`!) na **`(±165, -40, +420)`** przed dziobem statku.
+- `fs2_game/fs2_weapons.i` (`e371f209`): w trybie `TPP` długość ogona smugi skrócona do `1 * vel` (zero cofania się wiązki do pulpitu/kokpitu).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).
