@@ -795,23 +795,52 @@ scan_gouraud_edge:
     swap    d7
     clr.w   d7                      ; cur_v
 
-    lea     v2_g_edge_buf,a2
-
-.gse_lp:
+    ; Clip d3 (y_end) raz przed petla zamiast w kazdej iteracji!
     cmp.w   #479,d3
-    ble.s   .sge_ylim_ok
+    ble.s   .sge_yend_ok
     move.w  #479,d3
-.sge_ylim_ok:
-.gse_ylim:
+.sge_yend_ok:
+    tst.w   d3
+    bmi.w   .gse_done
+    cmp.w   d1,d3
+    blt.w   .gse_done
+
+    ; Jesli d1 < 0, przeskocz od razu do y = 0 bez pustej petli
     tst.w   d1
-    bmi.s   .gse_adv
-    cmp.w   d3,d1
-    bgt.s   .gse_done
+    bpl.s   .sge_yst_ok
+    neg.w   d1
+    ext.l   d1
+    move.l  ge_dx,d0
+    muls.l  d1,d0
+    add.l   d0,d4
+    move.l  ge_dz,d0
+    muls.l  d1,d0
+    add.l   d0,d5
+    move.l  ge_du,d0
+    muls.l  d1,d0
+    add.l   d0,d6
+    move.l  ge_dv,d0
+    muls.l  d1,d0
+    add.l   d0,d7
+    moveq   #0,d1
+.sge_yst_ok:
+    ; a3 = v2_g_edge_buf + d1 * 40 (bez mulu.w!)
+    lea     v2_g_edge_buf,a3
+    moveq   #0,d0
+    move.w  d1,d0
+    lsl.l   #3,d0                   ; *8
+    move.l  d0,d2
+    lsl.l   #2,d0                   ; *32
+    add.l   d2,d0                   ; *40
+    adda.l  d0,a3
 
-    move.w  d1,d2
-    mulu.w  #40,d2
-    lea     (a2,d2.l),a3
-
+    sub.w   d1,d3                   ; d3 = liczba linii - 1 (dla dbf!)
+    move.l  ge_dx,d0                ; kroki w rejestrach: zero odczytow RAM w petli!
+    move.l  ge_dz,a0
+    move.l  ge_du,a1
+    move.l  ge_dv,a2
+    cnop    0,4
+.gse_lp:
     move.l  d4,d2
     swap    d2
     cmp.w   (a3),d2
@@ -827,15 +856,13 @@ scan_gouraud_edge:
     move.l  d5,24(a3)
     move.l  d6,28(a3)
     move.l  d7,32(a3)
-
 .gse_adv:
-    add.l   ge_dx,d4
-    add.l   ge_dz,d5
-    add.l   ge_du,d6
-    add.l   ge_dv,d7
-    addq.w  #1,d1
-    cmp.w   d3,d1
-    ble.s   .gse_lp
+    add.l   d0,d4
+    add.l   a0,d5
+    add.l   a1,d6
+    add.l   a2,d7
+    lea     40(a3),a3
+    dbf     d3,.gse_lp
 
 .gse_done:
     movem.l (sp)+,d0-d7/a0-a3
