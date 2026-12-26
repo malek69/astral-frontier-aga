@@ -498,7 +498,12 @@ fs2_update_and_draw_bolts:
         tst.w   fs2_wpn_primary
         beq.s   .chk_ms
         add.w   d0,d0                   ; Prometheus R zadaje 2x wieksze obrazenia!
-.chk_ms:cmp.b   #2,20(a1)
+.chk_ms:cmp.b   #1,21(a1)
+        bne.s   .chk_ms2
+        moveq   #48,d0                  ; Ciezka salwa plazmy CAPITAL realnie topi kadluby!
+        bra.s   .ap_dmg
+.chk_ms2:
+        cmp.b   #2,20(a1)
         bne.s   .ap_dmg
         moveq   #60,d0                  ; Rakieta MX-50
         tst.w   fs2_wpn_secondary
