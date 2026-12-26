@@ -150,6 +150,13 @@
 - `fs2_game/fs2_world.i` (`52e8daa3`) & `fs2_game/freespace2.s` (`2e7d9201`): podpięto nową 4-fazową pętlę świata.
 - Zaktualizowano Wiki (`109` modułów, `995` procedur).
 
+## Aktualizacja 2026-12-26 (TM-051 — Dual-Bus Audio Paula, hierarchia `.pof` i izotropowe misje Solaris 1:1)
+- `engine/paula_hal.i` (`96874c87`) + `engine/paula_mixer.i` (`5dbaecc5`): oddzielne bufory DMA `AUD2` (`22 050` B SFX) i `AUD3` (`65 536` B = `2.33 s` głos), dokładny timer trwania próbki — lasery nie przerywają i nie ucinają skrzydłowych.
+- `fs2_game/fs2_audio.i` (`751cd53a`): pełna długość `#64000` próbek dla `sfx16_v_*` na dedykowanej szynie `AUD3`.
+- `tools/fs2_pof_extract.py` (`3c6d059d`): akumulacja offsetów submodeli po drzewie `parent` i delikatniejsze spawanie wierzchołków (`grid = 14..64`, przebudowane `fs2_game/fs2_models.i`, `172 788 B`).
+- `tools/import_solaris_missions.py` (`5f446182`) + `fs2_game/fs2_campaign_vp.i` (`e14b5b33`): skalowanie izotropowe `1:1` i priorytet okrętów liniowych z `1.fs2`–`10.fs2`.
+- Zaktualizowano Wiki (`109` modułów, `995` procedur).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

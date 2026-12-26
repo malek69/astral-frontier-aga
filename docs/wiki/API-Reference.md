@@ -818,16 +818,16 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 8 | **paula14_init** | Procedura 14-bitowego podsystemu audio Paula (`paula14_init`) |
+| 14 | **paula14_init** | Procedura 14-bitowego podsystemu audio Paula (`paula14_init`) |
 
 ## `engine/paula_mixer.i` (4)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 5 | **p14_fill_mus_blk** | Wewnętrzna procedura buforowania audio 14-bit (`p14_fill_mus_blk`) |
-| 28 | **p14_trigger_sfx** | Wewnętrzna procedura buforowania audio 14-bit (`p14_trigger_sfx`) |
-| 74 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
-| 75 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
+| 8 | **p14_fill_mus_blk** | Wewnętrzna procedura buforowania audio 14-bit (`p14_fill_mus_blk`) |
+| 37 | **p14_trigger_sfx** | Wewnętrzna procedura buforowania audio 14-bit (`p14_trigger_sfx`) |
+| 116 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
+| 117 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
 
 ## `engine/planar_shadow.i` (3)
 
@@ -1072,15 +1072,15 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 9 | **vp_m0_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 31 | **vp_m1_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 52 | **vp_m2_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 73 | **vp_m3_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 94 | **vp_m4_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 115 | **vp_m5_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 136 | **vp_m6_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 157 | **vp_m7_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 178 | **vp_m8_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 199 | **vp_m9_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 30 | **vp_m1_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 51 | **vp_m2_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 72 | **vp_m3_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 93 | **vp_m4_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 114 | **vp_m5_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 135 | **vp_m6_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 156 | **vp_m7_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 177 | **vp_m8_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 198 | **vp_m9_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
 
 ## `fs2_game/fs2_cockpit_3d.i` (2)
 
@@ -1185,20 +1185,20 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **fs2_hercules_verts** | Podprocedura modułu `fs2_models.i` |
-| 533 | **fs2_hercules_mesh** | Podprocedura modułu `fs2_models.i` |
-| 1703 | **fs2_mara_verts** | Podprocedura modułu `fs2_models.i` |
-| 2155 | **fs2_mara_mesh** | Podprocedura modułu `fs2_models.i` |
-| 3079 | **fs2_fenris_verts** | Podprocedura modułu `fs2_models.i` |
-| 3687 | **fs2_fenris_mesh** | Podprocedura modułu `fs2_models.i` |
-| 4916 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
-| 5427 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
-| 6638 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
-| 7085 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
-| 8172 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
-| 8713 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
-| 9835 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
-| 9837 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
-| 9862 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
+| 616 | **fs2_hercules_mesh** | Podprocedura modułu `fs2_models.i` |
+| 1942 | **fs2_mara_verts** | Podprocedura modułu `fs2_models.i` |
+| 2549 | **fs2_mara_mesh** | Podprocedura modułu `fs2_models.i` |
+| 3679 | **fs2_fenris_verts** | Podprocedura modułu `fs2_models.i` |
+| 4276 | **fs2_fenris_mesh** | Podprocedura modułu `fs2_models.i` |
+| 5843 | **fs2_capital_verts** | Podprocedura modułu `fs2_models.i` |
+| 6449 | **fs2_capital_mesh** | Podprocedura modułu `fs2_models.i` |
+| 7974 | **fs2_nephilim_verts** | Podprocedura modułu `fs2_models.i` |
+| 8635 | **fs2_nephilim_mesh** | Podprocedura modułu `fs2_models.i` |
+| 10208 | **fs2_deimos_verts** | Podprocedura modułu `fs2_models.i` |
+| 10902 | **fs2_deimos_mesh** | Podprocedura modułu `fs2_models.i` |
+| 12536 | **fs2_type_fuel_pts** | Podprocedura modułu `fs2_models.i` |
+| 12538 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
+| 12563 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
 
 ## `fs2_game/fs2_prologue.i` (14)
 
@@ -1377,7 +1377,7 @@
 | 5 | **list_vp_pofs** | Funkcja narzędziowa `fs2_pof_extract.py` |
 | 17 | **read_vp_file** | Funkcja narzędziowa `fs2_pof_extract.py` |
 | 29 | **parse_pof_full** | Funkcja narzędziowa `fs2_pof_extract.py` |
-| 318 | **export_models** | Funkcja narzędziowa `fs2_pof_extract.py` |
+| 334 | **export_models** | Funkcja narzędziowa `fs2_pof_extract.py` |
 
 ## `tools/fs2_story_extract.py` (8)
 
@@ -1422,7 +1422,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 57 | **parse_mission** | Funkcja narzędziowa `import_solaris_missions.py` |
-| 119 | **main** | Funkcja narzędziowa `import_solaris_missions.py` |
+| 118 | **main** | Funkcja narzędziowa `import_solaris_missions.py` |
 
 ## `tools/import_solaris_paks.py` (1)
 

@@ -28,6 +28,7 @@ def read_vp_file(vp_path, target_name):
 
 def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
     pos = 8
+    raw_submodels = {}
     submodels = list()
 
     while pos + 8 <= len(data):
@@ -47,8 +48,23 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
             bsp_sz, = struct.unpack("<I", cdata[o:o+4]); o += 4
             bsp = cdata[o:o+bsp_sz]
 
+            raw_submodels[sub_id] = (parent, (ox, oy, oz), sname, bsp)
+
+    def world_offset(sid):
+        wx = wy = wz = 0.0
+        cur = sid
+        seen = set()
+        while cur in raw_submodels and cur >= 0 and cur not in seen:
+            seen.add(cur)
+            par, (ox, oy, oz), _, _ = raw_submodels[cur]
+            wx += ox; wy += oy; wz += oz
+            cur = par
+        return wx, wy, wz
+
+    for sub_id, (parent, _, sname, bsp) in raw_submodels.items():
             if any(k in sname for k in ("debris", "detail1", "detail2", "detail3", "detail4", "destroyed", "shard")):
                 continue
+            ox, oy, oz = world_offset(sub_id)
 
             visited = set()
             s_verts, s_tris = list(), list()
@@ -118,8 +134,8 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
         ux,uy,uz=x1-x0,y1-y0,z1-z0; vx,vy,vz=x2-x0,y2-y0,z2-z0
         nx,ny,nz=uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx
         return nx*nx+ny*ny+nz*nz
-    # Spawanie bliskich wierzcholkow (vertex clustering), aby CALA bryla byla zamknieta i bez dziur!
-    grid = 28
+    # Spawanie bliskich wierzcholkow (zachowuje cienkie skrzydla, lufy i kokpit bez zgniatania!)
+    grid = 14
     while True:
         v_map = {}
         new_verts = []
@@ -136,9 +152,9 @@ def parse_pof_full(data, target_radius=560.0, max_tris=420, faction="gtva"):
                 new_verts[ni][2] += vz
                 new_verts[ni][3] += 1
             remap_g[idx_v] = v_map[key]
-        if len(new_verts) <= 620 or grid >= 140:
+        if len(new_verts) <= 680 or grid >= 64:
             break
-        grid += 10
+        grid += 6
     s_verts = [(int(v[0]//v[3]), int(v[1]//v[3]), int(v[2]//v[3])) for v in new_verts]
     dedup_tris = []
     seen_t = set()

@@ -38,8 +38,8 @@
 | `engine/narrator_fx.i` | 296 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/particle_trail.i` | 250 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/paula14_dsp.i` | 5 | Modularny podsystem audio Paula 28 kHz (HAL + mikser) |
-| `engine/paula_hal.i` | 77 | Warstwa sprzętowa HAL układu audio Paula (DMA Chip RAM, 32 KB półbufor) |
-| `engine/paula_mixer.i` | 134 | Mikser 28 150 Hz łączący muzykę signed 8-bit PCM i efekty SFX/Betty |
+| `engine/paula_hal.i` | 85 | Warstwa sprzętowa HAL układu audio Paula (DMA Chip RAM, 32 KB półbufor) |
+| `engine/paula_mixer.i` | 181 | Mikser 28 150 Hz łączący muzykę signed 8-bit PCM i efekty SFX/Betty |
 | `engine/planar_shadow.i` | 515 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/pt_player.i` | 220 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/realtime_3d.i` | 120 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -65,7 +65,7 @@
 | `fs2_game/fs2_assets.i` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_audio.i` | 154 | Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty) |
 | `fs2_game/fs2_boot.i` | 300 | Wczytywanie z dysku zapisu gry, ekranów prologu, misji (.pak) i siatek (.msh) |
-| `fs2_game/fs2_campaign_vp.i` | 220 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_campaign_vp.i` | 219 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_cockpit_3d.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_cockpit_mesh.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_defs.i` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -78,7 +78,7 @@
 | `fs2_game/fs2_intro.i` | 2735 | Animacja wektorowa 3D statków w intro oraz efekt skoku nadprzestrzennego |
 | `fs2_game/fs2_math_fso.i` | 440 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_mission_data.i` | 7 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_models.i` | 9868 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_models.i` | 12569 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_prologue.i` | 1052 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
 | `fs2_game/fs2_ptplayer.i` | 217 | Pomocniczy odtwarzacz modułów ProTracker dla przerywników |
 | `fs2_game/fs2_rules.i` | 152 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -99,12 +99,12 @@
 | `tools/fs2_ai_extract.py` | 82 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/fs2_mission_parser.py` | 56 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/fs2_mod_builder.py` | 56 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `tools/fs2_pof_extract.py` | 352 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `tools/fs2_pof_extract.py` | 368 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/fs2_story_extract.py` | 219 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/fs2_tbl_extract.py` | 71 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/gen_wiki.py` | 83 | Generator dokumentacji Wiki w docs/wiki/ dla GitHuba i IDE |
 | `tools/import_mod_pack.py` | 133 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `tools/import_solaris_missions.py` | 150 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `tools/import_solaris_missions.py` | 149 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/import_solaris_paks.py` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/pof_reader.py` | 56 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_audio_import.py` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |

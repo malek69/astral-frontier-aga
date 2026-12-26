@@ -87,9 +87,10 @@ def parse_mission(idx: int):
     if not ships:
         raise RuntimeError(f"Brak obiektow w {path}")
 
-    # Zachowaj max 2 sojusznikow + reszta wrogowie (razem dokladnie 14 slotow!)
+    # Zachowaj max 2 sojusznikow + priorytet okretow liniowych wroga (razem 14 slotow!)
     friends = [s for s in ships if s[4] == 0]
     enemies = [s for s in ships if s[4] == 1]
+    enemies.sort(key=lambda s: -s[3])  # najpierw destroyer/frigate/corvette/bomber
     selected = friends[:2] + enemies[:12]
     while len(selected) < 14:
         # Uzupelnij formacje wzorcem z istniejacych wrogow lub domyslnym mysliwcem
@@ -100,18 +101,16 @@ def parse_mission(idx: int):
     xs = [s[0] for s in selected]
     ys = [s[1] for s in selected]
     zs = [s[2] for s in selected]
-    min_x, max_x = min(xs), max(xs)
-    min_y, max_y = min(ys), max(ys)
-    min_z, max_z = min(zs), max(zs)
-    sx = max(max_x - min_x, 1.0)
-    sy = max(max_y - min_y, 1.0)
-    sz = max(max_z - min_z, 1.0)
+    cx, cy, cz = sum(xs)/len(xs), sum(ys)/len(ys), sum(zs)/len(zs)
+    span = max(max(xs)-min(xs), max(ys)-min(ys), max(zs)-min(zs), 1.0)
+    # Skalowanie izotropowe 1:1 (zachowuje oryginalne proporcje formacji Solarisa!)
+    scale = 4800.0 / span
 
     out = []
     for x, y, z, stype, fac, hp in selected:
-        nx = int(((x - min_x) / sx - 0.5) * 4800)
-        ny = int(((y - min_y) / sy - 0.5) * 480)
-        nz = int(1900 + ((z - min_z) / sz) * 4500)
+        nx = int((x - cx) * scale)
+        ny = max(-420, min(420, int((y - cy) * scale)))
+        nz = int(4200 + (z - cz) * scale)
         out.append((nx, ny, nz, stype, fac, hp))
     return title, len(ships), out
 

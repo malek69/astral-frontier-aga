@@ -1009,3 +1009,26 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 ### Build i Wiki
 - `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 100 B`, `EN` `72 056 B`)
 - `python3 tools/gen_wiki.py` → `WIKI OK: 109 modulow, 995 procedur`
+
+---
+
+## TM-051 — 2026-12-26 10:08 — **Dual-Bus Audio Paula (koniec ucinania skrzydłowych!), naprawa hierarchii `.pof` i izotropowe misje Solaris 1:1**
+
+### Diagnoza
+1. **Ucinanie skrzydłowych i Betty:** `P14_BUF_SMP` miał tylko `16 384` B (`0.58 s`), `p14_dma_active` ucinał wszystko po `25` klatkach (`0.50 s`), `AUD2` i `AUD3` dzieliły ten sam bufor `p14_sfx_b0`, a `fs2_audio.i` przekazywał tylko `#32000` zamiast pełnego `#64000` (`128 000` B = `2.27 s`).
+2. **Źle złożone modele `.pof`:** `tools/fs2_pof_extract.py` nie akumulował offsetów hierarchii `parent` i zgniatał cienkie skrzydła/lufy agresywnym `vertex clustering` (`grid` rosnący od `28` do `140`).
+3. **Zniekształcone formacje misji:** `tools/import_solaris_missions.py` rozciągał osie X/Y/Z niezależnie i nie dawał priorytetu okrętom liniowym przy wyborze 14 slotów.
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `engine/paula_hal.i` | `96874c87` | Dual-Bus Chip RAM (`153 252 B`): osobny bufor `p14_sfx_b0` (`22 050` B dla `AUD2`) i `p14_vox_b0` (`65 536` B = `2.33 s` dla `AUD3`) |
+| `engine/paula_mixer.i` | `5dbaecc5` | Niezależne DMA dla `AUD2` (SFX) i `AUD3` (głos), dokładny czas trwania `(len * 50) / 28150 + 3/4` — lasery nigdy nie ucinają skrzydłowych |
+| `fs2_game/fs2_audio.i` | `751cd53a` | Pełne długości `#64000` dla `sfx16_v_*` na dedykowanej szynie głosowej `AUD3` (`d1 = 4/5`) |
+| `tools/fs2_pof_extract.py` | `3c6d059d` | Akumulacja offsetów po drzewie `parent` + drobne spawanie `grid = 14..64` (wyeksportowano `fs2_meshes = 172 788 B`) |
+| `tools/import_solaris_missions.py` | `5f446182` | Izotropowe skalowanie `1:1` formacji `1.fs2`–`10.fs2` + priorytet okrętów liniowych |
+| `fs2_game/fs2_campaign_vp.i` | `e14b5b33` | Wygenerowane na nowo 10 misji Solarisa |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 196 B`, `EN` `72 152 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 109 modulow, 995 procedur`

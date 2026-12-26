@@ -1,6 +1,9 @@
         section code,code
 ; ============================================================================
-; paula_mixer.i - Strumieniowanie Muzyki (AUD0/1) + SFX/Betty (AUD2/3)
+; paula_mixer.i - Dual-Bus Mikser Paula (TM-051)
+;   AUD0/1: Muzyka stereo (28150 Hz)
+;   AUD2:   SFX (lasery, plazma, rakiety, wybuchy) - nigdy nie przerywa glosu!
+;   AUD3:   GLOS (skrzydlowi, Betty, radio) - pelne zdania do 2.33 s bez ucinania!
 ; ============================================================================
 p14_fill_mus_blk:
         movem.l d0-d2/d6-d7/a1,-(sp)
@@ -25,57 +28,95 @@ p14_fill_mus_blk:
         movem.l (sp)+,d0-d2/d6-d7/a1
         rts
 
+; ----------------------------------------------------------------------------
+; p14_trigger_sfx:
+;   a0 = zrodlo 16-bit signed PCM BE
+;   d0.l = liczba probek
+;   d1.w = priorytet / szyna (0..2 = AUD2 SFX, 3..5 = AUD3 GLOS/RADIO)
+; ----------------------------------------------------------------------------
 p14_trigger_sfx:
-        movem.l d0-d3/a0-a2/a6,-(sp)
-        cmp.l   #P14_BUF_SMP,d0
-        ble.s   .len_ok
-        move.l  #P14_BUF_SMP,d0
-.len_ok:
-        tst.w   d1
-        bne.s   .do_trg
-        tst.w   p14_voice_hold
-        bne.w   .trg_done
-.do_trg:
-        cmp.w   #4,d1
-        blt.s   .no_vh
-        move.w  #35,p14_voice_hold
-.no_vh:
+        movem.l d0-d4/a0-a2/a6,-(sp)
+        cmp.w   #3,d1
+        bge.w   .trg_vox
+
+        ; --- SZYNA AUD2: SFX (lasery, plazma, rakiety, wybuchy) ---
+        cmp.l   #P14_SFX_SMP,d0
+        ble.s   .slen_ok
+        move.l  #P14_SFX_SMP,d0
+.slen_ok:
         lea     p14_sfx_b0,a1
-        move.w  d0,d2
-        lsr.w   #1,d2
-        move.w  d0,d3
-        subq.w  #1,d3
+        move.l  d0,d2
+        lsr.l   #1,d2                   ; slowa dla AUD2LEN
+        move.l  d0,d3
+        subq.l  #1,d3
         bmi.w   .trg_done
-.cv_lp: move.w  (a0)+,d1
-        asr.w   #8,d1
-        move.b  d1,(a1)+
-        dbf     d3,.cv_lp
+.scv:   move.w  (a0)+,d4
+        asr.w   #8,d4
+        move.b  d4,(a1)+
+        dbf     d3,.scv
+
+        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 3
+        move.l  d0,d3
+        mulu.w  #50,d3
+        divu.w  #28150,d3
+        addq.w  #3,d3
+        move.w  d3,p14_dma_active
 
         lea     $dff000,a6
-        move.w  #$000c,$96(a6)
+        move.w  #$0004,$96(a6)          ; wylacz tylko AUD2 (nie ruszaj AUD3!)
         move.l  #p14_sfx_b0,$c0(a6)
         move.w  d2,$c4(a6)
         move.w  #126,$c6(a6)
         move.w  #64,$c8(a6)
-        move.l  #p14_sfx_b0,$d0(a6)
+        move.w  #$8204,$96(a6)          ; wlacz AUD2
+        move.l  #p14_zero_b0,$c0(a6)    ; cisza po zakonczeniu jednokrotnego strzalu
+        move.w  #64,$c4(a6)
+        bra.w   .trg_done
+
+.trg_vox:
+        ; --- SZYNA AUD3: GLOS / SKRZYDLOWI / BETTY / RADIO (do 2.33 s!) ---
+        ; Nie przerywaj wlasnego glosu w pol slowa jesli jeszcze trwa (chyba ze alert!)
+        cmp.l   #P14_VOX_SMP,d0
+        ble.s   .vlen_ok
+        move.l  #P14_VOX_SMP,d0
+.vlen_ok:
+        lea     p14_vox_b0,a1
+        move.l  d0,d2
+        lsr.l   #1,d2                   ; slowa dla AUD3LEN (max 32768)
+        move.l  d0,d3
+        subq.l  #1,d3
+        bmi.w   .trg_done
+.vcv:   move.w  (a0)+,d4
+        asr.w   #8,d4
+        move.b  d4,(a1)+
+        dbf     d3,.vcv
+
+        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 4
+        move.l  d0,d3
+        mulu.w  #50,d3
+        divu.w  #28150,d3
+        addq.w  #4,d3
+        move.w  d3,p14_vox_active
+        move.w  d3,p14_voice_hold
+
+        lea     $dff000,a6
+        move.w  #$0008,$96(a6)          ; wylacz tylko AUD3 (nie ruszaj AUD2!)
+        move.l  #p14_vox_b0,$d0(a6)
         move.w  d2,$d4(a6)
         move.w  #126,$d6(a6)
         move.w  #64,$d8(a6)
-        move.w  #$820c,$96(a6)
-        move.l  #p14_zero_b0,$c0(a6)
-        move.w  #64,$c4(a6)
-        move.l  #p14_zero_b0,$d0(a6)
+        move.w  #$8208,$96(a6)          ; wlacz AUD3
+        move.l  #p14_zero_b0,$d0(a6)    ; cisza po zakonczeniu komunikatu
         move.w  #64,$d4(a6)
-        move.w  #25,p14_dma_active
+
 .trg_done:
-        movem.l (sp)+,d0-d3/a0-a2/a6
+        movem.l (sp)+,d0-d4/a0-a2/a6
         rts
 
 pt_music:
 paula14_mix_frame:
         movem.l d0/a2/a6,-(sp)
         lea     $dff000,a6
-        ; Utrzymuj glosnosc muzyki (56 gdy gra, 0 gdy brak muzyki lub wyciszona)
         tst.b   p14_mute_flag
         bne.s   .m_off
         tst.l   p14_mus_len
@@ -109,10 +150,15 @@ paula14_mix_frame:
         subq.w  #1,p14_voice_hold
 .chk_dma:
         tst.w   p14_dma_active
-        beq.s   .mx_dn
+        beq.s   .chk_vox
         subq.w  #1,p14_dma_active
-        bne.s   .mx_dn
+        bne.s   .chk_vox
         clr.w   $c8(a6)
+.chk_vox:
+        tst.w   p14_vox_active
+        beq.s   .mx_dn
+        subq.w  #1,p14_vox_active
+        bne.s   .mx_dn
         clr.w   $d8(a6)
 .mx_dn: movem.l (sp)+,d0/a2/a6
         rts
@@ -129,6 +175,7 @@ p14_mus_base:    ds.l 1
 p14_mus_ptr:     ds.l 1
 p14_mus_pos:     ds.l 1
 p14_dma_active:  ds.w 1
+p14_vox_active:  ds.w 1
 p14_voice_hold:  ds.w 1
 p14_ch_state:    ds.b 6*16
         section code,code

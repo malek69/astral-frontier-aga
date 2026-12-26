@@ -53,8 +53,8 @@ fs2_play_radio_sfx:
 fs2_play_voice_engage:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_eng,a0
-        move.l  #32000,d0
-        moveq   #1,d1
+        move.l  #64000,d0
+        moveq   #4,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
@@ -62,8 +62,8 @@ fs2_play_voice_engage:
 fs2_play_voice_kill:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_kil,a0
-        move.l  #32000,d0
-        moveq   #1,d1
+        move.l  #64000,d0
+        moveq   #4,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
@@ -71,8 +71,8 @@ fs2_play_voice_kill:
 fs2_play_voice_alert:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_alr,a0
-        move.l  #32000,d0
-        moveq   #1,d1
+        move.l  #64000,d0
+        moveq   #5,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
@@ -80,8 +80,8 @@ fs2_play_voice_alert:
 fs2_play_voice_victory:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_v_vic,a0
-        move.l  #32000,d0
-        moveq   #1,d1
+        move.l  #64000,d0
+        moveq   #5,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts
