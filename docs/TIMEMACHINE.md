@@ -2544,6 +2544,20 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+## TM-073 — 2026-12-26 11:37 — **Filmowy trailer 3D (`solaris_techdemo.i` v2.0): przeloty, lasery, eksplozje 3D i głosy skrzydłowych**
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/solaris_techdemo.i` | `7b94615f` | `6` dynamicznych ujęć filmowych z ruchem `sin/cos` kamery, przelotami eskadry wzdłuż kadłubów, krzyżującymi się wiązkami laserów, iskrami i eksplozjami cząsteczkowymi `aura3d_spawn_particles` oraz pełnym audio Paula `28 150 Hz` (`fs2_play_voice_engage`, `fs2_play_voice_kill`, `fs2_play_laser_sfx`, `fs2_play_boom_sfx`, `fs2_play_radio_sfx`). Dyskretny kinowy podpis u dołu ekranu bez zasłaniania bitwy! |
+
+### Build, QA i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `73 448 B`, `EN` `73 400 B`)
+- `python3 tools/qa_solaris_audit.py` → **`0 bledow, 0 ostrzezen`**
+- `python3 tools/gen_wiki.py` → **`WIKI OK: 112 modulow, 1016 procedur`**
+
+---
+
 ---
 
 ---
