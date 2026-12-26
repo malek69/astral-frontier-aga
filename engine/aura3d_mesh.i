@@ -189,23 +189,39 @@ draw_mesh_v2:
     muls.w  a3d_sun_ly,d2           ; Ny * ly
     add.l   d2,d1
 
+    ; Brakujaca 3. skladowa: Nz * a3d_sun_lz (dot(N, L_cam) w pelnym 3D!)
+    move.w  10(a4),d2
+    sub.w   (a4),d2                 ; dx10
+    move.w  22(a4),d3
+    sub.w   2(a4),d3                ; dy20
+    muls.w  d3,d2
+    move.w  12(a4),d3
+    sub.w   2(a4),d3                ; dy10
+    move.w  20(a4),d4
+    sub.w   (a4),d4                 ; dx20
+    muls.w  d4,d3
+    sub.l   d3,d2                   ; Nz
+    asr.l   #6,d2
+    muls.w  a3d_sun_lz,d2           ; Nz * lz
+    add.l   d2,d1
+
     asr.l   #8,d1
-    asr.l   #5,d1                   ; znormalizowany wklad kierunkowy 3D (-4..+4)
-    cmp.w   #3,d1
+    asr.l   #4,d1                   ; wyraźniejszy kontrast kierunkowy 3D (-5..+5)
+    cmp.w   #5,d1
     ble.s   .sh_s1
-    moveq   #3,d1
+    moveq   #5,d1
 .sh_s1:
-    cmp.w   #-3,d1
+    cmp.w   #-5,d1
     bge.s   .sh_s2
-    moveq   #-3,d1
+    moveq   #-5,d1
 .sh_s2:
     add.w   d1,d0
-    ; Przyciemnianie odleglosciowe w mglawicy (sz0 > 2200 -> -1..-2 poziomy)
+    ; Przyciemnianie odleglosciowe w mglawicy dopiero od 4200 (nie sciemniaj okretow w intro!)
     move.w  4(a4),d1                ; sz0
-    cmp.w   #2200,d1
+    cmp.w   #4200,d1
     blt.s   .sh_z1
     subq.w  #1,d0
-    cmp.w   #4500,d1
+    cmp.w   #6500,d1
     blt.s   .sh_z1
     subq.w  #1,d0
 .sh_z1:
