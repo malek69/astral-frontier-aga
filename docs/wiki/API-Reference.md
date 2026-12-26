@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Procedur API (1033)
+# Indeks Procedur API (1034)
 
 ## `engine/aura3d_ai.i` (1)
 
@@ -1244,7 +1244,7 @@
 | 14674 | **fs2_ship_guns** | Podprocedura modułu `fs2_models.i` |
 | 14699 | **fs2_ship_eyes** | Podprocedura modułu `fs2_models.i` |
 
-## `fs2_game/fs2_prologue.i` (14)
+## `fs2_game/fs2_prologue.i` (15)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
@@ -1262,6 +1262,7 @@
 | 981 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
 | 1011 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
 | 1073 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
+| 1116 | **fs2_stage_campaign_finale** | Podprocedura modułu `fs2_prologue.i` |
 
 ## `fs2_game/fs2_ptplayer.i` (4)
 
@@ -1276,7 +1277,7 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 84 | **fs2_check_defeat** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_defeat`) |
+| 91 | **fs2_check_defeat** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_defeat`) |
 
 ## `fs2_game/fs2_sintab10.i` (1)
 

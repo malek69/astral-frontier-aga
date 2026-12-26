@@ -1087,6 +1087,10 @@ fs2_stage_chapter1_outro:
         lea     fs2_out_1(pc),a2
         lea     chunky_buf+224*640+70,a3
         jsr     fs2_draw_mini_text
+        lea     chunky_buf+260*640+70,a3
+        moveq   #'A',d0
+        lea     fs2_out_hint(pc),a2
+        jsr     fs2_draw_pad_hint
         jsr     c2p_160x128_to_aga
         btst    #6,CIAAPRA
         beq.s   .co_dn
@@ -1096,12 +1100,127 @@ fs2_stage_chapter1_outro:
         btst    #CD32B_BLUE,d0
         bne.s   .co_dn
         subq.w  #1,fs2_pr_timer
-        bgt.s   .co_lp
+        bgt.w   .co_lp
 .co_dn: bsr.w   fs2_wait_release
         rts
 
-fs2_out_0: dc.b "SOLARIS AKT 1 UKONCZONY   SEKTOR ZABEZPIECZONY",0
-fs2_out_1: dc.b "FNS ARTEMIS POWRACA DO BAZY FLOTY",0
+fs2_out_0:    dc.b "SOLARIS AKT UKONCZONY   SEKTOR ZABEZPIECZONY",0
+fs2_out_1:    dc.b "FNS ARTEMIS PRZYGOTOWUJE SIE DO KOLEJNEGO SKOKU",0
+fs2_out_hint: dc.b "DALEJ   SPACJA   LPM",0
+        even
+
+; ============================================================================
+; fs2_stage_campaign_finale: pelny final kampanii Solaris (po misji 29)
+; Wyjscie: d0 = 0 (nowa kampania od misji 0) lub 1 (powrot do hangaru)
+; ============================================================================
+fs2_stage_campaign_finale:
+        movem.l d1-d7/a0-a3,-(sp)
+        bsr.w   ui_reset_cam
+        jsr     fs2_play_voice_victory
+        jsr     fs2_play_radio_sfx
+.fn_lp: jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     fs2_audio_tick
+        addq.w  #1,cam_yaw
+
+        jsr     fs2_render_space_skybox
+
+        ; Glowny panel finalowy (X=40, Y=104, W=560, H=272)
+        move.w  #40,d0
+        move.w  #104,d1
+        move.w  #560,d2
+        move.w  #272,d3
+        bsr.w   ui_draw_panel
+
+        ; Tytul i fabula
+        lea     fs2_fin_t0(pc),a2
+        lea     chunky_buf+124*640+82,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_fin_t1(pc),a2
+        lea     chunky_buf+154*640+70,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_fin_t2(pc),a2
+        lea     chunky_buf+172*640+70,a3
+        jsr     fs2_draw_mini_text
+
+        ; Statystyki calej kampanii
+        lea     fs2_fin_s0(pc),a2
+        lea     chunky_buf+204*640+70,a3
+        jsr     fs2_draw_mini_text
+        move.w  fs2_total_kills,d0
+        lea     fs2_num_buf,a2
+        jsr     fs2_u16_to_3dec
+        lea     fs2_num_buf,a2
+        lea     chunky_buf+204*640+280,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_fin_s1(pc),a2
+        lea     chunky_buf+222*640+70,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     fs2_get_pilot_rank_ptr
+        lea     chunky_buf+240*640+70,a3
+        jsr     fs2_draw_mini_text
+
+        ; Podpis tworcow (Credits)
+        lea     fs2_fin_c0(pc),a2
+        lea     chunky_buf+276*640+70,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_fin_c1(pc),a2
+        lea     chunky_buf+294*640+70,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_fin_c2(pc),a2
+        lea     chunky_buf+312*640+70,a3
+        jsr     fs2_draw_mini_text
+
+        ; Ikonki pada (styl karuzeli THEA1200)
+        lea     chunky_buf+346*640+70,a3
+        moveq   #'A',d0
+        lea     fs2_fin_ha(pc),a2
+        jsr     fs2_draw_pad_hint
+        lea     chunky_buf+346*640+290,a3
+        moveq   #'B',d0
+        lea     fs2_fin_hb(pc),a2
+        jsr     fs2_draw_pad_hint
+
+        jsr     c2p_160x128_to_aga
+
+        ; Wyjscie padem / klawiatura / mysza
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_RED,d0
+        bne.s   .fn_new
+        btst    #CD32B_BLUE,d0
+        bne.s   .fn_hng
+        btst    #6,CIAAPRA
+        beq.s   .fn_new
+        move.b  kbd_latched_raw(pc),d0
+        cmp.b   #$40,d0
+        beq.s   .fn_new
+        cmp.b   #$44,d0
+        beq.s   .fn_new
+        cmp.b   #$45,d0
+        beq.s   .fn_hng
+        bra.w   .fn_lp
+
+.fn_new:moveq   #0,d0
+        bra.s   .fn_dn
+.fn_hng:moveq   #1,d0
+.fn_dn: move.b  #$ff,kbd_latched_raw
+        bsr.w   fs2_wait_release
+        movem.l (sp)+,d1-d7/a0-a3
+        rts
+
+fs2_fin_t0: dc.b "KONIEC KAMPANII   ASTRAL FRONTIER SOLARIS",0
+fs2_fin_t1: dc.b "UKLAD DURIUS URATOWANY   FLOTA QAHTADNAN POKONANA",0
+fs2_fin_t2: dc.b "FNS ARTEMIS I ESKADRA VIPER WRACAJA DO BAZY FLOTY",0
+fs2_fin_s0: dc.b "LACZNE ZESTRZELENIA",0
+fs2_fin_s1: dc.b "UKONCZONE MISJE      029 / 029",0
+fs2_fin_c0: dc.b "ORYGINALNY SOLARIS   0RPH3U5  HARD LIGHT PRODUCTIONS",0
+fs2_fin_c1: dc.b "KONWERSJA AMIGA AGA  ASTRAL FRONTIER   AURA3D V2.0.5",0
+fs2_fin_c2: dc.b "DZIEKUJEMY ZA GRE    TASK FORCE 55",0
+fs2_fin_ha: dc.b "NOWA KAMPANIA",0
+fs2_fin_hb: dc.b "POWROT DO HANGARU",0
         even
 
 fs2_wpn_primary:      dc.w 0
