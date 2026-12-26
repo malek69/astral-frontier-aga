@@ -91,7 +91,7 @@ solaris_sync_from_legacy:
         move.b  #2,A3D_E_AI_MODE(a1)
         move.w  #1550,A3D_E_RADIUS(a1)
         move.w  #100,A3D_E_MASS(a1)
-        move.w  #16384*3/256,A3D_E_MAX_SPD(a1)
+        move.w  #16384*1/256,A3D_E_MAX_SPD(a1)
         move.w  #0,A3D_E_TURN_RATE(a1)
 .sfl_fwd:
         move.w  A3D_E_YAW(a1),d0

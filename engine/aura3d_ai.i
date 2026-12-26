@@ -19,17 +19,11 @@ a3d_ai_step:
         ble.w   .aa_nx
         addq.b  #1,A3D_E_PHASE(a4)
 
-        ; Okret liniowy (CAPITAL): spokojne, dostojne krazenie po duzej orbicie
+        ; Okret liniowy (CAPITAL): ciezki, niewzruszony kurs (zero krecenia sie jak karuzela!)
         btst    #1,A3D_E_FLAGS(a4)
         beq.s   .aa_fgt
         clr.w   A3D_E_PITCH(a4)
         clr.w   A3D_E_ROLL(a4)
-        move.b  A3D_E_PHASE(a4),d0
-        and.b   #15,d0
-        bne.s   .aa_cap_mv
-        addq.w  #1,A3D_E_YAW(a4)
-        and.w   #255,A3D_E_YAW(a4)
-.aa_cap_mv:
         bsr.w   .aa_apply_vel
         bra.w   .aa_nx
 
