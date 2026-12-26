@@ -353,6 +353,8 @@ fs2_stage_intro_video:
         jsr     draw_mesh_v2
 
 .iv_ui:
+        move.w  #36,d0                  ; stabilne X,Y panelu (eliminuje miganie/skakanie w Akcie III!)
+        move.w  #336,d1
         move.w  #568,d2
         move.w  #100,d3
         bsr.w   ui_draw_panel

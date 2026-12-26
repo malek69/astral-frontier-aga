@@ -655,3 +655,20 @@ W `640×480` AGA (`HIRES LACE`) funkcja `fs2_draw_mini_text` (`fs2_game/fs2_hud.
 - **Ważna obserwacja diagnostyczna:** przy dwukrotnym szybkim starcie Amiberry `task-1495` dał chwilowe `21K` przy zerze błędów w logu — natychmiastowy ponowny start dał czyste `101K` (warto zawsze poprzedzać `flatpak run` komendą `flatpak kill com.blitterstudio.amiberry`).
 
 ---
+
+## TM-036 — 2026-12-26 09:09 — Naprawa migającej niebieskiej ramki w Akcie III intro (`fs2_game/fs2_prologue.i`)
+
+### Przyczyna
+W etykiecie `.iv_ui:` brakowało ustawienia współrzędnych `d0` i `d1` przed `bsr.w ui_draw_panel` (były tylko `d2=568` i `d3=100`). W rezultacie we wszystkich aktach intro panel rysował się z losowymi wartościami `d0`/`d1` pozostawionymi przez `draw_mesh_v2` i `aura3d_update_draw_particles`, co w Akcie III powodowało ciągłe miganie i skakanie niebieskiej ramki.
+
+### Zmiana i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_prologue.i` | `e6b67d7c` | `7933e563` | Dodano `move.w #36,d0` i `move.w #336,d1` przed `bsr.w ui_draw_panel` w `.iv_ui:` |
+
+### Weryfikacja
+- Build `PL` (`69 620` B) i `EN` (`69 572` B): kod `0`.
+- Zrzut intro Akt III `/tmp/amiberry_tm036b.png` (`91K`, `770×638`, `JIT=8192 KB`): idealnie stabilna niebieska ramka obejmująca wszystkie napisy `5×10` px, zero migotania.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
