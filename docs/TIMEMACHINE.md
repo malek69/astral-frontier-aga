@@ -2738,3 +2738,9 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - Przetworzono wszystkie 7 glosow z `packs/slrs-audio/` przez `ffmpeg` z lancuchem dla radia kokpitowego (`highpass=220 Hz, lowpass=5200 Hz, acompressor 4:1, EQ +4 dB @ 2.8 kHz`, `peak=31000`, `RMS=5281..10518`, fade-in/out do `0`).
 - `engine/paula_mixer.i`: dodano **auto-ducking muzyki** (`AUD0/1` obnizane z `18` do **`10`** podczas trwania glosu pilota `p14_vox_active > 0`).
 - Weryfikacja: `PL` 74 992 B, `EN` 74 944 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-097: 3-ujeciowa kamera rezyserska (po 6 s), gladsze luki AI i 64-krokowe wiazki 3D
+- `fs2_game/solaris_techdemo.i`: zastapiono statyczna kamere **3 plynnymi ujeciami rezyserskimi po `6.0 s`** (`0..299`: najazd od lewej burty *FNS Artemis*, `300..599`: sledzenie zywego *Vipera* przez `a3d_cam_follow_entity`, `600..899`: panorama znad linii ognia z prawej strony *Qahtadnan*).
+- `engine/aura3d_ai.i`: lagodniejsza krzywa skretu (`asr.w #4,d0` zamiast `#3`) -> plynniejsze, bardziej filmowe luki mysliwcow.
+- `engine/aura3d_beams.i`: zwiekszono rozdzielczosc interpolacji glownej wiazki 3D z `32` do **`64` krokow** -> ciagla, gladka linia bez przerw.
+- Weryfikacja: `PL` 75 068 B, `EN` 75 020 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

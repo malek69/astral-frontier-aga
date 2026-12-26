@@ -69,17 +69,17 @@ a3d_draw_beam_3d:
         sub.w   d0,d4                   ; dx
         move.w  d3,d5
         sub.w   d1,d5                   ; dy
-        ; Bezpieczny limit krokow: max 64 segmenty (ultraszybkie na 68020/040!)
+        ; TM-097: ciagla, gladka wiazka 3D (64 kroki interpolacji 16.16 — zero przerw!)
         lea     chunky_buf,a1
-        moveq   #31,d2                  ; 32 kroki interpolacji 16.16
+        moveq   #63,d2                  ; 64 kroki interpolacji
         ext.l   d4
         asl.l   #8,d4
         asl.l   #3,d4
-        divs.l  #32,d4                  ; step_x (11-bit frac)
+        divs.l  #64,d4
         ext.l   d5
         asl.l   #8,d5
         asl.l   #3,d5
-        divs.l  #32,d5                  ; step_y (11-bit frac)
+        divs.l  #64,d5
         ext.l   d0
         asl.l   #8,d0
         asl.l   #3,d0

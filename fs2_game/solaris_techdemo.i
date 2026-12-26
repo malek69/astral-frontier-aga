@@ -230,26 +230,56 @@ solaris_run_techdemo:
         tst.w   td_ship_idx
         bne.s   .c_wing
 
-.c_orb: lea     sin_tab,a0
-        ; TM-085: spokojna kamera obserwacyjna (16x wolniejszy dryf, zero "pralki"!)
+        ; TM-097: 3 spokojne, plynne ujecia rezyserskie opowiadajace historie (po 6 s!)
+        ;   0: najazd wzdluz burty FNS Artemis
+        ;   1: sledzenie zywego Vipera (a3d_cam_follow_entity)
+        ;   2: panorama z prawej strony korwety Qahtadnan
         move.w  td_timer,d0
-        asr.w   #4,d0
-        and.w   #$ff,d0
-        add.w   d0,d0
-        move.w  (a0,d0.w),d1            ; bardzo powolny dryf boczny (-256..+256)
-        muls.w  #600,d1
-        asr.l   #8,d1
-        add.w   #-2200,d1               ; cam_x: spokojny punkt z boku (-2800..-1600)
-        move.w  #1100,d2                ; cam_z: stabilny dystans przed polem bitwy
-        move.w  #680,d3                 ; cam_y: lekko z gory nad linia okretow
-        bra.s   .c_apply
+        moveq   #0,d2
+.td_m3: cmp.w   #900,d0
+        blt.s   .td_m3ok
+        sub.w   #900,d0
+        bra.s   .td_m3
+.td_m3ok:
+        cmp.w   #300,d0
+        blt.s   .c_shot0
+        cmp.w   #600,d0
+        blt.w   .c_wing
+        bra.s   .c_shot2
+
+.c_shot0:
+        ; Ujecie 0: powolny najazd od lewej burty FNS Artemis (zero pralki!)
+        move.w  d0,d1
+        muls.w  #6,d1
+        add.w   #-2600,d1               ; ex: -2600 -> -800
+        move.w  #620,d3
+        sub.w   d0,d3
+        cmp.w   #360,d3
+        bge.s   .s0y
+        move.w  #360,d3                 ; ey: 620 -> 360
+.s0y:   move.w  #900,d2
+        add.w   d0,d2                   ; ez: 900 -> 1200
+        bra.w   .c_apply
+
+.c_shot2:
+        ; Ujecie 2: panorama znad linii ognia z prawej strony Qahtadnan
+        sub.w   #600,d0                 ; 0..299
+        move.w  d0,d1
+        muls.w  #5,d1
+        neg.w   d1
+        add.w   #3200,d1                ; ex: 3200 -> 1700
+        move.w  #950,d3
+        sub.w   d0,d3                   ; ey: 950 -> 650
+        move.w  #1600,d2
+        sub.w   d0,d2                   ; ez: 1600 -> 1300
+        bra.w   .c_apply
 
 .c_wing:
         ; TM-094: uzyj generycznej kamery engine/aura3d_camera.i!
         lea     a3d_ents,a0
         tst.w   A3D_E_HULL(a0)
-        ble.s   .c_orb
-        move.w  #880,d0
+        ble.s   .c_shot0
+        move.w  #920,d0
         move.w  #210,d1
         jsr     a3d_cam_follow_entity
         movem.l (sp)+,d0-d6/a0

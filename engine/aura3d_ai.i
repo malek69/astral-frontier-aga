@@ -126,19 +126,25 @@ a3d_ai_step:
         bge.s   .aa_y2
         add.w   #256,d0
 .aa_y2:
-        ; Martwa strefa +-1 i klamra do SLRS/A3D turn_rate
+        ; TM-097: lagodniejsza krzywa skretu (asr #4) -> gladkie filmowe luki mysliwcow!
         move.w  A3D_E_TURN_RATE(a4),d5
-        cmp.w   #1,d0
+        cmp.w   #2,d0
         ble.s   .aa_ym
-        asr.w   #3,d0
-        cmp.w   d5,d0
+        asr.w   #4,d0
+        cmp.w   #1,d0
+        bge.s   .aa_y1c
+        moveq   #1,d0
+.aa_y1c:cmp.w   d5,d0
         ble.s   .aa_yok
         move.w  d5,d0
         bra.s   .aa_yok
-.aa_ym: cmp.w   #-1,d0
+.aa_ym: cmp.w   #-2,d0
         bge.s   .aa_yz
-        asr.w   #3,d0
-        neg.w   d5
+        asr.w   #4,d0
+        cmp.w   #-1,d0
+        ble.s   .aa_y2c
+        moveq   #-1,d0
+.aa_y2c:neg.w   d5
         cmp.w   d5,d0
         bge.s   .aa_yok
         move.w  d5,d0
