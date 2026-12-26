@@ -293,10 +293,9 @@ aura3d_camera_lookat:
     move.w  d5,(a0)+
     move.w  d6,(a0)+
 
-    ; TM-084: aktualizuj cam_yaw i cam_pitch dla mglawicy 360 st. (fs2_render_space_skybox!)
-    move.w  d4,d0
-    neg.w   d0                      ; -Fx
-    move.w  d6,d1                   ; Fz
+    ; TM-084: aktualizuj cam_yaw i cam_pitch dla mglawicy 360 st. (a3d_atan2_256: d1=dx, d3=dz!)
+    move.w  d4,d1                   ; Fx
+    move.w  d6,d3                   ; Fz
     jsr     a3d_atan2_256
     move.w  d0,cam_yaw
     move.w  d5,d0                   ; Fy (-256..+256)

@@ -121,11 +121,8 @@ a3d_ai_step:
         clr.b   A3D_E_AI_MODE(a4)
 
 .aa_steer:
-        ; target yaw = a3d_atan2_256(-dx, dz)
+        ; target yaw = a3d_atan2_256(d1=dx, d3=dz) - bez nadpisywania d1!
         movem.w d1-d3,-(sp)
-        move.w  d1,d0
-        neg.w   d0
-        move.w  d3,d1
         jsr     a3d_atan2_256
         move.w  A3D_E_YAW(a4),d4
         sub.w   d4,d0
