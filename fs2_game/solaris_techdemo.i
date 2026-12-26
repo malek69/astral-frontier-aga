@@ -125,18 +125,28 @@ solaris_run_techdemo:
 
         ; 5. Prawdziwe wiazki laserowe 3D (Bresenham), rakiety, trafienia i eksplozje!
         jsr     fs2_update_and_draw_bolts
-        ; TM-094: pulsujaca glowna wiazka energetyczna (engine/aura3d_beams.i)
-        ;         miedzy FNS Artemis (slot 5) a Korweta Qahtadnan (slot 13)!
+        ; Naprzemienne grube salwy w OBIE strony: GTVA Artemis <-> Qahtadnan + iskry!
         move.w  td_timer,d0
-        and.w   #255,d0
-        cmp.w   #140,d0
+        and.w   #63,d0
+        cmp.w   #18,d0
+        ble.s   .td_bm_ally
+        cmp.w   #32,d0
         blt.s   .no_beam
-        cmp.w   #190,d0
+        cmp.w   #48,d0
         bgt.s   .no_beam
+        ; Wrogi Qahtadnan (slot 13) -> Artemis (slot 5)
+        lea     a3d_ents+13*A3D_ENT_SIZE,a0
+        lea     a3d_ents+5*A3D_ENT_SIZE,a1
+        move.b  #190,d7
+        bra.s   .td_bm_go
+.td_bm_ally:
+        ; Sojuszniczy Artemis (slot 5) -> Qahtadnan (slot 13)
         lea     a3d_ents+5*A3D_ENT_SIZE,a0
+        lea     a3d_ents+13*A3D_ENT_SIZE,a1
+        move.b  #154,d7
+.td_bm_go:
         tst.w   A3D_E_HULL(a0)
         ble.s   .no_beam
-        lea     a3d_ents+13*A3D_ENT_SIZE,a1
         tst.w   A3D_E_HULL(a1)
         ble.s   .no_beam
         lea     td_beam_pkt,a2
@@ -148,8 +158,13 @@ solaris_run_techdemo:
         move.l  A3D_E_POS_Z(a1),20(a2)
         move.l  a2,a0
         move.b  #255,d6
-        move.b  #154,d7
         jsr     a3d_draw_beam_3d
+        move.l  A3D_E_POS_X(a1),d0
+        move.l  A3D_E_POS_Y(a1),d1
+        move.l  A3D_E_POS_Z(a1),d2
+        moveq   #4,d7
+        move.b  #191,d6
+        jsr     aura3d_spawn_particles
 .no_beam:
         jsr     aura3d_update_draw_particles
 
@@ -277,59 +292,68 @@ solaris_run_techdemo:
         move.w  #4000,d6
 
         tst.w   td_ship_idx
-        bne.s   .c_wing
+        bne.w   .c_wing
 
-        ; TM-097: 3 spokojne, plynne ujecia rezyserskie opowiadajace historie (po 6 s!)
+        ; 4 plynne ujecia rezyserskie (po 5 s):
         ;   0: najazd wzdluz burty FNS Artemis
-        ;   1: sledzenie zywego Vipera (a3d_cam_follow_entity)
-        ;   2: panorama z prawej strony korwety Qahtadnan
+        ;   1: sledzenie zywego Vipera #0
+        ;   2: przeciwna kamera na wrogim Raiderze #7
+        ;   3: szeroka panorama znad linii ognia
         move.w  td_timer,d0
-        moveq   #0,d2
-.td_m3: cmp.w   #900,d0
+.td_m3: cmp.w   #1000,d0
         blt.s   .td_m3ok
-        sub.w   #900,d0
+        sub.w   #1000,d0
         bra.s   .td_m3
 .td_m3ok:
-        cmp.w   #300,d0
+        cmp.w   #250,d0
         blt.s   .c_shot0
-        cmp.w   #600,d0
+        cmp.w   #500,d0
         blt.w   .c_wing
+        cmp.w   #750,d0
+        blt.w   .c_enemy
         bra.s   .c_shot2
 
 .c_shot0:
-        ; Ujecie 0: powolny najazd od lewej burty FNS Artemis (zero pralki!)
         move.w  d0,d1
-        muls.w  #6,d1
-        add.w   #-2600,d1               ; ex: -2600 -> -800
-        move.w  #620,d3
+        muls.w  #7,d1
+        add.w   #-3200,d1
+        move.w  #580,d3
         sub.w   d0,d3
-        cmp.w   #360,d3
+        cmp.w   #320,d3
         bge.s   .s0y
-        move.w  #360,d3                 ; ey: 620 -> 360
-.s0y:   move.w  #900,d2
-        add.w   d0,d2                   ; ez: 900 -> 1200
+        move.w  #320,d3
+.s0y:   move.w  #650,d2
+        add.w   d0,d2
         bra.w   .c_apply
 
 .c_shot2:
-        ; Ujecie 2: panorama znad linii ognia z prawej strony Qahtadnan
-        sub.w   #600,d0                 ; 0..299
+        sub.w   #750,d0
         move.w  d0,d1
-        muls.w  #5,d1
+        muls.w  #6,d1
         neg.w   d1
-        add.w   #3200,d1                ; ex: 3200 -> 1700
-        move.w  #950,d3
-        sub.w   d0,d3                   ; ey: 950 -> 650
-        move.w  #1600,d2
-        sub.w   d0,d2                   ; ez: 1600 -> 1300
+        add.w   #3900,d1
+        move.w  #1050,d3
+        sub.w   d0,d3
+        move.w  #1250,d2
+        sub.w   d0,d2
         bra.w   .c_apply
 
+.c_enemy:
+        lea     a3d_ents+(7*A3D_ENT_SIZE),a0
+        tst.w   A3D_E_HULL(a0)
+        ble.s   .c_shot2
+        move.w  #840,d0
+        move.w  #190,d1
+        jsr     a3d_cam_follow_entity
+        movem.l (sp)+,d0-d6/a0
+        rts
+
 .c_wing:
-        ; TM-094: uzyj generycznej kamery engine/aura3d_camera.i!
         lea     a3d_ents,a0
         tst.w   A3D_E_HULL(a0)
         ble.s   .c_shot0
-        move.w  #920,d0
-        move.w  #210,d1
+        move.w  #840,d0
+        move.w  #190,d1
         jsr     a3d_cam_follow_entity
         movem.l (sp)+,d0-d6/a0
         rts
@@ -516,36 +540,36 @@ solaris_run_techdemo:
 
 ; 14 statkow do wielkiej bitwy 3D: [x.w, y.w, z.w, yaw.w, hull.w, type.b, team.b]
 td_fleet_tbl:
-        ; Dwie dalekie formacje V (pelny rozbieg ~7500 jedn., zeby mysliwce sie rozpedzily i AI zalapalo!)
-        ; Sojusznicy (team=0): klucz 5x Viper + FNS Artemis + Fregata Commonwealth
-        dc.w -3800,  460, 1800,  52, 220
+        ; Zbalansowana bitwa: obie strony maja bombowce, okrety liniowe ustawione burta w burte!
+        ; Sojusznicy (team=0): 4x Viper + 1x Bombowiec + FNS Artemis + Fregata Commonwealth
+        dc.w -2200,  360, 2400,  56, 220
         dc.b 0,0
-        dc.w -4150,  420, 1600,  52, 220
+        dc.w -2550,  320, 2200,  56, 220
         dc.b 0,0
-        dc.w -4150,  500, 2000,  52, 220
+        dc.w -2550,  420, 2700,  56, 220
         dc.b 0,0
-        dc.w -4550,  540, 1500,  54, 220
+        dc.w -2900,  460, 2500,  56, 220
         dc.b 0,0
-        dc.w -4550,  580, 2100,  54, 220
-        dc.b 0,0
-        dc.w -1600, -260, 4200,  56,5000     ; FNS Artemis (type=3)
+        dc.w -2700,  560, 2900,  56, 260     ; Bombowiec sojuszniczy (type=4)
+        dc.b 4,0
+        dc.w -2400, -220, 4100,   0,5000     ; FNS Artemis (burta w burte!)
         dc.b 3,0
-        dc.w -3200, -140, 3600,  60,3500     ; Fregata Commonwealth (type=2)
+        dc.w -3200,  140, 3500,  12,3500     ; Fregata Commonwealth
         dc.b 2,0
-        ; Wrogowie (team=1): klucz 4x Raider + 2x Bombowiec Nephilim + Korweta Qahtadnan
-        dc.w  3800,  480, 5600, 180, 180
+        ; Wrogowie (team=1): 5x Raider + 1x Bombowiec Nephilim + Korweta Qahtadnan
+        dc.w  2200,  380, 5200, 184, 180
         dc.b 1,1
-        dc.w  4150,  440, 5400, 180, 180
+        dc.w  2550,  340, 5000, 184, 180
         dc.b 1,1
-        dc.w  4150,  520, 5800, 180, 180
+        dc.w  2550,  440, 5400, 184, 180
         dc.b 1,1
-        dc.w  4550,  560, 5300, 180, 180
+        dc.w  2900,  480, 5100, 184, 180
         dc.b 1,1
-        dc.w  3500,  620, 6000, 176, 260     ; Bombowiec Nephilim (type=4)
+        dc.w  2350,  560, 5500, 184, 180
+        dc.b 1,1
+        dc.w  2700,  600, 5600, 184, 260     ; Bombowiec Nephilim (type=4)
         dc.b 4,1
-        dc.w  4350,  660, 6100, 176, 260     ; Bombowiec Nephilim (type=4)
-        dc.b 4,1
-        dc.w  2800, -180, 4400, 192,3500     ; Korweta Qahtadnan (type=5)
+        dc.w  2400, -180, 4400, 128,3500     ; Korweta Qahtadnan (burta w burte!)
         dc.b 5,1
 
 td_fps_lbl:     dc.b "FPS ",0
