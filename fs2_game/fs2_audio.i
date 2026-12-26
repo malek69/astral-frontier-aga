@@ -100,7 +100,7 @@ fs2_music_adpcm: dc.l 0
 fs2_play_betty_hull:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_b_hull,a0
-        move.l  #16000,d0
+        move.l  #45102,d0
         moveq   #4,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
@@ -109,7 +109,7 @@ fs2_play_betty_hull:
 fs2_play_betty_subspace:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_b_sub,a0
-        move.l  #18000,d0
+        move.l  #64000,d0
         moveq   #5,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0

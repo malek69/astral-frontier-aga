@@ -161,6 +161,11 @@
 - `tools/import_solaris_missions.py` (`845f7b75`) + `fs2_game/fs2_campaign_vp.i` (`798f586b`): powiększono sektor do `span → 11 000` (`Z = 1500..11 800`) i dodano relaksację sfer (wcześniej statki w `M0` startowały w odległości `36` jedn. przy `r_sum = 840`!). Wszystkie 10 misji mają teraz `MIN_DIST = 2198..2200`.
 - `fs2_game/solaris_ai.i` (`48a1b105`): szersze naloty i odejścia (`EVADE` od `1900`, `70` klatek = `1.4 s`, łuk `±2400` / `±700`).
 
+## Aktualizacja 2026-12-26 (TM-053 — Oryginalne głosy z `packs/slrs-audio` i prawdziwy ekran porażki)
+- Przekonwertowano 6 oryginalnych głosów/alarmów z `packs/slrs-audio` (`bettyhull.ogg`, `bettysubspace.ogg`, `CWPilotM-engage.ogg`, `CWPilotM-attack.ogg`, `Weapons_Missile_Warning.ogg`, `Directive_Complete.ogg`) do `fs2_game/sfx16_*.bin` w pełnej długości (`45 102` / `64 000` próbek @ `28 150 Hz`) na szynie `AUD3`.
+- `fs2_game/fs2_audio.i` (`86bb0525`): zaktualizowano długości `b_hull` (`#45102`) i `b_sub` (`#64000`).
+- `fs2_game/fs2_weapons.i` (`7dbc7bb3`): usunięto cichy reset `player_hull = 100` — teraz po utracie kadłuba włącza się prawdziwy ekran porażki `fs2_check_defeat` (`fs2_rules.i`).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

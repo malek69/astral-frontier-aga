@@ -441,9 +441,8 @@ fs2_update_and_draw_bolts:
         jsr     fs2_play_betty_hull
 .bh_ok:
         bpl.w   .bl_nx
-        move.w  #100,player_hull
-        move.w  #100,player_shield
-        move.b  #55,ship_throttle
+        ; TM-053: koniec niesmiertelnosci gracza -> prawdziwy ekran porazki fs2_check_defeat!
+        clr.w   player_hull
         bra.w   .bl_nx
 
 .proj_bolt:
