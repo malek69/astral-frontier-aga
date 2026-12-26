@@ -377,11 +377,11 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; LOD_MID (~1100 tris) dla srednich dystansow (rz >= 2200), LOD1 przy rz >= 7500
+        ; LOD_MID (~850 tris) od rz >= 1400, LOD1 (~260 tris) od rz >= 5000
         ; (Pelne LOD0 zostaje w intro i prologu!)
-        cmp.w   #2200,d0
+        cmp.w   #1400,d0
         blt.w   .lod0_go
-        cmp.w   #7500,d0
+        cmp.w   #5000,d0
         bge.s   .chk_lod1
         move.b  28(a4),d1
         cmp.b   #2,d1

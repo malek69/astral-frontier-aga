@@ -323,19 +323,23 @@ aura3d_draw_starfield:
         asr.l   #8,d0
 
         move.w  (sp)+,d2
+        ; Projekcja gwiazdy przez recip_table_32 (zero divs.l d2!)
         ext.l   d3
-        asl.l   #8,d3
-        ext.l   d2
-        divs.l  d2,d3
+        ext.l   d0
+        move.l  a2,-(sp)
+        lea     recip_table_32,a2
+        move.l  (a2,d2.w*4),d1          ; 65536 / d2 (d2 = 140..2040)
+        move.l  (sp)+,a2
+        muls.l  d1,d3
+        asr.l   #8,d3
         asl.l   #1,d3
         add.w   #320,d3
         bmi.s   .sf_nx
         cmp.w   #639,d3
         bgt.s   .sf_nx
 
-        ext.l   d0
-        asl.l   #8,d0
-        divs.l  d2,d0
+        muls.l  d1,d0
+        asr.l   #8,d0
         asl.l   #1,d0
         neg.w   d0
         add.w   #240,d0
@@ -343,7 +347,12 @@ aura3d_draw_starfield:
         cmp.w   #479,d0
         bgt.s   .sf_nx
 
-        mulu.w  #640,d0
+        ; d0 * 640 bez mulu.w: (d0 << 7) + (d0 << 9)
+        lsl.w   #7,d0
+        move.w  d0,d1
+        lsl.w   #2,d0
+        add.w   d1,d0
+        ext.l   d0
         add.l   d3,d0
         move.l  d0,d1
         add.l   d1,d1

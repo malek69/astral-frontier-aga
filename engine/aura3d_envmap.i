@@ -153,14 +153,20 @@ draw_env_mesh_v2:
     move.w  (a0)+,d6                ; i2
 
     move.w  d4,d0
-    mulu.w  #6,d0
-    lea     (a1,d0.w),a4            ; proj v0
+    lea     (a1,d0.w*2),a4
+    add.w   d0,d0
+    add.w   d0,d0
+    adda.w  d0,a4                   ; proj v0 (idx * 6 bez mulu.w)
     move.w  d5,d0
-    mulu.w  #6,d0
-    lea     (a1,d0.w),a5            ; proj v1
+    lea     (a1,d0.w*2),a5
+    add.w   d0,d0
+    add.w   d0,d0
+    adda.w  d0,a5                   ; proj v1 (idx * 6 bez mulu.w)
     move.w  d6,d0
-    mulu.w  #6,d0
-    lea     (a1,d0.w),a6            ; proj v2
+    lea     (a1,d0.w*2),a6
+    add.w   d0,d0
+    add.w   d0,d0
+    adda.w  d0,a6                   ; proj v2 (idx * 6 bez mulu.w)
 
     ; Near-plane guard (sz >= 26 dla wszystkich 3 wierzcholkow)
     cmp.w   #12,4(a4)
@@ -350,14 +356,20 @@ draw_gouraud_env_mesh_v2:
     move.w  (a0)+,d6                ; i2
 
     move.w  d4,d0
-    mulu.w  #6,d0
-    lea     (a1,d0.w),a4            ; proj v0
+    lea     (a1,d0.w*2),a4
+    add.w   d0,d0
+    add.w   d0,d0
+    adda.w  d0,a4                   ; proj v0 (idx * 6 bez mulu.w)
     move.w  d5,d0
-    mulu.w  #6,d0
-    lea     (a1,d0.w),a5            ; proj v1
+    lea     (a1,d0.w*2),a5
+    add.w   d0,d0
+    add.w   d0,d0
+    adda.w  d0,a5                   ; proj v1 (idx * 6 bez mulu.w)
     move.w  d6,d0
-    mulu.w  #6,d0
-    lea     (a1,d0.w),a6            ; proj v2
+    lea     (a1,d0.w*2),a6
+    add.w   d0,d0
+    add.w   d0,d0
+    adda.w  d0,a6                   ; proj v2 (idx * 6 bez mulu.w)
 
     ; Near-plane guard (sz >= 26 dla wszystkich 3 wierzcholkow)
     cmp.w   #12,4(a4)
@@ -397,8 +409,10 @@ draw_gouraud_env_mesh_v2:
     move.w  d0,(a5)+
 
     move.w  d5,d0
-    mulu.w  #6,d0
-    lea     (a1,d0.w),a4
+    lea     (a1,d0.w*2),a4
+    add.w   d0,d0
+    add.w   d0,d0
+    adda.w  d0,a4
     move.w  (a4),(a5)+
     move.w  2(a4),(a5)+
     move.w  4(a4),d1                ; sz1

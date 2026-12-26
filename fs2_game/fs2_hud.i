@@ -176,92 +176,29 @@ fs2_draw_cockpit_hud:
         ble.s   .oi_y2
         move.w  #100,d4
 .oi_y2:
-        ; Kierunek grotu strzalki: poziomy vs pionowy
+        ; Wybierz sprzetowa strzalke kierunkowa AGA (SPR3..SPR6, 50 Hz bez kosztu CPU)
         move.w  d3,d0
         bpl.s   .ar_ax
         neg.w   d0
 .ar_ax: move.w  d4,d1
         bpl.s   .ar_ay
         neg.w   d1
-.ar_ay: add.w   #320,d3
-        add.w   #240,d4
-        muls.w  #640,d4
-        ext.l   d3
-        add.l   d3,d4
-        lea     (a5,d4.l),a0            ; srodek strzalki
-        ; Jasny czerwony rdzen (224) + biala krawedz (255)
-        cmp.w   d1,d0
-        blt.w   .ar_vert
-        ; Strzalka pozioma (lewo/prawo)
-        cmp.w   #320,d3
+.ar_ay: cmp.w   d1,d0
+        blt.s   .ar_vert
+        tst.w   d3
         blt.s   .ar_left
-        ; Grot w prawo (->)
         bset    #1,spr_dir_mask         ; SPR4: strzalka PRAWO 50 Hz
-        move.b  #255,4(a0)
-        move.b  #224,2(a0)
-        move.b  #224,3(a0)
-        move.b  #224,(a0)
-        move.b  #224,1(a0)
-        move.b  #224,-1(a0)
-        move.b  #224,-2(a0)
-        move.b  #255,-640+1(a0)
-        move.b  #255,640+1(a0)
-        move.b  #224,-640(a0)
-        move.b  #224,640(a0)
-        move.b  #255,-1280-1(a0)
-        move.b  #255,1280-1(a0)
-        bra.w   .no_off_ind
+        bra.s   .no_off_ind
 .ar_left:
-        ; Grot w lewo (<-)
         bset    #0,spr_dir_mask         ; SPR3: strzalka LEWO 50 Hz
-        move.b  #255,-4(a0)
-        move.b  #224,-2(a0)
-        move.b  #224,-3(a0)
-        move.b  #224,(a0)
-        move.b  #224,-1(a0)
-        move.b  #224,1(a0)
-        move.b  #224,2(a0)
-        move.b  #255,-640-1(a0)
-        move.b  #255,640-1(a0)
-        move.b  #224,-640(a0)
-        move.b  #224,640(a0)
-        move.b  #255,-1280+1(a0)
-        move.b  #255,1280+1(a0)
-        bra.w   .no_off_ind
+        bra.s   .no_off_ind
 .ar_vert:
-        ; Strzalka pionowa (gora/dol)
-        cmp.l   #240*640,d4
+        tst.w   d4
         bgt.s   .ar_dn
-        ; Grot w gore (^)
         bset    #2,spr_dir_mask         ; SPR5: strzalka GORA 50 Hz
-        move.b  #255,-2560(a0)
-        move.b  #224,-1920(a0)
-        move.b  #224,-1280(a0)
-        move.b  #224,-640(a0)
-        move.b  #224,(a0)
-        move.b  #224,640(a0)
-        move.b  #255,-640-1(a0)
-        move.b  #255,-640+1(a0)
-        move.b  #255,-2(a0)
-        move.b  #255,2(a0)
-        move.b  #224,-1(a0)
-        move.b  #224,1(a0)
         bra.s   .no_off_ind
 .ar_dn:
-        ; Grot w dol (v)
         bset    #3,spr_dir_mask         ; SPR6: strzalka DOL 50 Hz
-        move.b  #255,2560(a0)
-        move.b  #224,1920(a0)
-        move.b  #224,1280(a0)
-        move.b  #224,640(a0)
-        move.b  #224,(a0)
-        move.b  #224,-640(a0)
-        move.b  #255,640-1(a0)
-        move.b  #255,640+1(a0)
-        move.b  #255,-2(a0)
-        move.b  #255,2(a0)
-        move.b  #224,-1(a0)
-        move.b  #224,1(a0)
 .no_off_ind:
 
         ; 6. Celownik FreeSpace Open (320, 240)
@@ -285,27 +222,12 @@ fs2_draw_cockpit_hud:
         tst.w   hit_marker_timer
         ble.s   .no_hm
         subq.w  #1,hit_marker_timer
-        move.b  #10,spr_hit_timer       ; SPR1: sprzetowy hit marker X 50 Hz
-        move.b  #190,-6*640-6(a0)
-        move.b  #190,-5*640-5(a0)
-        move.b  #190,-6*640+6(a0)
-        move.b  #190,-5*640+5(a0)
-        move.b  #190,5*640-5(a0)
-        move.b  #190,6*640-6(a0)
-        move.b  #190,5*640+5(a0)
-        move.b  #190,6*640+6(a0)
+        move.b  #10,spr_hit_timer       ; SPR1: sprzetowy hit marker X 50 Hz (bez rysowania CPU)
 .no_hm:
-        ; v2.0.7: migajacy wskaznik LOCK przy celowniku dla rakiet samonaprowadzajacych!
+        ; v2.0.7: sprzetowy wskaznik LOCK (SPR2, 50 Hz bez kosztu CPU)
         tst.b   fs2_tgt_onscreen
         beq.s   .no_lk_txt
         move.b  #1,spr_lock_flag        ; SPR2: sprzetowy LOCK 50 Hz
-        btst    #2,vbl_tick+3
-        beq.s   .no_lk_txt
-        movem.l d0-d3/a0-a3,-(sp)
-        lea     chunky_buf+260*640+308,a3
-        lea     fs2_hud_lock_lbl,a2
-        jsr     fs2_draw_mini_text
-        movem.l (sp)+,d0-d3/a0-a3
 .no_lk_txt:
 
         lea     hud_ady(pc),a1
