@@ -291,7 +291,7 @@ solaris_ai_step:
         bne.s   .sai_nx
         moveq   #0,d0
         move.b  SLRS_PHASE(a4),d0
-        and.w   #15,d0
+        and.w   #31,d0
         cmp.w   #6,d0
         bne.s   .sai_nx
 

@@ -87,44 +87,63 @@ def parse_mission(idx: int):
     if not ships:
         raise RuntimeError(f"Brak obiektow w {path}")
 
-    # Zachowaj max 2 sojusznikow + priorytet okretow liniowych wroga (razem 14 slotow!)
+    # TM-062: realistyczna progresja trudnosci jak w Solaris / FreeSpace 2:
+    #   M0 (patrol): 3 sojusznikow vs 4 zwiadowcow (czytelny start!)
+    #   M1: 3 vs 5, M2: 3 vs 6, ..., wyzsze misje: do 2 vs 12 + okrety liniowe
     friends = [s for s in ships if s[4] == 0]
     enemies = [s for s in ships if s[4] == 1]
     enemies.sort(key=lambda s: -s[3])  # najpierw destroyer/frigate/corvette/bomber
-    selected = friends[:2] + enemies[:12]
+
+    if idx == 1:
+        n_fr, n_en = 3, 4
+    elif idx == 2:
+        n_fr, n_en = 3, 5
+    elif idx == 3:
+        n_fr, n_en = 3, 6
+    elif idx <= 5:
+        n_fr, n_en = 2, 8
+    else:
+        n_fr, n_en = 2, 12
+
+    selected = friends[:n_fr] + enemies[:n_en]
+    # Nieaktywne sloty maja HP=0 (nie spawnuja sie w walce!)
     while len(selected) < 14:
-        # Uzupelnij formacje wzorcem z istniejacych wrogow lub domyslnym mysliwcem
-        src = enemies[len(selected) % len(enemies)] if enemies else (len(selected)*250-1500, 0, len(selected)*300, 1, 1, 480 + idx*60)
-        selected.append((src[0] + len(selected)*420, src[1] + ((len(selected)%3)-1)*180, src[2] + len(selected)*350, src[3], 1, src[5]))
+        selected.append((0.0, 0.0, 9999.0, 1, 1, 0))
     selected = selected[:14]
 
-    xs = [s[0] for s in selected]
-    ys = [s[1] for s in selected]
-    zs = [s[2] for s in selected]
+    active = [s for s in selected if s[5] > 0]
+    xs = [s[0] for s in active]
+    ys = [s[1] for s in active]
+    zs = [s[2] for s in active]
     cx, cy, cz = sum(xs)/len(xs), sum(ys)/len(ys), sum(zs)/len(zs)
     span = max(max(xs)-min(xs), max(ys)-min(ys), max(zs)-min(zs), 1.0)
-    # TM-052: duzy sektor bojowy Solaris (span -> 11000 jedn.)!
-    scale = 11000.0 / span
+    scale = 6800.0 / span
 
     out = []
     for x, y, z, stype, fac, hp in selected:
-        nx = (x - cx) * scale
-        ny = max(-900.0, min(900.0, (y - cy) * scale))
-        # Sojusznicy blisko eskorty gracza, wrogowie wyraznie przed graczem
+        if hp <= 0:
+            out.append([0, 0, 9999, stype, fac, 0])
+            continue
+        nx = max(-2800.0, min(2800.0, (x - cx) * scale))
+        ny = max(-360.0, min(360.0, (y - cy) * scale))
         if fac == 0:
-            nz = max(1600.0, min(3200.0, 2200.0 + (z - cz) * scale * 0.25))
+            nz = max(1400.0, min(2600.0, 1900.0 + (z - cz) * scale * 0.25))
         else:
-            nz = max(4200.0, min(11500.0, 6800.0 + (z - cz) * scale * 0.55))
+            nz = max(3200.0, min(6800.0, 4800.0 + (z - cz) * scale * 0.45))
         out.append([nx, ny, nz, stype, fac, hp])
 
-    # Deterministyczna relaksacja sfer: gwarantowany MIN_DIST (zero statkow w kupie!)
+    # Deterministyczna relaksacja sfer TYLKO dla aktywnych statkow (hp > 0)
     import math
     for _ in range(40):
         moved = False
         for i in range(len(out)):
+            if out[i][5] <= 0:
+                continue
             for j in range(i + 1, len(out)):
-                ri = 1800.0 if out[i][3] in (2, 3, 5, 6) else 1100.0
-                rj = 1800.0 if out[j][3] in (2, 3, 5, 6) else 1100.0
+                if out[j][5] <= 0:
+                    continue
+                ri = 1500.0 if out[i][3] in (2, 3, 5, 6) else 950.0
+                rj = 1500.0 if out[j][3] in (2, 3, 5, 6) else 950.0
                 min_d = ri + rj
                 dx = out[i][0] - out[j][0]
                 dy = out[i][1] - out[j][1]
@@ -136,11 +155,11 @@ def parse_mission(idx: int):
                     push = (min_d - d) * 0.52
                     nx, ny, nz = dx / d, dy / d, dz / d
                     out[i][0] += nx * push
-                    out[i][1] = max(-1100.0, min(1100.0, out[i][1] + ny * push * 0.5))
-                    out[i][2] = max(1500.0, min(13000.0, out[i][2] + nz * push))
+                    out[i][1] = max(-420.0, min(420.0, out[i][1] + ny * push * 0.4))
+                    out[i][2] = max(1400.0, min(7800.0, out[i][2] + nz * push))
                     out[j][0] -= nx * push
-                    out[j][1] = max(-1100.0, min(1100.0, out[j][1] - ny * push * 0.5))
-                    out[j][2] = max(1500.0, min(13000.0, out[j][2] - nz * push))
+                    out[j][1] = max(-420.0, min(420.0, out[j][1] - ny * push * 0.4))
+                    out[j][2] = max(1400.0, min(7800.0, out[j][2] - nz * push))
                     moved = True
         if not moved:
             break

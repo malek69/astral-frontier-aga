@@ -199,6 +199,10 @@
 - `fs2_game/fs2_weapons.i` (`554bfde6`): każdy statek strzela ze swoich wyeksportowanych punktów luf `fs2_ship_guns` wg typu `28(a4)` i fazy `31(a4)`.
 - Przekonwertowano 4 oryginalne utwory z `packs/slrs-audio/data/music/` (`greatempires.ogg`, `emeraldisle.ogg`, `delendaest_2025.ogg`, `devilcalls.ogg`) do `data/mus_{intro,hangar,combat,battle}.adp` (`28 150 Hz` s8 PCM).
 
+## Aktualizacja 2026-12-26 (TM-062 — Realistyczny balans `M0` i progresja `M0..M9`)
+- `tools/import_solaris_missions.py` (`71dfba43`) + `fs2_game/fs2_campaign_vp.i` (`83797a53`): zamiast `2 vs 12` na starcie kampanii wprowadzono progresję (`M0`: `3 vs 4`, `M1`: `3 vs 3`, `M2`: `3 vs 6`, `M3..M5`: `2 vs 8`, `M6..M9`: `2 vs 12`) w czytelnym korytarzu `Z = 1400..7800`.
+- `fs2_game/solaris_ai.i` (`f9d81b5c`): szybkostrzelność wrogów `and.w #15` → `and.w #31` (`1.6` strzału/s).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

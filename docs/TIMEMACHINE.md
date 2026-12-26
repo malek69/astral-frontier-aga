@@ -1440,4 +1440,22 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+## TM-062 — 2026-12-26 10:48 — **Realistyczny balans pierwszej misji `M0` (`3` sojuszników vs `4` wrogów) i progresja kampanii `M0..M9`**
+
+### Diagnoza
+- W `M0` (`EYES IN THE DARK` — pierwsza misja patrolu) spawnowało się aż **`12` wrogich Raiderów naraz** (`2` vs `12`), każdy strzelający `3.1` razu/s (`and.w #15` = do `36` laserów/s!), rozrzuconych aż do `Z = 10 096` i `X = -4199`. Po wyłączeniu nieśmiertelności w `TM-053` była to rzeź na starcie.
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `tools/import_solaris_missions.py` | `71dfba43` | Progresja trudności: `M0` = `3` soj. vs `4` wrogów, `M1` = `3 vs 3`, `M2` = `3 vs 6`, `M3..M5` = `2 vs 8`, `M6..M9` = `2 vs 12`. Ciaśniejszy korytarz `Y ∈ [-420..+420]`, `Z ∈ [1400..7800]` |
+| `fs2_game/fs2_campaign_vp.i` | `83797a53` | Przebudowane wszystkie `10` misji z czytelnym startem |
+| `fs2_game/solaris_ai.i` | `f9d81b5c` | Szybkostrzelność wrogich myśliwców: `and.w #15` → `and.w #31` (`1.6` strzału/s) |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 572 B`, `EN` `72 528 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
+
+---
+
 ---

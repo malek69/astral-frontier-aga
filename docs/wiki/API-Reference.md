@@ -1428,7 +1428,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 57 | **parse_mission** | Funkcja narzędziowa `import_solaris_missions.py` |
-| 151 | **main** | Funkcja narzędziowa `import_solaris_missions.py` |
+| 170 | **main** | Funkcja narzędziowa `import_solaris_missions.py` |
 
 ## `tools/import_solaris_paks.py` (1)
 
