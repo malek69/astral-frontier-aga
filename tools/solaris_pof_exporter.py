@@ -119,6 +119,16 @@ def export_all():
             lod_tris = [(v_remap[t[0]], v_remap[t[1]], v_remap[t[2]], t[3], t[4], t[5], t[6], t[7]) for t in lod_tris_raw]
             out += [f"{lbl}_lod1_vert_count equ {len(lod_verts)}", f"{lbl}_lod1_verts:"] + [f"        dc.w    {x},{y},{z}" for x, y, z in lod_verts]
             out += [f"{lbl}_lod1_mesh:", f"        dc.w    {len(lod_tris)}"] + [f"        dc.w    {t[0]},{t[1]},{t[2]},${t[3]:04X},${t[4]:04X},${t[5]:04X},{t[6]},{t[7]}" for t in lod_tris]
+            # LOD_MID: ~900 najwiekszych trojkatow kadluba + wszystkie dysze (slot=3) i szyby (slot=2)
+            mid_keep = sorted(hull_tris, key=_tri_area, reverse=True)[:max(600, 900 - len(keep_fx))]
+            mid_raw = mid_keep + keep_fx
+            mid_used = sorted({vi for t in mid_raw for vi in t[:3]})
+            mid_remap = {old: new for new, old in enumerate(mid_used)}
+            mid_verts = [verts[old] for old in mid_used]
+            mid_tris = [(mid_remap[t[0]], mid_remap[t[1]], mid_remap[t[2]], t[3], t[4], t[5], t[6], t[7]) for t in mid_raw]
+            out += [f"{lbl}_lodm_vert_count equ {len(mid_verts)}", f"{lbl}_lodm_verts:"] + [f"        dc.w    {x},{y},{z}" for x, y, z in mid_verts]
+            out += [f"{lbl}_lodm_mesh:", f"        dc.w    {len(mid_tris)}"] + [f"        dc.w    {t[0]},{t[1]},{t[2]},${t[3]:04X},${t[4]:04X},${t[5]:04X},{t[6]},{t[7]}" for t in mid_tris]
+            print(f"[EXPORT] {lbl:13s}_lodm: verts={len(mid_verts):4d}, tris={len(mid_tris):4d}")
             print(f"[LOD1  ] {lbl:13s}: verts={len(lod_verts):4d}, tris={len(lod_tris):4d} (w tym silniki/szyby={len(keep_fx)}, oszczednosc {100-len(lod_tris)*100//len(fixed_tris)}%)")
 
     out += ["fs2_type_fuel_pts:", "        dcb.w   36,0"] + guns_tbl + eyes_tbl

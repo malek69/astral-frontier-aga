@@ -345,9 +345,35 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; Pelne lite bryly LOD0 z bliskich/srednich dystansow (zero dziur w techdemo i walce!)
+        ; LOD_MID (~900 tris) dla srednich dystansow (rz >= 2200), LOD1 przy rz >= 7500
+        cmp.w   #2200,d0
+        blt.w   .lod0_go
         cmp.w   #7500,d0
-        blt.s   .lod0_go
+        bge.s   .chk_lod1
+        move.b  28(a4),d1
+        cmp.b   #2,d1
+        beq.s   .lodm_fen
+        cmp.b   #3,d1
+        beq.s   .lodm_cap
+        cmp.b   #5,d1
+        beq.s   .lodm_dei
+        bra.w   .lod0_go
+.lodm_fen:
+        lea     fs2_fenris_lodm_verts,a0
+        move.w  #fs2_fenris_lodm_vert_count,d0
+        lea     fs2_fenris_lodm_mesh,a3
+        bra.s   .lod0_go
+.lodm_cap:
+        lea     fs2_capital_lodm_verts,a0
+        move.w  #fs2_capital_lodm_vert_count,d0
+        lea     fs2_capital_lodm_mesh,a3
+        bra.s   .lod0_go
+.lodm_dei:
+        lea     fs2_deimos_lodm_verts,a0
+        move.w  #fs2_deimos_lodm_vert_count,d0
+        lea     fs2_deimos_lodm_mesh,a3
+        bra.s   .lod0_go
+.chk_lod1:
         move.b  28(a4),d1
         cmp.b   #2,d1
         beq.s   .lod1_fen
