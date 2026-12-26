@@ -1176,9 +1176,9 @@
 | 11 | **fso_g3_rotate_and_project** | Podprocedura modułu `fs2_math_fso.i` |
 | 65 | **fso_draw_3d_starfield** | Podprocedura modułu `fs2_math_fso.i` |
 | 138 | **fso_calc_bolt_vectors** | Podprocedura modułu `fs2_math_fso.i` |
-| 286 | **fso_vm_vec_dot** | Podprocedura modułu `fs2_math_fso.i` |
-| 304 | **fso_fvi_ray_sphere** | Podprocedura modułu `fs2_math_fso.i` |
-| 405 | **fso_ai_check_firing_cone** | Podprocedura modułu `fs2_math_fso.i` |
+| 253 | **fso_vm_vec_dot** | Podprocedura modułu `fs2_math_fso.i` |
+| 271 | **fso_fvi_ray_sphere** | Podprocedura modułu `fs2_math_fso.i` |
+| 372 | **fso_ai_check_firing_cone** | Podprocedura modułu `fs2_math_fso.i` |
 
 ## `fs2_game/fs2_models.i` (15)
 
@@ -1272,7 +1272,7 @@
 | 5 | **fs2_spawn_player_bolts** | Podprocedura modułu `fs2_weapons.i` |
 | 81 | **fs2_spawn_missile** | Podprocedura modułu `fs2_weapons.i` |
 | 108 | **fs2_spawn_enemy_bolt** | Podprocedura modułu `fs2_weapons.i` |
-| 165 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
+| 186 | **fs2_update_and_draw_bolts** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_bolts`) |
 
 ## `fs2_game/fs2_world.i` (14)
 

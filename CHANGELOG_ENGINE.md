@@ -175,6 +175,10 @@
 - `fs2_game/fs2_hud.i` (`b84ab6f7`): ukrycie rozpórek szyby kokpitu w widoku `TPP`.
 - Zaktualizowano Wiki (`110` modułów, `996` procedur).
 
+## Aktualizacja 2026-12-26 (TM-056 — Wylot laserów z działek `fs2_ship_guns` w TPP i z dziobu wrogów)
+- `fs2_game/fs2_math_fso.i` (`652a6180`): usunięto błędny podwójny offset `+1150 / -220` w trybie `TPP` — w obu widokach (`FPP` i `TPP`) lasery gracza wylatują dokładnie z `fs2_ship_guns` (`±52, -56, +76`) z `cwfighter.pof`.
+- `fs2_game/fs2_weapons.i` (`d6fcb752`): lasery wrogów startują z dziobu / luf (`pos + vel * 6`) zamiast ze środka kadłuba.
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

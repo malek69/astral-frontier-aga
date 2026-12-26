@@ -241,41 +241,8 @@ fso_calc_bolt_vectors:
         move.w  16(a0),d1
         sub.w   d0,d1
         move.w  d1,fso_l_vz
-
-        ; Jesli widok 3. osoby (F2 / fs2_chase_cam != 0), wylot broni z gondoli mysliwca przed kamera!
-        tst.b   fs2_chase_cam
-        beq.s   .cc_w_dn
-        lea     cam_m00,a0
-        move.w  12(a0),d0
-        muls.w  #1150,d0
-        asr.l   #8,d0
-        move.w  6(a0),d1
-        muls.w  #220,d1
-        asr.l   #8,d1
-        sub.w   d1,d0
-        add.w   d0,fso_r_ox
-        add.w   d0,fso_l_ox
-
-        move.w  14(a0),d0
-        muls.w  #1150,d0
-        asr.l   #8,d0
-        move.w  8(a0),d1
-        muls.w  #220,d1
-        asr.l   #8,d1
-        sub.w   d1,d0
-        add.w   d0,fso_r_oy
-        add.w   d0,fso_l_oy
-
-        move.w  16(a0),d0
-        muls.w  #1150,d0
-        asr.l   #8,d0
-        move.w  10(a0),d1
-        muls.w  #220,d1
-        asr.l   #8,d1
-        sub.w   d1,d0
-        add.w   d0,fso_r_oz
-        add.w   d0,fso_l_oz
-.cc_w_dn:
+        ; TM-056: cam_x/y/z poza solaris_tpp_enter to ZAWSZE pozycja statku gracza
+        ; zarowno w FPP jak i w TPP -> lasery wylatuja DOKLADNIE z fs2_ship_guns (+/-52,-56,+76)!
         rts
 
 

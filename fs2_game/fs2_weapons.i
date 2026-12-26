@@ -115,9 +115,30 @@ fs2_spawn_enemy_bolt:
         dbf     d3,.eb_lp
         bra.w   .eb_dn
 
-.eb_ok: move.l  (a4),(a1)
-        move.l  4(a4),4(a1)
-        move.l  8(a4),8(a1)
+.eb_ok: ; TM-056: wylot laserow wroga z dziobu / luf (+vel * 6), nie ze srodka kadluba!
+        move.w  12(a4),d0
+        ext.l   d0
+        muls.w  #6,d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        add.l   (a4),d0
+        move.l  d0,(a1)
+
+        move.w  14(a4),d0
+        ext.l   d0
+        muls.w  #6,d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        add.l   4(a4),d0
+        move.l  d0,4(a1)
+
+        move.w  16(a4),d0
+        ext.l   d0
+        muls.w  #6,d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        add.l   8(a4),d0
+        move.l  d0,8(a1)
         ; Wylicz kierunek do celu (fs2_ai_tx/ty/tz) z ograniczeniem kroku do +/-36 jedn./klatke
         move.l  fs2_ai_tx,d0
         sub.l   (a4),d0

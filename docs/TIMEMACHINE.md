@@ -1213,3 +1213,21 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
 
 ---
+
+## TM-056 — 2026-12-26 10:26 — **Prawidłowy wylot laserów z działek `fs2_ship_guns` w TPP i z dziobu u wrogów**
+
+### Diagnoza
+- W `fs2_game/fs2_math_fso.i` dla trybu `TPP` (`fs2_chase_cam != 0`) nadal istniał stary podwójny offset `+1150 * fwd - 220 * up`, mimo że `cam_x/y/z` poza `solaris_tpp_enter` jest **zawsze** pozycją statku gracza — przez co lasery wylatywały daleko przed statkiem w pustej przestrzeni.
+- W `fs2_game/fs2_weapons.i` (`fs2_spawn_enemy_bolt`) wrogie lasery startowały ze środka kadłuba `(a4)`.
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/fs2_math_fso.i` | `652a6180` | Usunięto błędny podwójny offset `fs2_chase_cam` — lasery w `FPP` i `TPP` wylatują dokładnie z `fs2_ship_guns` (`±52, -56, +76`) z `cwfighter.pof` |
+| `fs2_game/fs2_weapons.i` | `d6fcb752` | Przesunięto spawn laserów wroga do dziobu / luf (`pos + vel * 6`) |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 240 B`, `EN` `72 196 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
+
+---
