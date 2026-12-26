@@ -305,3 +305,9 @@
 - `fs2_game/fs2_weapons.i`: naprawiono ABI `mflash` (`aura3d_spawn_particles` wymaga 32-bit `<<14 + cam_x/y/z`, `d7=ilosc`, `d6=kolor`, wczesniej bylo `d3` bez skali!).
 - `fs2_game/solaris_techdemo.i`: szerszy przelot kamery w Aktach I (`-2800..+2936`) i III (`-2100..+2200`) oraz zsynchronizowane eksplozje czasteczkowe 3D (`d7=18, d6=191`).
 - Weryfikacja: `PL` 74 260 B, `EN` 74 212 B, Wiki 113 modulow / 1020 procedur, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-082: Audyt i normalizacja wszystkich 12 plikow audio `fs2_game/sfx16_*.bin`
+- Przebadano wszystkie 12 plikow `sfx16_*.bin` (wszystkie poprawnie 16-bit Big-Endian `>h`).
+- Wykryto surowe ucinanie koncowki (`tail_active=303..495/500`) w 7 plikach (`b_com`, `b_hull`, `b_sub`, `boom`, `laser`, `msl`, `prom`) powodujace trzaski oraz zbyt ciche glosy (`v_vic` peak=2449, `v_alr` peak=9793, `radio` peak=10170).
+- Znormalizowano wszystkie 12 plikow do `peak=29500` (bez przesteru, max gain `4x`) oraz dodano gladki `fade-out` na ostatnich `400` probkach (`~14 ms`) do `0`.
+- Weryfikacja: `PL` 74 260 B, `EN` 74 212 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
