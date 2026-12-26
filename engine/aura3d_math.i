@@ -294,17 +294,15 @@ transform_and_project_verts:
     move.w  #8190,d2
 .z_max_ok:
     move.w  d2,-(sp)
-    cmp.w   #512,d2
-    bge.s   .pz_div
+    cmp.w   #2048,d2
+    bgt.s   .pz_div
     ext.l   d3
     ext.l   d1
     lea     recip_table_32,a3
-    move.l  (a3,d2.w*4),d0
+    move.l  (a3,d2.w*4),d0          ; 65536 / d2
     muls.l  d0,d3
-    asr.l   #8,d3
-    asr.l   #8,d3
+    asr.l   #8,d3                   ; (d3 << 8) / d2 (zgodne z .pz_div, zero kurczenia!)
     muls.l  d0,d1
-    asr.l   #8,d1
     asr.l   #8,d1
     bra.s   .pz_scr
 .pz_div:

@@ -718,3 +718,19 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+## TM-040 — 2026-12-26 09:26 — **MEGA FIX: ciągłe rzutowanie 3D (`Z < 512`), kamera 3. osoby `F2` i stabilny start DMA**
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Błąd i naprawa |
+| :--- | :---: | :--- |
+| `engine/aura3d_math.i` | `dfa98bdb` | **Główny bug kurczenia się obiektów do środka ekranu:** w szybkiej ścieżce `recip_table_32` (`Z < 512`) były **2× `asr.l #8`** zamiast jednego, przez co każdy bliski statek kurczył się `256×` i znikał w `(320, 240)`! Usunięto zbędny drugi `asr.l #8` i podniesiono próg `recip_table_32` do `2048` — teraz matematyka jest ciągła dla całego `140 <= Z <= 8190` |
+| `fs2_game/fs2_world.i` | `bb986785` | **Naprawa kamery `F2` (`fs2_chase_cam`):** przywrócono `cam_x/y/z = fs2_cc_sx/y/z` na końcu `fs2_update_and_draw_world` (wcześniej kamera cofała się o `-1150`/klatkę!) oraz wywołanie `aura3d_update_draw_particles` dokładnie raz na klatkę |
+| `engine/gfx_engine.i` | `4bff054a` | Dodano bezpieczną synchronizację z końcem ramki VBL (`cmp.l #$00012000,d0 / blo.s .st_v1`) przed `COPJMP1` i włączeniem DMA w `sys_takeover` |
+
+### Weryfikacja
+- Build `PL` (`69 792` B) i `EN` (`69 744` B): kod `0`.
+- Zrzut intro Akt III `/tmp/amiberry_tm040b.png` (`92K`, `770×638`, `JIT=8192 KB`): idealny obraz bez regresji.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---

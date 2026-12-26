@@ -72,8 +72,12 @@ sys_takeover:
         lea     CUSTOM,a6
         move.w  #$0020,$01dc(a6)        ; BEAMCON0: PAL
 
-        ; 8. Uruchom nasza copperliste 640x480 31.5 kHz i wlacz DMA (BPL+COP+BLT)
+        ; 8. Uruchom nasza copperliste 640x480 po synchronizacji z koncem ramki VBL
         move.l  #bm_copper,$0080(a6)    ; COP1LC
+.st_v1: move.l  $0004(a6),d0
+        and.l   #$0001ff00,d0
+        cmp.l   #$00012000,d0
+        blo.s   .st_v1
         clr.w   $0088(a6)               ; COPJMP1
         move.w  #$83c0,$0096(a6)        ; DMAEN + BPLEN + COPEN + BLTEN
 

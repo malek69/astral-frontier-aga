@@ -581,8 +581,15 @@ fs2_update_and_draw_world:
 
         bsr.w   fs2_update_and_draw_bolts
         bsr.w   fs2_draw_explosion_3d
+        jsr     aura3d_update_draw_particles
         ; vortex on wave arrival only
         bsr.w   fs2_mission_director
+        tst.b   fs2_chase_cam           ; przywroc pozycje gracza po renderowaniu F2!
+        beq.s   .no_cc_restore
+        move.l  fs2_cc_sx,cam_x
+        move.l  fs2_cc_sy,cam_y
+        move.l  fs2_cc_sz,cam_z
+.no_cc_restore:
         movem.l (sp)+,d0-d7/a0-a5
         rts
 
