@@ -518,11 +518,15 @@ draw_uv_gouraud_z_tri:
     move.w  d6,g_cur_y
     move.w  d7,g_ymax
 
-    ; Wyzeruj granice w v2_g_edge_buf (40 bajtow na wiersz)
+    ; Wyzeruj granice w v2_g_edge_buf (40 bajtow na wiersz, bez mulu.w!)
     lea     v2_g_edge_buf,a1
+    moveq   #0,d0
     move.w  d6,d0
-    mulu.w  #40,d0
-    add.l   d0,a1
+    lsl.l   #3,d0                   ; *8
+    move.l  d0,d1
+    lsl.l   #2,d0                   ; *32
+    add.l   d1,d0                   ; *40
+    adda.l  d0,a1
     move.w  d7,d1
     sub.w   d6,d1
     move.l  #$7fff0000,d2
@@ -546,30 +550,37 @@ draw_uv_gouraud_z_tri:
     move.w  g_ymin,d6
     move.w  g_ymax,d7
     lea     v2_g_edge_buf,a0
+    moveq   #0,d0
     move.w  d6,d0
-    mulu.w  #40,d0
-    add.l   d0,a0
+    lsl.l   #3,d0                   ; *8
+    move.l  d0,d1
+    lsl.l   #2,d0                   ; *32
+    add.l   d1,d0                   ; *40
+    adda.l  d0,a0
 
     lea     chunky_buf,a1
     lea     zbuf_3d,a2
+    moveq   #0,d0
     move.w  d6,d0
-    mulu.w  #640,d0
-    add.l   d0,a1
+    lsl.l   #7,d0                   ; *128
+    move.l  d0,d1
+    lsl.l   #2,d0                   ; *512
+    add.l   d1,d0                   ; *640 (bez mulu.w!)
+    adda.l  d0,a1
     add.l   d0,d0
-    add.l   d0,a2
+    adda.l  d0,a2
 
     move.l  g_tex_ptr,a4
-    ; Flat-shaded textured: jeden odcien na caly trojkat (s = (s0+s1+s2)/3)
-    ; Eliminuje interpolacje ds w krawedziach, wierszach i kazdym pikselu!
+    ; Flat-shaded textured: jeden odcien na caly trojkat (s = (s0+s1+s2)/3 bez divs.w!)
     lea     g_verts,a6
     move.w  10(a6),d0
     add.w   22(a6),d0
     add.w   34(a6),d0
-    ext.l   d0
-    divs.w  #3,d0
     bpl.s   .fs_pos
     moveq   #0,d0
 .fs_pos:
+    mulu.w  #21846,d0               ; /3 w 16.16 (zero divs.w!)
+    swap    d0
     cmp.w   #15,d0
     ble.s   .fs_ok
     moveq   #15,d0

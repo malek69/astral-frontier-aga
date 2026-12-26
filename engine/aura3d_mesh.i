@@ -10,12 +10,21 @@ draw_mesh_v2:
     bmi.w   .dm_done
 
 .dm_tri_lp:
-    move.w  (a0)+,d0                ; i0
-    move.w  (a0)+,d1                ; i1
-    move.w  (a0)+,d2                ; i2
-    mulu.w  #6,d0
-    mulu.w  #6,d1
-    mulu.w  #6,d2
+    move.w  (a0)+,d0                ; i0 * 6 (bez mulu.w!)
+    add.w   d0,d0
+    move.w  d0,d3
+    add.w   d0,d0
+    add.w   d3,d0
+    move.w  (a0)+,d1                ; i1 * 6 (bez mulu.w!)
+    add.w   d1,d1
+    move.w  d1,d3
+    add.w   d1,d1
+    add.w   d3,d1
+    move.w  (a0)+,d2                ; i2 * 6 (bez mulu.w!)
+    add.w   d2,d2
+    move.w  d2,d3
+    add.w   d2,d2
+    add.w   d3,d2
     lea     (a1,d0.w),a3            ; v0 (sx, sy, sz)
     lea     (a1,d1.w),a4            ; v1
     lea     (a1,d2.w),a5            ; v2
