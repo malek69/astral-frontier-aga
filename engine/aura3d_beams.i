@@ -37,6 +37,29 @@ a3d_draw_beam_3d:
         move.w  d0,a3d_bx2
         move.w  d1,a3d_by2
 
+        ; TM-095: szybkie odrzucenie wiazki jesli oba konce sa po tej samej stronie poza ekranem
+        move.w  a3d_bx1,d0
+        move.w  a3d_bx2,d2
+        cmp.w   #16,d0
+        bge.s   .bc_x2
+        cmp.w   #16,d2
+        blt.w   .ab_done
+.bc_x2: cmp.w   #623,d0
+        ble.s   .bc_y1
+        cmp.w   #623,d2
+        bgt.w   .ab_done
+.bc_y1: move.w  a3d_by1,d1
+        move.w  a3d_by2,d3
+        cmp.w   #12,d1
+        bge.s   .bc_y2
+        cmp.w   #12,d3
+        blt.w   .ab_done
+.bc_y2: cmp.w   #468,d1
+        ble.s   .bc_ok
+        cmp.w   #468,d3
+        bgt.w   .ab_done
+.bc_ok:
+
         ; Prosty rasteryzer linii Bresenhama z otoczka 1 px (640x480)
         move.w  a3d_bx1,d0
         move.w  a3d_by1,d1

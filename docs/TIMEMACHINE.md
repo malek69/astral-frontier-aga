@@ -2728,3 +2728,8 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
   - `a3d_cam_follow_entity` (`engine/aura3d_camera.i`): przycisk `SPACJA`/LPM przelacza kamere ze spokojnego punktu obserwacyjnego na sledzenie zywego *Vipera*,
   - `solaris_events_reset` / `solaris_events_step`: naturalny cykl glosow `16 kHz` na `AUD3` + 2-glosowy mikser addytywny SFX na `AUD2`.
 - Weryfikacja: `PL` 74 904 B, `EN` 74 856 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-095: Screen-space culling laserow i wiazek poza ekranem (zamiast clampowania do krawedzi!)
+- `fs2_game/fs2_weapons.i`: zastapiono `.clamp_scr` (ktore przyklejalo strzaly spoza kamery do krawedzi `x=16/623`, `y=12/468`!) przez `.chk_scr_ok` — pociski spoza widocznego obszaru sa natychmiast odrzucane (`bra.w .bl_nx`), co usuwa artefakty na brzegach i oszczedza CPU!
+- `engine/aura3d_beams.i`: dodano szybkie odrzucenie wiazki jesli oba konce sa po tej samej stronie poza ekranem (`16..623 x 12..468`).
+- Weryfikacja: `PL` 74 984 B, `EN` 74 936 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

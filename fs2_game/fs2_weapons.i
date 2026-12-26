@@ -640,7 +640,9 @@ fs2_update_and_draw_bolts:
         divs.l  d5,d4
         neg.w   d4
         add.w   #240,d4
-        bsr.w   .clamp_scr
+        bsr.w   .chk_scr_ok
+        tst.w   d5
+        bmi.w   .bl_nx
         move.w  d3,fs2_bx2
         move.w  d4,fs2_by2
 
@@ -659,7 +661,9 @@ fs2_update_and_draw_bolts:
         divs.l  d5,d4
         neg.w   d4
         add.w   #240,d4
-        bsr.w   .clamp_scr
+        bsr.w   .chk_scr_ok
+        tst.w   d5
+        bmi.w   .bl_nx
         move.w  d3,fs2_bx1
         move.w  d4,fs2_by1
 
@@ -795,20 +799,22 @@ fs2_update_and_draw_bolts:
         move.w  d0,d5                   ; rz
         rts
 
-.clamp_scr:
+; TM-095: Culling laserow poza ekranem (zamiast przyklejania do krawedzi!)
+; Wyjscie: d5.w = 0 (widoczny) lub -1 (poza ekranem -> pomin!)
+.chk_scr_ok:
         cmp.w   #16,d3
-        bge.s   .cx1
-        move.w  #16,d3
-.cx1:   cmp.w   #623,d3
-        ble.s   .cx2
-        move.w  #623,d3
-.cx2:   cmp.w   #12,d4
-        bge.s   .cy1
-        move.w  #12,d4
-.cy1:   cmp.w   #468,d4
-        ble.s   .cy2
-        move.w  #468,d4
-.cy2:   rts
+        blt.s   .cs_out
+        cmp.w   #623,d3
+        bgt.s   .cs_out
+        cmp.w   #12,d4
+        blt.s   .cs_out
+        cmp.w   #468,d4
+        bgt.s   .cs_out
+        moveq   #0,d5
+        rts
+.cs_out:
+        moveq   #-1,d5
+        rts
 
 .bl_nx: lea     FS2_BOLT_SIZE(a1),a1
         dbf     d7,.bl_lp
