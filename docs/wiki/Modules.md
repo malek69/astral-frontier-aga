@@ -2,15 +2,15 @@
 
 ---
 
-# Przegląd Modułów Kodu (103)
+# Przegląd Modułów Kodu (105)
 
 | Plik | Linie | Rola w projekcie |
 |---|---:|---|
 | `engine/aura3d_envmap.i` | 1078 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_math.i` | 351 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `engine/aura3d_math.i` | 349 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_mesh.i` | 429 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_particles.i` | 218 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/aura3d_raster.i` | 337 | Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020) |
+| `engine/aura3d_raster.i` | 340 | Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020) |
 | `engine/aura3d_v2.i` | 8 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/c2p_chunky.i` | 149 | 32-bitowy C2P M68020 (32 piksele -> 8x move.l do bitplanow AGA) |
 | `engine/cinematic_fx.i` | 240 | Czcionki ekranowe 5x5 / 5x7, ramki dialogowe VN i przejścia |
@@ -25,7 +25,7 @@
 | `engine/exec/types.i` | 68 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/fast_clear.i` | 46 | 14-rejestrowe czyszczenie buforow chunky_buf i zbuf_3d (56 B/instr movem.l) |
 | `engine/flight_ctrl.i` | 84 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/gfx_engine.i` | 373 | Bare-metal HAL AGA 640x480 @ 31.4 kHz Non-Interlace (bm_copper, 256 kol. BPLCON3, VPOSR VBL) |
+| `engine/gfx_engine.i` | 375 | Bare-metal HAL AGA 640x480 @ 31.4 kHz Non-Interlace (bm_copper, 256 kol. BPLCON3, VPOSR VBL) |
 | `engine/graphics/modeid.i` | 0 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/ground_grid.i` | 280 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/hp_meshes.i` | 1088 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -60,34 +60,34 @@
 | `engine/vector_engine_unified.i` | 1041 | Zunifikowany silnik 3D: transformacje macierzowe, rzutowanie, kokpit i siatki |
 | `engine/voxel_space.i` | 475 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/freespace2.s` | 234 | Główny punkt wejścia gry, sekwencja startowa i pętla główna (mainloop) |
-| `fs2_game/fs2_ai.i` | 327 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_ai.i` | 428 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_assets.i` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_audio.i` | 145 | Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty) |
-| `fs2_game/fs2_boot.i` | 296 | Wczytywanie z dysku zapisu gry, ekranów prologu, misji (.pak) i siatek (.msh) |
-| `fs2_game/fs2_campaign_vp.i` | 199 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_audio.i` | 154 | Wywołania muzyki i efektów dźwiękowych (lasery, eksplozje, komunikaty) |
+| `fs2_game/fs2_boot.i` | 300 | Wczytywanie z dysku zapisu gry, ekranów prologu, misji (.pak) i siatek (.msh) |
+| `fs2_game/fs2_campaign_vp.i` | 220 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_cockpit_3d.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_cockpit_mesh.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_defs.i` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_flight.i` | 638 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_fx_beams.i` | 318 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_flight.i` | 646 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_fx_beams.i` | 321 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_gouraud.i` | 5 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_hp_models.i` | 807 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_hud.i` | 1048 | Kokpit myśliwca: celownik, radar 3D, wskaźniki tarcz, kadłuba i energii |
+| `fs2_game/fs2_hud.i` | 1049 | Kokpit myśliwca: celownik, radar 3D, wskaźniki tarcz, kadłuba i energii |
 | `fs2_game/fs2_input.i` | 77 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_intro.i` | 2735 | Animacja wektorowa 3D statków w intro oraz efekt skoku nadprzestrzennego |
 | `fs2_game/fs2_math_fso.i` | 440 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_mission_data.i` | 7 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_models.i` | 9868 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_prologue.i` | 1005 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
+| `fs2_game/fs2_prologue.i` | 1052 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
 | `fs2_game/fs2_ptplayer.i` | 217 | Pomocniczy odtwarzacz modułów ProTracker dla przerywników |
-| `fs2_game/fs2_rules.i` | 148 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_rules.i` | 152 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_sintab10.i` | 83 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_story_data.i` | 176 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_tables.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_tables.i` | 25 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_texgen.i` | 16 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_title.i` | 140 | Ekran tytułowy gry z polem gwiazd i obsługą rozpoczęcia misji |
 | `fs2_game/fs2_weapons.i` | 710 | Obsługa dział Subach HL oraz rakiet samonaprowadzających MX-50 |
-| `fs2_game/fs2_world.i` | 1631 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
+| `fs2_game/fs2_world.i` | 1697 | Obiekty w przestrzeni 3D, AI eskadry, fizyka lotu 6DoF i kolizje |
 | `tools/build_fs2.py` | 275 | Skrypt budujący binarkę M68k oraz paczki .hdf, .zip i .lha (PL/EN) |
 | `tools/code_cop.py` | 60 | Audytor jakości kodu asemblera (wyrównanie adresów i sekcji) |
 | `tools/export_solaris_disk.py` | 235 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -100,6 +100,8 @@
 | `tools/fs2_tbl_extract.py` | 71 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/gen_wiki.py` | 83 | Generator dokumentacji Wiki w docs/wiki/ dla GitHuba i IDE |
 | `tools/import_mod_pack.py` | 133 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `tools/import_solaris_missions.py` | 150 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `tools/import_solaris_paks.py` | 99 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/pof_reader.py` | 56 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_audio_import.py` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/solaris_pof_exporter.py` | 106 | Moduł pomocniczy lub narzędzie konwersji danych |

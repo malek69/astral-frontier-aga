@@ -795,6 +795,20 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+## TM-046 — 2026-12-26 09:46 — **Przepisanie `fs2_game/fs2_ai.i` od nowa (AI v3.0: limit 3 atakujących, separacja boids, czyste stany)**
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_ai.i` | `d9209216` | `2d4f6c23` | Całkowicie przepisany moduł AI na wzór *FreeSpace 2 Open / Solaris `ai_profiles.tbl`*: **limit jednoczesnych atakujących gracza `TBL_SLRS_MAX_PLAYER_ATK = 3`**, **separacja boids (`< 1500`) między wszystkimi żywymi statkami** (koniec sklejania niebieskiego z czerwonym), stany `ATTACK_RUN` (`>= 2400`) → `EVADE` (`46..61` klatek) → `CAPITAL_SHIP`, bezpieczne 32-bit `divs.l`, intensywny ogień seriami (`and.w #15`) |
+| `docs/wiki/*` | — | zaktual. | Przebudowana Wiki projektu (`python3 tools/gen_wiki.py`): **`105` modułów, `987` procedur** |
+
+### Weryfikacja
+- Build `PL` (`69 964` B) i `EN` (`69 916` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
+
 ## TM-042 — 2026-12-26 09:34 — Analiza nagrania `.webm`: twarda kolizja gracz ↔ statek, `4×` częstsze lasery AI i pierścień `360°` na radarze
 
 ### Wnioski z nagrania `Nagranie_ekranu_20261226_093138.webm` (`f_01.png`, `f_02.png`)
@@ -858,6 +872,20 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ### Weryfikacja
 - Build `PL` (`69 808` B) i `EN` (`69 760` B): kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
+
+## TM-046 — 2026-12-26 09:46 — **Przepisanie `fs2_game/fs2_ai.i` od nowa (AI v3.0: limit 3 atakujących, separacja boids, czyste stany)**
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_ai.i` | `d9209216` | `2d4f6c23` | Całkowicie przepisany moduł AI na wzór *FreeSpace 2 Open / Solaris `ai_profiles.tbl`*: **limit jednoczesnych atakujących gracza `TBL_SLRS_MAX_PLAYER_ATK = 3`**, **separacja boids (`< 1500`) między wszystkimi żywymi statkami** (koniec sklejania niebieskiego z czerwonym), stany `ATTACK_RUN` (`>= 2400`) → `EVADE` (`46..61` klatek) → `CAPITAL_SHIP`, bezpieczne 32-bit `divs.l`, intensywny ogień seriami (`and.w #15`) |
+| `docs/wiki/*` | — | zaktual. | Przebudowana Wiki projektu (`python3 tools/gen_wiki.py`): **`105` modułów, `987` procedur** |
+
+### Weryfikacja
+- Build `PL` (`69 964` B) i `EN` (`69 916` B): kod `0`.
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---

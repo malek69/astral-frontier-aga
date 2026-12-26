@@ -1,36 +1,71 @@
         section code,code
 ; ============================================================================
-; MODUL AI WALKI KOLOWEJ I OKRETOW LINIOWYCH (ARCHITEKTURA FSO / SOLARIS)
+; fs2_ai.i - Nowy system AI dla Astral Frontier: Solaris (v3.0)
+; Architektura wzorowana na FreeSpace 2 Open / Solaris ai_profiles.tbl:
+;   - Stany: 0 = ATTACK_RUN, 1 = EVADE (BREAK_OFF), 2 = ORBIT_FLANK, 3 = CAPITAL
+;   - Limit jednoczesnych atakujacych gracza: TBL_SLRS_MAX_PLAYER_ATK (= 3)
+;   - Separacja boids miedzy wszystkimi zywymi statkami (koniec sklejania!)
+;   - Bezpieczna arytmetyka 32-bit (divs.l, brak przepelnien V=1)
 ; ============================================================================
+
+; Licznik ile statkow wroga aktualnie atakuje bezposrednio gracza w tej klatce
+        section fs2_bss,bss_p
+        even
+fs2_ai_atk_cnt:     ds.w 1
+fs2_ai_sep_x:       ds.w 1
+fs2_ai_sep_y:       ds.w 1
+fs2_ai_sep_z:       ds.w 1
+        section code,code
+
+; Wywolywane przed petla statkow (albo automatycznie gdy d7 == FS2_MAX_SHIPS-1)
 fs2_update_shivan_ai:
+        cmp.w   #FS2_MAX_SHIPS-1,d7
+        bne.s   .ai_cnt_ok
+        clr.w   fs2_ai_atk_cnt
+.ai_cnt_ok:
+
+        ; 0. Okrety liniowe (type 2, 3, 5, 6) maja osobna, stabilna logike kursu i wiezyczek
+        move.b  28(a4),d0
+        cmp.b   #2,d0
+        beq.w   .ai_capital
+        cmp.b   #3,d0
+        beq.w   .ai_capital
+        cmp.b   #5,d0
+        beq.w   .ai_capital
+        cmp.b   #6,d0
+        beq.w   .ai_capital
+
+        ; --------------------------------------------------------------------
+        ; 1. WYBOR CELU (zgodnie z ai_profiles.tbl: max 3 wrogow naraz na graczu!)
+        ; --------------------------------------------------------------------
         move.l  #$7fffffff,d5
         move.l  cam_x,d1
         move.l  cam_y,d2
         move.l  cam_z,d3
 
-        ; 1. Jesli sojusznik (FAC == 0) i rozkaz V == 0 -> atakuj cel gracza
+        ; Sojusznik (FAC == 0) z rozkazem V == 0 atakuje cel gracza
         tst.b   29(a4)
-        bne.s   .ai_scan
+        bne.s   .ai_pick_enemy
         tst.b   fs2_wing_order
-        bne.s   .ai_scan
+        bne.s   .ai_scan_ships
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
         lsl.w   #5,d0
         lea     fs2_ships,a0
         adda.w  d0,a0
         tst.w   24(a0)
-        ble.s   .ai_scan
+        ble.s   .ai_scan_ships
         tst.b   29(a0)
-        beq.s   .ai_scan
+        beq.s   .ai_scan_ships
         move.l  (a0),d1
         move.l  4(a0),d2
         move.l  8(a0),d3
         bra.w   .ai_tgt_ready
 
-.ai_scan:
-        ; Dla wroga (FAC == 1) uwzglednij gracza jako kandydata
-        tst.b   29(a4)
-        beq.s   .ai_scan_ships
+.ai_pick_enemy:
+        ; Wrog (FAC == 1): dopusc bezposredni atak na gracza tylko dla max 3 statkow!
+        cmp.w   #TBL_SLRS_MAX_PLAYER_ATK,fs2_ai_atk_cnt
+        bge.s   .ai_scan_ships
         move.l  cam_x,d0
         sub.l   (a4),d0
         asr.l   #8,d0
@@ -53,37 +88,85 @@ fs2_update_shivan_ai:
 .pgz:   add.w   d4,d0
         ext.l   d0
         move.l  d0,d5
+        addq.w  #1,fs2_ai_atk_cnt
 
 .ai_scan_ships:
+        ; Jednoczesnie policz najblizszy wrogi statek ORAZ wektor separacji boids!
+        clr.w   fs2_ai_sep_x
+        clr.w   fs2_ai_sep_y
+        clr.w   fs2_ai_sep_z
         lea     fs2_ships,a0
         moveq   #FS2_MAX_SHIPS-1,d6
+
 .sn_lp: cmpa.l  a0,a4
-        beq.s   .sn_nx
+        beq.w   .sn_nx
         tst.w   24(a0)
-        ble.s   .sn_nx
+        ble.w   .sn_nx
+
+        ; Wektor wzgledny (other -> self) w >>14 do separacji boids
+        move.l  (a4),d0
+        sub.l   (a0),d0
+        asr.l   #8,d0
+        asr.l   #6,d0                   ; dx
+        move.l  4(a4),d4
+        sub.l   4(a0),d4
+        asr.l   #8,d4
+        asr.l   #6,d4                   ; dy
+        move.w  d0,-(sp)
+        move.w  d4,-(sp)
+        move.l  8(a4),d4
+        sub.l   8(a0),d4
+        asr.l   #8,d4
+        asr.l   #6,d4                   ; dz -> d4
+        move.w  (sp)+,a2                ; dy -> a2
+        move.w  (sp)+,a3                ; dx -> a3
+
+        ; Dystans Manhattan |dx|+|dy|+|dz|
+        move.w  a3,d0
+        bpl.s   .bx
+        neg.w   d0
+.bx:    move.w  a2,d4
+        bpl.s   .by
+        neg.w   d4
+.by:    add.w   d4,d0
+        move.l  8(a4),d4
+        sub.l   8(a0),d4
+        asr.l   #8,d4
+        asr.l   #6,d4
+        move.w  d4,-(sp)                ; zachowaj podpisane dz
+        bpl.s   .bz
+        neg.w   d4
+.bz:    add.w   d4,d0
+        move.w  (sp)+,d4                ; d4 = podpisane dz
+
+        ; Jesli inny statek jest blizej niz 1500 -> dodaj sile odpychania (boids!)
+        cmp.w   #1500,d0
+        bge.s   .sn_tgt
+        move.w  a3,d0
+        add.w   d0,fs2_ai_sep_x
+        move.w  a2,d0
+        add.w   d0,fs2_ai_sep_y
+        add.w   d4,fs2_ai_sep_z
+
+.sn_tgt:
+        ; Jesli to wrog (inna frakcja), sprawdz czy jest blizej od obecnego celu
         move.b  29(a4),d0
         cmp.b   29(a0),d0
         beq.s   .sn_nx
-        move.l  (a0),d0
-        sub.l   (a4),d0
-        asr.l   #8,d0
-        asr.l   #6,d0
-        bpl.s   .sx_p
+        move.w  a3,d0
+        bpl.s   .tx
         neg.w   d0
-.sx_p:  move.l  4(a0),d4
-        sub.l   4(a4),d4
+.tx:    move.w  a2,d4
+        bpl.s   .ty
+        neg.w   d4
+.ty:    add.w   d4,d0
+        move.l  8(a4),d4
+        sub.l   8(a0),d4
         asr.l   #8,d4
         asr.l   #6,d4
-        bpl.s   .sy_p
+        bpl.s   .tz
         neg.w   d4
-.sy_p:  add.w   d4,d0
-        move.l  8(a0),d4
-        sub.l   8(a4),d4
-        asr.l   #8,d4
-        asr.l   #6,d4
-        bpl.s   .sz_p
-        neg.w   d4
-.sz_p:  add.w   d4,d0
+.tz:    add.w   d4,d0
         ext.l   d0
         cmp.l   d5,d0
         bge.s   .sn_nx
@@ -91,6 +174,7 @@ fs2_update_shivan_ai:
         move.l  (a0),d1
         move.l  4(a0),d2
         move.l  8(a0),d3
+
 .sn_nx: lea     FS2_SHIP_SIZE(a0),a0
         dbf     d6,.sn_lp
 
@@ -110,17 +194,7 @@ fs2_update_shivan_ai:
         asr.l   #8,d3
         asr.l   #6,d3
 
-        ; Okrety liniowe (type 2, 3, 5, 6) -> stabilny kurs + wiezyczki TGUN
-        move.b  28(a4),d0
-        cmp.b   #2,d0
-        beq.w   .ai_capital
-        cmp.b   #3,d0
-        beq.w   .ai_capital
-        cmp.b   #5,d0
-        beq.w   .ai_capital
-        cmp.b   #6,d0
-        beq.w   .ai_capital
-        ; Dystans przyblizony d6 = |dx| + |dy| + |dz|
+        ; Dystans przyblizony do celu d6 = |dx| + |dy| + |dz|
         move.w  d1,d6
         bpl.s   .ax
         neg.w   d6
@@ -133,40 +207,42 @@ fs2_update_shivan_ai:
         neg.w   d0
 .az:    add.w   d0,d6
 
-        ; 30(a4): bit 7 = hit_flash, bit 6 = stan (0=ATTACK, 1=BREAK_OFF), bity 5..0 = timer (0..63)
+        ; --------------------------------------------------------------------
+        ; 2. MASZYNA STANOW AI (30(a4): bit 7 = hit_flash, bit 6 = EVADE, bity 5..0 = timer)
+        ; --------------------------------------------------------------------
         btst    #6,30(a4)
-        bne.s   .st_breakoff
+        bne.s   .st_evade
 
-        ; STAN 0: ATTACK_RUN - gdy dystans < 2600, wykonaj szeroki przelot i odlot (zero wlatywania na twarz!)
-        cmp.w   #2600,d6
+        ; STAN 0: ATTACK_RUN - gdy dystans < 2400, przejdz w szeroki unik EVADE!
+        cmp.w   #2400,d6
         bge.s   .st0_fly
         move.b  30(a4),d0
         and.b   #$80,d0
         move.b  31(a4),d4
-        and.b   #31,d4
-        add.b   #70,d4                  ; szeroki odlot: 70..101 klatek (1.4-2.0s)!
+        and.b   #15,d4
+        add.b   #46,d4                  ; 46..61 klatek uniku (0.9-1.2 s)
         or.b    #$40,d4
         or.b    d4,d0
         move.b  d0,30(a4)
-        bra.s   .st_breakoff
+        bra.s   .st_evade
 
 .st0_fly:
-        ; Bardzo szeroki offset szyku (kazdy statek atakuje z innego sektora ekranu)
+        ; Szeroki offset szyku (kazdy statek atakuje z innego korytarza!)
         move.w  d7,d0
         and.w   #3,d0
         subq.w  #1,d0
-        muls.w  #1200,d0
+        muls.w  #1050,d0
         add.w   d0,d1
         move.w  d7,d0
         and.w   #1,d0
-        muls.w  #800,d0
-        sub.w   #400,d0
+        muls.w  #700,d0
+        sub.w   #350,d0
         add.w   d0,d2
         moveq   #3,d4                   ; plynne luki lotnicze (asr #3)
-        bra.w   .ai_steer
+        bra.s   .ai_apply_boids
 
-.st_breakoff:
-        ; STAN 1: BREAK_OFF - szeroki odlot w rozne sektory nieba
+.st_evade:
+        ; STAN 1: EVADE (BREAK_OFF) - szeroki odlot w bok i w gore/dol
         move.b  30(a4),d0
         move.b  d0,d4
         and.b   #$3f,d4
@@ -181,14 +257,14 @@ fs2_update_shivan_ai:
         eor.b   d7,d0
         btst    #0,d0
         beq.s   .bo_left
-        move.w  #3800,d1
-        move.w  #1250,d2
+        move.w  #3600,d1
+        move.w  #1100,d2
         bra.s   .bo_go
 .bo_left:
-        move.w  #-3800,d1
-        move.w  #-1200,d2
-.bo_go: moveq   #3,d4                   ; plynny szeroki luk odejscia (asr #3)
-        bra.w   .ai_steer
+        move.w  #-3600,d1
+        move.w  #-1100,d2
+.bo_go: moveq   #3,d4
+        bra.s   .ai_apply_boids
 
 .bo_done:
         move.b  30(a4),d0
@@ -196,7 +272,21 @@ fs2_update_shivan_ai:
         move.b  d0,30(a4)
         moveq   #3,d4
 
-.ai_steer:
+.ai_apply_boids:
+        ; Dodaj wektor separacji boids (koniec sklejania niebieskiego z czerwonym!)
+        move.w  fs2_ai_sep_x,d0
+        asl.w   #1,d0
+        add.w   d0,d1
+        move.w  fs2_ai_sep_y,d0
+        asl.w   #1,d0
+        add.w   d0,d2
+        move.w  fs2_ai_sep_z,d0
+        asl.w   #1,d0
+        add.w   d0,d3
+
+        ; --------------------------------------------------------------------
+        ; 3. STEROWANIE ORIENTACJA 3D (bezpieczne 32-bit divs.l!)
+        ; --------------------------------------------------------------------
         move.w  d4,-(sp)
         move.w  d1,d0
         move.w  d3,d4
@@ -212,7 +302,7 @@ fs2_update_shivan_ai:
 .az_ok: ext.l   d0
         ext.l   d4
         asl.l   #5,d0
-        divs.l  d4,d0                   ; 32-bit divs.l eliminuje przepelnienie V=1 przy duzym dx!
+        divs.l  d4,d0
         cmp.l   #64,d0
         ble.s   .ay1
         moveq   #64,d0
@@ -285,7 +375,9 @@ fs2_update_shivan_ai:
         move.w  d2,14(a4)
         move.w  d3,16(a4)
 
-        ; Ogien w fazie ATTACK_RUN: 4x czestsze serie laserowe (prawdziwa bitwa kosmiczna!)
+        ; --------------------------------------------------------------------
+        ; 4. OGIEN W FAZIE ATTACK_RUN (intensywne serie laserowe!)
+        ; --------------------------------------------------------------------
         btst    #6,30(a4)
         bne.s   .ai_dn
         moveq   #0,d0
@@ -309,6 +401,9 @@ fs2_update_shivan_ai:
         bsr.w   fs2_spawn_enemy_bolt
 .ai_dn: rts
 
+; ----------------------------------------------------------------------------
+; OKRETY LINIOWE (stabilny kurs + wiezyczki obronne)
+; ----------------------------------------------------------------------------
 .ai_capital:
         clr.w   20(a4)
         clr.w   22(a4)

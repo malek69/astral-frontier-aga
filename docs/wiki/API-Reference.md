@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Procedur API (983)
+# Indeks Procedur API (987)
 
 ## `engine/aura3d_envmap.i` (11)
 
@@ -49,7 +49,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **draw_uv_z_tri** | Podprocedura modułu `aura3d_raster.i` |
-| 234 | **scan_uvz_edge** | Podprocedura modułu `aura3d_raster.i` |
+| 236 | **scan_uvz_edge** | Podprocedura modułu `aura3d_raster.i` |
 
 ## `engine/c2p_chunky.i` (2)
 
@@ -717,17 +717,17 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 19 | **sys_takeover** | Podprocedura modułu `gfx_engine.i` |
-| 101 | **bm_build_copper** | Podprocedura modułu `gfx_engine.i` |
-| 161 | **bm_set_cop_planes** | Podprocedura modułu `gfx_engine.i` |
-| 177 | **bm_set_draw_planes** | Podprocedura modułu `gfx_engine.i` |
-| 188 | **sys_restore** | Podprocedura modułu `gfx_engine.i` |
-| 226 | **wait_vbl** | Podprocedura modułu `gfx_engine.i` |
-| 263 | **swap_buffers** | Podprocedura modułu `gfx_engine.i` |
-| 270 | **load_aga_256_palette** | Podprocedura modułu `gfx_engine.i` |
-| 334 | **vbl_int_node** | Podprocedura modułu `gfx_engine.i` |
-| 340 | **vbl_srv_name** | Podprocedura modułu `gfx_engine.i` |
-| 342 | **vbl_srv_on** | Podprocedura modułu `gfx_engine.i` |
-| 345 | **vbl_music_server** | Podprocedura modułu `gfx_engine.i` |
+| 103 | **bm_build_copper** | Podprocedura modułu `gfx_engine.i` |
+| 163 | **bm_set_cop_planes** | Podprocedura modułu `gfx_engine.i` |
+| 179 | **bm_set_draw_planes** | Podprocedura modułu `gfx_engine.i` |
+| 190 | **sys_restore** | Podprocedura modułu `gfx_engine.i` |
+| 228 | **wait_vbl** | Podprocedura modułu `gfx_engine.i` |
+| 265 | **swap_buffers** | Podprocedura modułu `gfx_engine.i` |
+| 272 | **load_aga_256_palette** | Podprocedura modułu `gfx_engine.i` |
+| 336 | **vbl_int_node** | Podprocedura modułu `gfx_engine.i` |
+| 342 | **vbl_srv_name** | Podprocedura modułu `gfx_engine.i` |
+| 344 | **vbl_srv_on** | Podprocedura modułu `gfx_engine.i` |
+| 347 | **vbl_music_server** | Podprocedura modułu `gfx_engine.i` |
 
 ## `engine/ground_grid.i` (2)
 
@@ -1015,7 +1015,7 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 5 | **fs2_update_shivan_ai** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_shivan_ai`) |
+| 21 | **fs2_update_shivan_ai** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_shivan_ai`) |
 
 ## `fs2_game/fs2_assets.i` (2)
 
@@ -1024,7 +1024,7 @@
 | 41 | **sin_tab** | Podprocedura modułu `fs2_assets.i` |
 | 65 | **fs2_briefing_ipc** | Podprocedura modułu `fs2_assets.i` |
 
-## `fs2_game/fs2_audio.i` (12)
+## `fs2_game/fs2_audio.i` (13)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
@@ -1033,13 +1033,14 @@
 | 12 | **fs2_play_laser_sfx** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_laser_sfx`) |
 | 26 | **fs2_play_msl_sfx** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_msl_sfx`) |
 | 35 | **fs2_play_boom_sfx** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_boom_sfx`) |
-| 44 | **fs2_play_voice_engage** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_voice_engage`) |
-| 53 | **fs2_play_voice_kill** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_voice_kill`) |
-| 62 | **fs2_play_voice_alert** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_voice_alert`) |
-| 71 | **fs2_play_voice_victory** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_voice_victory`) |
-| 91 | **fs2_play_betty_hull** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_betty_hull`) |
-| 100 | **fs2_play_betty_subspace** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_betty_subspace`) |
-| 109 | **fs2_play_betty_comms** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_betty_comms`) |
+| 44 | **fs2_play_radio_sfx** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_radio_sfx`) |
+| 53 | **fs2_play_voice_engage** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_voice_engage`) |
+| 62 | **fs2_play_voice_kill** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_voice_kill`) |
+| 71 | **fs2_play_voice_alert** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_voice_alert`) |
+| 80 | **fs2_play_voice_victory** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_voice_victory`) |
+| 100 | **fs2_play_betty_hull** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_betty_hull`) |
+| 109 | **fs2_play_betty_subspace** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_betty_subspace`) |
+| 118 | **fs2_play_betty_comms** | Odtwarza efekt dźwiękowy lub komunikat (`fs2_play_betty_comms`) |
 
 ## `fs2_game/fs2_boot.i` (11)
 
@@ -1053,24 +1054,24 @@
 | 182 | **fs2_select_battle_music** | Podprocedura modułu `fs2_boot.i` |
 | 199 | **fs2_load_disk_mission** | Wczytuje zasób gry z dysku (`fs2_load_disk_mission`) |
 | 215 | **fs2_load_file_dos** | Wczytuje zasób gry z dysku (`fs2_load_file_dos`) |
-| 253 | **fs2_load_disk_meshes** | Wczytuje zasób gry z dysku (`fs2_load_disk_meshes`) |
-| 287 | **shutdown** | Podprocedura modułu `fs2_boot.i` |
-| 290 | **exit_program** | Podprocedura modułu `fs2_boot.i` |
+| 257 | **fs2_load_disk_meshes** | Wczytuje zasób gry z dysku (`fs2_load_disk_meshes`) |
+| 291 | **shutdown** | Podprocedura modułu `fs2_boot.i` |
+| 294 | **exit_program** | Podprocedura modułu `fs2_boot.i` |
 
 ## `fs2_game/fs2_campaign_vp.i` (10)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 8 | **vp_m0_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 27 | **vp_m1_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 46 | **vp_m2_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 65 | **vp_m3_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 84 | **vp_m4_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 103 | **vp_m5_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 122 | **vp_m6_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 141 | **vp_m7_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 160 | **vp_m8_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
-| 179 | **vp_m9_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 9 | **vp_m0_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 31 | **vp_m1_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 52 | **vp_m2_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 73 | **vp_m3_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 94 | **vp_m4_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 115 | **vp_m5_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 136 | **vp_m6_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 157 | **vp_m7_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 178 | **vp_m8_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
+| 199 | **vp_m9_ships** | Podprocedura modułu `fs2_campaign_vp.i` |
 
 ## `fs2_game/fs2_cockpit_3d.i` (2)
 
@@ -1092,16 +1093,16 @@
 |---:|---|---|
 | 2 | **fs2_flight_init_6dof** | Podprocedura modułu `fs2_flight.i` |
 | 24 | **fs2_flight_update_360** | Podprocedura modułu `fs2_flight.i` |
-| 497 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
-| 584 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
+| 505 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
+| 592 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
 
 ## `fs2_game/fs2_fx_beams.i` (3)
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 5 | **fs2_draw_explosion_3d** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_explosion_3d`) |
-| 179 | **fs2_draw_capital_beams_3d** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_capital_beams_3d`) |
-| 233 | **fs2_render_beam_segment** | Renderuje warstwę graficzną 3D w buforze chunky (`fs2_render_beam_segment`) |
+| 182 | **fs2_draw_capital_beams_3d** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_capital_beams_3d`) |
+| 236 | **fs2_render_beam_segment** | Renderuje warstwę graficzną 3D w buforze chunky (`fs2_render_beam_segment`) |
 
 ## `fs2_game/fs2_hp_models.i` (8)
 
@@ -1125,11 +1126,11 @@
 | 823 | **hud_draw_strut** | Podprocedura modułu `fs2_hud.i` |
 | 882 | **hud_mfd_box** | Podprocedura modułu `fs2_hud.i` |
 | 903 | **fs2_draw_mini_text** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mini_text`) |
-| 933 | **fs2_u16_to_3dec** | Podprocedura modułu `fs2_hud.i` |
-| 951 | **hud_fnt5x5** | Podprocedura modułu `fs2_hud.i` |
-| 964 | **hud_arc_offsets** | Podprocedura modułu `fs2_hud.i` |
-| 987 | **fs2_draw_tech_demo_banner** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_tech_demo_banner`) |
-| 1011 | **td_titles** | Podprocedura modułu `fs2_hud.i` |
+| 934 | **fs2_u16_to_3dec** | Podprocedura modułu `fs2_hud.i` |
+| 952 | **hud_fnt5x5** | Podprocedura modułu `fs2_hud.i` |
+| 965 | **hud_arc_offsets** | Podprocedura modułu `fs2_hud.i` |
+| 988 | **fs2_draw_tech_demo_banner** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_tech_demo_banner`) |
+| 1012 | **td_titles** | Podprocedura modułu `fs2_hud.i` |
 
 ## `fs2_game/fs2_input.i` (2)
 
@@ -1198,16 +1199,16 @@
 | 24 | **fs2_run_mission_briefings** | Podprocedura modułu `fs2_prologue.i` |
 | 45 | **ui_reset_cam** | Podprocedura modułu `fs2_prologue.i` |
 | 61 | **fs2_stage_intro_video** | Podprocedura modułu `fs2_prologue.i` |
-| 430 | **fs2_stage_main_hall** | Podprocedura modułu `fs2_prologue.i` |
-| 606 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
-| 789 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
-| 798 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
-| 807 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
-| 829 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
-| 860 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
-| 894 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
-| 924 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
-| 960 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
+| 432 | **fs2_stage_main_hall** | Podprocedura modułu `fs2_prologue.i` |
+| 617 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
+| 810 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
+| 819 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
+| 828 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
+| 850 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
+| 881 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
+| 915 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
+| 945 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
+| 1007 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
 
 ## `fs2_game/fs2_ptplayer.i` (4)
 
@@ -1222,7 +1223,7 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 69 | **fs2_check_defeat** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_defeat`) |
+| 78 | **fs2_check_defeat** | Sprawdza warunki zwycięstwa lub porażki (`fs2_check_defeat`) |
 
 ## `fs2_game/fs2_sintab10.i` (1)
 
@@ -1269,19 +1270,19 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 7 | **fs2_render_space_skybox** | Renderuje warstwę graficzną 3D w buforze chunky (`fs2_render_space_skybox`) |
-| 62 | **fs2_update_and_draw_world** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_world`) |
-| 536 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
-| 554 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
-| 608 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
-| 671 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
-| 674 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
-| 1191 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
-| 1322 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
-| 1438 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
-| 1570 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
-| 1587 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
-| 1608 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
-| 1619 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
+| 59 | **fs2_update_and_draw_world** | Aktualizuje logikę, fizykę lub AI w bieżącej klatce (`fs2_update_and_draw_world`) |
+| 611 | **fs2_cycle_next_enemy** | Podprocedura modułu `fs2_world.i` |
+| 629 | **fs2_target_nearest_enemy** | Podprocedura modułu `fs2_world.i` |
+| 676 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
+| 739 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
+| 742 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
+| 1256 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
+| 1387 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
+| 1504 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
+| 1636 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
+| 1653 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
+| 1674 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
+| 1685 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
 
 ## `tools/build_fs2.py` (5)
 
@@ -1387,6 +1388,19 @@
 | 13 | **parse_fs2_mission** | Funkcja narzędziowa `import_mod_pack.py` |
 | 58 | **collect_files** | Funkcja narzędziowa `import_mod_pack.py` |
 | 81 | **import_pack** | Funkcja narzędziowa `import_mod_pack.py` |
+
+## `tools/import_solaris_missions.py` (2)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 57 | **parse_mission** | Funkcja narzędziowa `import_solaris_missions.py` |
+| 119 | **main** | Funkcja narzędziowa `import_solaris_missions.py` |
+
+## `tools/import_solaris_paks.py` (1)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 66 | **main** | Funkcja narzędziowa `import_solaris_paks.py` |
 
 ## `tools/pof_reader.py` (1)
 
