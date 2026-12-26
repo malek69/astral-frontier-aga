@@ -697,11 +697,8 @@ fs2_init_campaign_mission:
 .cl_bl: clr.l   (a0)+
         dbf     d0,.cl_bl
         lea     fs2_ships,a0
-        lea     fs2_disk_mis_buf,a1
-        cmp.l   #"SLRM",(a1)
-        bne.s   .use_fb
-        adda.w  #484,a1
-        bra.s   .vp_go
+        ; ZAWSZE uzywaj prawdziwej, zwalidowanej tablicy statkow vp_camp_ships
+        ; (fs2_disk_mis_buf+484 wskazywalo w srodek tekstu odprawy ASCII +324..+963!)
 .use_fb:move.w  fs2_campaign_mission,d0
         and.w   #15,d0
         cmp.w   #9,d0

@@ -90,6 +90,10 @@
 
 ## Aktualizacja 2026-12-26 (TM-036 — Stabilna niebieska ramka UI we wszystkich aktach intro)
 - `fs2_game/fs2_prologue.i` (`e6b67d7c` → `7933e563`): dodano brakujące `move.w #36,d0` i `move.w #336,d1` przed `bsr.w ui_draw_panel` w `.iv_ui:`, co całkowicie wyeliminowało miganie i skakanie niebieskiego panelu pod napisami w Akcie III intro.
+
+## Aktualizacja 2026-12-26 (TM-037 — Krytyczny fix: brak przeciwników w misjach)
+- `fs2_game/fs2_world.i`: usunięto błędny odczyt statków z `fs2_disk_mis_buf+484` (który wskazywał w środek tekstu odprawy ASCII `+324..+963` i generował losowe pozycje/HP/frakcje!) — `fs2_init_campaign_mission` ładuje teraz zawsze prawdziwą tablicę `vp_camp_ships`.
+- `fs2_game/fs2_campaign_vp.i`: w misji 0 ustawiono 2 skrzydłowych po bokach gracza oraz wrogie myśliwce, bombowce i korwetę prosto przed dziobem (`Z=1900..4800`).
 - `fs2_game/fs2_assets.i` (`abf5455a`) i `fs2_game/fs2_boot.i` (`ae27a243` → `1e0e3e2b`): powiększono `fs2_disk_mus_buf` i limit ładowania z `1250000` B na `1600000` B, dzięki czemu `mus_intro.adp` (`1540004` B), `mus_combat.adp` (`1400004` B) i `mus_hangar.adp` (`1260004` B) nie są już ucinane przy odczycie z dysku.
 - `engine/paula_hal.i` (`6aa940a8` → `bd394d07`): powiększono półbufor muzyki `P14_MUS_BLK` z `8192` B (`291 ms`) do `32768` B (`1.16 s`), aby wyeliminować trzaski przy niskim FPS w intro 3D (`chip_mod` = `82050` B). Zregenerowano dokumentację Wiki (`103` modułów, `983` procedur).
 - **KRYTYCZNY FIX AUDIO (`TM-004`)**: w `engine/paula_hal.i` (`00cb7fdd`), `fs2_game/fs2_assets.i` (`36944d4e`) i `engine/sys_amiga/main.s` (`b88cebfb`) przywrócono `section chip_mod,data_c` (`MEMF_CHIP` zamiast `data_p` wprowadzonego w `e5c3d37`), dzięki czemu bufory DMA Pauli (`p14_mus_b0`, `p14_mus_b1`, `p14_sfx_b0`) ponownie trafiają do prawdziwego **Chip RAM**.

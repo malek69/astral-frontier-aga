@@ -672,3 +672,20 @@ W etykiecie `.iv_ui:` brakowało ustawienia współrzędnych `d0` i `d1` przed `
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+## TM-037 — 2026-12-26 09:12 — **KRYTYCZNY FIX: ładowanie statków z tekstu odprawy ASCII zamiast `vp_camp_ships`**
+
+### Przyczyna braku przeciwników i dziwnego zachowania skrzydłowego
+W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nagłówka `"SLRM"` wykonywano `adda.w #484,a1` i czytano tablicę 14 statków bezpośrednio z **`fs2_disk_mis_buf+484`**. W formacie `data/m00..m27.pak` offset `+484` leży **w środku bloku tekstu odprawy (`+324..+963`)**, więc gra interpretowała pary znaków ASCII jako współrzędne `(X, Y, Z)`, klasę statku, frakcję i HP!
+
+### Zmiany i CRC32
+| Plik | CRC32 przed | CRC32 po | Opis |
+| :--- | :---: | :---: | :--- |
+| `fs2_game/fs2_world.i` | `4b335592` | `5fd2450b` | Usunięto błędne `adda.w #484,a1` — `fs2_init_campaign_mission` zawsze ładuje prawdziwą, zwalidowaną tablicę `vp_camp_ships` |
+| `fs2_game/fs2_campaign_vp.i` | `e24e9a45` | `855561d0` | W `vp_m0_ships` ustawiono 2 skrzydłowych po bokach gracza (`Z=1200..1350`) oraz formację wrogich myśliwców, bombowców i korwety prosto przed dziobem (`Z=1900..4800`) |
+
+### Weryfikacja
+- Build `PL` i `EN`: kod `0`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---

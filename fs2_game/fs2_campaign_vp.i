@@ -7,20 +7,21 @@ vp_m0_brief: dc.b "PATROL MGLAWICY DURIUS  WYKRYJ ZWIADOWCOW",0
 vp_m0_radio: dc.b "ARTEMIS  BRAK SYGNALOW NA RADARZE  OSTROZNIE",0
         even
 vp_m0_ships:
-        dc.w 180,-98,1900,0,0,782
-        dc.w -407,-84,2664,0,0,782
-        dc.w -2338,240,5243,1,1,442
-        dc.w -2400,240,5262,1,1,442
-        dc.w -1699,98,5519,1,1,442
-        dc.w -1751,94,5495,1,1,442
-        dc.w -122,-240,2826,1,1,442
-        dc.w -102,-240,2813,1,1,442
-        dc.w 120,118,6218,1,1,442
-        dc.w 296,74,6282,1,1,442
-        dc.w 2151,-240,3701,1,1,442
-        dc.w 2400,-219,3775,1,1,442
-        dc.w 391,219,6292,1,1,442
-        dc.w 557,240,6400,1,1,442
+        ; 2 skrzydlowych po bokach gracza + wrogie mysliwce i korweta prosto przed dziobem!
+        dc.w -320,-60,1200,0,0,780
+        dc.w 340,-50,1350,0,0,780
+        dc.w -260,80,1900,1,1,420
+        dc.w 240,60,2050,1,1,420
+        dc.w 0,120,2350,1,1,460
+        dc.w -680,100,2600,1,1,440
+        dc.w 700,-80,2750,1,1,440
+        dc.w -1100,140,3200,1,1,460
+        dc.w 1100,-120,3350,1,1,460
+        dc.w -420,-160,3600,4,1,580
+        dc.w 460,160,3850,4,1,580
+        dc.w -900,40,4200,2,1,720
+        dc.w 900,-60,4450,2,1,720
+        dc.w 0,90,4800,3,1,860
 
 ; --- MISJA 1 (2.fs2, 47 obiektow zrodlowych) ---
 vp_m1_title: dc.b "FORCE YOUR WAY",0
