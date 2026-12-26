@@ -435,48 +435,30 @@ solaris_run_techdemo:
         lea     fs2_nephilim_mesh,a3
         bra.w   .tm_go
 .tm_fen:cmp.w   #7500,td_rz
-        blt.s   .tm_f1
+        blt.s   .tm_f0
         lea     fs2_fenris_lod1_verts,a0
         move.w  #fs2_fenris_lod1_vert_count,d0
         lea     fs2_fenris_lod1_mesh,a3
-        bra.w   .tm_go
-.tm_f1: cmp.w   #2200,td_rz
-        blt.s   .tm_f0
-        lea     fs2_fenris_lodm_verts,a0
-        move.w  #fs2_fenris_lodm_vert_count,d0
-        lea     fs2_fenris_lodm_mesh,a3
         bra.w   .tm_go
 .tm_f0: lea     fs2_fenris_verts,a0
         move.w  #fs2_fenris_vert_count,d0
         lea     fs2_fenris_mesh,a3
         bra.w   .tm_go
 .tm_cap:cmp.w   #7500,td_rz
-        blt.s   .tm_c1
+        blt.s   .tm_c0
         lea     fs2_capital_lod1_verts,a0
         move.w  #fs2_capital_lod1_vert_count,d0
         lea     fs2_capital_lod1_mesh,a3
-        bra.w   .tm_go
-.tm_c1: cmp.w   #2200,td_rz
-        blt.s   .tm_c0
-        lea     fs2_capital_lodm_verts,a0
-        move.w  #fs2_capital_lodm_vert_count,d0
-        lea     fs2_capital_lodm_mesh,a3
         bra.w   .tm_go
 .tm_c0: lea     fs2_capital_verts,a0
         move.w  #fs2_capital_vert_count,d0
         lea     fs2_capital_mesh,a3
         bra.w   .tm_go
 .tm_dei:cmp.w   #7500,td_rz
-        blt.s   .tm_d1
+        blt.s   .tm_d0
         lea     fs2_deimos_lod1_verts,a0
         move.w  #fs2_deimos_lod1_vert_count,d0
         lea     fs2_deimos_lod1_mesh,a3
-        bra.w   .tm_go
-.tm_d1: cmp.w   #2200,td_rz
-        blt.s   .tm_d0
-        lea     fs2_deimos_lodm_verts,a0
-        move.w  #fs2_deimos_lodm_vert_count,d0
-        lea     fs2_deimos_lodm_mesh,a3
         bra.w   .tm_go
 .tm_d0: lea     fs2_deimos_verts,a0
         move.w  #fs2_deimos_vert_count,d0

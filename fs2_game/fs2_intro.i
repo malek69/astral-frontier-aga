@@ -63,11 +63,11 @@ vec_play_intro:
         move.w  #-150,d4
         move.w  #35,d5
         move.w  #1580,d6
-        lea     fs2_capital_lodm_verts,a0
+        lea     fs2_capital_verts,a0
         lea     fs2_proj_verts,a1
-        move.w  #fs2_capital_lodm_vert_count,d7
+        move.w  #fs2_capital_vert_count,d7
         jsr     transform_and_project_verts
-        lea     fs2_capital_lodm_mesh,a0
+        lea     fs2_capital_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2

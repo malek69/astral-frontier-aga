@@ -107,11 +107,11 @@ fs2_stage_intro_video:
         move.w  #85,d5
         move.w  #2750,d6
         add.w   d3,d6                   ; Z: 2750 -> 2899 (zgodnie z yaw=52!)
-        lea     fs2_capital_lodm_verts,a0
+        lea     fs2_capital_verts,a0
         lea     fs2_proj_verts,a1
-        move.w  #fs2_capital_lodm_vert_count,d7
+        move.w  #fs2_capital_vert_count,d7
         jsr     transform_and_project_verts
-        lea     fs2_capital_lodm_mesh,a0
+        lea     fs2_capital_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
@@ -194,11 +194,11 @@ fs2_stage_intro_video:
         move.w  d3,d0
         muls.w  #5,d0
         sub.w   d0,d6                   ; Z: 3150 -> 2405 (zbliza sie dziobem do przodu!)
-        lea     fs2_deimos_lodm_verts,a0
+        lea     fs2_deimos_verts,a0
         lea     fs2_proj_verts,a1
-        move.w  #fs2_deimos_lodm_vert_count,d7
+        move.w  #fs2_deimos_vert_count,d7
         jsr     transform_and_project_verts
-        lea     fs2_deimos_lodm_mesh,a0
+        lea     fs2_deimos_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
@@ -262,11 +262,11 @@ fs2_stage_intro_video:
         add.w   d0,d4                   ; Fenris leci w prawo (yaw=68)
         move.w  #65,d5
         move.w  #2150,d6
-        lea     fs2_fenris_lodm_verts,a0
+        lea     fs2_fenris_verts,a0
         lea     fs2_proj_verts,a1
-        move.w  #fs2_fenris_lodm_vert_count,d7
+        move.w  #fs2_fenris_vert_count,d7
         jsr     transform_and_project_verts
-        lea     fs2_fenris_lodm_mesh,a0
+        lea     fs2_fenris_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
