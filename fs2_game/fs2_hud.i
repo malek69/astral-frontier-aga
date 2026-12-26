@@ -152,107 +152,142 @@ fs2_draw_cockpit_hud:
         muls.w  10(a3),d5
         add.l   d5,d4
         asr.l   #8,d4           ; d4 = Y_cam
-        ; Rzutuj kierunek na obwod celownika (promien 118 px od (320, 240)) - wyrazna strzalka!
-        asr.w   #2,d3
-        asr.w   #2,d4
-        neg.w   d4
-        ; Wyznacz kierunek strzalki (dx, dy) w skali -1/0/+1
-        cmp.w   #-118,d3
-        bge.s   .oi_x1
-        move.w  #-118,d3
-.oi_x1: cmp.w   #118,d3
-        ble.s   .oi_x2
-        move.w  #118,d3
-.oi_x2: cmp.w   #-100,d4
-        bge.s   .oi_y1
-        move.w  #-100,d4
-.oi_y1: cmp.w   #100,d4
-        ble.s   .oi_y2
-        move.w  #100,d4
-.oi_y2:
-        ; Rysuj wyrazna bialo-czerwona strzalke (CPU) + sprzetowa strzalke AGA (SPR3..6, 50 Hz)
+        move.w  d0,d5
+        muls.w  12(a3),d5
+        move.w  d1,d6
+        muls.w  14(a3),d6
+        add.l   d6,d5
+        move.w  d2,d6
+        muls.w  16(a3),d6
+        add.l   d6,d5
+        asr.l   #8,d5           ; d5 = Z_cam (<0 = za plecami!)
+        neg.w   d4              ; dy ekranowe (gora = ujemne)
+        ; Jesli cel dokladnie za plecami, wymus kierunek w prawo
+        tst.w   d5
+        bpl.s   .ar_dir
+        move.w  d3,d0
+        bpl.s   .zb_x
+        neg.w   d0
+.zb_x:  move.w  d4,d1
+        bpl.s   .zb_y
+        neg.w   d1
+.zb_y:  cmp.w   #12,d0
+        bge.s   .ar_dir
+        cmp.w   #12,d1
+        bge.s   .ar_dir
+        move.w  #100,d3
+.ar_dir:
+        ; JEDNA duza, wyrazna strzalka naprowadzajaca tuz obok celownika (promien 44 px!)
         move.w  d3,d0
         bpl.s   .ar_ax
         neg.w   d0
 .ar_ax: move.w  d4,d1
         bpl.s   .ar_ay
         neg.w   d1
-.ar_ay: add.w   #320,d3
-        add.w   #240,d4
-        muls.w  #640,d4
-        ext.l   d3
-        add.l   d3,d4
-        lea     (a5,d4.l),a0            ; srodek strzalki
-        cmp.w   d1,d0
+.ar_ay: cmp.w   d1,d0
         blt.w   .ar_vert
-        cmp.w   #320,d3
-        blt.s   .ar_left
-        ; Grot w prawo (->)
-        bset    #1,spr_dir_mask         ; SPR4: strzalka PRAWO 50 Hz
-        move.b  #255,4(a0)
-        move.b  #255,3(a0)
-        move.b  #224,2(a0)
-        move.b  #224,1(a0)
-        move.b  #224,(a0)
-        move.b  #224,-1(a0)
-        move.b  #224,-2(a0)
-        move.b  #255,-640+1(a0)
-        move.b  #255,640+1(a0)
-        move.b  #224,-640(a0)
+        tst.w   d3
+        bmi.s   .ar_left
+        ; --- PRAWO (->) w (364, 240) ---
+        bset    #1,spr_dir_mask
+        lea     240*640+364(a5),a0
+        moveq   #10,d0
+.rp_sh: move.b  #224,-640(a0)
+        move.b  #255,(a0)
         move.b  #224,640(a0)
-        move.b  #255,-1280-1(a0)
-        move.b  #255,1280-1(a0)
+        addq.l  #1,a0
+        dbf     d0,.rp_sh
+        ; Grot 9 px wysokosci
+        move.b  #255,(a0)
+        move.b  #255,-1(a0)
+        move.b  #255,-640-1(a0)
+        move.b  #255,640-1(a0)
+        move.b  #224,-640-2(a0)
+        move.b  #224,640-2(a0)
+        move.b  #255,-1280-3(a0)
+        move.b  #255,1280-3(a0)
+        move.b  #224,-1280-4(a0)
+        move.b  #224,1280-4(a0)
+        move.b  #255,-1920-5(a0)
+        move.b  #255,1920-5(a0)
+        move.b  #255,-2560-6(a0)
+        move.b  #255,2560-6(a0)
         bra.w   .no_off_ind
 .ar_left:
-        ; Grot w lewo (<-)
-        bset    #0,spr_dir_mask         ; SPR3: strzalka LEWO 50 Hz
-        move.b  #255,-4(a0)
-        move.b  #255,-3(a0)
-        move.b  #224,-2(a0)
-        move.b  #224,-1(a0)
-        move.b  #224,(a0)
-        move.b  #224,1(a0)
-        move.b  #224,2(a0)
-        move.b  #255,-640-1(a0)
-        move.b  #255,640-1(a0)
-        move.b  #224,-640(a0)
+        ; --- LEWO (<-) w (276, 240) ---
+        bset    #0,spr_dir_mask
+        lea     240*640+276(a5),a0
+        moveq   #10,d0
+.lp_sh: move.b  #224,-640(a0)
+        move.b  #255,(a0)
         move.b  #224,640(a0)
-        move.b  #255,-1280+1(a0)
-        move.b  #255,1280+1(a0)
+        subq.l  #1,a0
+        dbf     d0,.lp_sh
+        ; Grot 9 px wysokosci
+        move.b  #255,(a0)
+        move.b  #255,1(a0)
+        move.b  #255,-640+1(a0)
+        move.b  #255,640+1(a0)
+        move.b  #224,-640+2(a0)
+        move.b  #224,640+2(a0)
+        move.b  #255,-1280+3(a0)
+        move.b  #255,1280+3(a0)
+        move.b  #224,-1280+4(a0)
+        move.b  #224,1280+4(a0)
+        move.b  #255,-1920+5(a0)
+        move.b  #255,1920+5(a0)
+        move.b  #255,-2560+6(a0)
+        move.b  #255,2560+6(a0)
         bra.w   .no_off_ind
 .ar_vert:
-        cmp.l   #240*640,d4
+        tst.w   d4
         bgt.s   .ar_dn
-        ; Grot w gore (^)
-        bset    #2,spr_dir_mask         ; SPR5: strzalka GORA 50 Hz
-        move.b  #255,-2560(a0)
-        move.b  #255,-1920(a0)
-        move.b  #224,-1280(a0)
-        move.b  #224,-640(a0)
-        move.b  #224,(a0)
-        move.b  #224,640(a0)
-        move.b  #255,-640-1(a0)
-        move.b  #255,-640+1(a0)
-        move.b  #255,-2(a0)
-        move.b  #255,2(a0)
-        move.b  #224,-1(a0)
+        ; --- GORA (^) w (320, 196) ---
+        bset    #2,spr_dir_mask
+        lea     196*640+320(a5),a0
+        moveq   #10,d0
+.up_sh: move.b  #224,-1(a0)
+        move.b  #255,(a0)
         move.b  #224,1(a0)
-        bra.s   .no_off_ind
-.ar_dn:
-        ; Grot w dol (v)
-        bset    #3,spr_dir_mask         ; SPR6: strzalka DOL 50 Hz
-        move.b  #255,2560(a0)
-        move.b  #255,1920(a0)
-        move.b  #224,1280(a0)
-        move.b  #224,640(a0)
-        move.b  #224,(a0)
-        move.b  #224,-640(a0)
+        lea     -640(a0),a0
+        dbf     d0,.up_sh
+        move.b  #255,(a0)
         move.b  #255,640-1(a0)
         move.b  #255,640+1(a0)
-        move.b  #255,-2(a0)
-        move.b  #255,2(a0)
-        move.b  #224,-1(a0)
+        move.b  #224,640-2(a0)
+        move.b  #224,640+2(a0)
+        move.b  #255,1280-3(a0)
+        move.b  #255,1280+3(a0)
+        move.b  #224,1280-4(a0)
+        move.b  #224,1280+4(a0)
+        move.b  #255,1920-5(a0)
+        move.b  #255,1920+5(a0)
+        move.b  #255,2560-6(a0)
+        move.b  #255,2560+6(a0)
+        bra.s   .no_off_ind
+.ar_dn:
+        ; --- DOL (v) w (320, 284) ---
+        bset    #3,spr_dir_mask
+        lea     284*640+320(a5),a0
+        moveq   #10,d0
+.dn_sh: move.b  #224,-1(a0)
+        move.b  #255,(a0)
         move.b  #224,1(a0)
+        lea     640(a0),a0
+        dbf     d0,.dn_sh
+        move.b  #255,(a0)
+        move.b  #255,-640-1(a0)
+        move.b  #255,-640+1(a0)
+        move.b  #224,-640-2(a0)
+        move.b  #224,-640+2(a0)
+        move.b  #255,-1280-3(a0)
+        move.b  #255,-1280+3(a0)
+        move.b  #224,-1280-4(a0)
+        move.b  #224,-1280+4(a0)
+        move.b  #255,-1920-5(a0)
+        move.b  #255,-1920+5(a0)
+        move.b  #255,-2560-6(a0)
+        move.b  #255,-2560+6(a0)
 .no_off_ind:
 
         ; 6. Celownik FreeSpace Open (320, 240)
