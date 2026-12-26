@@ -43,10 +43,35 @@ solaris_ai_step:
         lea     a3d_ents,a0
         adda.w  d0,a0
         tst.w   A3D_E_HULL(a0)
-        ble.s   .sa_nx
+        ble.w   .sa_nx
         move.l  A3D_E_POS_X(a0),fs2_ai_tx
         move.l  A3D_E_POS_Y(a0),fs2_ai_ty
         move.l  A3D_E_POS_Z(a0),fs2_ai_tz
+
+        ; TM-098: mysliwiec/bombowiec strzela TYLKO gdy cel jest w przednim stozku dziobu!
+        ;   (Zero strzelania w bok i do tylu! Okrety liniowe maja wiezyczki 360 st.)
+        btst    #1,A3D_E_FLAGS(a4)
+        bne.s   .sa_do_fire
+        move.l  A3D_E_POS_X(a0),d0
+        sub.l   A3D_E_POS_X(a4),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  A3D_E_POS_Y(a0),d1
+        sub.l   A3D_E_POS_Y(a4),d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  A3D_E_POS_Z(a0),d2
+        sub.l   A3D_E_POS_Z(a4),d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        move.w  A3D_E_FWD_X(a4),d3
+        move.w  A3D_E_FWD_Y(a4),d4
+        move.w  A3D_E_FWD_Z(a4),d5
+        jsr     a3d_vec3_dot
+        tst.l   d0
+        ble.w   .sa_nx                  ; cel z boku lub z tylu -> nie strzelaj!
+
+.sa_do_fire:
 
         ; Zsynchronizuj aktualna pozycje/rotacje strzelca do lustra a3 przed strzalem
         move.l  A3D_E_POS_X(a4),(a3)

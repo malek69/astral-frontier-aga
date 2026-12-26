@@ -225,47 +225,54 @@ fs2_spawn_enemy_bolt:
         move.l  d0,8(a1)
         movem.l (sp)+,d7/a0
         movem.l (sp)+,d4-d6/a0
-        ; Wylicz kierunek do celu (fs2_ai_tx/ty/tz) z ograniczeniem kroku do +/-36 jedn./klatke
+        ; TM-098: Znormalizowana, STALA predkosc wylotowa pocisku (ok. 38 jedn./kl.)
+        ;         niezalezna od dystansu celu!
         move.l  fs2_ai_tx,d0
         sub.l   (a4),d0
         asr.l   #8,d0
-        asr.l   #8,d0
-        asr.l   #4,d0
-        cmp.w   #36,d0
-        ble.s   .eb_x1
-        move.w  #36,d0
-.eb_x1: cmp.w   #-36,d0
-        bge.s   .eb_x2
-        move.w  #-36,d0
-.eb_x2: move.w  d0,12(a1)
-
-        move.l  fs2_ai_ty,d0
-        sub.l   4(a4),d0
-        asr.l   #8,d0
-        asr.l   #8,d0
-        asr.l   #4,d0
-        cmp.w   #36,d0
-        ble.s   .eb_y1
-        move.w  #36,d0
-.eb_y1: cmp.w   #-36,d0
-        bge.s   .eb_y2
-        move.w  #-36,d0
-.eb_y2: move.w  d0,14(a1)
-
-        move.l  fs2_ai_tz,d0
-        sub.l   8(a4),d0
-        asr.l   #8,d0
-        asr.l   #8,d0
-        asr.l   #4,d0
-        cmp.w   #36,d0
-        ble.s   .eb_z1
-        move.w  #36,d0
-.eb_z1: cmp.w   #-36,d0
-        bge.s   .eb_z2
-        move.w  #-36,d0
-.eb_z2: move.w  d0,16(a1)
-        move.w  #160,18(a1)
+        asr.l   #6,d0                   ; dx (jedn. swiata)
+        move.l  fs2_ai_ty,d1
+        sub.l   4(a4),d1
+        asr.l   #8,d1
+        asr.l   #6,d1                   ; dy
+        move.l  fs2_ai_tz,d2
+        sub.l   8(a4),d2
+        asr.l   #8,d2
+        asr.l   #6,d2                   ; dz
+        movem.w d0-d2,-(sp)
+        jsr     a3d_approx_dist3
+        move.w  d0,d3                   ; d3 = dist
+        movem.w (sp)+,d0-d2
+        cmp.w   #16,d3
+        bge.s   .eb_dok
+        moveq   #16,d3
+.eb_dok:
+        ; vx = dx * 38 / dist (skala stalej predkosci!)
+        ext.l   d0
+        muls.w  #38,d0
+        divs.w  d3,d0
+        move.w  d0,12(a1)
+        ext.l   d1
+        muls.w  #38,d1
+        divs.w  d3,d1
+        move.w  d1,14(a1)
+        ext.l   d2
+        muls.w  #38,d2
+        divs.w  d3,d2
+        move.w  d2,16(a1)
+        move.w  #140,18(a1)
         move.b  29(a4),20(a1)
+        ; Rozroznienie broni po typie statku (28(a4)): bombowiec (4) -> rakieta (2),
+        ; okret liniowy (2/3/5) -> ciezka plazma (flag 21(a1)=1), mysliwiec -> laser (0)
+        clr.b   21(a1)
+        move.b  28(a4),d0
+        cmp.b   #4,d0
+        bne.s   .eb_nrm
+        move.b  #2,21(a1)               ; bombowiec: ciezka rakieta/torpeda
+        bra.s   .eb_dn
+.eb_nrm:cmp.b   #2,d0
+        blt.s   .eb_dn
+        move.b  #1,21(a1)               ; okret liniowy: ciezka kula plazmy!
 .eb_dn: movem.l (sp)+,d0-d3/a1
         rts
 
@@ -347,9 +354,16 @@ fs2_update_and_draw_bolts:
         moveq   #FS2_MAX_SHIPS-1,d6
 .ht_lp: tst.w   24(a2)
         ble.w   .ht_nx
+        ; TM-098: pocisk nie przelatuje przez duzy okret liniowy WLASTEJ frakcji!
+        ;   (Blokada strzalu przez kadlub Artemis/Commonwealth/Qahtadnan!)
         move.b  20(a1),d0
         cmp.b   29(a2),d0
-        beq.w   .ht_nx                  ; nie trafiamy statkow wlasnej frakcji!
+        bne.s   .ht_chk
+        cmp.b   #2,28(a2)
+        blt.w   .ht_nx                  ; mysliwce wlasnej druzyny przepuszczaja (avoid FF)
+        cmp.w   #120,18(a1)             ; krotka ochrona przy wylocie z wlasnej lufy okretu
+        bgt.w   .ht_nx
+.ht_chk:
 
         ; Wektor C - P0 (srodek statku (a2) minus pozycja pocisku (a1))
         move.l  (a2),d0
@@ -741,6 +755,34 @@ fs2_update_and_draw_bolts:
 .cnt_c: move.w  d3,d0
         add.w   d4,d0                   ; err = dx + (-dy)
 
+        ; TM-098: 3 WYRAZNIE rozne sylwetki broni (laser / plazma / rakieta!)
+        ;   21(a1) == 0: smukly laser (cyjan 154 / czerwien 188)
+        ;   21(a1) == 1: ciezka kula plazmy 5x5 (zloto/pomarancz 191 + biale jadro 255)
+        ;   21(a1) == 2 lub 20(a1) == 2: rakieta/torpeda z pomaranczowa smuga (190)
+        cmp.b   #1,21(a1)
+        bne.s   .br_nrm
+        ; PLAZMA: jasna kula energetyczna na pozycji fs2_bx1, fs2_by1
+        move.w  fs2_bx1,d0
+        move.w  fs2_by1,d1
+        mulu.w  #640,d1
+        add.w   d0,d1
+        lea     (a0,d1.l),a2
+        move.b  #191,-1280(a2)
+        move.b  #191,-641(a2)
+        move.b  #255,-640(a2)
+        move.b  #191,-639(a2)
+        move.b  #191,-2(a2)
+        move.b  #255,-1(a2)
+        move.b  #255,(a2)
+        move.b  #255,1(a2)
+        move.b  #191,2(a2)
+        move.b  #191,639(a2)
+        move.b  #255,640(a2)
+        move.b  #191,641(a2)
+        move.b  #191,1280(a2)
+        move.w  (sp)+,d7
+        bra.w   .bl_nx
+.br_nrm:
 .br_lp: move.b  d2,-1(a2)
         move.b  #255,(a2)
         move.b  d2,1(a2)
@@ -750,9 +792,13 @@ fs2_update_and_draw_bolts:
         move.b  d2,-641(a2)
         move.b  d2,642(a2)
         cmp.b   #2,20(a1)
+        beq.s   .br_msl
+        cmp.b   #2,21(a1)
         bne.s   .br_st
-        move.b  #255,-1(a2)             ; grubsza smuga spalinowa dla rakiety MX-50
+.br_msl:move.b  #190,-2(a2)             ; gruba ognista smuga rakiety/torpedy
+        move.b  #255,-1(a2)
         move.b  #255,2(a2)
+        move.b  #190,3(a2)
 
 .br_st: move.w  d0,d1
         add.w   d1,d1                   ; e2 = 2 * err

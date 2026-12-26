@@ -422,3 +422,14 @@
 - `engine/aura3d_ai.i`: lagodniejsza krzywa skretu (`asr.w #4,d0` zamiast `#3`) -> plynniejsze, bardziej filmowe luki mysliwcow.
 - `engine/aura3d_beams.i`: zwiekszono rozdzielczosc interpolacji glownej wiazki 3D z `32` do **`64` krokow** -> ciagla, gladka linia bez przerw.
 - Weryfikacja: `PL` 75 068 B, `EN` 75 020 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-098: Fizyka pociskow (stala predkosc wylotowa), 3 rozne bronie i brak strzelania w bok / przez okrety liniowe
+- `fs2_game/fs2_weapons.i`:
+  - **Znormalizowana, stala predkosc wylotowa** pocisku AI (`~38` jedn./kl.) przez `a3d_approx_dist3` niezalezna od odleglosci celu!
+  - **Blokada przelatywania przez duze okrety liniowe wlasnej frakcji** (`type >= 2`, po krotkiej ochronie wylotu `18(a1) > 120`).
+  - **3 wyraznie rozne sylwetki broni** (`21(a1)`):
+    - `0` = smukly **laser** (mysliwce: cyjan `154` / czerwien `188`),
+    - `1` = **ciezka kula plazmy 5x5** (okrety liniowe: zloto/pomarancz `191` + biale jadro `255`),
+    - `2` = **rakieta/torpeda** (bombowce: bialy rdzen + gruba ognista smuga `190`).
+- `fs2_game/solaris_ai.i`: mysliwce i bombowce strzelaja **wylacznie w przednim stozku dziobu** (`a3d_vec3_dot(to_target, fwd) > 0`) — zero strzelania w bok i do tylu!
+- Weryfikacja: `PL` 75 300 B, `EN` 75 252 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
