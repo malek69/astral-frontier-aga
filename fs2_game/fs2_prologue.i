@@ -432,11 +432,20 @@ fs2_iv_s2b: dc.b "FNS ARTEMIS  KRAZOWNIK LOTNISKOWIEC PIATEJ FLOTY",0
 fs2_stage_main_hall:
         bsr.w   ui_reset_cam
         clr.w   fs2_mh_ang
+        clr.w   mh_idle_cnt
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
 .mh_lp: jsr     wait_vbl
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
+        ; TM-071: automatyczny kinowy samograj po 10 s (500 kl.) bezczynnosci!
+        addq.w  #1,mh_idle_cnt
+        cmp.w   #500,mh_idle_cnt
+        blt.s   .mh_no_auto
+        clr.w   mh_idle_cnt
+        jsr     solaris_run_techdemo
+        bra.w   .mh_lp
+.mh_no_auto:
         jsr     fs2_render_space_skybox
         jsr     clear_zbuffer_v2
 
@@ -609,6 +618,10 @@ fs2_stage_main_hall:
         moveq   #1,d0
         rts
 
+        section fs2_bss,bss_p
+        even
+mh_idle_cnt:    ds.w 1
+        section code,code
 fs2_stage_cmd_briefing:
         bsr.w   ui_reset_cam
         clr.w   cam_ox

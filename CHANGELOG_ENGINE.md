@@ -237,6 +237,10 @@
 ## Aktualizacja 2026-12-26 (TM-070 — Silniki i szyby zachowane w `LOD1`)
 - `tools/solaris_pof_exporter.py` (`7a8aa0b9`) + `fs2_game/fs2_models.i` (`08eb2618`): `LOD1` zachowuje teraz **wszystkie** trójkąty dysz silników (`slot=3`) i szyb (`slot=2`) — `fs2_fenris` (`16`), `fs2_capital` (`32`), `fs2_deimos` (`32`), zachowując **`-87%`** oszczędności geometrii.
 
+## Aktualizacja 2026-12-26 (TM-071 — Kinowy samograj wielookrętowy + autostart w hangarze)
+- `fs2_game/solaris_techdemo.i` (`8fdc5f86`): `6` wielookrętowych scen kinowych (w tym **Panorama floty**: `FNS Artemis` + `Fregata` + `Korweta` naraz!) z automatyczną zmianą co `4.5 s`.
+- `fs2_game/fs2_prologue.i` (`1efbbfef`): autostart kinowego samograja po `10 s` (`500` kl.) bezczynności w hangarze (oraz ręcznie pod klawiszem `4`).
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

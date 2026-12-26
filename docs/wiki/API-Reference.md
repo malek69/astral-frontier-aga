@@ -1215,15 +1215,15 @@
 | 45 | **ui_reset_cam** | Podprocedura modułu `fs2_prologue.i` |
 | 61 | **fs2_stage_intro_video** | Podprocedura modułu `fs2_prologue.i` |
 | 432 | **fs2_stage_main_hall** | Podprocedura modułu `fs2_prologue.i` |
-| 612 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
-| 805 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
-| 814 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
-| 823 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
-| 845 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
-| 876 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
-| 910 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
-| 940 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
-| 1002 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
+| 625 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
+| 818 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
+| 827 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
+| 836 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
+| 858 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
+| 889 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
+| 923 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
+| 953 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
+| 1015 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
 
 ## `fs2_game/fs2_ptplayer.i` (4)
 
@@ -1322,7 +1322,7 @@
 
 | Linia | Procedura | Opis działania |
 |---:|---|---|
-| 18 | **solaris_run_techdemo** | Podprocedura modułu `solaris_techdemo.i` |
+| 17 | **solaris_run_techdemo** | Podprocedura modułu `solaris_techdemo.i` |
 
 ## `fs2_game/solaris_tpp.i` (1)
 
