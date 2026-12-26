@@ -92,7 +92,7 @@
 | `fs2_game/solaris_ai.i` | 347 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_obj.i` | 185 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_physics.i` | 269 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/solaris_techdemo.i` | 468 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/solaris_techdemo.i` | 470 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/solaris_tpp.i` | 166 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `tools/build_fs2.py` | 275 | Skrypt budujący binarkę M68k oraz paczki .hdf, .zip i .lha (PL/EN) |
 | `tools/code_cop.py` | 60 | Audytor jakości kodu asemblera (wyrównanie adresów i sekcji) |

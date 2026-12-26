@@ -2573,3 +2573,12 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 ---
 
 ---
+
+## TM-074: Prawdziwy filmowy trailer bitwy 3D AI vs AI (zero udawanych 2D kresek)
+- Przepisano `fs2_game/solaris_techdemo.i` na pelna symulacje bitwy w silniku Aura3D:
+  - laduje prawdziwa misje `M0` + doklada *FNS Artemis* (`type=3`), korwete *Qahtadnan* (`type=5`) i bombowiec *Nephilim* (`type=4`) -> 10 zywych obiektow w `solaris_objs`,
+  - `solaris_ai_step` + `solaris_physics_step` + `solaris_sync_to_legacy` w kazdej klatce (zywa walka AI vs AI),
+  - prawdziwe pociski laserowe 3D z luf `fs2_ship_guns` (`fs2_update_and_draw_bolts`) oraz blyski wylotowe `mflash` i eksplozje 3D (`aura3d_update_draw_particles`),
+  - automatyczny `LOD1` dla okretow liniowych przy `rz >= 4500`,
+  - 4 kinowe kamery 3D (`orbita`, `boczny przelot`, `poscig za Viperem`, `panorama floty`), przelaczane co `5.0 s` lub SPACJA/LPM.
+- Weryfikacja: `PL` 73 408 B, `EN` 73 360 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
