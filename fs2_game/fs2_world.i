@@ -1346,6 +1346,7 @@ fs2_mission_director:
         move.l  (a0),fs2_vortex_x
         move.l  4(a0),fs2_vortex_y
         move.l  8(a0),fs2_vortex_z
+        clr.b   solaris_inited          ; zsynchronizuj nowa fale (slot 4 i 5) do a3d_ents!
         bsr.w   fs2_target_nearest_enemy
         bra.s   .md_dn
 
