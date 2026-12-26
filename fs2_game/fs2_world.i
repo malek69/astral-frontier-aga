@@ -746,7 +746,8 @@ fs2_init_campaign_mission:
         clr.b   fs2_betty_hull_warned
         clr.w   fs2_stage
         move.w  #100,player_shield
-        move.b  #75,ship_throttle
+        ; TM-047: startowy ciag 55 (plynne wejscie do walki bez mijania formacji)
+        move.b  #55,ship_throttle
         move.w  #1,fs2_msg_id
         clr.w   fs2_locked_idx
         move.w  #180,fs2_msg_timer

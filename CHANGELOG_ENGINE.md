@@ -129,6 +129,13 @@
 ## Aktualizacja 2026-12-26 (TM-046 — Przepisanie `fs2_game/fs2_ai.i` od nowa + Wiki)
 - `fs2_game/fs2_ai.i` (`2d4f6c23`): przepisano całkowicie od nowa na wzór *Solaris `ai_profiles.tbl`* — dodano limit `TBL_SLRS_MAX_PLAYER_ATK = 3` jednoczesnych atakujących gracza, separację boids (`< 1500`) między wszystkimi żywymi statkami oraz czyste stany `ATTACK_RUN` / `EVADE` / `CAPITAL`.
 - Odświeżono Wiki projektu (`105` modułów, `987` procedur).
+
+## Aktualizacja 2026-12-26 (TM-047 — Balans prędkości dogfight Solaris i ciaśniejsze łuki AI)
+- `fs2_game/fs2_flight.i` (`f4e4e67a`): `asl.l #7` → `asl.l #6` (gracz przy `throttle=75`: `9.0` jedn./kl. zamiast `18.0`, idealnie zbalansowane z myśliwcami AI `8.0`; `100%` → `12.0`, dopalacz → `22.0`).
+- `fs2_game/fs2_world.i` (`cc4fefc5`): startowy `ship_throttle = 55` (płynne wejście w bitwę).
+- `fs2_game/fs2_weapons.i` (`3c563331`): usunięto duplikat `move.w #100,player_hull`, reset `ship_throttle = 55`.
+- `fs2_game/fs2_ai.i` (`9c66f75f`): `EVADE` od `1600`, timer `36..51` klatek (`0.7–1.0 s`), łuk boczny `±2200` / `±850` (szybki powrót do walki kołowej).
+- Zdeduplikowano i posortowano `docs/TIMEMACHINE.md`, zaktualizowano Wiki (`105` modułów, `987` procedur).
 - `fs2_game/fs2_assets.i` (`abf5455a`) i `fs2_game/fs2_boot.i` (`ae27a243` → `1e0e3e2b`): powiększono `fs2_disk_mus_buf` i limit ładowania z `1250000` B na `1600000` B, dzięki czemu `mus_intro.adp` (`1540004` B), `mus_combat.adp` (`1400004` B) i `mus_hangar.adp` (`1260004` B) nie są już ucinane przy odczycie z dysku.
 - `engine/paula_hal.i` (`6aa940a8` → `bd394d07`): powiększono półbufor muzyki `P14_MUS_BLK` z `8192` B (`291 ms`) do `32768` B (`1.16 s`), aby wyeliminować trzaski przy niskim FPS w intro 3D (`chip_mod` = `82050` B). Zregenerowano dokumentację Wiki (`103` modułów, `983` procedur).
 - **KRYTYCZNY FIX AUDIO (`TM-004`)**: w `engine/paula_hal.i` (`00cb7fdd`), `fs2_game/fs2_assets.i` (`36944d4e`) i `engine/sys_amiga/main.s` (`b88cebfb`) przywrócono `section chip_mod,data_c` (`MEMF_CHIP` zamiast `data_p` wprowadzonego w `e5c3d37`), dzięki czemu bufory DMA Pauli (`p14_mus_b0`, `p14_mus_b1`, `p14_sfx_b0`) ponownie trafiają do prawdziwego **Chip RAM**.

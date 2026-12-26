@@ -474,9 +474,10 @@ fs2_flight_update_360:
         muls.w  d3,d1
         muls.w  d3,d4
         muls.w  d3,d2
-        asl.l   #7,d1
-        asl.l   #7,d4
-        asl.l   #7,d2
+        ; TM-047: balans dogfight Solaris (throttle 75 -> 9.0 jedn./kl., AI -> 8.0, dopalacz -> 22.0)
+        asl.l   #6,d1
+        asl.l   #6,d4
+        asl.l   #6,d2
 
         move.l  ship_vx,d0
         sub.l   d0,d1

@@ -1093,8 +1093,8 @@
 |---:|---|---|
 | 2 | **fs2_flight_init_6dof** | Podprocedura modułu `fs2_flight.i` |
 | 24 | **fs2_flight_update_360** | Podprocedura modułu `fs2_flight.i` |
-| 505 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
-| 592 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
+| 506 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
+| 593 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
 
 ## `fs2_game/fs2_fx_beams.i` (3)
 
@@ -1276,13 +1276,13 @@
 | 676 | **fs2_draw_target_and_lead** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_target_and_lead`) |
 | 739 | **fs2_project_pt_3d** | Podprocedura modułu `fs2_world.i` |
 | 742 | **fs2_init_campaign_mission** | Inicjalizuje podsystem gry (`fs2_init_campaign_mission`) |
-| 1256 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
-| 1387 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
-| 1504 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
-| 1636 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
-| 1653 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
-| 1674 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
-| 1685 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
+| 1257 | **fs2_mission_director** | Podprocedura modułu `fs2_world.i` |
+| 1388 | **fs2_draw_subspace_vortex** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_subspace_vortex`) |
+| 1505 | **fs2_starfield_3d** | Podprocedura modułu `fs2_world.i` |
+| 1637 | **fs2_radar_ring_verts** | Podprocedura modułu `fs2_world.i` |
+| 1654 | **fs2_radar_ring_tris** | Podprocedura modułu `fs2_world.i` |
+| 1675 | **fs2_turret_verts** | Podprocedura modułu `fs2_world.i` |
+| 1686 | **fs2_turret_tris** | Podprocedura modułu `fs2_world.i` |
 
 ## `tools/build_fs2.py` (5)
 

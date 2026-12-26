@@ -213,14 +213,14 @@ fs2_update_shivan_ai:
         btst    #6,30(a4)
         bne.s   .st_evade
 
-        ; STAN 0: ATTACK_RUN - gdy dystans < 2400, przejdz w szeroki unik EVADE!
-        cmp.w   #2400,d6
+        ; STAN 0: ATTACK_RUN - gdy dystans < 1600, przejdz w szeroki unik EVADE!
+        cmp.w   #1600,d6
         bge.s   .st0_fly
         move.b  30(a4),d0
         and.b   #$80,d0
         move.b  31(a4),d4
         and.b   #15,d4
-        add.b   #46,d4                  ; 46..61 klatek uniku (0.9-1.2 s)
+        add.b   #36,d4                  ; 36..51 klatek uniku (0.7-1.0 s)
         or.b    #$40,d4
         or.b    d4,d0
         move.b  d0,30(a4)
@@ -242,7 +242,7 @@ fs2_update_shivan_ai:
         bra.s   .ai_apply_boids
 
 .st_evade:
-        ; STAN 1: EVADE (BREAK_OFF) - szeroki odlot w bok i w gore/dol
+        ; STAN 1: EVADE (BREAK_OFF) - ciasny luk boczny i szybki powrot do walki kolowej
         move.b  30(a4),d0
         move.b  d0,d4
         and.b   #$3f,d4
@@ -257,12 +257,12 @@ fs2_update_shivan_ai:
         eor.b   d7,d0
         btst    #0,d0
         beq.s   .bo_left
-        move.w  #3600,d1
-        move.w  #1100,d2
+        move.w  #2200,d1
+        move.w  #850,d2
         bra.s   .bo_go
 .bo_left:
-        move.w  #-3600,d1
-        move.w  #-1100,d2
+        move.w  #-2200,d1
+        move.w  #-850,d2
 .bo_go: moveq   #3,d4
         bra.s   .ai_apply_boids
 

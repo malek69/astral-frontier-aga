@@ -442,9 +442,8 @@ fs2_update_and_draw_bolts:
 .bh_ok:
         bpl.w   .bl_nx
         move.w  #100,player_hull
-        move.w  #100,player_hull
         move.w  #100,player_shield
-        move.b  #75,ship_throttle
+        move.b  #55,ship_throttle
         bra.w   .bl_nx
 
 .proj_bolt:

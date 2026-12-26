@@ -4,6 +4,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-001 — 2026-12-25 21:33 — Stabilizacja startu DMA Pauli i pełne buforowanie `mus_*.adp`
 
 ### Diagnoza
@@ -36,6 +38,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-002 — 2026-12-25 21:40 — Diagnoza czarnego ekranu znacznikami `SERIAL:` (`$dff032`)
 
 ### Ślad wykonania w Amiberry (`--log`)
@@ -47,6 +51,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - `paula14_init` **nie zawiesza** gry i kończy się poprawnie.
 - Zawieszenie / czarny ekran następuje **w trakcie pierwszej klatki `.iv_lp`** (do sprawdzenia w TM-003: `wait_vbl` / `WaitTOF()` oraz `fs2_render_space_skybox`).
 - Tymczasowe znaczniki `SERIAL:` zostały usunięte, a oba wydania (`PL` i `EN`) przebudowane czysto (`python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0`).
+
+---
 
 ---
 
@@ -69,6 +75,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 ### Wynik testu
 - **Audio Paula (`Chip RAM`)**: **OK — muzyka gra czysto!** (Hunk #5 = `82052` B, flaga `0x1` `MEMF_CHIP`).
 - **Audyt `AuraStudio-IDE`**: `AUDYT XXI WIEKU: AstralFrontier_Solaris_AGA_PL.hdf (20.00 -> 4.06 MB)` → **`STATUS: OK - 100% ZGODNE Z THEA1200!`**
+
+---
 
 ---
 
@@ -99,6 +107,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-005 — 2026-12-25 21:48 — Profilowanie FPS intro 3D (`SERIAL:`) na M68020 (`640×480`)
 
 ### Pomiar klatki (Amiberry Flatpak, `A1200 AGA`, `68020`, `cpu_speed=max`)
@@ -115,6 +125,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - **Klawiatura i przyciski** giną między klatkami, bo jedna klatka trwa **`2.56 s`** (`0.39 FPS`) — krótkie naciśnięcie Space/Enter/LMB znika z `$bfec01` przed kolejnym odczytem.
 - **92.3% czasu klatki** pochłaniają dwie funkcje: `c2p_640x480_to_aga` (`1288 ms`) oraz `draw_mesh_v2` / rasteryzer 3D (`1072 ms`).
 - Tymczasowe znaczniki `SERIAL:` usunięte, buildy `PL` i `EN` przebudowane czysto.
+
+---
 
 ---
 
@@ -146,6 +158,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-008 — 2026-12-25 23:01 — Bare-metal AGA `640×480 @ 31.4 kHz` (`bm_copper`, `BPLCON0 = $8210`, `ERSY = 0`)
 
 ### Diagnoza (`SERIAL:`)
@@ -159,6 +173,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 | Plik | CRC32 przed | CRC32 po | Opis |
 | :--- | :---: | :---: | :--- |
 | `engine/gfx_engine.i` | `90b5ab1e` | `6e068c32` | `bm_copper` `640×480 @ 31.4 kHz`, 32-bit `clr_bm`, `BPLCON0 = $8210` (`ERSY=0`) |
+
+---
 
 ---
 
@@ -188,6 +204,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-010 — 2026-12-25 23:06 — Pełny Bare-Metal (0× `LoadRGB32`) + gotowa paczka `.hdf` + `.uae` dla THEA1200
 
 ### Zmiany i CRC32
@@ -204,6 +222,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
   - `AstralFrontier_Solaris_AGA_PL.hdf`: **`STATUS: OK - 100% ZGODNE Z THEA1200!`** (`20.00 -> 4.06 MB`)
   - `AstralFrontier_Solaris_AGA_EN.hdf`: **`STATUS: OK - 100% ZGODNE Z THEA1200!`** (`20.00 -> 4.06 MB`)
 - `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**
+
+---
 
 ---
 
@@ -229,6 +249,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-012 — 2026-12-25 23:12 — Fix `DDFSTRT`/`DDFSTOP`/`DIWHIGH` dla `HTOTAL=$0071` (`640×480 @ 31.5 kHz`)
 
 ### Przyczyna czarnego ekranu w TM-009/TM-010
@@ -243,6 +265,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 ### Build i Wiki
 - `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` i `EN`)
 - `python3 tools/gen_wiki.py` → **`WIKI OK: 103 modulow, 983 procedur`**
+
+---
 
 ---
 
@@ -273,6 +297,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-014 — 2026-12-25 23:27 — **PEŁNE `640×480` BARE-METAL Z `.hdf` RDB POTWIERDZONE ZRZUTEM!**
 
 ### Zmiany w `engine/gfx_engine.i` (`064c7d84` → `addb11f0`)
@@ -290,6 +316,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-015 — 2026-12-25 23:36 — **32-bitowy C2P Miki Kalmsa (`c2p1x1_8_c5`) + profil `Turbo 68040 JIT` `.uae`**
 
 ### Zmiany i CRC32
@@ -301,6 +329,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ### Dowód wizualny
 - `/tmp/amiberry_040b.png` (`94 231` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **100% bit-do-bitu idealny `FNS Artemis` 3D**, mgławica, gwiazdy i polskie napisy intro!
+
+---
 
 ---
 
@@ -325,6 +355,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-017 — 2026-12-25 23:44 — Czysty ekran `640×480` bez paska na dole + mikro-optymalizacja `aura3d_raster.i`
 
 ### Zmiany i CRC32
@@ -336,6 +368,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 ### Dowód wizualny
 - `/tmp/amiberry_tm017.png` (`91 374` B) prosto z `AstralFrontier_Solaris_AGA_PL.hdf`: **krystalicznie czysty ekran `640×480`, zero paska pod ostatnią linią**, `FNS Artemis` 3D, mgławica, gwiazdy i polskie napisy intro!
 - Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `982` procedur**.
+
+---
 
 ---
 
@@ -361,6 +395,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-019 — 2026-12-25 23:49 — Fix zawieszki IRQ Level 3 (przeniesienie `vbl_poll_kbd_lmb` do `wait_vbl`)
 
 ### Przyczyna regresji z TM-018
@@ -373,6 +409,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ### Weryfikacja
 - Zrzut `/tmp/amiberry_tm019.png` (`91 374` B — co do bajta identyczny z perfekcyjnym `TM-017`!).
+
+---
 
 ---
 
@@ -398,6 +436,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-021 — 2026-12-25 23:58 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej wierszy)
 
 ### Zmiany i CRC32
@@ -409,6 +449,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Zrzut `/tmp/amiberry_tm021.png` (`91 376` B vs `91 374` B w `TM-019` — **piksel-w-piksel identyczny obraz!**).
 - Build `PL` i `EN`: kod `0` (`code` `69 246` B) | Wiki: **`103` modułów, `983` procedur**.
 - Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
 
 ---
 
@@ -430,6 +472,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-023 — 2026-12-26 00:23 — Optymalizacja `draw_uv_z_tri` w `engine/aura3d_raster.i`
 
 ### Zmiany i CRC32
@@ -441,6 +485,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 - Zrzut `/tmp/amiberry_tm023.png` (`91 377` B — co do bajta identyczny z `TM-022`).
 - Build `PL` i `EN`: kod `0` | Wiki: **`103` modułów, `983` procedur**.
 - Świeży `AstralFrontier_Solaris_AGA_PL.hdf` zsynchronizowany na pendrive `/run/media/malek69/EBF6-F1CB/`.
+
+---
 
 ---
 
@@ -463,6 +509,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 
 ---
 
+---
+
 ## TM-025 — 2026-12-26 00:31 — Wyniesienie obcinania `y_end` i `cnop 0,4` w `scan_uvz_edge` (`engine/aura3d_raster.i`)
 
 ### Zmiany i CRC32
@@ -477,6 +525,8 @@ Chronologiczny dziennik punktów kontrolnych z sumami **CRC32**, zmianami i wyni
 ### Weryfikacja
 - Build `PL` (`69 258` B) i `EN` (`69 210` B): kod `0`.
 - Zrzut `/tmp/amiberry_tm025f.png` (`90K`, `770×638`, `AstralFrontier_Solaris_AGA_PL_Turbo040.uae`): pełne `640×480` bez regresji, czysty obraz `FNS Artemis` 3D, mgławica, gwiazdy, polskie napisy.
+
+---
 
 ---
 
@@ -508,6 +558,8 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 
 ---
 
+---
+
 ## TM-027 — 2026-12-26 00:43 — Optymalizacja `fs2_render_space_skybox` (`2×` mniej odczytów mgławicy) + weryfikacja przejścia do hangaru
 
 ### Zmiany i CRC32
@@ -526,6 +578,8 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 
 ---
 
+---
+
 ## TM-028 — 2026-12-26 00:47 — Rozszerzenie kampanii Solaris (10 unikalnych misji) + pełne podpięcie audio (radio/Betty/alert)
 
 ### Zmiany i CRC32
@@ -539,6 +593,8 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 ### Weryfikacja
 - Build `PL` (`69 344` B, `fs2_vp_camp = 2 808` B) i `EN` (`69 296` B): kod `0`.
 - Zrzut `/tmp/amiberry_tm028_sol.png` (`95K`, `770×638`, `JIT=8192 KB`): czysty obraz `640×480` bez regresji.
+
+---
 
 ---
 
@@ -561,6 +617,8 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 
 ---
 
+---
+
 ## TM-030 — 2026-12-26 00:55 — Naprawa celów odpraw (`data/m00..m09.pak`) i responsywnego sterowania w hangarze oraz odprawie
 
 ### Zmiany i CRC32
@@ -576,6 +634,8 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 
 ---
 
+---
+
 ## TM-031 — 2026-12-26 00:57 — Pełne 10-liniowe polskie odprawy fabularne Solaris (`data/m00.pak` – `data/m09.pak`)
 
 ### Zmiany
@@ -585,6 +645,8 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 ### Weryfikacja
 - Build `PL` (`69 472` B) i `EN` (`69 428` B): kod `0`.
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
 
 ---
 
@@ -605,6 +667,8 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 
 ---
 
+---
+
 ## TM-033 — 2026-12-26 01:02 — Import 18 misji `11.fs2`–`28.fs2` + dialogi VN, 10 rang z `rank.tbl` oraz stałe z `ai_profiles.tbl`
 
 ### Zmiany i CRC32
@@ -618,6 +682,8 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 ### Weryfikacja
 - Build `PL` (`69 604` B) i `EN` (`69 560` B): kod `0`.
 - Test w Amiberry (`JIT=8192 KB`, `15 s` intro → hangar) uruchomiony.
+
+---
 
 ---
 
@@ -639,6 +705,8 @@ Skonwertowano 6 głównych efektów dźwiękowych **bezpośrednio z oryginalnych
 
 ---
 
+---
+
 ## TM-035 — 2026-12-26 09:07 — Czytelny font **`5×10` px** na intro, w hangarze, na planszach odpraw i w HUD
 
 ### Przyczyna nieczytelności
@@ -653,6 +721,8 @@ W `640×480` AGA (`HIRES LACE`) funkcja `fs2_draw_mini_text` (`fs2_game/fs2_hud.
 - Build `PL` (`69 612` B) i `EN` (`69 564` B): kod `0`.
 - Zrzut intro `/tmp/amiberry_tm035b.png` (`101K`, `770×638`, `JIT=8192 KB`): ogromna poprawa czytelności i ostrości wszystkich napisów.
 - **Ważna obserwacja diagnostyczna:** przy dwukrotnym szybkim starcie Amiberry `task-1495` dał chwilowe `21K` przy zerze błędów w logu — natychmiastowy ponowny start dał czyste `101K` (warto zawsze poprzedzać `flatpak run` komendą `flatpak kill com.blitterstudio.amiberry`).
+
+---
 
 ---
 
@@ -673,6 +743,8 @@ W etykiecie `.iv_ui:` brakowało ustawienia współrzędnych `d0` i `d1` przed `
 
 ---
 
+---
+
 ## TM-037 — 2026-12-26 09:12 — **KRYTYCZNY FIX: ładowanie statków z tekstu odprawy ASCII zamiast `vp_camp_ships`**
 
 ### Przyczyna braku przeciwników i dziwnego zachowania skrzydłowego
@@ -687,6 +759,8 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 ### Weryfikacja
 - Build `PL` i `EN`: kod `0`.
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
 
 ---
 
@@ -705,6 +779,8 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 
 ---
 
+---
+
 ## TM-039 — 2026-12-26 09:19 — **KRYTYCZNY FIX: teleportowanie kamery w `fs2_target_nearest_enemy` + prawdziwe punkty dział `cwfighter.pof`**
 
 ### Zmiany i CRC32
@@ -716,6 +792,8 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 ### Weryfikacja
 - Build `PL` (`69 732` B) i `EN` (`69 688` B): kod `0`.
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
 
 ---
 
@@ -735,6 +813,8 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 
 ---
 
+---
+
 ## TM-041 — 2026-12-26 09:31 — `2.5×` większy sektor bojowy M0 i szerokie łuki AI (koniec kręcenia w kółko)
 
 ### Zmiany i CRC32
@@ -748,64 +828,6 @@ W `fs2_init_campaign_mission` (`fs2_game/fs2_world.i:701–705`) po wykryciu nag
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
-
-## TM-043 — 2026-12-26 09:38 — Sekwencja startowa DMA/copperlisty w `engine/gfx_engine.i` + diagnoza `SERIAL:`
-
-### Zmiany i CRC32
-| Plik | CRC32 po | Opis |
-| :--- | :---: | :--- |
-| `engine/gfx_engine.i` | `c944b674` | Czyszczenie `INTREQ` (`$0180`), `COP1LC`, `DMACON=$83c0`, potem `COPJMP1` i reset `BPL1DAT` (wg Amiga HRM) |
-
----
-
-## TM-044 — 2026-12-26 09:40 — **ROZWIĄZANIE GŁÓWNEJ ZAGADKI: `Permit()` bez `Forbid()` w `fs2_load_file_dos` (`4/4 = 100%` startów!)**
-
-### Przyczyna wszystkich losowych czarnych ekranów (`~75%` startów!)
-Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED `sys_takeover` (`$0102`)**, wewnątrz `fs2_load_file_dos` (`fs2_game/fs2_boot.i`):
-- Funkcja wywoływała `Permit()` (`-138(a6)`) **7× pod rząd bez wcześniejszego `Forbid()`**, co obniżało `ExecBase->TDNestCnt` (`295(a6)`) z `-1` aż do `-8`, niszcząc stan Exec i zawieszając ładowanie DOS.
-
-### Zmiana i CRC32
-| Plik | CRC32 po | Opis |
-| :--- | :---: | :--- |
-| `fs2_game/fs2_boot.i` | `81fb9556` | Dodano `tst.b 295(a6) / bmi.s .lf_no_perm` przed `jsr -138(a6)` (`Permit()` wywoływane wyłącznie, gdy `Forbid()` było aktywne) |
-
-### Weryfikacja (`4/4` = `100.0%`!)
-- **Przed TM-044:** `1/4` (`92K`, `20K`, `20K`, `20K`).
-- **Po TM-044:** **`4/4`** (`91 695 B`, `92 231 B`, `91 695 B`, `91 695 B`) — każde uruchomienie przeszło `$0101` → `$0102` → `$0103` w `< 1.1 s`!
-- Build `PL` (`69 788` B) i `EN` (`69 740` B): kod `0`.
-- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
-
----
-
-## TM-045 — 2026-12-26 09:43 — Analiza nagrania `.webm`: pełna skala kolizji `>> 14`, odświeżenie `d4/d6` w tej samej klatce i dystans walki `2600`
-
-### Wnioski z nagrania `Nagranie_ekranu_20261226_094108.webm` (`f_01.png`–`f_04.png`)
-- Radar `360°` działa poprawnie, a grafika 3D jest ostra bez kurczenia do środka ekranu.
-- Przyczyną `DYSTANS 158 → 105 → 034` i wlatywania w czerwony kadłub było wypychanie ze zbyt małą skalą (`asl.l #5` zamiast pełnej `asl.l #6` = `>> 14`), brak odświeżenia `d4/d6` przed rysowaniem siatki w tej samej klatce oraz zbyt mały dystans `BREAK_OFF` (`1800`).
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_world.i` | `71818a34` | `121c1b3f` | Bezpieczny promień `R=680`/`1150`, pełne wypchnięcie w skali `>> 14` (`asl.l #6`), natychmiastowe odświeżenie `d4`/`d6` przed rysowaniem w tej samej klatce; usunięto trwałe przycinanie ciągu `ship_throttle=42` |
-| `fs2_game/fs2_ai.i` | `00059e26` | `d9209216` | Dystans odejścia `BREAK_OFF` podniesiony z `1800` na **`2600`** (`70..101` klatek), offset szyku zwiększony na **`1200`/`800`** |
-
-### Weryfikacja
-- Build `PL` (`69 808` B) i `EN` (`69 760` B): kod `0`.
-- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
-
----
-
-## TM-046 — 2026-12-26 09:46 — **Przepisanie `fs2_game/fs2_ai.i` od nowa (AI v3.0: limit 3 atakujących, separacja boids, czyste stany)**
-
-### Zmiany i CRC32
-| Plik | CRC32 przed | CRC32 po | Opis |
-| :--- | :---: | :---: | :--- |
-| `fs2_game/fs2_ai.i` | `d9209216` | `2d4f6c23` | Całkowicie przepisany moduł AI na wzór *FreeSpace 2 Open / Solaris `ai_profiles.tbl`*: **limit jednoczesnych atakujących gracza `TBL_SLRS_MAX_PLAYER_ATK = 3`**, **separacja boids (`< 1500`) między wszystkimi żywymi statkami** (koniec sklejania niebieskiego z czerwonym), stany `ATTACK_RUN` (`>= 2400`) → `EVADE` (`46..61` klatek) → `CAPITAL_SHIP`, bezpieczne 32-bit `divs.l`, intensywny ogień seriami (`and.w #15`) |
-| `docs/wiki/*` | — | zaktual. | Przebudowana Wiki projektu (`python3 tools/gen_wiki.py`): **`105` modułów, `987` procedur** |
-
-### Weryfikacja
-- Build `PL` (`69 964` B) i `EN` (`69 916` B): kod `0`.
-- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
 
@@ -830,12 +852,16 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+---
+
 ## TM-043 — 2026-12-26 09:38 — Sekwencja startowa DMA/copperlisty w `engine/gfx_engine.i` + diagnoza `SERIAL:`
 
 ### Zmiany i CRC32
 | Plik | CRC32 po | Opis |
 | :--- | :---: | :--- |
 | `engine/gfx_engine.i` | `c944b674` | Czyszczenie `INTREQ` (`$0180`), `COP1LC`, `DMACON=$83c0`, potem `COPJMP1` i reset `BPL1DAT` (wg Amiga HRM) |
+
+---
 
 ---
 
@@ -858,6 +884,8 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+---
+
 ## TM-045 — 2026-12-26 09:43 — Analiza nagrania `.webm`: pełna skala kolizji `>> 14`, odświeżenie `d4/d6` w tej samej klatce i dystans walki `2600`
 
 ### Wnioski z nagrania `Nagranie_ekranu_20261226_094108.webm` (`f_01.png`–`f_04.png`)
@@ -876,6 +904,8 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+---
+
 ## TM-046 — 2026-12-26 09:46 — **Przepisanie `fs2_game/fs2_ai.i` od nowa (AI v3.0: limit 3 atakujących, separacja boids, czyste stany)**
 
 ### Zmiany i CRC32
@@ -889,3 +919,25 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
 
 ---
+
+---
+
+## TM-047 — 2026-12-26 09:50 — **Balans prędkości lotu (dogfight Solaris) i ciaśniejsze łuki AI**
+
+### Diagnoza (na podstawie nagrania `Nagranie_ekranu_20261226_094640.webm`)
+- Analiza matematyczna klatek `f_01.png`–`f_03.png` i kodu wykazała ogromną dysproporcję prędkości:
+  - **Gracz** (`fs2_flight.i`, `throttle=75`, `lsr.w #3` = `9`, `asl.l #7`): **`18.0` jedn./klatkę (`900` jedn./s)** — ponad `2.25×` szybciej od myśliwców AI (`8.0` jedn./klatkę) i `18×` szybciej od krążowników!
+  - Gracz po prostu przelatywał obok całej formacji w `2` sekundy (dlatego na `f_03.png` wszystkie kropki radaru były już `1920` jedn. za graczem).
+- W `fs2_weapons.i:444` znaleziono też zduplikowane `move.w #100,player_hull`.
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/fs2_flight.i` | `f4e4e67a` | `asl.l #7` → `asl.l #6` (`throttle=55` → `6.0`, `75` → `9.0`, `100` → `12.0`, dopalacz → `22.0` jedn./kl.) |
+| `fs2_game/fs2_world.i` | `cc4fefc5` | Startowy `ship_throttle = 55` (płynne wejście w walkę kołową bez mijania formacji) |
+| `fs2_game/fs2_weapons.i` | `3c563331` | Usunięto duplikat `move.w #100,player_hull` i wyrównano reset `ship_throttle = 55` |
+| `fs2_game/fs2_ai.i` | `9c66f75f` | `EVADE` od `1600` (było `2400`), timer `36..51` kl. (`0.7–1.0 s`), łuk boczny `±2200` / `±850` |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `69 956 B`, `EN` `69 908 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 105 modulow, 987 procedur`
