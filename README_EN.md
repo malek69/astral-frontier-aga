@@ -55,18 +55,19 @@ The repository currently contains **`46` engine modules (`engine/*.i`)** and **`
 - [ ] **Large `.pof` station geometry (`data/shp_6.msh`)** and full playthrough/audio pass across all 29 missions.
 - [ ] **Dedicated `Emu68` / `AGAStorm` / `PiStorm32` profile** in `releases/`.
 
-## Requirements & Measured Performance (`v2.0.6`)
+## Requirements & Measured Performance (`v2.0.6` / `v2.0.7-dev`)
 
-| Environment | Configuration | Measured Behavior |
+| Environment | Configuration | Measured Result |
 | :--- | :--- | :--- |
-| **PC (Amiberry / WinUAE / FS-UAE)** | `MC68040` + **JIT `8192 KB`**, `4 MB Chip`, `8 MB Fast`, `16 MB Z3`, AGA `640×480` | Runs smoothly (tested profile: `releases/AstralFrontier_Solaris_AGA_PL_Turbo040.uae`). |
-| **Physical THEA1200 (USB)** | `AstralFrontier_Solaris_AGA_PL.hdf` + `.cfg` (`68040`, `cpu_speed=max`, `chipmem=4`, `fastmem=8`, `z3mem=16`) | **~5 FPS** on title screen, **~1 FPS** in 14-ship techdemo (needs optimization). Note: *“dynamic”* picture mode on a TV/monitor can crush dark purple nebula shades to black. |
+| **PC (Amiberry / WinUAE / FS-UAE)** | `MC68020` + **JIT `16384 KB`**, `4 MB Chip`, `8 MB Fast`, `16 MB Z3`, AGA `640×480 @ 50 Hz` | **`25 FPS`** at start near *Artemis*, then full **`50 FPS`**. |
+| **Physical THEA1200 (USB)** | `AstralFrontier_Solaris_AGA_EN.hdf` + `.cfg` (`68020`, `cpu_speed=max`, `cachesize=16384`, `comp_trustbyte=indirect`, `chip=4`, `fast=8`, `z3=16`) | **`2–5 FPS`** in full battle (with `LOD_MID`), up to **`12 FPS`** with fighters only. |
+| **Emu68 / PiStorm32 / AGAStorm** | `releases/AstralFrontier_Solaris_AGA_EN_Emu68.uae` (`68020` integer, zero FPU/040) | Fully ready (`WRITABLE labels in code section: 0 []`). |
 
 ## Local Release Builds (`releases/`) & Downloads
 
-Bootable `.hdf` images (20 MB RDB) and `.zip` packages are built locally with `tools/` (large binaries are not committed to Git):
-- **PL build:** `releases/AstralFrontier_Solaris_AGA_PL.hdf`, `AstralFrontier_Solaris_AGA_PL.cfg`, `AstralFrontier_Solaris_AGA_PL_FSUAE.zip`, `AstralFrontier_Solaris_AGA_PL_Turbo040.uae`
-- **EN build:** `releases/AstralFrontier_Solaris_AGA_EN.hdf`, `AstralFrontier_Solaris_AGA_EN.cfg`, `AstralFrontier_Solaris_AGA_EN_FSUAE.zip`, `AstralFrontier_Solaris_AGA_EN.uae`
+Bootable `.hdf` images (**`9 MB` RDB**, `8 MB` FFS partition) and `.zip` packages are built locally with `tools/` (large binaries are not committed to Git; `.lha` packages are paused):
+- **PL build:** `releases/AstralFrontier_Solaris_AGA_PL.hdf`, `AstralFrontier_Solaris_AGA_PL.cfg`, `releases/AstralFrontier_Solaris_AGA_PL_FSUAE.zip`, `releases/AstralFrontier_Solaris_AGA_PL_Emu68.uae`
+- **EN build:** `releases/AstralFrontier_Solaris_AGA_EN.hdf`, `AstralFrontier_Solaris_AGA_EN.cfg`, `releases/AstralFrontier_Solaris_AGA_EN_FSUAE.zip`, `releases/AstralFrontier_Solaris_AGA_EN_Emu68.uae`
 - **GitHub Releases:** [github.com/malek69/astral-frontier-aga/releases](https://github.com/malek69/astral-frontier-aga/releases)
 
 > 📖 **Porting Other FS2 Open Mods:** see [Modding Guide (EN)](MODDING_EN.md) | [Przewodnik Modowania (PL)](MODDING.md) and run `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
@@ -77,17 +78,33 @@ Bootable `.hdf` images (20 MB RDB) and `.zip` packages are built locally with `t
 | :---: | :---: | :---: | :---: |
 | **1. 3D Hangar — *Viper Defender*** | **2. VN Briefing — *Task Force 55*** | **3. 360° Combat — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
 
-## Controls
+## Controls (100% playable with THEA1200 Joypad + Keyboard / Mouse)
+
+### THEA1200 Joypad (7-button CD32 protocol — no keyboard or mouse required)
+
+| Joypad Button | 360° Combat | Hangar / VN Briefing / Menus |
+| :--- | :--- | :--- |
+| **D-Pad** | 360° flight (`Pitch` / `Yaw`) | — |
+| **`A` (Red)** | Primary cannons | Confirm / Next / Launch mission / Skip intro |
+| **`B` (Blue)** | Homing missile (`LOCK`) | Launch mission / Techdemo (hangar) / Exit |
+| **`X` (Green)** | Nearest / Next target (`E`/`T`) | Cycle mission (hangar) / Primary weapon (briefing) |
+| **`Y` (Yellow)** | Afterburner | 3D Gauntlet (hangar) / Missiles (briefing) |
+| **`L1`** | Decrease throttle | — |
+| **`R1`** | Increase throttle | — |
+| **`L1 + R1`** | Equalize shields (4 quadrants) | — |
+| **`X + Y`** | Exit combat / return | — |
+
+### Keyboard & Mouse
 
 | Key / Controller | Action |
 | :--- | :--- |
-| **Mouse / USB Joypad / Arrows** | 360° flight control (Pitch / Yaw) |
-| **`LMB` / `Space`** | Primary cannons / Confirm |
+| **Mouse / Arrows** | 360° flight control (`Pitch` / `Yaw`) |
+| **`LMB` / `Space` / `Enter`** | Primary cannons / Confirm / Skip intro |
 | **`RMB` / `Tab`** | Afterburner |
 | **`M` / `Left Alt`** | Homing missile |
 | **`E` / `T`** | Nearest / Next target |
 | **`F2`** | Toggle 3D Camera: Cockpit ↔ External Chase Cam |
 | **`C`** | Center heading on squadron |
 | **`Q` / `A` / `F` / `Backspace` / `\`** | Engine throttle (`0%–100%`) |
-| **`1`–`4` / `S` / `R` / `V`** | `ETS` power / Subsystems / Equalize shields / Wingman orders |
+| **`1`–`4` / `S` / `R` / `V`** | `ETS` power / Subsystems / Equalize shields / Wingman orders (`4` in hangar = Techdemo) |
 | **`Esc`** | Return to hangar & save progress (`data/pilot.sav`) |

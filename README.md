@@ -55,18 +55,19 @@ Repozytorium obejmuje **`46` modułów silnika `engine/*.i`** oraz **`34` moduł
 - [ ] **Geometria dużych stacji `.pof` (`data/shp_6.msh`)** oraz pełny przegląd odsłuchowy/fabularny 29 misji.
 - [ ] **Osobny profil `Emu68` / `AGAStorm` / `PiStorm32`** w `releases/`.
 
-## Wymagania i wydajność (stan realny `v2.0.6`)
+## Wymagania i wydajność (stan realny `v2.0.6` / `v2.0.7-dev`)
 
-| Środowisko | Konfiguracja | Zachowanie `v2.0.5` |
+| Środowisko | Konfiguracja | Zmierzony wynik |
 | :--- | :--- | :--- |
-| **PC (Amiberry / WinUAE / FS-UAE)** | `MC68040` + **JIT `8192 KB`**, `4 MB Chip`, `8 MB Fast`, `16 MB Z3`, AGA `640×480` | Działa płynnie (testowany profil `releases/AstralFrontier_Solaris_AGA_PL_Turbo040.uae`). |
-| **Fizyczny THEA1200 (USB)** | `AstralFrontier_Solaris_AGA_PL.hdf` + `.cfg` (`68040`, `cpu_speed=max`, `chipmem=4`, `fastmem=8`, `z3mem=16`) | **~5 FPS** na planszy tytułowej, **~1 FPS** w techdemie 14 statków (wymaga optymalizacji). Uwaga: tryb obrazu *„dynamiczny”* w TV/monitorze może wycinać ciemne odcienie fioletowej mgławicy. |
+| **PC (Amiberry / WinUAE / FS-UAE)** | `MC68020` + **JIT `16384 KB`**, `4 MB Chip`, `8 MB Fast`, `16 MB Z3`, AGA `640×480 @ 50 Hz` | **`25 FPS`** na starcie przy burcie *Artemis*, potem pełne **`50 FPS`**. |
+| **Fizyczny THEA1200 (USB)** | `AstralFrontier_Solaris_AGA_PL.hdf` + `.cfg` (`68020`, `cpu_speed=max`, `cachesize=16384`, `comp_trustbyte=indirect`, `chip=4`, `fast=8`, `z3=16`) | **`2–5 FPS`** w pełnej bitwie (z `LOD_MID`), do **`12 FPS`** przy samych myśliwcach. |
+| **Emu68 / PiStorm32 / AGAStorm** | `releases/AstralFrontier_Solaris_AGA_PL_Emu68.uae` (`68020` integer, zero FPU/040) | Pełna gotowość (`WRITABLE labels in code section: 0 []`). |
 
 ## Paczki lokalne (`releases/`) i pobieranie
 
-Gotowe obrazy bootowalne `.hdf` (20 MB RDB) oraz paczki `.zip` budowane są lokalnie przez narzędzia w `tools/` (pliki binarne nie są przechowywane w repozytorium Git):
-- **Wersja PL:** `releases/AstralFrontier_Solaris_AGA_PL.hdf`, `AstralFrontier_Solaris_AGA_PL.cfg`, `AstralFrontier_Solaris_AGA_PL_FSUAE.zip`, `AstralFrontier_Solaris_AGA_PL_Turbo040.uae`
-- **Wersja EN:** `releases/AstralFrontier_Solaris_AGA_EN.hdf`, `AstralFrontier_Solaris_AGA_EN.cfg`, `AstralFrontier_Solaris_AGA_EN_FSUAE.zip`, `AstralFrontier_Solaris_AGA_EN.uae`
+Gotowe obrazy bootowalne `.hdf` (**`9 MB` RDB**, partycja `8 MB` FFS) oraz paczki `.zip` budowane są lokalnie przez narzędzia w `tools/` (pliki binarne nie są przechowywane w repozytorium Git; paczki `.lha` są wstrzymane):
+- **Wersja PL:** `releases/AstralFrontier_Solaris_AGA_PL.hdf`, `AstralFrontier_Solaris_AGA_PL.cfg`, `releases/AstralFrontier_Solaris_AGA_PL_FSUAE.zip`, `releases/AstralFrontier_Solaris_AGA_PL_Emu68.uae`
+- **Wersja EN:** `releases/AstralFrontier_Solaris_AGA_EN.hdf`, `releases/AstralFrontier_Solaris_AGA_EN.cfg`, `releases/AstralFrontier_Solaris_AGA_EN_FSUAE.zip`, `releases/AstralFrontier_Solaris_AGA_EN_Emu68.uae`
 - **Opublikowane wydania GitHub:** [github.com/malek69/astral-frontier-aga/releases](https://github.com/malek69/astral-frontier-aga/releases)
 
 > 📖 **Tworzenie własnych konwersji modów:** zobacz [Przewodnik Modowania (PL)](MODDING.md) | [Modding Guide (EN)](MODDING_EN.md) oraz `./start_workbench.sh` (**Solaris 3D & Texture Workbench**).
@@ -77,17 +78,33 @@ Gotowe obrazy bootowalne `.hdf` (20 MB RDB) oraz paczki `.zip` budowane są loka
 | :---: | :---: | :---: | :---: |
 | **1. Hangar 3D — *Viper Defender*** | **2. Odprawa VN — *Task Force 55*** | **3. Walka 360° — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
 
-## Sterowanie
+## Sterowanie (100% grywalne padem THEA1200 + klawiatura / mysz)
+
+### Pad THEA1200 (7 przycisków CD32 — bez klawiatury i myszy)
+
+| Przycisk pada | Walka 360° | Hangar / Odprawa VN / Menu |
+| :--- | :--- | :--- |
+| **D-Pad** | Lot 360° (`Pitch` / `Yaw`) | — |
+| **`A` (Czerwony)** | Działka główne | Zatwierdzenie / Dalej / Start misji / Pomiń intro |
+| **`B` (Niebieski)** | Rakieta samonaprowadzająca (`LOCK`) | Start misji / Techdemo (w hangarze) / Wyjście |
+| **`X` (Zielony)** | Najbliższy / kolejny cel (`E`/`T`) | Zmień misję (hangar) / Broń główna (odprawa VN) |
+| **`Y` (Żółty)** | Dopalacz (Afterburner) | Poligon 3D (hangar) / Rakiety (odprawa VN) |
+| **`L1`** | Zmniejsz ciąg silników | — |
+| **`R1`** | Zwiększ ciąg silników | — |
+| **`L1 + R1`** | Wyrównanie tarcz (4 kwadranty) | — |
+| **`X + Y`** | Wyjście z walki / powrót | — |
+
+### Klawiatura i mysz
 
 | Klawisz / Kontroler | Akcja |
 | :--- | :--- |
-| **Mysz / Pad USB / Strzałki** | Lot 360° (Pitch / Yaw) |
-| **`LPM` / `Spacja`** | Działka główne / Zatwierdzenie |
+| **Mysz / Strzałki** | Lot 360° (`Pitch` / `Yaw`) |
+| **`LPM` / `Spacja` / `Enter`** | Działka główne / Zatwierdzenie / Pomiń intro |
 | **`PPM` / `Tab`** | Dopalacz (Afterburner) |
 | **`M` / `Lewy Alt`** | Rakieta samonaprowadzająca |
 | **`E` / `T`** | Najbliższy / kolejny cel |
 | **`F2`** | Przełączenie kamery 3D: Kokpit ↔ Widok zewnętrzny (Chase Cam) |
 | **`C`** | Wycentrowanie kursu na eskadrę |
 | **`Q` / `A` / `F` / `Backspace` / `\`** | Ciąg silników (`0%–100%`) |
-| **`1`–`4` / `S` / `R` / `V`** | Energia `ETS` / Podsystemy / Wyrównanie tarcz / Rozkazy eskadry |
+| **`1`–`4` / `S` / `R` / `V`** | Energia `ETS` / Podsystemy / Wyrównanie tarcz / Rozkazy eskadry (`4` w hangarze = Techdemo) |
 | **`Esc`** | Powrót do hangaru i zapis postępu (`data/pilot.sav`) |
