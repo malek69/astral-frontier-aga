@@ -81,28 +81,28 @@ draw_mesh_v2:
     bpl.s   .dy01
     neg.w   d0
 .dy01:
-    cmp.w   #200,d0
+    cmp.w   #340,d0
     bgt.w   .dm_skip_tri
     move.w  (a5),d0
     sub.w   (a3),d0
     bpl.s   .dx20
     neg.w   d0
 .dx20:
-    cmp.w   #260,d0
+    cmp.w   #420,d0
     bgt.w   .dm_skip_tri
     move.w  2(a5),d0
     sub.w   2(a3),d0
     bpl.s   .dy20
     neg.w   d0
 .dy20:
-    cmp.w   #200,d0
+    cmp.w   #340,d0
     bgt.w   .dm_skip_tri
     move.w  2(a4),d0
     sub.w   2(a5),d0
     bpl.s   .dy12
     neg.w   d0
 .dy12:
-    cmp.w   #200,d0
+    cmp.w   #340,d0
     bgt.w   .dm_skip_tri
 
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
@@ -122,8 +122,6 @@ draw_mesh_v2:
     bpl.s   .dm_pos_area
     neg.l   d0
 .dm_pos_area:
-    cmp.l   #24,d0                  ; odrzuc mikrotrojkaty (<12 px^2 na 640x480)
-    blt.w   .dm_skip_tri
 
     ; Zbuduj pakiet 3 wierzcholkow dla draw_uv_z_tri w v2_tri_pkt
     lea     v2_tri_pkt,a6
