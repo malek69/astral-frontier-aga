@@ -1231,3 +1231,20 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
 
 ---
+
+## TM-057 — 2026-12-26 10:29 — **Sprężynowa kamera TPP (spring lag) i poprawiona kolejność `AI → Fizyka → TPP → Rysowanie`**
+
+### Diagnoza
+- W `TM-055/056` `solaris_tpp_enter` modyfikowało `cam_x/y/z` **przed** `solaris_physics_step` (przez co kolizje `gracz ↔ statek` liczyły się `1450` jedn. za graczem!), a sam model gracza wisiał nieruchomo w centrum ekranu (efekt „hologramu”).
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/solaris_tpp.i` | `8c6810ec` | Sprężynowa bezwładność kamery (`tpp_lag_yaw`, `tpp_lag_pitch`, `tpp_lag_roll` — `LERP /4`): podczas skrętu statek płynnie ucieka po ekranie (`d4`/`d5`), przechyla się i odskakuje do przodu na dopalaczu (`boost_held`) |
+| `fs2_game/fs2_world.i` | `9bcf5032` | Kolejność: `solaris_ai_step` → `solaris_physics_step` (zawsze w prawdziwej pozycji statku gracza!) → `solaris_sync_to_legacy` → `solaris_tpp_enter` → gwiazdy i statki |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 332 B`, `EN` `72 288 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
+
+---

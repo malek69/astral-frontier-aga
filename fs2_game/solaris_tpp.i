@@ -1,26 +1,63 @@
         section code,code
 ; ============================================================================
-; solaris_tpp.i - Nowy modul kamery trzeciej osoby TPP (Chase Cam F2 / F3)
-; Wzorowany na FreeSpace 2 Open (view from behind & above player fighter):
-;   - Kamera cofnieta o 1450 jedn. za rufa i uniesiona o 340 jedn. nad kadlub
-;   - Dynamiczny pochyl i przechył statku gracza w zakrecie (mouse_dx/dy, bank)
-;   - Efekt przyspieszenia przy dopalaczu (boost_held odsuwa statek do przodu)
+; solaris_tpp.i - Sprezynowa kamera trzeciej osoby TPP (TM-057)
+;   - Kamera ma fizyczne opoznienie (spring lag LERP /4) wzgledem statku
+;   - Podczas skretu statek przesuwa sie po ekranie (d4/d5) i przechyla (roll)
+;   - Dopalacz wypycha statek do przodu i oddala kamere (boost_held)
+;   - Wywolywana PO solaris_physics_step -> kolizje sa zawsze w miejscu statku!
 ; ============================================================================
 
 solaris_tpp_enter:
         tst.b   fs2_chase_cam
         beq.w   .tpp_ret
 
-        ; Zapamietaj oryginalna pozycje gracza (dla przywrocenia na koncu klatki!)
+        ; Zapamietaj prawdziwa pozycje statku gracza (dla przywrocenia na koncu klatki!)
         move.l  cam_x,fs2_cc_sx
         move.l  cam_y,fs2_cc_sy
         move.l  cam_z,fs2_cc_sz
 
         movem.l d0-d7/a0-a4,-(sp)
-        lea     cam_m00,a0
 
-        ; Cofnij kamere wzdluz -forward o 1450 jedn. (+260 przy dopalaczu!)
-        move.w  #1450,d1
+        ; --- Aktualizuj sprezynowe opoznienie kamery (LERP /4) ---
+        move.w  mouse_dx,d0
+        cmp.w   #24,d0
+        ble.s   .lx1
+        moveq   #24,d0
+.lx1:   cmp.w   #-24,d0
+        bge.s   .lx2
+        moveq   #-24,d0
+.lx2:   asl.w   #1,d0                   ; docelowe wychylenie yaw (-48..+48)
+        move.w  tpp_lag_yaw,d4
+        sub.w   d4,d0
+        asr.w   #2,d0
+        add.w   d0,d4
+        move.w  d4,tpp_lag_yaw
+
+        move.w  mouse_dy,d0
+        cmp.w   #20,d0
+        ble.s   .ly1
+        moveq   #20,d0
+.ly1:   cmp.w   #-20,d0
+        bge.s   .ly2
+        moveq   #-20,d0
+.ly2:   asl.w   #1,d0
+        move.w  tpp_lag_pitch,d4
+        sub.w   d4,d0
+        asr.w   #2,d0
+        add.w   d0,d4
+        move.w  d4,tpp_lag_pitch
+
+        move.w  ship_bank,d0
+        neg.w   d0
+        move.w  tpp_lag_roll,d4
+        sub.w   d4,d0
+        asr.w   #2,d0
+        add.w   d0,d4
+        move.w  d4,tpp_lag_roll
+
+        ; --- Cofnij kamere za rufe o 1380 jedn. (+260 na dopalaczu) ---
+        lea     cam_m00,a0
+        move.w  #1380,d1
         tst.b   boost_held
         beq.s   .tpp_no_ab
         add.w   #260,d1
@@ -38,17 +75,17 @@ solaris_tpp_enter:
         asl.l   #6,d0
         sub.l   d0,cam_z
 
-        ; Unies kamere wzdluz +up o 340 jedn. (czytelny widok ponad skrzydlami!)
+        ; Unies kamere nad skrzydlami o 310 jedn.
         move.w  6(a0),d0
-        muls.w  #340,d0
+        muls.w  #310,d0
         asl.l   #6,d0
         add.l   d0,cam_x
         move.w  8(a0),d0
-        muls.w  #340,d0
+        muls.w  #310,d0
         asl.l   #6,d0
         add.l   d0,cam_y
         move.w  10(a0),d0
-        muls.w  #340,d0
+        muls.w  #310,d0
         asl.l   #6,d0
         add.l   d0,cam_z
 
@@ -66,32 +103,20 @@ solaris_tpp_enter:
         clr.w   14(a0)
         move.w  #256,16(a0)
 
-        ; Dynamiczna orientacja modelu gracza w zakrecie (yaw/pitch/roll)
+        ; Dynamiczna orientacja modelu gracza ze sprezynowym ruchem
         move.w  user_yaw,-(sp)
         move.w  user_pitch,-(sp)
         clr.w   user_yaw
         clr.w   user_pitch
 
-        move.w  mouse_dx,d0
-        asr.w   #1,d0
-        neg.w   d0                      ; delikatne wychylenie dziobu w zakrecie
-        cmp.w   #16,d0
-        ble.s   .ty1
-        moveq   #16,d0
-.ty1:   cmp.w   #-16,d0
-        bge.s   .ty2
-        moveq   #-16,d0
-.ty2:   move.w  mouse_dy,d1
-        asr.w   #1,d1
-        cmp.w   #14,d1
-        ble.s   .tp1
-        moveq   #14,d1
-.tp1:   cmp.w   #-14,d1
-        bge.s   .tp2
-        moveq   #-14,d1
-.tp2:   move.w  ship_bank,d2
-        neg.w   d2
+        move.w  tpp_lag_yaw,d0
+        asr.w   #2,d0
+        neg.w   d0                      ; dziob ucieka w strone skretu
+        move.w  tpp_lag_pitch,d1
+        asr.w   #2,d1
+        move.w  tpp_lag_roll,d2
         asr.w   #1,d2
+
         tst.b   fs2_tech_demo
         beq.s   .tpp_nr
         cmp.b   #1,fs2_td_stage
@@ -104,13 +129,16 @@ solaris_tpp_enter:
         move.w  (sp)+,user_pitch
         move.w  (sp)+,user_yaw
 
-        ; Pozycja statku gracza przed kamera (wyraznie widoczny w centrum/dole!)
-        moveq   #0,d4
-        move.w  #-210,d5
-        move.w  #1320,d6
+        ; Pozycja statku na ekranie (DYNAMICZNE przesuniecie zamiast sztywnego hologramu!)
+        move.w  tpp_lag_yaw,d4
+        asl.w   #1,d4                   ; X: plywa w bok podczas skretu!
+        move.w  tpp_lag_pitch,d5
+        asl.w   #1,d5
+        sub.w   #210,d5                 ; Y: unosi sie i opada przy wznoszeniu/nurkowaniu
+        move.w  #1380,d6
         tst.b   boost_held
         beq.s   .tpp_z_ok
-        add.w   #180,d6                 ; dopalacz wypycha statek do przodu!
+        add.w   #200,d6                 ; dopalacz wypycha statek do przodu!
 .tpp_z_ok:
         lea     fs2_hercules_verts,a0
         lea     fs2_proj_verts,a1
@@ -121,7 +149,7 @@ solaris_tpp_enter:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
-        ; Przywroc prawdziwa macierz kamery do rysowania calego swiata 3D
+        ; Przywroc prawdziwa macierz kamery do rysowania swiata 3D
         lea     cam_m00,a0
         movem.l (sp)+,d0-d3
         movem.l d0-d3,(a0)
@@ -129,3 +157,10 @@ solaris_tpp_enter:
         movem.l (sp)+,d0-d7/a0-a4
 .tpp_ret:
         rts
+
+        section fs2_bss,bss_p
+        even
+tpp_lag_yaw:    ds.w 1
+tpp_lag_pitch:  ds.w 1
+tpp_lag_roll:   ds.w 1
+        section code,code

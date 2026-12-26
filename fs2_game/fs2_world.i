@@ -176,16 +176,10 @@ fs2_update_and_draw_world:
         move.w  d0,cam_oy
 .no_shk:
 
-        ; --- TM-055: Nowa kamera trzeciej osoby TPP (solaris_tpp.i, klawisz F2 / F3) ---
-        jsr     solaris_tpp_enter
-        lea     fs2_starfield_3d,a0
-        move.w  #128,d7
-        jsr     aura3d_draw_starfield
         ; ====================================================================
-        ; TM-050: NOWY SWIAT 3D OPENFREESPACE / SOLARIS
-        ;   1. solaris_ai_step       (czyste AI FSO, zero skokowego boids)
-        ;   2. solaris_physics_step  (integracja 32-bit, kolizje sfera<->sfera)
-        ;   3. solaris_sync_to_legacy (jedno zrodlo prawdy dla HUD/radaru/3D)
+        ; TM-057: Kolejnosc OpenFreeSpace:
+        ;   1. AI -> 2. Fizyka (zawsze od pozycji statku!) -> 3. Synchronizacja
+        ;   4. Kamera TPP (solaris_tpp_enter) -> 5. Rysowanie gwiazd i statkow
         ; ====================================================================
         tst.b   solaris_inited
         bne.s   .slrs_rdy
@@ -194,6 +188,11 @@ fs2_update_and_draw_world:
         jsr     solaris_ai_step
         jsr     solaris_physics_step
         jsr     solaris_sync_to_legacy
+
+        jsr     solaris_tpp_enter
+        lea     fs2_starfield_3d,a0
+        move.w  #128,d7
+        jsr     aura3d_draw_starfield
 
         lea     fs2_ships,a4
         moveq   #FS2_MAX_SHIPS-1,d7
