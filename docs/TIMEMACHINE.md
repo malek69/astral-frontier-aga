@@ -2733,3 +2733,8 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `fs2_game/fs2_weapons.i`: zastapiono `.clamp_scr` (ktore przyklejalo strzaly spoza kamery do krawedzi `x=16/623`, `y=12/468`!) przez `.chk_scr_ok` — pociski spoza widocznego obszaru sa natychmiast odrzucane (`bra.w .bl_nx`), co usuwa artefakty na brzegach i oszczedza CPU!
 - `engine/aura3d_beams.i`: dodano szybkie odrzucenie wiazki jesli oba konce sa po tej samej stronie poza ekranem (`16..623 x 12..468`).
 - Weryfikacja: `PL` 74 984 B, `EN` 74 936 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-096: Filtr zrozumialosci mowy pilotow (EQ + kompresor) i auto-ducking muzyki
+- Przetworzono wszystkie 7 glosow z `packs/slrs-audio/` przez `ffmpeg` z lancuchem dla radia kokpitowego (`highpass=220 Hz, lowpass=5200 Hz, acompressor 4:1, EQ +4 dB @ 2.8 kHz`, `peak=31000`, `RMS=5281..10518`, fade-in/out do `0`).
+- `engine/paula_mixer.i`: dodano **auto-ducking muzyki** (`AUD0/1` obnizane z `18` do **`10`** podczas trwania glosu pilota `p14_vox_active > 0`).
+- Weryfikacja: `PL` 74 992 B, `EN` 74 944 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.

@@ -174,8 +174,13 @@ paula14_mix_frame:
         bne.s   .m_off
         tst.l   p14_mus_len
         beq.s   .m_off
-        move.w  #18,$a8(a6)             ; muzyka ciszej (18 vs 64 SFX/glos!)
-        move.w  #18,$b8(a6)
+        ; TM-096: auto-ducking muzyki (12 podczas glosu pilota, 18 normalnie!)
+        moveq   #18,d0
+        tst.w   p14_vox_active
+        beq.s   .m_vol
+        moveq   #10,d0
+.m_vol: move.w  d0,$a8(a6)
+        move.w  d0,$b8(a6)
         move.w  $1e(a6),d0
         btst    #7,d0
         beq.s   .chk_sfx
