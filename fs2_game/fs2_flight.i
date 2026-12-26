@@ -167,6 +167,21 @@ fs2_flight_update_360:
         jsr     fs2_play_radio_sfx
 .pad_n_p:
         move.l  cd32_pad_buttons,d0
+        ; Kombinacja L1 + R1 (dla pada THEA1200 bez przycisku Play) -> wyrownaj tarcze
+        btst    #CD32B_REVERSE,d0
+        beq.s   .pad_no_lr
+        btst    #CD32B_FORWARD,d0
+        beq.s   .pad_no_lr
+        move.l  cd32_pad_pressed,d1
+        btst    #CD32B_REVERSE,d1
+        bne.s   .pad_eq_lr
+        btst    #CD32B_FORWARD,d1
+        beq.s   .pad_n_r1
+.pad_eq_lr:
+        bsr.w   fs2_equalize_shields
+        jsr     fs2_play_radio_sfx
+        bra.s   .pad_n_r1
+.pad_no_lr:
         btst    #CD32B_REVERSE,d0       ; L1 (Reverse/RWD) -> hamulec / zmniejsz ciag
         beq.s   .pad_n_l1
         tst.b   ship_throttle
