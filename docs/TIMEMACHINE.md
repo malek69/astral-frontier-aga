@@ -1177,3 +1177,19 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `python3 tools/gen_wiki.py` → `WIKI OK: 109 modulow, 995 procedur`
 
 ---
+
+## TM-054 — 2026-12-26 10:19 — **Koniec dziur w dużych modelach 3D (`draw_mesh_v2`: szerszy Guard-band i limit igieł `640×480`)**
+
+### Diagnoza
+- W `engine/aura3d_mesh.i` (`draw_mesh_v2`) Guard-band był ustawiony na `[-320..960] × [-240..720]`, a limit rozpiętości ekranowej trójkąta na `320 × 240` px — każdy większy panel poszycia statku na bliskim dystansie znikał i tworzył dziury w kadłubie.
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `engine/aura3d_mesh.i` | `3f08c9d5` | Poszerzono Guard-band do `[-640..1280] × [-480..960]` oraz limit rozpiętości ekranowej trójkąta do `640 × 480` px |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0`
+- `python3 tools/gen_wiki.py` → `WIKI OK: 109 modulow, 995 procedur`
+
+---

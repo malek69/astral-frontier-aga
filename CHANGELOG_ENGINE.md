@@ -166,6 +166,9 @@
 - `fs2_game/fs2_audio.i` (`86bb0525`): zaktualizowano długości `b_hull` (`#45102`) i `b_sub` (`#64000`).
 - `fs2_game/fs2_weapons.i` (`7dbc7bb3`): usunięto cichy reset `player_hull = 100` — teraz po utracie kadłuba włącza się prawdziwy ekran porażki `fs2_check_defeat` (`fs2_rules.i`).
 
+## Aktualizacja 2026-12-26 (TM-054 — Koniec dziur w poszyciu modeli 3D z bliska)
+- `engine/aura3d_mesh.i` (`3f08c9d5`): poszerzono Guard-band w `draw_mesh_v2` z `[-320..960] × [-240..720]` na `[-640..1280] × [-480..960]` oraz limit trójkątów-igieł z `320×240` na `640×480` px, dzięki czemu duże płyty poszycia kadłubów nie znikają z bliska.
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

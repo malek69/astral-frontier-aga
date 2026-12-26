@@ -26,54 +26,54 @@ draw_mesh_v2:
     or.w    4(a5),d0
     bmi.w   .dm_skip_tri
 
-    ; Pelny Guard-band screen cull (X i Y) — zero rozciagnietych paskow przy krawedzi ekranu!
+    ; TM-054: szeroki Guard-band (koniec dziur w poszyciu duzych statkow z bliska!)
     move.w  (a3),d0
-    cmp.w   #-320,d0
+    cmp.w   #-640,d0
     blt.w   .dm_skip_tri
-    cmp.w   #960,d0
+    cmp.w   #1280,d0
     bgt.w   .dm_skip_tri
     move.w  2(a3),d0
-    cmp.w   #-240,d0
+    cmp.w   #-480,d0
     blt.w   .dm_skip_tri
-    cmp.w   #720,d0
+    cmp.w   #960,d0
     bgt.w   .dm_skip_tri
 
     move.w  (a4),d0
-    cmp.w   #-320,d0
+    cmp.w   #-640,d0
     blt.w   .dm_skip_tri
-    cmp.w   #960,d0
+    cmp.w   #1280,d0
     bgt.w   .dm_skip_tri
     move.w  2(a4),d0
-    cmp.w   #-240,d0
+    cmp.w   #-480,d0
     blt.w   .dm_skip_tri
-    cmp.w   #720,d0
+    cmp.w   #960,d0
     bgt.w   .dm_skip_tri
 
     move.w  (a5),d0
-    cmp.w   #-320,d0
+    cmp.w   #-640,d0
+    blt.w   .dm_skip_tri
+    cmp.w   #1280,d0
+    bgt.w   .dm_skip_tri
+    move.w  2(a5),d0
+    cmp.w   #-480,d0
     blt.w   .dm_skip_tri
     cmp.w   #960,d0
     bgt.w   .dm_skip_tri
-    move.w  2(a5),d0
-    cmp.w   #-240,d0
-    blt.w   .dm_skip_tri
-    cmp.w   #720,d0
-    bgt.w   .dm_skip_tri
 
-    ; Odrzucenie nienaturalnie rozciagnietych trojkatow-igiel (rozpietosc ekranowa > 340 px)
+    ; Odrzucenie tylko ekstremalnych igiel (> 640 x 480 px), bez dziurawienia kadluba!
     move.w  (a3),d0
     sub.w   (a4),d0
     bpl.s   .dx01
     neg.w   d0
 .dx01:
-    cmp.w   #320,d0
+    cmp.w   #640,d0
     bgt.w   .dm_skip_tri
     move.w  (a4),d0
     sub.w   (a5),d0
     bpl.s   .dx12
     neg.w   d0
 .dx12:
-    cmp.w   #320,d0
+    cmp.w   #640,d0
     bgt.w   .dm_skip_tri
 
     move.w  2(a3),d0
@@ -81,7 +81,7 @@ draw_mesh_v2:
     bpl.s   .dy01
     neg.w   d0
 .dy01:
-    cmp.w   #240,d0
+    cmp.w   #480,d0
     bgt.w   .dm_skip_tri
     move.w  (a5),d0
     sub.w   (a3),d0
