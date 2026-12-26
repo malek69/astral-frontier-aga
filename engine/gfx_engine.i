@@ -155,16 +155,10 @@ bm_build_copper:
         blt.s   .bk_lp
 
         move.l  #$01060000,(a0)+        ; Reset BPLCON3 do banku 0 LOCT=0
-        ; Sprzetowe sprite'y AGA: SPR0 = celownik 50 Hz, SPR1..7 = puste (zero smieci!)
-        move.l  #bm_spr0_crosshair,d0
-        move.w  #$0120,(a0)+            ; SPR0PTH
-        swap    d0
-        move.w  d0,(a0)+
-        move.w  #$0122,(a0)+            ; SPR0PTL
-        swap    d0
-        move.w  d0,(a0)+
-        move.w  #$0124,d2               ; SPR1PTH..SPR7PTL
-        moveq   #6,d1
+        ; Sprzetowe sprite'y AGA: SPR0..SPR7 (wskazniki aktualizowane w 50 Hz w VBL!)
+        move.l  a0,bm_cop_spr_ptr
+        move.w  #$0120,d2               ; SPR0PTH..SPR7PTL
+        moveq   #7,d1
 .sp_clr:move.l  #bm_spr_blank,d0
         move.w  d2,(a0)+
         swap    d0
@@ -350,6 +344,14 @@ sb_buf0:         dc.l 0
 sb_buf1:         dc.l 0
 bm_disp_ptr:     dc.l 0
 bm_cop_bpl_ptr:  dc.l 0
+bm_cop_spr_ptr:  dc.l 0
+spr_hud_active:  dc.b 0
+spr_hud_timeout: dc.b 0
+spr_hit_timer:   dc.b 0
+spr_lock_flag:   dc.b 0
+spr_dir_mask:    dc.b 0
+spr_alert_timer: dc.b 0
+        even
 bm_cop_pal_ptr:  dc.l 0
 cur_sb_idx:      dc.w 0
 scr_disp_id:     dc.l $00039024
@@ -374,7 +376,7 @@ vbl_srv_name:
 vbl_music_server:
         movem.l d0-d7/a0-a6,-(sp)
         addq.l  #1,hw_vbl_cnt           ; prawdziwy sprzetowy zegar 50 Hz PAL (niezalezny od wait_vbl!)
-        ; (DMAF_SPRITE zostaje wlaczone dla sprzetowego celownika SPR0!)
+        bsr.w   bm_update_sprites       ; odswiez wszystkie 8 sprzetowych sprite'ow AGA (SPR0..SPR7) w 50 Hz!
         ; Aktualizacja pol interlace (LOF bit 15 VPOSR) niezaleznie od FPS
         move.l  bm_disp_ptr,d0
         beq.s   .vms_no_bpl
@@ -389,6 +391,129 @@ vbl_music_server:
         movem.l (sp)+,d0-d7/a0-a6
         moveq   #0,d0
         rts
+
+; ----------------------------------------------------------------------------
+; bm_update_sprites - aktualizuje SPR0PTH..SPR7PTL w copperliscie (50 Hz)
+; SPR0 = celownik, SPR1 = hit marker, SPR2 = LOCK, SPR3..6 = strzalki L/R/U/D,
+; SPR7 = alert (np. 2. fala wroga)
+; ----------------------------------------------------------------------------
+bm_update_sprites:
+        move.l  bm_cop_spr_ptr,d0
+        beq.w   .us_dn
+        move.l  d0,a1
+        ; Watchdog: wygas sprite'y HUD po wyjsciu z lotu bojowego (np. menu/hangar)
+        move.b  spr_hud_timeout,d0
+        beq.s   .us_off
+        subq.b  #1,d0
+        move.b  d0,spr_hud_timeout
+        tst.b   spr_hud_active
+        bne.s   .us_on
+.us_off:
+        clr.b   spr_hud_active
+        move.l  #bm_spr_blank,d1
+        moveq   #7,d2
+.us_cl: move.l  d1,d0
+        swap    d0
+        move.w  d0,2(a1)
+        swap    d0
+        move.w  d0,6(a1)
+        addq.l  #8,a1
+        dbf     d2,.us_cl
+        rts
+
+.us_on:
+        ; SPR0: celownik srodkowy (zawsze w locie bojowym)
+        move.l  #bm_spr0_crosshair,d0
+        swap    d0
+        move.w  d0,2(a1)
+        swap    d0
+        move.w  d0,6(a1)
+        addq.l  #8,a1
+
+        ; SPR1: hit marker X (wygaszany w 50 Hz)
+        move.l  #bm_spr_blank,d0
+        move.b  spr_hit_timer,d1
+        beq.s   .us_s1
+        subq.b  #1,d1
+        move.b  d1,spr_hit_timer
+        move.l  #bm_spr1_hitmark,d0
+.us_s1: swap    d0
+        move.w  d0,2(a1)
+        swap    d0
+        move.w  d0,6(a1)
+        addq.l  #8,a1
+
+        ; SPR2: migajacy wskaznik LOCK (~6 Hz)
+        move.l  #bm_spr_blank,d0
+        tst.b   spr_lock_flag
+        beq.s   .us_s2
+        btst    #2,hw_vbl_cnt+3
+        beq.s   .us_s2
+        move.l  #bm_spr2_lock,d0
+.us_s2: swap    d0
+        move.w  d0,2(a1)
+        swap    d0
+        move.w  d0,6(a1)
+        addq.l  #8,a1
+
+        ; SPR3: strzalka LEWO
+        move.l  #bm_spr_blank,d0
+        btst    #0,spr_dir_mask
+        beq.s   .us_s3
+        move.l  #bm_spr3_left,d0
+.us_s3: swap    d0
+        move.w  d0,2(a1)
+        swap    d0
+        move.w  d0,6(a1)
+        addq.l  #8,a1
+
+        ; SPR4: strzalka PRAWO
+        move.l  #bm_spr_blank,d0
+        btst    #1,spr_dir_mask
+        beq.s   .us_s4
+        move.l  #bm_spr4_right,d0
+.us_s4: swap    d0
+        move.w  d0,2(a1)
+        swap    d0
+        move.w  d0,6(a1)
+        addq.l  #8,a1
+
+        ; SPR5: strzalka GORA
+        move.l  #bm_spr_blank,d0
+        btst    #2,spr_dir_mask
+        beq.s   .us_s5
+        move.l  #bm_spr5_up,d0
+.us_s5: swap    d0
+        move.w  d0,2(a1)
+        swap    d0
+        move.w  d0,6(a1)
+        addq.l  #8,a1
+
+        ; SPR6: strzalka DOL
+        move.l  #bm_spr_blank,d0
+        btst    #3,spr_dir_mask
+        beq.s   .us_s6
+        move.l  #bm_spr6_down,d0
+.us_s6: swap    d0
+        move.w  d0,2(a1)
+        swap    d0
+        move.w  d0,6(a1)
+        addq.l  #8,a1
+
+        ; SPR7: pulsacyjny ALERT (np. spawn 2. fali)
+        move.l  #bm_spr_blank,d0
+        move.b  spr_alert_timer,d1
+        beq.s   .us_s7
+        subq.b  #1,d1
+        move.b  d1,spr_alert_timer
+        btst    #3,hw_vbl_cnt+3
+        beq.s   .us_s7
+        move.l  #bm_spr7_alert,d0
+.us_s7: swap    d0
+        move.w  d0,2(a1)
+        swap    d0
+        move.w  d0,6(a1)
+.us_dn: rts
 
         cnop    0,4
 rgb32_dyn_buf:  ds.l 1+(256*3)+1
@@ -420,6 +545,138 @@ bm_spr0_crosshair:
         dc.w    %0000000110000000,%0000000110000000
         dc.w    %0000000110000000,%0000000000000000
         dc.w    %0000000110000000,%0000000000000000
+        dc.w    0,0
+        cnop    0,8
+; SPR1: znacznik trafienia HIT MARKER X (16x15 px, srodek ekranu)
+bm_spr1_hitmark:
+        dc.w    $a0c4,$af00
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0100000000000010,%0100000000000010
+        dc.w    %0010000000000100,%0010000000000100
+        dc.w    %0001000000001000,%0001000000001000
+        dc.w    %0000100000010000,%0000100000010000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000100000010000,%0000100000010000
+        dc.w    %0001000000001000,%0001000000001000
+        dc.w    %0010000000000100,%0010000000000100
+        dc.w    %0100000000000010,%0100000000000010
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    0,0
+        cnop    0,8
+; SPR2: wskaznik LOCK pod celownikiem (16x11 px, V=$b6..$c1, H=$c4)
+bm_spr2_lock:
+        dc.w    $b6c4,$c100
+        dc.w    %1111000000001111,%0000000000000000
+        dc.w    %1000000000000001,%1000000000000001
+        dc.w    %1000000000000001,%0000000000000000
+        dc.w    %0000011111100000,%0000011111100000
+        dc.w    %0000100000010000,%0000100000010000
+        dc.w    %0000100110010000,%0000100110010000
+        dc.w    %0000100000010000,%0000100000010000
+        dc.w    %0000011111100000,%0000011111100000
+        dc.w    %1000000000000001,%0000000000000000
+        dc.w    %1000000000000001,%1000000000000001
+        dc.w    %1111000000001111,%0000000000000000
+        dc.w    0,0
+        cnop    0,8
+; SPR3: strzalka kierunkowa LEWO (16x15 px, V=$a0..$af, H=$94)
+bm_spr3_left:
+        dc.w    $a094,$af00
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000100000000,%0000000100000000
+        dc.w    %0000001100000000,%0000001100000000
+        dc.w    %0000011100000000,%0000011000000000
+        dc.w    %0000111100000000,%0000110000000000
+        dc.w    %0001111111111110,%0001100000000000
+        dc.w    %0011111111111110,%0011111111111110
+        dc.w    %0001111111111110,%0001100000000000
+        dc.w    %0000111100000000,%0000110000000000
+        dc.w    %0000011100000000,%0000011000000000
+        dc.w    %0000001100000000,%0000001100000000
+        dc.w    %0000000100000000,%0000000100000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    0,0
+        cnop    0,8
+; SPR4: strzalka kierunkowa PRAWO (16x15 px, V=$a0..$af, H=$f4)
+bm_spr4_right:
+        dc.w    $a0f4,$af00
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000010000000,%0000000010000000
+        dc.w    %0000000011000000,%0000000011000000
+        dc.w    %0000000011100000,%0000000001100000
+        dc.w    %0000000011110000,%0000000000110000
+        dc.w    %0111111111111000,%0000000000011000
+        dc.w    %0111111111111100,%0111111111111100
+        dc.w    %0111111111111000,%0000000000011000
+        dc.w    %0000000011110000,%0000000000110000
+        dc.w    %0000000011100000,%0000000001100000
+        dc.w    %0000000011000000,%0000000011000000
+        dc.w    %0000000010000000,%0000000010000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    0,0
+        cnop    0,8
+; SPR5: strzalka kierunkowa GORA (16x15 px, V=$42..$51, H=$c4)
+bm_spr5_up:
+        dc.w    $42c4,$5100
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000110000000
+        dc.w    %0000001111000000,%0000001111000000
+        dc.w    %0000011111100000,%0000011001100000
+        dc.w    %0000111111110000,%0000110000110000
+        dc.w    %0001110110111000,%0001100110011000
+        dc.w    %0011100110011100,%0011000110001100
+        dc.w    %0000000110000000,%0000000110000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    0,0
+        cnop    0,8
+; SPR6: strzalka kierunkowa DOL (16x15 px, V=$ea..$f9, H=$c4)
+bm_spr6_down:
+        dc.w    $eac4,$f900
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000000000000
+        dc.w    %0000000110000000,%0000000110000000
+        dc.w    %0011100110011100,%0011000110001100
+        dc.w    %0001110110111000,%0001100110011000
+        dc.w    %0000111111110000,%0000110000110000
+        dc.w    %0000011111100000,%0000011001100000
+        dc.w    %0000001111000000,%0000001111000000
+        dc.w    %0000000110000000,%0000000110000000
+        dc.w    %0000000000000000,%0000000000000000
+        dc.w    0,0
+        cnop    0,8
+; SPR7: pulsacyjny trojkat ostrzegawczy ALERT (16x11 px, V=$3a..$45, H=$f0)
+bm_spr7_alert:
+        dc.w    $3af0,$4500
+        dc.w    %0000000110000000,%0000000110000000
+        dc.w    %0000001111000000,%0000001001000000
+        dc.w    %0000011001100000,%0000010110100000
+        dc.w    %0000110110110000,%0000100110010000
+        dc.w    %0001100110011000,%0001000110001000
+        dc.w    %0011000110001100,%0010000110000100
+        dc.w    %0110000000000110,%0100000000000010
+        dc.w    %1100000110000011,%1000000110000001
+        dc.w    %1111111111111111,%1000000000000001
+        dc.w    %1111111111111111,%1111111111111111
+        dc.w    %0000000000000000,%0000000000000000
         dc.w    0,0
         cnop    0,8
 bm_bpl0:        ds.b BM_BUF_SZ

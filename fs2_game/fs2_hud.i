@@ -113,7 +113,11 @@ fs2_draw_cockpit_hud:
         moveq   #64,d3
         bsr.w   hud_draw_rect
 
-        ; --- Przestrzenny wskaznik kierunku do celu poza ekranem (ukryj gdy cel jest na ekranie!) ---
+        ; --- Przestrzenny wskaznik kierunku do celu poza ekranem (SPR3..6 + software HUD) ---
+        move.b  #1,spr_hud_active
+        move.b  #15,spr_hud_timeout
+        clr.b   spr_dir_mask
+        clr.b   spr_lock_flag
         tst.b   fs2_tgt_onscreen
         bne.w   .no_off_ind
         move.w  #FS2_MAX_SHIPS-1,d0
@@ -192,6 +196,7 @@ fs2_draw_cockpit_hud:
         cmp.w   #320,d3
         blt.s   .ar_left
         ; Grot w prawo (->)
+        bset    #1,spr_dir_mask         ; SPR4: strzalka PRAWO 50 Hz
         move.b  #255,4(a0)
         move.b  #224,2(a0)
         move.b  #224,3(a0)
@@ -208,6 +213,7 @@ fs2_draw_cockpit_hud:
         bra.w   .no_off_ind
 .ar_left:
         ; Grot w lewo (<-)
+        bset    #0,spr_dir_mask         ; SPR3: strzalka LEWO 50 Hz
         move.b  #255,-4(a0)
         move.b  #224,-2(a0)
         move.b  #224,-3(a0)
@@ -227,6 +233,7 @@ fs2_draw_cockpit_hud:
         cmp.l   #240*640,d4
         bgt.s   .ar_dn
         ; Grot w gore (^)
+        bset    #2,spr_dir_mask         ; SPR5: strzalka GORA 50 Hz
         move.b  #255,-2560(a0)
         move.b  #224,-1920(a0)
         move.b  #224,-1280(a0)
@@ -242,6 +249,7 @@ fs2_draw_cockpit_hud:
         bra.s   .no_off_ind
 .ar_dn:
         ; Grot w dol (v)
+        bset    #3,spr_dir_mask         ; SPR6: strzalka DOL 50 Hz
         move.b  #255,2560(a0)
         move.b  #224,1920(a0)
         move.b  #224,1280(a0)
@@ -277,6 +285,7 @@ fs2_draw_cockpit_hud:
         tst.w   hit_marker_timer
         ble.s   .no_hm
         subq.w  #1,hit_marker_timer
+        move.b  #10,spr_hit_timer       ; SPR1: sprzetowy hit marker X 50 Hz
         move.b  #190,-6*640-6(a0)
         move.b  #190,-5*640-5(a0)
         move.b  #190,-6*640+6(a0)
@@ -289,6 +298,7 @@ fs2_draw_cockpit_hud:
         ; v2.0.7: migajacy wskaznik LOCK przy celowniku dla rakiet samonaprowadzajacych!
         tst.b   fs2_tgt_onscreen
         beq.s   .no_lk_txt
+        move.b  #1,spr_lock_flag        ; SPR2: sprzetowy LOCK 50 Hz
         btst    #2,vbl_tick+3
         beq.s   .no_lk_txt
         movem.l d0-d3/a0-a3,-(sp)

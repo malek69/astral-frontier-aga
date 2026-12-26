@@ -992,6 +992,7 @@ fs2_mission_director:
         dbf     d1,.c1_lp
 .st1_go:
         move.w  #2,fs2_stage
+        move.b  #150,spr_alert_timer    ; SPR7: pulsacyjny ALERT 2. fali (3 s @ 50 Hz)
 .md_dn: movem.l (sp)+,d0-d2/a0-a1
         rts
 
