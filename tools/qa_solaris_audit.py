@@ -143,6 +143,40 @@ def check_models():
         ms = txt.split(f"{lbl}_mesh:")[1].splitlines()[1]
         ntris = int(ms.strip().split()[-1])
         ok(f"{lbl:13s}: verts={len(vs):4d}, tris={ntris:4d}")
+    for lbl in ("fs2_fenris", "fs2_capital", "fs2_deimos"):
+        for suf in ("_lodm", "_lod1"):
+            name = lbl + suf
+            m_vc = re.search(rf"{name}_vert_count\s+equ\s+(\d+)", txt)
+            m_m = re.search(rf"{name}_mesh:\s+dc\.w\s+(\d+)", txt)
+            if not m_vc or not m_m:
+                fail(f"Brak siatki {name}")
+                continue
+            vc, tc = int(m_vc.group(1)), int(m_m.group(1))
+            tris = []
+            for line in txt[m_m.end():].splitlines()[1:]:
+                line = line.strip()
+                if not line.startswith("dc.w"):
+                    break
+                parts = [p.strip() for p in line[4:].split(",")]
+                tris.append((int(parts[0]), int(parts[1]), int(parts[2]), int(parts[6])))
+                if len(tris) >= tc:
+                    break
+            oob = sum(1 for i0, i1, i2, _ in tris if max(i0, i1, i2) >= vc or min(i0, i1, i2) < 0)
+            deg = sum(1 for i0, i1, i2, _ in tris if i0 == i1 or i1 == i2 or i0 == i2)
+            ec = {}
+            for i0, i1, i2, s in tris:
+                if s in (2, 3):
+                    continue
+                for a, b in ((i0, i1), (i1, i2), (i2, i0)):
+                    k = (a, b) if a < b else (b, a)
+                    ec[k] = ec.get(k, 0) + 1
+            open_pct = (sum(1 for c in ec.values() if c == 1) * 100.0 / len(ec)) if ec else 0.0
+            if oob or deg:
+                fail(f"{name:17s}: oob={oob}, deg={deg}")
+            elif open_pct > 20.0:
+                warn(f"{name:17s}: open_edges={open_pct:.1f}% > 20%")
+            else:
+                ok(f"{name:17s}: verts={vc:4d}, tris={len(tris):4d}, open={open_pct:4.1f}% OK")
     for tbl in ("fs2_ship_guns:", "fs2_ship_eyes:"):
         if tbl in txt:
             ok(f"Tablica {tbl} obecna")
