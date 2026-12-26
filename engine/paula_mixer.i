@@ -40,6 +40,13 @@ p14_trigger_sfx:
         bge.w   .trg_vox
 
         ; --- SZYNA AUD2: SFX (lasery, plazma, rakiety, wybuchy) ---
+        ; TM-086: nie pozwól laserowi (d1=0) uciac trwajacego wybuchu/rakiety (d1>=1)!
+        tst.w   p14_dma_active
+        beq.s   .sp_ok
+        cmp.w   p14_sfx_prio,d1
+        blt.w   .trg_done
+.sp_ok:
+        move.w  d1,p14_sfx_prio
         cmp.l   #P14_SFX_SMP,d0
         ble.s   .slen_ok
         move.l  #P14_SFX_SMP,d0
@@ -64,6 +71,12 @@ p14_trigger_sfx:
 
         lea     $dff000,a6
         move.w  #$0004,$96(a6)          ; wylacz tylko AUD2 (nie ruszaj AUD3!)
+        ; TM-086: odczekaj 2 linie rastra (wymaganie sprzetowe Paula DMA!)
+        moveq   #2,d4
+.w_s1:  move.b  $6(a6),d3
+.w_s2:  cmp.b   $6(a6),d3
+        beq.s   .w_s2
+        dbf     d4,.w_s1
         move.l  #p14_sfx_b0,$c0(a6)
         move.w  d2,$c4(a6)
         move.w  #126,$c6(a6)
@@ -106,6 +119,12 @@ p14_trigger_sfx:
 
         lea     $dff000,a6
         move.w  #$0008,$96(a6)          ; wylacz tylko AUD3 (nie ruszaj AUD2!)
+        ; TM-086: odczekaj 2 linie rastra (wymaganie sprzetowe Paula DMA!)
+        moveq   #2,d4
+.w_v1:  move.b  $6(a6),d3
+.w_v2:  cmp.b   $6(a6),d3
+        beq.s   .w_v2
+        dbf     d4,.w_v1
         move.l  #p14_vox_b0,$d0(a6)
         move.w  d2,$d4(a6)
         move.w  #222,$d6(a6)            ; 16 kHz (period=222 -> do 4.01 s!)
@@ -126,8 +145,8 @@ paula14_mix_frame:
         bne.s   .m_off
         tst.l   p14_mus_len
         beq.s   .m_off
-        move.w  #26,$a8(a6)
-        move.w  #26,$b8(a6)
+        move.w  #18,$a8(a6)             ; muzyka ciszej (18 vs 64 SFX/glos!)
+        move.w  #18,$b8(a6)
         move.w  $1e(a6),d0
         btst    #7,d0
         beq.s   .chk_sfx
@@ -195,6 +214,7 @@ p14_mus_base:    ds.l 1
 p14_mus_ptr:     ds.l 1
 p14_mus_pos:     ds.l 1
 p14_dma_active:  ds.w 1
+p14_sfx_prio:    ds.w 1
 p14_vox_active:  ds.w 1
 p14_voice_hold:  ds.w 1
 p14_ch_state:    ds.b 6*16

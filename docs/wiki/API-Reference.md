@@ -829,8 +829,8 @@
 |---:|---|---|
 | 8 | **p14_fill_mus_blk** | Wewnętrzna procedura buforowania audio 14-bit (`p14_fill_mus_blk`) |
 | 37 | **p14_trigger_sfx** | Wewnętrzna procedura buforowania audio 14-bit (`p14_trigger_sfx`) |
-| 121 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
-| 122 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
+| 140 | **pt_music** | Procedura odtwarzacza ProTracker (`pt_music`) |
+| 141 | **paula14_mix_frame** | Procedura 14-bitowego podsystemu audio Paula (`paula14_mix_frame`) |
 
 ## `engine/planar_shadow.i` (3)
 
@@ -1326,7 +1326,7 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 17 | **solaris_run_techdemo** | Podprocedura modułu `solaris_techdemo.i` |
-| 396 | **td_fleet_tbl** | Podprocedura modułu `solaris_techdemo.i` |
+| 403 | **td_fleet_tbl** | Podprocedura modułu `solaris_techdemo.i` |
 
 ## `fs2_game/solaris_tpp.i` (1)
 

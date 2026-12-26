@@ -84,6 +84,13 @@ solaris_run_techdemo:
         jsr     fs2_play_voice_alert
 
 .td_run_ai:
+        ; TM-086: okresowe glosy radiowe i krotkie SFX w trakcie bitwy (zero ciszy!)
+        move.w  td_timer,d0
+        and.w   #255,d0
+        cmp.w   #128,d0
+        bne.s   .no_tvx
+        jsr     fs2_play_voice_kill
+.no_tvx:
         ; 1. Prawdziwe AI + fizyka 3D + synchronizacja
         jsr     solaris_ai_step
         jsr     solaris_physics_step
@@ -330,7 +337,7 @@ solaris_run_techdemo:
         move.w  #fs2_nephilim_vert_count,d0
         lea     fs2_nephilim_mesh,a3
         bra.w   .tm_go
-.tm_fen:cmp.w   #4500,td_rz
+.tm_fen:cmp.w   #7500,td_rz
         blt.s   .tm_f0
         lea     fs2_fenris_lod1_verts,a0
         move.w  #fs2_fenris_lod1_vert_count,d0
@@ -340,7 +347,7 @@ solaris_run_techdemo:
         move.w  #fs2_fenris_vert_count,d0
         lea     fs2_fenris_mesh,a3
         bra.w   .tm_go
-.tm_cap:cmp.w   #4500,td_rz
+.tm_cap:cmp.w   #7500,td_rz
         blt.s   .tm_c0
         lea     fs2_capital_lod1_verts,a0
         move.w  #fs2_capital_lod1_vert_count,d0
@@ -350,7 +357,7 @@ solaris_run_techdemo:
         move.w  #fs2_capital_vert_count,d0
         lea     fs2_capital_mesh,a3
         bra.w   .tm_go
-.tm_dei:cmp.w   #4500,td_rz
+.tm_dei:cmp.w   #7500,td_rz
         blt.s   .tm_d0
         lea     fs2_deimos_lod1_verts,a0
         move.w  #fs2_deimos_lod1_vert_count,d0

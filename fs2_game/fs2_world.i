@@ -344,8 +344,8 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; TM-068: 2-poziomowy LOD dla duzych okretow liniowych (type=2/3/5, rz >= 4500)!
-        cmp.w   #4500,d0
+        ; TM-086: LOD1 dopiero od 7500 -> pelne lite bryly LOD0 z bliskich/srednich dystansow!
+        cmp.w   #7500,d0
         blt.s   .lod0_go
         move.b  28(a4),d1
         cmp.b   #2,d1

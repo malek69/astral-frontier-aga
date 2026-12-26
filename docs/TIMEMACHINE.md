@@ -2656,3 +2656,11 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `fs2_game/solaris_techdemo.i`: zastapiono szybki obrot 360 st. co 10 s spokojnym punktem obserwacyjnym z boku pola bitwy (`cam_x = -2200 +/- 600`, `cam_y = 680`, `cam_z = 1100`, 16x wolniejszy dryf boczny `td_timer >> 4`).
 - Kosmos, mglawica i wielkie okrety liniowe (*FNS Artemis*, *Commonwealth*, *Qahtadnan*) sa stabilne i majestatyczne, a cala akcja 14 statkow AI vs AI dzieje sie przed obiektywem!
 - Weryfikacja: `PL` 74 068 B, `EN` 74 020 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-086: Paula DMA 2-line wait + priorytet SFX na AUD2 + pelne bryly LOD0 do rz=7500
+- `engine/paula_mixer.i`:
+  - dodano sprzetowe czekanie `2` linii rastra `VHPOSR` (`$dff006`) pomiedzy zatrzymaniem DMA (`$0004/$0008`) a ponownym uruchomieniem (`$8204/$8208`) na `AUD2` i `AUD3` (wymaganie sprzetowe Amiga Paula!),
+  - dodano priorytet `p14_sfx_prio` na `AUD2` (laser `d1=0` nie ucina trwajacego wybuchu/rakiety `d1>=1`!),
+  - obnizono glosnosc muzyki `AUD0/1` z `26` do `18` (wyrazniejsze glosy zalogi i SFX przy pelnym `64`).
+- `fs2_game/solaris_techdemo.i` & `fs2_game/fs2_world.i`: przesunieto prog `LOD1` z `4500` na `7500` (pelne, lite bryly `LOD0` dla *FNS Artemis*, *Commonwealth* i *Qahtadnan* bez szpar!) + cykliczny glos `fs2_play_voice_kill` co `~5 s` w bitwie.
+- Weryfikacja: `PL` 74 144 B, `EN` 74 096 B, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
