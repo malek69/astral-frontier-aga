@@ -1603,6 +1603,25 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 
 ---
 
+## TM-064 — 2026-12-26 10:57 — **Naprawa `Tech Demo` (klawisz `4` w hangarze)**
+
+### Diagnoza
+1. Przy starcie `Tech Demo` (`.mh_act4:` w `fs2_prologue.i`) nie czyszczono zatrzasków `kbd_held_raw` / `kbd_latched_raw`, więc resztka klawisza `$04` natychmiast wyłączała `fs2_tech_demo` w pierwszej klatce lotu!
+2. W `fs2_flight.i` (`.td_run:`) na sztywno czyszczono `fs2_chase_cam` (brak możliwości przełączania `FPP ↔ TPP` w `Tech Demo`) oraz nadpisywano `fs2_ships+28 = 2` (psując spójność z nową strukturą `solaris_objs`).
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/fs2_prologue.i` | `ab9d074b` | Czyszczenie `kbd_held_raw`/`kbd_latched_raw` przy starcie `Tech Demo` + start od misji `M2` (`3` soj. vs `6` wrogów) |
+| `fs2_game/fs2_flight.i` | `924e9d31` | Ignorowanie `$04`/`$51`/`$52` w `.td_run` (działa `F2`/`F3` `FPP ↔ TPP` w `Tech Demo`), usunięto psucie `fs2_ships+28` |
+
+### Build, QA i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 576 B`, `EN` `72 532 B`)
+- `python3 tools/qa_solaris_audit.py` → **`0 bledow, 0 ostrzezen`**
+- `python3 tools/gen_wiki.py` → **`WIKI OK: 111 modulow, 1009 procedur`**
+
+---
+
 ---
 
 ---

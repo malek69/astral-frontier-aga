@@ -69,7 +69,7 @@
 | `fs2_game/fs2_cockpit_3d.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_cockpit_mesh.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_defs.i` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_flight.i` | 660 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_flight.i` | 661 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_fx_beams.i` | 321 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_gouraud.i` | 5 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_hp_models.i` | 807 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -79,7 +79,7 @@
 | `fs2_game/fs2_math_fso.i` | 459 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_mission_data.i` | 7 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_models.i` | 12569 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_prologue.i` | 1052 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
+| `fs2_game/fs2_prologue.i` | 1054 | Intro 3D z przelotem nad krążownikiem FNS Artemis oraz plansze fabularne VN |
 | `fs2_game/fs2_ptplayer.i` | 217 | Pomocniczy odtwarzacz modułów ProTracker dla przerywników |
 | `fs2_game/fs2_rules.i` | 152 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_sintab10.i` | 83 | Moduł pomocniczy lub narzędzie konwersji danych |

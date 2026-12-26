@@ -221,18 +221,19 @@ fs2_flight_update_360:
         move.b  kbd_held_raw(pc),d0
         cmp.b   #$ff,d0
         beq.s   .td_run
-        cmp.b   #$59,d0
+        cmp.b   #$59,d0                 ; F10
+        beq.s   .td_run
+        cmp.b   #$04,d0                 ; TM-064: nie zabijaj Tech Demo klawiszem 4 z hangaru!
+        beq.s   .td_run
+        cmp.b   #$51,d0                 ; pozwol przelaczac FPP/TPP w Tech Demo (F2/F3)!
+        beq.s   .td_run
+        cmp.b   #$52,d0
         beq.s   .td_run
         clr.b   fs2_tech_demo
         clr.b   fs2_chase_cam
         bra.w   .skip_ctrl
 .td_run:
-        clr.b   fs2_chase_cam
-        move.b  #2,fs2_ships+28         ; okret liniowy z radarem i wiezyczkami 3D
-        tst.w   fs2_ships+24
-        bgt.s   .td_hp_ok
-        move.w  #600,fs2_ships+24
-.td_hp_ok:
+        ; TM-064: nie wymuszaj juz nadpisywania fs2_ships+28 (psulo solaris_objs!)
         moveq   #0,d5
         moveq   #0,d6
         moveq   #0,d7                   ; stabilny lot mysliwski za celem

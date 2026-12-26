@@ -208,6 +208,10 @@
 - Posprzątano tymczasowe pliki testowe z `/tmp/` i zweryfikowano start Amiberry (`JIT=8192 KB`, brak `Exception` / `Guru` / `Alert`).
 - Zaktualizowano Wiki (`111` modułów, `1009` procedur).
 
+## Aktualizacja 2026-12-26 (TM-064 — Naprawa `Tech Demo` pod klawiszem `4`)
+- `fs2_game/fs2_prologue.i` (`ab9d074b`): wyczyszczono `kbd_held_raw`/`kbd_latched_raw` przy wejściu do `Tech Demo` (resztka `$04` natychmiast je wyłączała) i ustawiono `M2` (`3 vs 6`).
+- `fs2_game/fs2_flight.i` (`924e9d31`): dodano tolerancję na `$04` oraz `F2`/`F3` (`FPP ↔ TPP` działa teraz w `Tech Demo`) i usunięto nadpisywanie `fs2_ships+28 = 2`.
+
 ## Aktualizacja 2026-12-26 (TM-049 — Eliminacja trzęsienia statków AI: inercja, LERP `roll`, martwe strefy)
 - `fs2_game/fs2_ai.i` (`c9156c50`): złagodzono i sklamrowano separację `boids` (`< 1200`, `[-900..+900]`), dodano martwe strefy `±1` i limity skrętu (`yaw ±3`, `pitch ±2`), płynny LERP przechyłu skrzydeł `roll` (`/4`) oraz fizyczną inercję prędkości liniowej (`vel += (des - vel) / 4`).
 - Zaktualizowano Wiki (`105` modułów, `987` procedur).

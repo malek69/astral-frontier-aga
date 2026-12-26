@@ -1102,8 +1102,8 @@
 |---:|---|---|
 | 2 | **fs2_flight_init_6dof** | Podprocedura modułu `fs2_flight.i` |
 | 24 | **fs2_flight_update_360** | Podprocedura modułu `fs2_flight.i` |
-| 519 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
-| 606 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
+| 520 | **fs2_orthonormalize_cam** | Podprocedura modułu `fs2_flight.i` |
+| 607 | **fs2_equalize_shields** | Podprocedura modułu `fs2_flight.i` |
 
 ## `fs2_game/fs2_fx_beams.i` (3)
 
@@ -1209,15 +1209,15 @@
 | 45 | **ui_reset_cam** | Podprocedura modułu `fs2_prologue.i` |
 | 61 | **fs2_stage_intro_video** | Podprocedura modułu `fs2_prologue.i` |
 | 432 | **fs2_stage_main_hall** | Podprocedura modułu `fs2_prologue.i` |
-| 617 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
-| 810 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
-| 819 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
-| 828 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
-| 850 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
-| 881 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
-| 915 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
-| 945 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
-| 1007 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
+| 619 | **fs2_stage_cmd_briefing** | Podprocedura modułu `fs2_prologue.i` |
+| 812 | **fs2_cycle_mission** | Podprocedura modułu `fs2_prologue.i` |
+| 821 | **ui_clear_zbuf** | Podprocedura modułu `fs2_prologue.i` |
+| 830 | **ui_set_rot_y** | Podprocedura modułu `fs2_prologue.i` |
+| 852 | **ui_draw_panel** | Podprocedura modułu `fs2_prologue.i` |
+| 883 | **fs2_draw_mouse_cursor** | Renderuje element HUD lub sceny 2D/3D (`fs2_draw_mouse_cursor`) |
+| 917 | **fs2_wait_release** | Podprocedura modułu `fs2_prologue.i` |
+| 947 | **fs2_get_pilot_rank_ptr** | Podprocedura modułu `fs2_prologue.i` |
+| 1009 | **fs2_stage_chapter1_outro** | Podprocedura modułu `fs2_prologue.i` |
 
 ## `fs2_game/fs2_ptplayer.i` (4)
 
