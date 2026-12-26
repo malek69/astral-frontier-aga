@@ -2,7 +2,7 @@
 
 ---
 
-# Indeks Procedur API (996)
+# Indeks Procedur API (1009)
 
 ## `engine/aura3d_clip.i` (4)
 
@@ -1441,6 +1441,24 @@
 | Linia | Procedura | Opis działania |
 |---:|---|---|
 | 3 | **read_pof_metadata** | Funkcja narzędziowa `pof_reader.py` |
+
+## `tools/qa_solaris_audit.py` (13)
+
+| Linia | Procedura | Opis działania |
+|---:|---|---|
+| 6 | **Sprawdza** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 27 | **ok** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 31 | **fail** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 36 | **warn** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 41 | **check_missions** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 77 | **check_paks** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 93 | **check_music** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 112 | **check_sfx** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 133 | **check_models** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 153 | **check_baremetal** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 180 | **check_releases** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 202 | **check_wiki** | Funkcja narzędziowa `qa_solaris_audit.py` |
+| 212 | **main** | Funkcja narzędziowa `qa_solaris_audit.py` |
 
 ## `tools/solaris_audio_import.py` (1)
 
