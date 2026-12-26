@@ -1245,6 +1245,7 @@ hud_wng_ptrs: dc.l hud_wng0,hud_wng1,hud_wng2
 hud_wng0:     dc.b "ALPHA  ATAKUJ MOJ CEL",0
 hud_wng1:     dc.b "ALPHA  OSLANIAJ MNIE",0
 hud_wng2:     dc.b "ALPHA  FORMACJA ESKADRY",0
+        even
 
 fs2_draw_tech_demo_banner:
         rts
