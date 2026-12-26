@@ -157,13 +157,19 @@ a3d_ai_step:
         and.w   #255,d4
         move.w  d4,A3D_E_YAW(a4)
 
-        ; Naturalny przechył skrzydel (roll) przy skrecie (LERP /4)
+        ; Filmowy przechył skrzydel (roll ~45 st.) przy skrecie (plynny LERP /8)
         move.w  d0,d4
-        asl.w   #3,d4
+        asl.w   #5,d4
         neg.w   d4
-        move.w  A3D_E_ROLL(a4),d5
+        cmp.w   #36,d4
+        ble.s   .aa_r1
+        moveq   #36,d4
+.aa_r1: cmp.w   #-36,d4
+        bge.s   .aa_r2
+        moveq   #-36,d4
+.aa_r2: move.w  A3D_E_ROLL(a4),d5
         sub.w   d5,d4
-        asr.w   #2,d4
+        asr.w   #3,d4
         add.w   d4,d5
         move.w  d5,A3D_E_ROLL(a4)
         movem.w (sp)+,d1-d3
