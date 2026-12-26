@@ -241,8 +241,59 @@ fso_calc_bolt_vectors:
         move.w  16(a0),d1
         sub.w   d0,d1
         move.w  d1,fso_l_vz
-        ; TM-056: cam_x/y/z poza solaris_tpp_enter to ZAWSZE pozycja statku gracza
-        ; zarowno w FPP jak i w TPP -> lasery wylatuja DOKLADNIE z fs2_ship_guns (+/-52,-56,+76)!
+        ; TM-058: w trybie TPP (fs2_chase_cam != 0) dopasuj dokladny wylot laserow
+        ; do przesuniecia widocznego modelu statku gracza (solaris_tpp.i):
+        ;   d4 = tpp_lag_yaw * 2 (right), d5_diff = tpp_lag_pitch * 2 + 100 (up)
+        tst.b   fs2_chase_cam
+        beq.w   .tpp_bolt_dn
+        lea     cam_m00,a0
+        move.w  tpp_lag_yaw,d2
+        asl.w   #1,d2                   ; d2 = right shift
+        move.w  tpp_lag_pitch,d3
+        asl.w   #1,d3
+        add.w   #100,d3                 ; d3 = up shift (+310 kamery - 210 modelu)
+        move.w  #0,d4
+        tst.b   boost_held
+        beq.s   .tb_nb
+        move.w  #200,d4                 ; dopalacz wypycha model do przodu!
+.tb_nb:
+        ; dx = d2*r0 + d3*u0 + d4*f0
+        move.w  (a0),d0
+        muls.w  d2,d0
+        move.w  6(a0),d1
+        muls.w  d3,d1
+        add.l   d1,d0
+        move.w  12(a0),d1
+        muls.w  d4,d1
+        add.l   d1,d0
+        asr.l   #8,d0
+        add.w   d0,fso_r_ox
+        add.w   d0,fso_l_ox
+        ; dy = d2*r1 + d3*u1 + d4*f1
+        move.w  2(a0),d0
+        muls.w  d2,d0
+        move.w  8(a0),d1
+        muls.w  d3,d1
+        add.l   d1,d0
+        move.w  14(a0),d1
+        muls.w  d4,d1
+        add.l   d1,d0
+        asr.l   #8,d0
+        add.w   d0,fso_r_oy
+        add.w   d0,fso_l_oy
+        ; dz = d2*r2 + d3*u2 + d4*f2
+        move.w  4(a0),d0
+        muls.w  d2,d0
+        move.w  10(a0),d1
+        muls.w  d3,d1
+        add.l   d1,d0
+        move.w  16(a0),d1
+        muls.w  d4,d1
+        add.l   d1,d0
+        asr.l   #8,d0
+        add.w   d0,fso_r_oz
+        add.w   d0,fso_l_oz
+.tpp_bolt_dn:
         rts
 
 

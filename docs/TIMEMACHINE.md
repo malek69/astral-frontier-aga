@@ -1248,3 +1248,19 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
 - `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
 
 ---
+
+## TM-058 — 2026-12-26 10:31 — **Synchronizacja wylotu laserów z dynamicznym położeniem modelu `fs2_hercules` w trybie TPP**
+
+### Diagnoza
+- W `TM-057` model gracza w trybie `TPP` przesuwa się sprężynowo po ekranie (`d4 = tpp_lag_yaw * 2`, `d5 = -210 + tpp_lag_pitch * 2`, `d6 += 200` na dopalaczu) przy kamerze podniesionej o `+310`, ale `fso_calc_bolt_vectors` nadal spawnował lasery w nieruchomym środku `(±52, -56, +76)` bez tego przesunięcia — przez co wiązki nie wychodziły spod skrzydeł widocznego statku.
+
+### Zmiany i CRC32
+| Plik | CRC32 po | Opis |
+| :--- | :---: | :--- |
+| `fs2_game/fs2_math_fso.i` | `47cb3cde` | W trybie `TPP` dodano do `fso_l_o*` i `fso_r_o*` dokładny wektor przesunięcia modelu: `right = tpp_lag_yaw*2`, `up = tpp_lag_pitch*2 + 100`, `fwd = (boost ? 200 : 0)` |
+
+### Build i Wiki
+- `python3 tools/build_fs2.py --profile thea1200 --lang all` → kod `0` (`PL` `72 484 B`, `EN` `72 440 B`)
+- `python3 tools/gen_wiki.py` → `WIKI OK: 110 modulow, 996 procedur`
+
+---
