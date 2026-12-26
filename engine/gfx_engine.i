@@ -162,7 +162,7 @@ bm_build_copper:
 ; a0 = baza 8 kolejnych bitplanow (co BM_PLANE_SZ)
 bm_set_cop_planes:
         movem.l d0-d1/a0-a1,-(sp)
-        move.l  bm_cop_bpl_ptr(pc),a1
+        move.l  bm_cop_bpl_ptr,a1
         move.l  a0,d0
         moveq   #7,d1
 .sp_lp: swap    d0
@@ -203,17 +203,17 @@ sys_restore:
         jsr     -138(a6)                ; Permit()
         move.w  #$8020,$dff096          ; przywroc sprite DMA
 
-        move.l  gfx_base(pc),d0
+        move.l  gfx_base,d0
         beq.s   .no_gf
         move.l  d0,a6
         move.l  38(a6),$dff080          ; przywroc systemowy COP1LC (gb_copinit)
         clr.w   $dff088
-        move.l  old_acti_view(pc),a1
+        move.l  old_acti_view,a1
         jsr     -222(a6)                ; LoadView(old_acti_view)
         jsr     -270(a6)                ; WaitTOF()
         jsr     -228(a6)                ; WaitBlit()
         jsr     -462(a6)                ; DisownBlitter()
-        move.l  gfx_base(pc),a1
+        move.l  gfx_base,a1
         move.l  4.w,a6
         jsr     -414(a6)                ; CloseLibrary()
         clr.l   gfx_base
@@ -271,7 +271,7 @@ swap_buffers:
 ; ----------------------------------------------------------------------------
 load_aga_256_palette:
         movem.l d0-d6/a0-a2,-(sp)
-        move.l  bm_cop_pal_ptr(pc),d0
+        move.l  bm_cop_pal_ptr,d0
         beq.s   .pal_dn
         move.l  d0,a1
         moveq   #7,d6                   ; 8 bankow po 32 kolory
@@ -315,6 +315,7 @@ load_aga_256_palette:
         movem.l (sp)+,d0-d6/a0-a2
         rts
 
+        section gfx_vars,data_p
         cnop    0,4
 vbl_tick:        dc.l 0
 hw_vbl_cnt:      dc.l 0
@@ -332,6 +333,7 @@ bm_cop_bpl_ptr:  dc.l 0
 bm_cop_pal_ptr:  dc.l 0
 cur_sb_idx:      dc.w 0
 scr_disp_id:     dc.l $00039024
+        section code,code
 gfx_name:        dc.b "graphics.library",0
         cnop    0,4
 vbl_int_node:
@@ -350,7 +352,7 @@ vbl_music_server:
         addq.l  #1,hw_vbl_cnt           ; prawdziwy sprzetowy zegar 50 Hz PAL (niezalezny od wait_vbl!)
         move.w  #$0020,$dff096
         ; Aktualizacja pol interlace (LOF bit 15 VPOSR) niezaleznie od FPS
-        move.l  bm_disp_ptr(pc),d0
+        move.l  bm_disp_ptr,d0
         beq.s   .vms_no_bpl
         move.l  d0,a0
         btst    #7,$dff004              ; VPOSR bit 15 = LOF (long/short frame)

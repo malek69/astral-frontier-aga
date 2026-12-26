@@ -18,7 +18,7 @@
 | `engine/aura3d_raster.i` | 348 | Superskalarny rasteryzer skanlinii UV + 16-bit Z-Buffer (pre-shifted 68020) |
 | `engine/aura3d_scene.i` | 157 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/aura3d_v2.i` | 14 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/c2p_chunky.i` | 136 | 32-bitowy C2P M68020 (32 piksele -> 8x move.l do bitplanow AGA) |
+| `engine/c2p_chunky.i` | 138 | 32-bitowy C2P M68020 (32 piksele -> 8x move.l do bitplanow AGA) |
 | `engine/cinematic_fx.i` | 240 | Czcionki ekranowe 5x5 / 5x7, ramki dialogowe VN i przejścia |
 | `engine/copper_sky.i` | 233 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/cutscene_export.i` | 17906 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -31,7 +31,7 @@
 | `engine/exec/types.i` | 68 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/fast_clear.i` | 46 | 14-rejestrowe czyszczenie buforow chunky_buf i zbuf_3d (56 B/instr movem.l) |
 | `engine/flight_ctrl.i` | 84 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/gfx_engine.i` | 377 | Bare-metal HAL AGA 640x480 @ 31.4 kHz Non-Interlace (bm_copper, 256 kol. BPLCON3, VPOSR VBL) |
+| `engine/gfx_engine.i` | 379 | Bare-metal HAL AGA 640x480 @ 31.4 kHz Non-Interlace (bm_copper, 256 kol. BPLCON3, VPOSR VBL) |
 | `engine/graphics/modeid.i` | 0 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/ground_grid.i` | 280 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/hp_meshes.i` | 1088 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -59,7 +59,7 @@
 | `engine/sys_amiga/shuttle_mesh.i` | 1150 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/sys_amiga/torus_mesh.i` | 2026 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/terrain_3d.i` | 348 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/thea1200_hw.i` | 265 | Obsługa peryferiów i kursora myszy dla THEA1200 |
+| `engine/thea1200_hw.i` | 264 | Obsługa peryferiów i kursora myszy dla THEA1200 |
 | `engine/utility/tagitem.i` | 24 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/vec3d_engine.i` | 176 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/vec_cutscene_module.i` | 170 | Moduł pomocniczy lub narzędzie konwersji danych |
@@ -73,7 +73,7 @@
 | `fs2_game/fs2_campaign_vp.i` | 219 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_cockpit_3d.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_cockpit_mesh.i` | 1310 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `fs2_game/fs2_defs.i` | 39 | Moduł pomocniczy lub narzędzie konwersji danych |
+| `fs2_game/fs2_defs.i` | 44 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_flight.i` | 715 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_fx_beams.i` | 321 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `fs2_game/fs2_gouraud.i` | 5 | Moduł pomocniczy lub narzędzie konwersji danych |

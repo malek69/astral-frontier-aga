@@ -532,7 +532,7 @@ fs2_flight_update_360:
         move.w  16(a0),d2
 
         moveq   #0,d3
-        move.b  ship_throttle(pc),d3
+        move.b  ship_throttle,d3
         lsr.w   #3,d3
         tst.b   boost_held
         beq.s   .sp_ok

@@ -205,15 +205,6 @@ CD32B_FORWARD   equ 4
 CD32B_REVERSE   equ 5
 CD32B_PLAY      equ 6
 
-mouse_active:       dc.b 0
-mouse_lmb_prev:     dc.b 0
-mouse_lmb_click:    dc.b 0,0
-cd32_pad_buttons:   dc.l 0
-cd32_pad_prev:      dc.l 0
-cd32_pad_pressed:   dc.l 0
-screen_shake_cnt:   dc.w 0
-hit_marker_timer:   dc.w 0
-
 aga_apply_24bit_fade:
         movem.l d0-d6/a0-a1,-(sp)
         lea     rgb32_dyn_buf,a1
@@ -249,6 +240,14 @@ aga_apply_24bit_fade:
 
         section fs2_hw_data,data_p
         even
+mouse_active:       dc.b 0
+mouse_lmb_prev:     dc.b 0
+mouse_lmb_click:    dc.b 0,0
+cd32_pad_buttons:   dc.l 0
+cd32_pad_prev:      dc.l 0
+cd32_pad_pressed:   dc.l 0
+screen_shake_cnt:   dc.w 0
+hit_marker_timer:   dc.w 0
 aga_tint_r: dc.w 256
 aga_tint_g: dc.w 256
 aga_tint_b: dc.w 256

@@ -190,7 +190,7 @@ input_update_controls:
 .n_f8:
     cmp.b   #$42,d0                     ; Tab = nastepna scena
     bne.w   .held_keys
-    move.l  vbl_tick(pc),d1
+    move.l  vbl_tick,d1
     cmp.l   #150,d1
     bhs.s   .tb1
     move.l  #150,vbl_tick

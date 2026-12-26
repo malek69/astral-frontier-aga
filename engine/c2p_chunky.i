@@ -121,7 +121,7 @@ c2p_640x480_to_aga:
         move.l  d2,(a3)+                ; BPL3
         move.l  d3,(a4)+                ; BPL4
 
-        cmpa.l  c2p_end(pc),a1
+        cmpa.l  c2p_end,a1
         bne.w   .c2p_lp
 
         movem.l (sp)+,d0-d7/a0-a6
@@ -132,5 +132,7 @@ c2p_160x128_to_aga:
         move.b  #1,swap_ready
         rts
 
-        cnop    0,4
-c2p_end:dc.l    0
+        section aura_bss,bss_p
+        even
+c2p_end:ds.l    1
+        section code,code

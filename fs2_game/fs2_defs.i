@@ -1,4 +1,4 @@
-        section code,code
+        section fs2_defs_data,data_p
         even
 in_space_mode:      dc.b 1
 ship_throttle:      dc.b 2
@@ -32,8 +32,13 @@ exo_bases:      dcb.b 8*6,$ff
 exo_crystals:   dcb.b 8*6,$ff
 exo_anomalies:  dcb.b 8*6,$ff
 exo_drones:     dcb.b 8*6,$ff
+        section code,code
+        even
 exo_hud_chr:    rts
+        section fs2_defs_data,data_p
+        even
 current_system: dc.b 0,0
 
 cine_active: dc.b 0,0
 cam_yaw: dc.w 0
+        section code,code

@@ -121,7 +121,7 @@ render_3d_terrain_flyover:
 .yb_cl: move.w  d0,(a0)+
         move.w  d0,(a0)+
         dbf     d1,.yb_cl
-        move.l  vbl_tick(pc),d0
+        move.l  vbl_tick,d0
         lsr.l   #1,d0
         move.w  d0,vox_cam_z
         move.w  af_ship_dx,d0
@@ -243,7 +243,7 @@ render_3d_terrain_flyover:
         rts
 .vpc_in:cmp.b   #1,d1
         bne.s   .vp2
-        move.l  vbl_tick(pc),d1
+        move.l  vbl_tick,d1
         lsr.l   #2,d1
         add.w   d2,d1
         and.w   #3,d1
@@ -307,7 +307,7 @@ af_draw_3d_clouds:
         movem.l d0-d7/a0-a4,-(sp)
         lea     af_cloud_table(pc),a3
         lea     recip_table_32(pc),a4
-        move.l  vbl_tick(pc),d0
+        move.l  vbl_tick,d0
         lsl.l   #2,d0
         move.w  d0,cld_scroll_z
         move.w  af_ship_dx,d0

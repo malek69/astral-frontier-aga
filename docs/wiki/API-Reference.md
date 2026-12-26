@@ -769,10 +769,10 @@
 | 228 | **wait_vbl** | Podprocedura modułu `gfx_engine.i` |
 | 265 | **swap_buffers** | Podprocedura modułu `gfx_engine.i` |
 | 272 | **load_aga_256_palette** | Podprocedura modułu `gfx_engine.i` |
-| 337 | **vbl_int_node** | Podprocedura modułu `gfx_engine.i` |
-| 343 | **vbl_srv_name** | Podprocedura modułu `gfx_engine.i` |
-| 345 | **vbl_srv_on** | Podprocedura modułu `gfx_engine.i` |
-| 348 | **vbl_music_server** | Podprocedura modułu `gfx_engine.i` |
+| 339 | **vbl_int_node** | Podprocedura modułu `gfx_engine.i` |
+| 345 | **vbl_srv_name** | Podprocedura modułu `gfx_engine.i` |
+| 347 | **vbl_srv_on** | Podprocedura modułu `gfx_engine.i` |
+| 350 | **vbl_music_server** | Podprocedura modułu `gfx_engine.i` |
 
 ## `engine/ground_grid.i` (2)
 
@@ -1004,7 +1004,7 @@
 | 149 | **thea1200_trigger_shake** | Obsługa sprzętu i wejść THEA1200 (`thea1200_trigger_shake`) |
 | 153 | **thea1200_trigger_hit** | Obsługa sprzętu i wejść THEA1200 (`thea1200_trigger_hit`) |
 | 157 | **thea1200_draw_mouse_cursor** | Obsługa sprzętu i wejść THEA1200 (`thea1200_draw_mouse_cursor`) |
-| 217 | **aga_apply_24bit_fade** | Podprocedura modułu `thea1200_hw.i` |
+| 208 | **aga_apply_24bit_fade** | Podprocedura modułu `thea1200_hw.i` |
 
 ## `engine/vec3d_engine.i` (2)
 
