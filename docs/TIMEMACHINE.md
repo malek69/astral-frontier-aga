@@ -620,3 +620,21 @@ Profile `.uae` nie miały jawnego `cycle_exact=false`, `cpu_cycle_exact=false`, 
 - Test w Amiberry (`JIT=8192 KB`, `15 s` intro → hangar) uruchomiony.
 
 ---
+
+## TM-034 — 2026-12-26 08:44 — Import oryginalnych efektów SFX **Solaris v3.0.2** (`packs/slrs-audio`)
+
+### Zmiany
+Skonwertowano 6 głównych efektów dźwiękowych **bezpośrednio z oryginalnych nagrań `packs/slrs-audio/data/sounds/*.ogg`** przez `ffmpeg` + naprawiony `tools/solaris_audio_import.py` (`16-bit BE signed PCM @ 28 150 Hz`, `gain=0.90`, zachowane dokładne rozmiary w bajtach):
+- `cwlaser.ogg` → `fs2_game/sfx16_laser.bin` (`21 000` B)
+- `cwlaser2.ogg` → `fs2_game/sfx16_prom.bin` (`24 000` B)
+- `missilelaunch.ogg` → `fs2_game/sfx16_msl.bin` (`32 000` B)
+- `Exp_Fighter.ogg` → `fs2_game/sfx16_boom.bin` (`44 000` B)
+- `Comm_Voice_Start.ogg` → `fs2_game/sfx16_radio.bin` (`28 000` B)
+- `bettycomms.ogg` → `fs2_game/sfx16_b_com.bin` (`28 000` B)
+
+### Weryfikacja
+- Build `PL` (`69 604` B) i `EN` (`69 560` B): kod `0`.
+- Inwentaryzacja `packs/slrs-assets`: potwierdzono `370` oryginalnych modeli `.pof` oraz poprawne wyeksportowanie wszystkich 6 aktywnych statków floty w `fs2_game/fs2_models.i`.
+- Zsynchronizowano `AstralFrontier_Solaris_AGA_PL.hdf` i `.cfg` na USB `/run/media/malek69/AGS/`.
+
+---
