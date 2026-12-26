@@ -51,7 +51,7 @@ solaris_ai_step:
         ; TM-098: mysliwiec/bombowiec strzela TYLKO gdy cel jest w przednim stozku dziobu!
         ;   (Zero strzelania w bok i do tylu! Okrety liniowe maja wiezyczki 360 st.)
         btst    #1,A3D_E_FLAGS(a4)
-        bne.s   .sa_do_fire
+        bne.w   .sa_do_fire
         move.l  A3D_E_POS_X(a0),d0
         sub.l   A3D_E_POS_X(a4),d0
         asr.l   #8,d0
@@ -70,6 +70,80 @@ solaris_ai_step:
         jsr     a3d_vec3_dot
         tst.l   d0
         ble.w   .sa_nx                  ; cel z boku lub z tylu -> nie strzelaj!
+
+        ; TM-099: test linii strzalu (Line of Sight) przeciwko duzym okretom liniowym!
+        ;   Nierownosc trojkata 3D: jesli dist(S,C) + dist(C,T) <= dist(S,T) + 520,
+        ;   to okret C zaslania linie ognia -> wstrzymaj strzal!
+        movem.l d3-d7/a1-a2,-(sp)
+        move.l  A3D_E_POS_X(a0),d0
+        sub.l   A3D_E_POS_X(a4),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  A3D_E_POS_Y(a0),d1
+        sub.l   A3D_E_POS_Y(a4),d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  A3D_E_POS_Z(a0),d2
+        sub.l   A3D_E_POS_Z(a4),d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        jsr     a3d_approx_dist3
+        move.w  d0,d5
+        add.w   #520,d5                 ; d5 = dist(S,T) + margines kadluba
+
+        lea     a3d_ents,a1
+        moveq   #A3D_MAX_ENTS-1,d6
+.los_lp:
+        tst.w   A3D_E_HULL(a1)
+        ble.s   .los_nx
+        btst    #1,A3D_E_FLAGS(a1)      ; tylko duze okrety liniowe (CAPITAL)
+        beq.s   .los_nx
+        cmpa.l  a1,a0                   ; cel moze byc CAPITAL -> nie blokuj!
+        beq.s   .los_nx
+        cmpa.l  a1,a4
+        beq.s   .los_nx
+
+        ; d4 = dist(shooter, cap)
+        move.l  A3D_E_POS_X(a1),d0
+        sub.l   A3D_E_POS_X(a4),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  A3D_E_POS_Y(a1),d1
+        sub.l   A3D_E_POS_Y(a4),d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  A3D_E_POS_Z(a1),d2
+        sub.l   A3D_E_POS_Z(a4),d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        jsr     a3d_approx_dist3
+        move.w  d0,d4
+
+        ; d0 = dist(cap, target)
+        move.l  A3D_E_POS_X(a0),d0
+        sub.l   A3D_E_POS_X(a1),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  A3D_E_POS_Y(a0),d1
+        sub.l   A3D_E_POS_Y(a1),d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  A3D_E_POS_Z(a0),d2
+        sub.l   A3D_E_POS_Z(a1),d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        jsr     a3d_approx_dist3
+        add.w   d4,d0                   ; dist(S,C) + dist(C,T)
+        cmp.w   d5,d0
+        ble.s   .los_blk
+.los_nx:
+        lea     A3D_ENT_SIZE(a1),a1
+        dbf     d6,.los_lp
+        movem.l (sp)+,d3-d7/a1-a2
+        bra.s   .sa_do_fire
+.los_blk:
+        movem.l (sp)+,d3-d7/a1-a2
+        bra.w   .sa_nx
 
 .sa_do_fire:
 

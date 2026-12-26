@@ -2755,3 +2755,8 @@ Znaczniki `SERIAL:` wykazały, że **wszystkie 3/4 czarne ekrany wisiały PRZED 
     - `2` = **rakieta/torpeda** (bombowce: bialy rdzen + gruba ognista smuga `190`).
 - `fs2_game/solaris_ai.i`: mysliwce i bombowce strzelaja **wylacznie w przednim stozku dziobu** (`a3d_vec3_dot(to_target, fwd) > 0`) — zero strzelania w bok i do tylu!
 - Weryfikacja: `PL` 75 300 B, `EN` 75 252 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
+
+## TM-099: Test linii strzalu (Line of Sight 3D) przeciwko duzym okretom liniowym
+- `fs2_game/solaris_ai.i`: dodano szybki geometryczny test **Line of Sight** (nierownosc trojkata 3D: `dist(S,C) + dist(C,T) <= dist(S,T) + 520` bez dzieleń i mnożeń!) dla kazdego duzego okretu liniowego (`A3D_ENT_F_CAPITAL`).
+- Mysliwiec/bombowiec wstrzymuje ogien, gdy na linii `strzelec -> cel` stoi kadlub duzego okretu liniowego (zero strzelania "na slepo" przez giganta!).
+- Weryfikacja: `PL` 75 480 B, `EN` 75 432 B, Wiki **119 modulow / 1031 procedur**, `qa_solaris_audit.py` -> 0 bledow, 0 ostrzezen.
