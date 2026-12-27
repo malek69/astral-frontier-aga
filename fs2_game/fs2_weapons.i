@@ -25,6 +25,7 @@ fs2_add_hitscan_beam_ents:
         move.l  A3D_E_POS_Z(a0),20(a1)
         move.b  d7,24(a1)
         move.b  d6,25(a1)
+        move.b  d5,26(a1)               ; 1 = cienki laser mysliwca, 0 = grube dzialo CAPITAL
         movem.l (sp)+,d0/a1
         rts
 
@@ -40,7 +41,9 @@ fs2_draw_hitscan_beams:
         move.l  a1,a0
         move.b  #255,d6
         move.b  24(a1),d7
+        move.b  26(a1),a3d_beam_thin
         jsr     a3d_draw_beam_3d
+        clr.b   a3d_beam_thin
 .dhb_nx:
         lea     FS2_HBEAM_SIZE(a1),a1
         dbf     d5,.dhb_lp
@@ -132,7 +135,7 @@ fs2_draw_hitscan_beams:
         movem.l (sp)+,d0-d7/a0-a1
         rts
 
-; Rysuje pojedyncza gruba wiazke lasera gracza (d0,d1) -> (d2,d3) w oknie 3D (y<=383)
+; Rysuje pojedyncza smukla wiazke lasera mysliwca gracza (d0,d1) -> (d2,d3) w oknie 3D (y<=381)
 fs2_draw_pbeam_seg:
         movem.l d0-d7/a0-a1,-(sp)
         lea     chunky_buf,a0
@@ -173,21 +176,12 @@ fs2_draw_pbeam_seg:
         ext.l   d2
         add.l   d2,d6
         lea     (a0,d6.l),a1
-        ; Cyjanowa otoczka 4x4 (kolor 154)
-        move.b  #154,-641(a1)
+        ; Smukla wiazka mysliwca: 1 px bialy rdzen + delikatna cyjanowa obwodka (154)
         move.b  #154,-640(a1)
-        move.b  #154,-639(a1)
         move.b  #154,-1(a1)
-        move.b  #154,2(a1)
-        move.b  #154,639(a1)
-        move.b  #154,642(a1)
-        move.b  #154,1280(a1)
-        move.b  #154,1281(a1)
-        ; Bialy rdzen 2x2 (kolor 255)
         move.b  #255,(a1)
-        move.b  #255,1(a1)
-        move.b  #255,640(a1)
-        move.b  #255,641(a1)
+        move.b  #154,1(a1)
+        move.b  #154,640(a1)
 .pbs_nx:
         add.l   d4,d0
         add.l   d5,d1

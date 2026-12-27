@@ -167,7 +167,11 @@ solaris_ai_step:
         move.b  #190,d7                 ; karmazyn/pomarancz wrog (team=1)
 .hs_col:
         moveq   #5,d6                   ; czas trwania blysku wiazki (5 klatek)
-        jsr     fs2_add_hitscan_beam_ents
+        moveq   #1,d5                   ; domyslnie: cienki laser mysliwca
+        btst    #1,A3D_E_FLAGS(a4)
+        beq.s   .hs_w
+        moveq   #0,d5                   ; okret liniowy CAPITAL: grube dzialo 4x4!
+.hs_w:  jsr     fs2_add_hitscan_beam_ents
 
         ; Natychmiastowe obrazenia z synchronizacja a3d_ents <-> fs2_ships
         moveq   #8,d0

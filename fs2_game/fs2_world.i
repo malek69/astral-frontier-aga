@@ -220,7 +220,6 @@ fs2_update_and_draw_world:
         bne.s   .cam_pos
         move.b  #1,fs2_laser_was_held
         jsr     fs2_play_laser_sfx
-        bra.s   .cam_pos
 
 .cam_pos:
         clr.w   cam_ox

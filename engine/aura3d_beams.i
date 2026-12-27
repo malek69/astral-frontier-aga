@@ -195,9 +195,9 @@ a3d_draw_beam_3d:
         move.l  d0,d3
         asr.l   #8,d3                   ; sx
         cmp.w   #2,d3
-        blt.s   .ab_nx
+        blt.w   .ab_nx
         cmp.w   #636,d3
-        bgt.s   .ab_nx
+        bgt.w   .ab_nx
         move.l  d1,-(sp)
         asr.l   #8,d1                   ; sy
         cmp.w   #2,d1
@@ -210,7 +210,16 @@ a3d_draw_beam_3d:
         add.l   d1,d3                   ; sx + sy*128
         lsl.l   #2,d1                   ; sy * 512
         add.l   d3,d1                   ; sx + sy*640 (zero mulu.w #640!)
-        ; Gruba swiecaca wiazka: bialy rdzen 2x2 + kolorowa otoczka 4x4
+        ; Smukla wiazka mysliwca (a3d_beam_thin != 0) lub gruba salwa CAPITAL (4x4)
+        tst.b   a3d_beam_thin
+        beq.s   .ab_thick
+        move.b  d7,-640(a1,d1.l)
+        move.b  d7,-1(a1,d1.l)
+        move.b  d6,(a1,d1.l)
+        move.b  d7,1(a1,d1.l)
+        move.b  d7,640(a1,d1.l)
+        bra.s   .ab_ny
+.ab_thick:
         move.b  d7,-640(a1,d1.l)
         move.b  d7,-639(a1,d1.l)
         move.b  d7,-1(a1,d1.l)
@@ -298,4 +307,6 @@ a3d_bx1:        ds.w 1
 a3d_by1:        ds.w 1
 a3d_bx2:        ds.w 1
 a3d_by2:        ds.w 1
+a3d_beam_thin:  ds.b 1
+        even
         section code,code
