@@ -179,13 +179,17 @@ solaris_ai_step:
         bgt.s   .hs_alive
         clr.w   A3D_E_HULL(a0)
 .hs_alive:
-        ; Iskry w miejscu trafienia
+        ; Iskry w miejscu trafienia (subtelnie, max 1 iskra — koniec czerwonych kropek w linii!)
+        move.b  vbl_tick+3,d0
+        and.b   #1,d0
+        bne.s   .sa_nospk
         move.l  A3D_E_POS_X(a0),d0
         move.l  A3D_E_POS_Y(a0),d1
         move.l  A3D_E_POS_Z(a0),d2
-        moveq   #4,d7
+        moveq   #1,d7
         move.b  #191,d6
         jsr     aura3d_spawn_particles
+.sa_nospk:
 
         move.w  vbl_tick+2,d0
         and.w   #31,d0

@@ -219,7 +219,7 @@ fs2_spawn_player_bolts:
         move.l  (a2),d0
         move.l  4(a2),d1
         move.l  8(a2),d2
-        moveq   #6,d7
+        moveq   #3,d7
         move.b  #191,d6
         jsr     aura3d_spawn_particles
         bra.w   .sb_dn
@@ -499,9 +499,9 @@ fs2_update_and_draw_bolts:
         ; Jesli rakieta naprowadzana (OWNER == 2), koryguj kurs na namierzony cel + smuga!
         cmp.b   #2,20(a1)
         bne.w   .bl_mv
-        ; Krotka ognista smuga czasteczek 3D za rakieta (co 4. klatke, 1 iskra!)
+        ; Krotka ognista smuga czasteczek 3D za rakieta (co 8. klatke, 1 iskra!)
         move.b  vbl_tick+3,d0
-        and.b   #3,d0
+        and.b   #7,d0
         bne.s   .no_mtrail
         movem.l d0-d2/d6-d7,-(sp)
         move.l  (a1),d0
@@ -642,7 +642,7 @@ fs2_update_and_draw_bolts:
         move.l  (a1),d0
         move.l  4(a1),d1
         move.l  8(a1),d2
-        moveq   #10,d7
+        moveq   #4,d7
         move.b  #191,d6
         jsr     aura3d_spawn_particles
         movem.l (sp)+,d0-d2/d6-d7

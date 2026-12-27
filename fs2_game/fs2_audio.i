@@ -9,8 +9,20 @@ fs2_audio_tick:
         jsr     paula14_mix_frame
         rts
 
+        section fs2_bss,bss_p
+        even
+fs2_laser_last_tick: ds.l 1
+        section code,code
+
 fs2_play_laser_sfx:
         movem.l d0-d1/a0,-(sp)
+        ; Bramka cooldownu 20 VBL (~0.4 s) — koniec efektu karabinu maszynowego!
+        move.l  vbl_tick,d0
+        move.l  d0,d1
+        sub.l   fs2_laser_last_tick,d1
+        cmp.l   #20,d1
+        blt.s   .pl_skip
+        move.l  d0,fs2_laser_last_tick
         tst.w   fs2_wpn_primary
         bne.s   .pl_prm
         lea     sfx16_laser,a0
@@ -20,6 +32,7 @@ fs2_play_laser_sfx:
         move.l  #9796,d0
 .pl_go: moveq   #0,d1
         jsr     p14_trigger_sfx
+.pl_skip:
         movem.l (sp)+,d0-d1/a0
         rts
 
