@@ -148,7 +148,7 @@ p14_trigger_sfx:
         move.l  #p14_vox_b0,$d0(a6)
         move.w  d2,$d4(a6)
         move.w  #222,$d6(a6)            ; 16 kHz (period=222 -> do 4.01 s!)
-        move.w  #64,$d8(a6)
+        move.w  #32,$d8(a6)             ; glos/radio 2x ciszej niz SFX (nie zaglusza laserow!)
         move.w  #$8208,$96(a6)          ; wlacz AUD3
         ; TM-081: NIE nadpisuj AUD3LC natychmiast! Kolejkuj zero na nastepna klatke VBL!
         move.b  #1,p14_vox_qzero

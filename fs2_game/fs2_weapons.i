@@ -339,11 +339,48 @@ fs2_spawn_missile:
         ble.s   .ms_ok
         lea     FS2_BOLT_SIZE(a1),a1
         dbf     d3,.ms_lp
-        bra.s   .ms_dn
+        bra.w   .ms_dn
 
-.ms_ok: move.l  cam_x,(a1)
-        move.l  cam_y,4(a1)
-        move.l  cam_z,8(a1)
+.ms_ok: ; Start rakiety z fizycznej pozycji statku gracza + wysuniecie przed dziob (fwd * 320, up * -60)
+        move.l  cam_x,d0
+        move.l  cam_y,d3
+        move.l  cam_z,d5
+        tst.w   tpp_cam_dist
+        beq.s   .ms_pos_ok
+        move.l  fs2_cc_sx,d0
+        move.l  fs2_cc_sy,d3
+        move.l  fs2_cc_sz,d5
+.ms_pos_ok:
+        movem.l d1-d2/d4,-(sp)
+        move.w  d1,d4
+        muls.w  #320,d4
+        asl.l   #6,d4
+        add.l   d4,d0
+        move.w  14(a0),d4
+        muls.w  #320,d4
+        asl.l   #6,d4
+        add.l   d4,d3
+        move.w  d2,d4
+        muls.w  #320,d4
+        asl.l   #6,d4
+        add.l   d4,d5
+        ; Obniz lekko pod nos kadluba (-60 * up)
+        move.w  6(a0),d4
+        muls.w  #-60,d4
+        asl.l   #6,d4
+        add.l   d4,d0
+        move.w  8(a0),d4
+        muls.w  #-60,d4
+        asl.l   #6,d4
+        add.l   d4,d3
+        move.w  10(a0),d4
+        muls.w  #-60,d4
+        asl.l   #6,d4
+        add.l   d4,d5
+        movem.l (sp)+,d1-d2/d4
+        move.l  d0,(a1)
+        move.l  d3,4(a1)
+        move.l  d5,8(a1)
         move.w  d1,12(a1)
         move.w  d4,14(a1)
         move.w  d2,16(a1)
