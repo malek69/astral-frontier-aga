@@ -89,6 +89,7 @@ fs2_lead_sx:    ds.w 1
 fs2_lead_sy:    ds.w 1
 fs2_hud_split:  ds.b 1
 fs2_pbeam_timer: ds.b 1
+fs2_laser_was_held: ds.b 1
         even
 fs2_pbeam_tx:   ds.w 1
 fs2_pbeam_ty:   ds.w 1
@@ -192,7 +193,11 @@ fs2_update_and_draw_world:
         cmp.b   #$63,kbd_held_raw
         beq.s   .do_fr
         cmp.b   #$64,kbd_held_raw
-        bne.s   .cam_pos
+        bne.s   .no_fire_rst
+        bra.s   .do_fr
+.no_fire_rst:
+        clr.b   fs2_laser_was_held      ; spust puszczony -> nastepne wcisniecie odpali nowe piuuu!
+        bra.s   .cam_pos
 .do_fr: cmp.w   #6,weapon_energy
         blt.s   .cam_pos
         tst.w   fs2_wpn_primary
@@ -211,7 +216,11 @@ fs2_update_and_draw_world:
         move.w  #3,fs2_fire_cd
 .fg_n2:
 .fr_go: bsr.w   fs2_spawn_player_bolts
+        tst.b   fs2_laser_was_held      ; odpal SFX tylko przy WCIŚNIĘCIU spustu (nie w kółko!)
+        bne.s   .cam_pos
+        move.b  #1,fs2_laser_was_held
         jsr     fs2_play_laser_sfx
+        bra.s   .cam_pos
 
 .cam_pos:
         clr.w   cam_ox
