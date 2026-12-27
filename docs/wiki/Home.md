@@ -2,13 +2,13 @@
 
 ---
 
-# Astral Frontier: Solaris AGA — Encyklopedia Techniczna (`v2.0.6` / `v2.0.7-dev`)
+# Astral Frontier: Solaris AGA — Encyklopedia Techniczna (`v2.0.8`)
 
 | Statystyka | Wartość |
 |---|---|
-| **Wersja projektu** | **`v2.0.6`** (w toku **`v2.0.7`**: szczelne `LOD`-y Vertex Clustering; silnik **[Aura3D AGA Engine v2.0.6](https://github.com/malek69/aura3d-aga-engine)**) |
+| **Wersja projektu** | **`v2.0.8`** (silnik **[Aura3D AGA Engine v2.0.8](https://github.com/malek69/aura3d-aga-engine)**) |
 | **Moduły kodu (`engine/` + `fs2_game/` + `tools/`)** | **119** |
-| **Funkcje / Etykiety API** | **1 031** |
+| **Funkcje / Etykiety API** | **1 062** |
 | **Audyt QA (`tools/qa_solaris_audit.py`)** | **0 błędów, 0 ostrzeżeń** |
 
 ## Spis rozdziałów Wiki
@@ -18,7 +18,7 @@
 * **[Dystrybucja `.HDF` (`Distribution-HDF.md`)](Distribution-HDF.md)** — bootowalne obrazy FFS/RDB dla THEA1200 (PL/EN; budowanie `.lha` wstrzymane)
 * **[Przegląd modułów kodu (`Modules.md`)](Modules.md)** — opis każdego pliku źródłowego i jego roli
 * **[Stałe i adresy sprzętowe (`Constants.md`)](Constants.md)** — definicje `equ` i rejestrów
-* **[Pełny Indeks API (`API-Reference.md`)](API-Reference.md)** — wszystkie 1 031 procedur
+* **[Pełny Indeks API (`API-Reference.md`)](API-Reference.md)** — wszystkie 1 062 procedury
 * **[Drzewo plików (`Structure.md`)](Structure.md)** — kompletna lista plików
 
 ## Szybkie linki projektu
