@@ -18,6 +18,14 @@ Fly the **Viper Defender** starfighter from the carrier **FNS Artemis** (*Task F
 
 ---
 
+## Gallery (640×480 Non-Interlaced AGA)
+
+| ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
+| :---: | :---: | :---: | :---: |
+| **1. 3D Hangar — *Viper Defender*** | **2. VN Briefing — *Task Force 55*** | **3. 360° Combat — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
+
+---
+
 ## Downloads (`v2.0.8`)
 
 All packages are available in **[GitHub Releases](https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.8)**:
@@ -31,22 +39,14 @@ All packages are available in **[GitHub Releases](https://github.com/malek69/ast
 
 ---
 
-## What's New in `v2.0.8`
+## What Works in the Project
 
-- **`Y = 384` HUD console + 2D tactical icon (`48×32 px`):** removed the 3D mini-render from the MFD, faster nebula skybox (`-20%`), shorter Z-buffer clear (`-122,880 B`/frame), and split C2P (`c2p_hud_split_to_aga`).
-- **Hardware `50 Hz` clock (`hw_vbl_cnt`) for `dt`:** consistent AI, physics, and weapon cooldown timing on THEA1200.
-- **Smooth FPP ↔ TPP (`F2`):** smooth camera fly-out/in (`tpp_cam_dist` `0 ↔ 1700`, height `420`, stern facing camera), `MX-50` missiles launch from the ship's nose in both views.
-- **Beams & effects:** unified 3D gun model (`±140`), thin fighter lasers vs thick `4×4` `CAPITAL` salvos, screen-space beam clipping (no dotted lines), `±96 px` auto-aim cone, short hit flashes.
-- **Paula Audio (`AUD0`–`AUD3`):** two-part laser (*pew* on trigger press + continuous coil hum while held) and lowered voice channel `AUD3` (`32`) so radio comms never drown out lasers (`AUD2 = 64`).
-- **In-game techdemo:** full `Y = 384..479` banner strip, mutual fighter fire, and bomber torpedo.
-
----
-
-## Gallery (640×480 Non-Interlaced AGA)
-
-| ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
-| :---: | :---: | :---: | :---: |
-| **1. 3D Hangar — *Viper Defender*** | **2. VN Briefing — *Task Force 55*** | **3. 360° Combat — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
+- **Aura3D 3D Engine (`640×480`, 256 colors, `50 Hz`):** UV-textured rasterizer with 16-bit Z-buffer (`614,400 B`), Sutherland–Hodgman clipping at `Z_NEAR = 220`, directional lighting, nebula skybox, 3D starfield, and watertight `LOD0` / `LOD_MID` / `LOD1` meshes.
+- **Campaign & Modes:** 3D hangar (`Mainhall`), **29 missions** (`data/m00.pak .. m28.pak`), VN briefings, savegame (`data/pilot.sav`), and a **14-ship AI vs AI techdemo** with a clean `Y = 384..479` info bar.
+- **360° Combat, AI & Physics:** hardware **`50 Hz` clock (`hw_vbl_cnt`) for `dt`** (AI, physics, cooldowns), unified 3D gun model (`±140`), **smooth FPP ↔ TPP camera (`F2`)**, thin fighter lasers vs thick `4×4` `CAPITAL` salvos, screen-space beam clipping, `±96 px` auto-aim cone, homing `MX-50` missiles launched from the ship's nose, and short hit flashes.
+- **HUD & AGA Sprites (`SPR0`–`SPR7`, `50 Hz`):** clean `Y = 384` console with a 2D tactical icon (`48×32 px`), split C2P (`c2p_hud_split_to_aga`), crosshair (`SPR0`), hit marker (`SPR1`), `LOCK` (`SPR2`), direction arrows (`SPR3`–`SPR6`), and `ALERT` (`SPR7`).
+- **Paula DMA Audio (`AUD0`–`AUD3`):** `28 kHz` stereo streamed music, two-part laser (*pew* on trigger press + continuous coil hum while held) on `AUD2` (`64`), and `16 kHz` voice comms on `AUD3` (`32`) with music auto-ducking.
+- **Developer Tools (`tools/`):** `.pof`/`.dds`/`.fs2`/`.ogg` converters, static QA checks (`code_police.py`, `qa_solaris_audit.py`), Wiki generator (`gen_wiki.py`), and **Solaris 3D & Texture Workbench** (`./start_workbench.sh`).
 
 ---
 

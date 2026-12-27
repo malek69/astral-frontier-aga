@@ -18,6 +18,14 @@ Wcielasz się w pilota myśliwca **Viper Defender** na pokładzie **FNS Artemis*
 
 ---
 
+## Galeria (640×480 Non-Interlaced AGA)
+
+| ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
+| :---: | :---: | :---: | :---: |
+| **1. Hangar 3D — *Viper Defender*** | **2. Odprawa VN — *Task Force 55*** | **3. Walka 360° — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
+
+---
+
 ## Pobieranie (`v2.0.8`)
 
 Wszystkie paczki znajdziesz w **[GitHub Releases](https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.8)**:
@@ -31,22 +39,14 @@ Wszystkie paczki znajdziesz w **[GitHub Releases](https://github.com/malek69/ast
 
 ---
 
-## Co nowego w `v2.0.8`
+## Co jest i działa w projekcie
 
-- **Konsola HUD na `Y = 384` + ikona taktyczna 2D (`48×32 px`):** zero mini-rendera 3D w MFD, szybszy skybox mgławicy (`-20%`), krótszy Z-bufor (`-122 880 B`/klatkę) i podzielony C2P (`c2p_hud_split_to_aga`).
-- **Zegar sprzętowy `50 Hz` (`hw_vbl_cnt`) dla `dt`:** realne tempo AI, fizyki i cooldownów broni na THEA1200.
-- **Płynne FPP ↔ TPP (`F2`):** płynny odlot i powrót kamery (`tpp_cam_dist` `0 ↔ 1700`, wysokość `420`, rufa do kamery), rakiety `MX-50` startują spod dziobu statku w obu widokach.
-- **Wiązki i efekty:** wspólny model 3D działek (`±140`), smukłe lasery myśliwców vs grube działa `CAPITAL` `4×4`, przycinanie wiązek 3D do ekranu (zero kropek), stożek autoaima `±96 px`, krótkie błyski trafień.
-- **Audio Paula (`AUD0`–`AUD3`):** dwuczęściowy laser (*piuuu* na wciśnięcie spustu + ciągłe buczenie cewek przy trzymaniu) oraz ściszony kanał głosowy `AUD3` (`32`), żeby komunikaty nie zagłuszały laserów (`AUD2 = 64`).
-- **Techdemo w grze:** pełny pas rozpiski `Y = 384..479`, wzajemny ogień myśliwców i torpeda bombowca.
-
----
-
-## Galeria (640×480 Non-Interlaced AGA)
-
-| ![1](docs/v203_shot1.png) | ![2](docs/v203_shot2.png) | ![3](docs/v203_shot3.png) | ![4](docs/v203_workbench.png) |
-| :---: | :---: | :---: | :---: |
-| **1. Hangar 3D — *Viper Defender*** | **2. Odprawa VN — *Task Force 55*** | **3. Walka 360° — *Durius Sector*** | **4. Solaris 3D & Texture Workbench** |
+- **Silnik 3D Aura3D (`640×480`, 256 kol., `50 Hz`):** teksturowany rasteryzer UV z 16-bitowym Z-buforem (`614 400 B`), przycinanie Sutherland–Hodgman przy `Z_NEAR = 220`, oświetlenie kierunkowe, skybox mgławicy, gwiazdy 3D i szczelne siatki `LOD0` / `LOD_MID` / `LOD1`.
+- **Kampania i tryby gry:** hangar 3D (`Mainhall`), **29 misji** (`data/m00.pak .. m28.pak`), odprawy VN, zapis postępu (`data/pilot.sav`) oraz **Techdemo AI vs AI (14 statków)** z pełnym pasem opisu `Y = 384..479`.
+- **Walka 360°, AI i fizyka:** zegar sprzętowy **`50 Hz` (`hw_vbl_cnt`) dla `dt`** (AI, fizyka, cooldowny), wspólny model 3D działek (`±140`), **płynne przejście kamery FPP ↔ TPP (`F2`)**, smukłe lasery myśliwców vs grube działa `CAPITAL` `4×4`, przycinanie wiązek 3D do ekranu, stożek autoaima `±96 px`, rakiety samonaprowadzające `MX-50` startujące spod dziobu statku i krótkie błyski trafień.
+- **HUD i sprite'y AGA (`SPR0`–`SPR7`, `50 Hz`):** czysta konsola odcięta na `Y = 384` z ikoną taktyczną 2D (`48×32 px`), podzielony C2P (`c2p_hud_split_to_aga`), celownik (`SPR0`), hit marker (`SPR1`), `LOCK` (`SPR2`), strzałki kierunku (`SPR3`–`SPR6`) i `ALERT` (`SPR7`).
+- **Audio Paula DMA (`AUD0`–`AUD3`):** strumieniowana muzyka stereo `28 kHz`, dwuczęściowy laser (*piuuu* na wciśnięcie spustu + ciągłe buczenie cewek przy trzymaniu) na `AUD2` (`64`), oraz komunikaty głosowe `16 kHz` na `AUD3` (`32`) z auto-duckingiem muzyki.
+- **Narzędzia deweloperskie (`tools/`):** konwertery `.pof`/`.dds`/`.fs2`/`.ogg`, statyczny audyt `code_police.py` / `qa_solaris_audit.py`, generator Wiki (`gen_wiki.py`) oraz **Solaris 3D & Texture Workbench** (`./start_workbench.sh`).
 
 ---
 
