@@ -113,9 +113,10 @@ solaris_run_techdemo:
         ; 2. Kinowa kamera LookAt 3D (plaski horyzont Ry=0)
         bsr.w   .td_set_camera
 
-        ; 3. Niebo kosmiczne + z-buffer + gwiazdy 3D
+        ; 3. Niebo kosmiczne + z-buffer (window 0..383!) + gwiazdy 3D
+        move.b  #1,fs2_hud_split
         jsr     fs2_render_space_skybox
-        jsr     clear_zbuffer_v2
+        jsr     clear_zbuffer_hud
         lea     fs2_starfield_3d,a0
         move.w  #64,d7
         jsr     aura3d_draw_starfield
@@ -123,17 +124,52 @@ solaris_run_techdemo:
         ; 4. Render wszystkich 14 zywych statkow (z LOD1 przy rz >= 4500)
         bsr.w   .td_draw_ships
 
-        ; 5. Prawdziwe wiazki laserowe 3D (Bresenham), rakiety, trafienia i eksplozje!
+        ; 5. Prawdziwe wiazki laserowe 3D, salwy okretow liniowych, ogien mysliwcow i bombowcow!
         jsr     fs2_update_and_draw_bolts
+        jsr     fs2_draw_hitscan_beams
+        ; Naprzemienne serie laserowe mysliwcow (smukle wiazki) + torpeda bombowca!
+        move.w  td_timer,d0
+        and.w   #15,d0
+        cmp.w   #5,d0
+        bgt.s   .td_f2
+        ; Sojuszniczy Viper (slot 0) -> wrogi mysliwiec (slot 7)
+        lea     a3d_ents+0*A3D_ENT_SIZE,a0
+        lea     a3d_ents+7*A3D_ENT_SIZE,a1
+        move.b  #154,d7
+        move.b  #1,a3d_beam_thin
+        bsr.w   .td_fire_pair
+        bra.s   .td_bmb
+.td_f2:
+        cmp.w   #11,d0
+        bgt.s   .td_bmb
+        ; Wrogi mysliwiec (slot 7) -> sojuszniczy Viper (slot 0)
+        lea     a3d_ents+7*A3D_ENT_SIZE,a0
+        lea     a3d_ents+0*A3D_ENT_SIZE,a1
+        move.b  #190,d7
+        move.b  #1,a3d_beam_thin
+        bsr.w   .td_fire_pair
+.td_bmb:
+        ; Bombowiec sojuszniczy (slot 4) -> wrogi okret (slot 13) gruba torpeda!
+        move.w  td_timer,d0
+        and.w   #31,d0
+        cmp.w   #8,d0
+        bgt.s   .td_cap_salvo
+        lea     a3d_ents+4*A3D_ENT_SIZE,a0
+        lea     a3d_ents+13*A3D_ENT_SIZE,a1
+        move.b  #190,d7
+        clr.b   a3d_beam_thin
+        bsr.w   .td_fire_pair
+.td_cap_salvo:
         ; Naprzemienne grube salwy w OBIE strony: GTVA Artemis <-> Qahtadnan + iskry!
+        clr.b   a3d_beam_thin
         move.w  td_timer,d0
         and.w   #63,d0
         cmp.w   #18,d0
         ble.s   .td_bm_ally
         cmp.w   #32,d0
-        blt.s   .no_beam
+        blt.w   .no_beam
         cmp.w   #48,d0
-        bgt.s   .no_beam
+        bgt.w   .no_beam
         ; Wrogi Qahtadnan (slot 13) -> Artemis (slot 5)
         lea     a3d_ents+13*A3D_ENT_SIZE,a0
         lea     a3d_ents+5*A3D_ENT_SIZE,a1
@@ -145,10 +181,13 @@ solaris_run_techdemo:
         lea     a3d_ents+13*A3D_ENT_SIZE,a1
         move.b  #154,d7
 .td_bm_go:
+        bsr.w   .td_fire_pair
+        bra.s   .no_beam
+.td_fire_pair:
         tst.w   A3D_E_HULL(a0)
-        ble.s   .no_beam
+        ble.s   .tfp_r
         tst.w   A3D_E_HULL(a1)
-        ble.s   .no_beam
+        ble.s   .tfp_r
         lea     td_beam_pkt,a2
         move.l  A3D_E_POS_X(a0),(a2)
         move.l  A3D_E_POS_Y(a0),4(a2)
@@ -159,12 +198,14 @@ solaris_run_techdemo:
         move.l  a2,a0
         move.b  #255,d6
         jsr     a3d_draw_beam_3d
+        clr.b   a3d_beam_thin
         move.l  A3D_E_POS_X(a1),d0
         move.l  A3D_E_POS_Y(a1),d1
         move.l  A3D_E_POS_Z(a1),d2
-        moveq   #4,d7
+        moveq   #2,d7
         move.b  #191,d6
         jsr     aura3d_spawn_particles
+.tfp_r: rts
 .no_beam:
         jsr     aura3d_update_draw_particles
 
@@ -198,15 +239,15 @@ solaris_run_techdemo:
         lea     fs2_num_buf,a2
         lea     chunky_buf+14*640+554,a3
         jsr     fs2_draw_mini_text
-        lea     chunky_buf+436*640+44,a3
+        lea     chunky_buf+410*640+44,a3
         moveq   #'A',d0
         lea     td_hdr_a(pc),a2
         jsr     fs2_draw_pad_hint
-        lea     chunky_buf+436*640+160,a3
+        lea     chunky_buf+410*640+160,a3
         moveq   #'B',d0
         lea     td_hdr_b(pc),a2
         jsr     fs2_draw_pad_hint
-        lea     chunky_buf+436*640+286,a3
+        lea     chunky_buf+410*640+286,a3
         lea     td_hdr(pc),a2
         jsr     fs2_draw_mini_text
         move.w  td_ship_idx,d0
@@ -214,7 +255,7 @@ solaris_run_techdemo:
         lea     td_name_0(pc),a2
         bra.s   .tn_go
 .tn_1:  lea     td_name_1(pc),a2
-.tn_go: lea     chunky_buf+452*640+44,a3
+.tn_go: lea     chunky_buf+440*640+44,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -531,10 +572,18 @@ solaris_run_techdemo:
         moveq   #0,d1
 .lb_t:  move.l  d1,(a0)+
         dbf     d0,.lb_t
-        lea     chunky_buf+428*640,a0
-        move.w  #(52*640/4)-1,d0
+        ; Dolny pas rozpiski rozciagniety na pelny rozmiar konsoli HUD-a (Y=384..479 -> zero smieci!)
+        lea     chunky_buf+384*640,a0
+        move.w  #(96*640/4)-1,d0
+        move.l  #$80808080,d1
 .lb_b:  move.l  d1,(a0)+
         dbf     d0,.lb_b
+        ; Podwojna pozioma linia ramki na Y=384
+        lea     chunky_buf+384*640,a0
+        move.w  #159,d0
+        move.l  #$92929292,d1
+.lb_ln: move.l  d1,(a0)+
+        dbf     d0,.lb_ln
         movem.l (sp)+,d0-d1/a0
         rts
 
