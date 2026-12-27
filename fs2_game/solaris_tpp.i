@@ -196,6 +196,7 @@ solaris_tpp_enter:
         movem.l d0-d3,(a0)
         move.w  (sp)+,16(a0)
         movem.l (sp)+,d0-d7/a0-a4
+        bra.s   .tpp_ret
 .tpp_ret_clr:
         clr.w   tpp_cam_dist
         clr.w   tpp_cam_up
