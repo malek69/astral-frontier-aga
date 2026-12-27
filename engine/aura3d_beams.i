@@ -60,7 +60,8 @@ a3d_draw_beam_3d:
         bgt.w   .ab_done
 .bc_ok:
 
-        ; Prosty rasteryzer linii Bresenhama z otoczka 1 px (640x480)
+        ; Przytnij oba konce do ekranu [2..636] x [2..476], aby odcinki wykraczajace
+        ; daleko poza ekran nie robily przerywanych linii z kropeczek!
         move.w  a3d_bx1,d0
         move.w  a3d_by1,d1
         move.w  a3d_bx2,d2
@@ -69,7 +70,98 @@ a3d_draw_beam_3d:
         sub.w   d0,d4                   ; dx
         move.w  d3,d5
         sub.w   d1,d5                   ; dy
-        ; Dynamiczna liczba krokow dopasowana do dlugosci wiazki (zero kropeczek i szybciej na 020!)
+        ; Przytnij p1.x i p2.x do [2..636]
+        tst.w   d4
+        beq.s   .cl_y
+        ; p1.x < 2
+        cmp.w   #2,d0
+        bge.s   .c1xr
+        moveq   #2,d6
+        sub.w   d0,d6
+        muls.w  d5,d6
+        divs.w  d4,d6
+        add.w   d6,d1
+        moveq   #2,d0
+.c1xr:  ; p1.x > 636
+        cmp.w   #636,d0
+        ble.s   .c2xl
+        move.w  #636,d6
+        sub.w   d0,d6
+        muls.w  d5,d6
+        divs.w  d4,d6
+        add.w   d6,d1
+        move.w  #636,d0
+.c2xl:  ; p2.x < 2
+        cmp.w   #2,d2
+        bge.s   .c2xr
+        moveq   #2,d6
+        sub.w   d2,d6
+        muls.w  d5,d6
+        divs.w  d4,d6
+        add.w   d6,d3
+        moveq   #2,d2
+.c2xr:  ; p2.x > 636
+        cmp.w   #636,d2
+        ble.s   .cl_y
+        move.w  #636,d6
+        sub.w   d2,d6
+        muls.w  d5,d6
+        divs.w  d4,d6
+        add.w   d6,d3
+        move.w  #636,d2
+.cl_y:
+        ; Przelicz dx, dy i przytnij p1.y, p2.y do [2..476]
+        move.w  d2,d4
+        sub.w   d0,d4
+        move.w  d3,d5
+        sub.w   d1,d5
+        tst.w   d5
+        beq.s   .cl_dn
+        ; p1.y < 2
+        cmp.w   #2,d1
+        bge.s   .c1yb
+        moveq   #2,d6
+        sub.w   d1,d6
+        muls.w  d4,d6
+        divs.w  d5,d6
+        add.w   d6,d0
+        moveq   #2,d1
+.c1yb:  ; p1.y > 476
+        cmp.w   #476,d1
+        ble.s   .c2yt
+        move.w  #476,d6
+        sub.w   d1,d6
+        muls.w  d4,d6
+        divs.w  d5,d6
+        add.w   d6,d0
+        move.w  #476,d1
+.c2yt:  ; p2.y < 2
+        cmp.w   #2,d3
+        bge.s   .c2yb
+        moveq   #2,d6
+        sub.w   d3,d6
+        muls.w  d4,d6
+        divs.w  d5,d6
+        add.w   d6,d2
+        moveq   #2,d3
+.c2yb:  ; p2.y > 476
+        cmp.w   #476,d3
+        ble.s   .cl_dn
+        move.w  #476,d6
+        sub.w   d3,d6
+        muls.w  d4,d6
+        divs.w  d5,d6
+        add.w   d6,d2
+        move.w  #476,d3
+.cl_dn:
+        ; Odzyskaj d6 = kolor rdzenia, d7 = kolor otoczki ze stosu przed rasteryzacja!
+        move.l  24(sp),d6               ; d6 na stosie jest w offset 24 (d0..d7 = 8*4=32 B)
+        move.l  28(sp),d7
+        ; Prosty rasteryzer linii z krokiem <= 2 px (zero kropeczek!)
+        move.w  d2,d4
+        sub.w   d0,d4                   ; dx
+        move.w  d3,d5
+        sub.w   d1,d5                   ; dy
         lea     chunky_buf,a1
         move.w  d4,d2
         bpl.s   .adx
@@ -79,16 +171,16 @@ a3d_draw_beam_3d:
         neg.w   d3
 .ady:   cmp.w   d3,d2
         bge.s   .amax
-        move.w  d3,d2                   ; d2 = max(|dx|, |dy|)
-.amax:  lsr.w   #1,d2                   ; 1 krok co 2 px (rdzen 2x2 jest ciagly!)
+        move.w  d3,d2                   ; d2 = max(|dx|, |dy|) <= 636
+.amax:  lsr.w   #1,d2                   ; 1 krok co 2 px (rdzen 2x2 jest w 100% ciagly!)
         cmp.w   #16,d2
         bge.s   .amin
         moveq   #16,d2
-.amin:  cmp.w   #255,d2
+.amin:  cmp.w   #320,d2
         ble.s   .amok
-        move.w  #255,d2
+        move.w  #320,d2
 .amok:  move.w  d2,d3
-        addq.w  #1,d3                   ; d3 = liczba krokow (17..256)
+        addq.w  #1,d3                   ; d3 = liczba krokow (17..321)
         ext.l   d4
         asl.l   #8,d4
         divs.l  d3,d4
