@@ -140,22 +140,10 @@ solaris_tpp_enter:
         beq.s   .tpp_z_ok
         add.w   #200,d6                 ; dopalacz wypycha statek do przodu!
 .tpp_z_ok:
-        ; Zapisz pozycje ekranowa statku gracza w TPP dla laserow!
-        movem.l d4-d6,-(sp)
-        ext.l   d4
-        asl.l   #8,d4
-        asl.l   #1,d4
-        divs.w  d6,d4
-        add.w   #320,d4
-        move.w  d4,tpp_ship_sx
-        ext.l   d5
-        asl.l   #8,d5
-        asl.l   #1,d5
-        divs.w  d6,d5
-        neg.w   d5
-        add.w   #240,d5
-        move.w  d5,tpp_ship_sy
-        movem.l (sp)+,d4-d6
+        ; Zapisz fizyczna pozycje 3D statku gracza wzgledem kamery TPP (rx, ry, rz)
+        move.w  d4,tpp_ship_rx
+        move.w  d5,tpp_ship_ry
+        move.w  d6,tpp_ship_rz
         lea     fs2_hercules_verts,a0
         lea     fs2_proj_verts,a1
         move.w  #fs2_hercules_vert_count,d7
@@ -179,6 +167,7 @@ solaris_tpp_enter:
 tpp_lag_yaw:    ds.w 1
 tpp_lag_pitch:  ds.w 1
 tpp_lag_roll:   ds.w 1
-tpp_ship_sx:    ds.w 1
-tpp_ship_sy:    ds.w 1
+tpp_ship_rx:    ds.w 1
+tpp_ship_ry:    ds.w 1
+tpp_ship_rz:    ds.w 1
         section code,code

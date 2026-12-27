@@ -62,27 +62,58 @@ fs2_draw_hitscan_beams:
         ble.s   .pb_go
         move.w  #380,d3
 .pb_go:
+        ; Wspolny model 3D dzialek statku gracza (rx = ship_x +/- 140, ry = ship_y, rz = ship_z)
+        ; FPP: kamera na siedzeniu pilota -> dzialka tuz przed szybą (0, -45, 220)
+        ; TPP: kamera za statkiem -> te same dzialka w pozycji modelu (tpp_ship_rx, tpp_ship_ry, tpp_ship_rz)
         tst.b   fs2_chase_cam
         bne.s   .pb_tpp
-        ; FPP: lewe i prawe dzialko pod owiewka (140, 382) i (500, 382)
-        move.w  #140,d0
-        move.w  #382,d1
-        bsr.w   fs2_draw_pbeam_seg
-        move.w  #500,d0
-        move.w  #382,d1
-        bsr.w   fs2_draw_pbeam_seg
-        bra.s   .pb_end
+        moveq   #0,d4                   ; ship_rx (FPP)
+        move.w  #-45,d5                 ; ship_ry (FPP)
+        move.w  #220,d6                 ; ship_rz (FPP)
+        bra.s   .pb_proj
 .pb_tpp:
-        ; TPP: prosto ze skrzydel widocznego statku gracza (tpp_ship_sx +/- 42, tpp_ship_sy - 6)
-        move.w  tpp_ship_sx,d0
-        sub.w   #42,d0
-        move.w  tpp_ship_sy,d1
-        subq.w  #6,d1
+        move.w  tpp_ship_rx,d4
+        move.w  tpp_ship_ry,d5
+        move.w  tpp_ship_rz,d6
+        cmp.w   #200,d6
+        bge.s   .pb_proj
+        move.w  #1380,d6
+.pb_proj:
+        ; Zapamietaj cel (d2, d3) i rzutuj lewe dzialko (rx = d4 - 140, ry = d5, rz = d6)
+        movem.w d2-d3,-(sp)
+        move.w  d4,d0
+        sub.w   #140,d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #1,d0
+        divs.w  d6,d0
+        add.w   #320,d0
+        move.w  d5,d1
+        ext.l   d1
+        asl.l   #8,d1
+        asl.l   #1,d1
+        divs.w  d6,d1
+        neg.w   d1
+        add.w   #240,d1
+        movem.w (sp),d2-d3
         bsr.w   fs2_draw_pbeam_seg
-        move.w  tpp_ship_sx,d0
-        add.w   #42,d0
-        move.w  tpp_ship_sy,d1
-        subq.w  #6,d1
+
+        ; Rzutuj prawe dzialko (rx = d4 + 140, ry = d5, rz = d6)
+        move.w  d4,d0
+        add.w   #140,d0
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #1,d0
+        divs.w  d6,d0
+        add.w   #320,d0
+        move.w  d5,d1
+        ext.l   d1
+        asl.l   #8,d1
+        asl.l   #1,d1
+        divs.w  d6,d1
+        neg.w   d1
+        add.w   #240,d1
+        movem.w (sp)+,d2-d3
         bsr.w   fs2_draw_pbeam_seg
 .pb_end:
         movem.l (sp)+,d0-d7/a0-a1
