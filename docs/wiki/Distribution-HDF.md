@@ -2,16 +2,23 @@
 
 ---
 
-# Dystrybucja .HDF (THEA1200 Bare-Metal)
+# Dystrybucja `.HDF` i Paczki `v2.0.8`
 
-Projekt **Astral Frontier: Solaris AGA** jest budowany i uruchamiany **wyłącznie jako bootowalny obraz dysku `.hdf`** dla platformy **THEA1200 (M68020 + AGA + 8 MB Fast RAM)**.
+**Astral Frontier: Solaris AGA** dystrybuowany jest w **[GitHub Releases](https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.8)** jako **4 czyste paczki**:
 
-## Budowanie obrazów `.hdf` (PL / EN)
+- **`AstralFrontier_Solaris_AGA_PL_THEA1200.zip`** — gotowa paczka **PL** na pendrive USB (`.hdf` + `.cfg`)
+- **`AstralFrontier_Solaris_AGA_EN_THEA1200.zip`** — gotowa paczka **EN** na pendrive USB (`.hdf` + `.cfg`)
+- **`AstralFrontier_Solaris_AGA_PL_FSUAE_WinUAE.zip`** — paczka **PL** pod **FS-UAE / WinUAE**
+- **`AstralFrontier_Solaris_AGA_EN_FSUAE_WinUAE.zip`** — paczka **EN** pod **FS-UAE / WinUAE**
+
+## Budowanie lokalne (`PL` / `EN`)
 
 ```bash
-python3 tools/build_fs2.py --profile thea1200 --lang all
+python3 tools/build_fs2.py
 ```
 
-Skrypt generuje gotowe obrazy partycji FFS (`DOS\1`, 12 MB, `stack 65536` w `S/startup-sequence`):
-- `releases/AstralFrontier_Solaris_AGA_PL.hdf` (wersja polska)
-- `releases/AstralFrontier_Solaris_AGA_EN.hdf` (wersja angielska)
+Skrypt generuje bootowalne obrazy RDB FFS (`9 MB`, partycja `8 MB` `DOS\1`, `stack 65536`) oraz archiwa `_FSUAE.zip` w katalogu `releases/`:
+- `releases/AstralFrontier_Solaris_AGA_PL.hdf` / `_FSUAE.zip`
+- `releases/AstralFrontier_Solaris_AGA_EN.hdf` / `_FSUAE.zip`
+
+Paczki `.cfg` dla THEA1200 (`cpu_model=68020`, `cpu_speed=max`, `force_jit=true`, `cachesize=16384`, `4 MB Chip + 8 MB Fast + 16 MB Z3`, `50 Hz PAL`) leżą obok obrazów `.hdf` w `releases/`.

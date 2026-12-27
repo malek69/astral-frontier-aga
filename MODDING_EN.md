@@ -1,8 +1,8 @@
 [Polski](MODDING.md) | **English** | [README (EN)](README_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) | [Wiki](docs/wiki/Home.md)
 
-# Modding Guide & Engine Architecture (v2.0.5)
+# Modding Guide & Engine Architecture (v2.0.8)
 
-**Astral Frontier: Solaris AGA** runs on the modular **[Aura3D AGA Engine v2.0.5](https://github.com/malek69/aura3d-aga-engine)** written in pure Motorola M68k assembly (`vasmm68k_mot`), porting **FreeSpace 2 Open** campaigns and mods to Amiga 1200 (040/060) and **THEA1200**.
+**Astral Frontier: Solaris AGA** runs on the modular **[Aura3D AGA Engine v2.0.8](https://github.com/malek69/aura3d-aga-engine)** written in pure Motorola M68k assembly (`vasmm68k_mot`), porting **FreeSpace 2 Open** campaigns and mods to Amiga 1200 (040/060) and **THEA1200**.
 
 > **Note:** **WHDLoad `.lha` packaging is currently paused** — the active release targets are bootable **`.hdf` + `.cfg`** images for THEA1200 and **`_FSUAE.zip`** archives for emulators.
 
@@ -29,7 +29,7 @@ Launch via `./start_workbench.sh`. The editor is split into 4 modules under `too
 - Overlays for `PILOT (EYE)` cockpit viewpoint and `GPNT` gun hardpoints from `.pof` files.
 - 3D turret and radar generator (`wb_subobjects.py`), auto-lighting, hole patching, and thruster cones (`Bank 3`).
 
-## 3. Current Source Architecture (`v2.0.5`)
+## 3. Current Source Architecture (`v2.0.8`)
 
 ### Engine `engine/` (`46` `.i` modules)
 - `engine/aura3d_v2.i` — main 3D integration header (`640×480`, 256 colors, 16-bit Z-Buffer `614,400 B`).

@@ -1,17 +1,23 @@
-# ROADMAP: Astral Frontier: Solaris AGA (THEA1200 Bare-Metal)
+# ROADMAP: Astral Frontier: Solaris AGA (`v2.0.8`)
 
 > [English (EN)](ROADMAP_EN.md) | [README (PL)](README.md) | [Changelog (PL)](CHANGELOG.md) | [Wiki](docs/wiki/Home.md)
 
-## Architektura Docelowa (`v2.0.5`)
-- **Platforma:** **THEA1200** (Amiga AGA + `MC68040` + Fast RAM) oraz **Amiberry / WinUAE / FS-UAE**.
-- **Dystrybucja:** bezpośrednie uruchamianie z bootowalnego dysku RDB **`.hdf` + `.cfg`** (oraz archiwum `_FSUAE.zip` pod emulator).
-- **WHDLoad `.lha`:** **wstrzymane** do czasu ukończenia optymalizacji FPS na fizycznym THEA1200 i zamknięcia kampanii.
+## Architektura Docelowa (`v2.0.8`)
+- **Platforma:** **THEA1200**, **Amiga 1200 / 4000 (`MC68020+`)**, **Emu68 / PiStorm32** oraz **Amiberry / WinUAE / FS-UAE**.
+- **Tryb wideo:** natywne **`640×480` AGA, 256 kolorów, Non-Interlaced, `50 Hz` PAL** (zero obniżania rozdzielczości).
+- **Dystrybucja:** 4 czyste paczki w GitHub Releases — `PL`/`EN` × `THEA1200.zip` (`.hdf` + `.cfg`) oraz `FSUAE_WinUAE.zip`.
 
-## Etapy Przebudowy (Stan faktyczny `v2.0.5`)
-- [x] **Etap 1 — Fundament Bare-Metal (`freespace2.s`, `engine/gfx_engine.i`, `engine/copper_sky.i`):** własna copperlista `bm_copper` `640×480` AGA 256 kolorów (24-bit `BPLCON3`, `0× LoadRGB32`, `DIWSTOP=$1cc1`, `LOF` w VBL, boot RDB `.hdf`).
-- [x] **Etap 2 — Podsystem Audio Paula (`engine/paula_hal.i`, `engine/paula_mixer.i`):** bezprzerwaniowe DMA `AUD0–AUD3`, muzyka `28 150 Hz` (`32 768 B` w `MEMF_CHIP`), 2-głosowy mikser addytywny SFX z saturacją `[-127..+127]`, głosy `16 kHz` (EQ/kompresor) i auto-ducking muzyki (`18 → 10`).
-- [x] **Etap 3 — Konwersja C2P i Bufory (`engine/c2p_chunky.i`, `engine/fast_clear.i`):** 1-przebiegowy 32-bitowy C2P Miki Kalmsa (`c2p1x1_8_c5`, `7.0×` szybciej) i `clear_zbuffer_v2` (`614 400 B`).
-- [x] **Etap 4 — Modularny rdzeń Aura3D v2.0.5 (`engine/aura3d_*.i`):** wydzielenie `aura3d_scene.i`, `aura3d_physics.i`, `aura3d_ai.i`, `aura3d_camera.i`, `aura3d_clip.i` (Sutherland–Hodgman `Z_NEAR=220`), `aura3d_beams.i` i cienkich adapterów `solaris_*.i`.
-- [x] **Etap 5 — Techdemo AI vs AI 14 statków (`solaris_techdemo.i`):** 2 klucze eskadr, 3 ujęcia reżyserskie kamery, Line of Sight 3D, 3 sylwetki broni (laser, plazma, rakieta) i screen-space culling.
-- [ ] **Etap 6 — Optymalizacja FPS na fizycznym THEA1200 (PRIORYTET):** obecny wynik na sprzęcie to **`~5 FPS` (title) / `~1 FPS` (techdemo)**. Planowane: optymalizacja `fs2_render_space_skybox`, usunięcie zbędnego czyszczenia w `fs2_title.i`, trzymanie liczników/wskaźników C2P w rejestrach, obniżenie progu `LOD1` (`7500 → ~3500–4000`) i weryfikacja `manhattan.cpu_speed` w `.cfg`.
-- [ ] **Etap 7 — Grywalność walki i kampania (`fs2_weapons.i`, `solaris_events.i`, `data/m00..m28.pak`):** powiększenie hitboxów myśliwców/bombowców (`140 → ~240–280`) i poprawa wyczucia celowania laserami, geometria dużych stacji `.pof` (`data/shp_6.msh`), pełne testy wszystkich 29 misji.
+## Etapy Realizacji (Stan faktyczny `v2.0.8`)
+- [x] **Etap 1 — Fundament Bare-Metal (`freespace2.s`, `engine/gfx_engine.i`, `engine/copper_sky.i`):** własna copperlista `bm_copper` `640×480` AGA 256 kolorów (24-bit `BPLCON3`), 8 sprzętowych sprite'ów `SPR0`–`SPR7` (`50 Hz`) i bootowalny dysk RDB `.hdf` (`9 MB`).
+- [x] **Etap 2 — Podsystem Audio Paula (`engine/paula_hal.i`, `engine/paula_mixer.i`):** bezprzerwaniowe DMA `AUD0–AUD3`, muzyka stereo `28 kHz`, dwuczęściowy laser (*piuuu* + ciągłe buczenie cewek) na `AUD2` (`64`), głosy `16 kHz` na `AUD3` (`32`) z auto-duckingiem muzyki.
+- [x] **Etap 3 — Konwersja C2P, HUD `Y = 384` i Bufory (`engine/c2p_chunky.i`, `engine/fast_clear.i`, `fs2_game/fs2_hud.i`):** 1-przebiegowy 32-bitowy C2P Miki Kalmsa, **odcięta konsola HUD na `Y = 384` z ikoną taktyczną 2D (`48×32 px`)**, `clear_zbuffer_hud` (`-122 880 B`/klatkę), krótszy skybox mgławicy (`-20%`) i `c2p_hud_split_to_aga`.
+- [x] **Etap 4 — Modularny rdzeń Aura3D v2.0.8 (`engine/aura3d_*.i`):** scena 3D (`16` encji), 3-osiowa fizyka z 3-sferową kolizją `CAPITAL`, AI z płynnym przechyłem `~45°`, kamera `LookAt`, Sutherland–Hodgman `Z_NEAR = 220`, przycinanie wiązek 3D, smukłe lasery myśliwców vs grube działa `CAPITAL` `4×4`, krótkie błyski trafień.
+- [x] **Etap 5 — Zegar `50 Hz` (`hw_vbl_cnt`), TPP & Walka (`fs2_world.i`, `solaris_tpp.i`, `fs2_weapons.i`):** realny krok czasowy `fs2_dt` (`1..5`) dla AI/fizyki/broni i cooldownu SFX, płynny odlot FPP ↔ TPP (`F2`), rakiety `MX-50` spod dziobu statku, stożek autoaima `±96 px`.
+- [x] **Etap 6 — Techdemo AI vs AI 14 statków (`solaris_techdemo.i`):** pełny pas rozpiski `Y = 384..479` (zero śmieci), wzajemny ogień myśliwców, torpeda bombowca i salwy burtowe obu okrętów liniowych.
+- [x] **Etap 7 — 100% JIT-Clean i dokumentacja (`v2.0.8`):** `0` zapisywalnych zmiennych w `section code`, `0` błędów / `0` ostrzeżeń w `vasm`, aktualne README/CHANGELOG/Wiki.
+
+## Kolejne cele (`v2.0.9+`)
+- [ ] **Pełne testy i balans misji `M10`–`M28`** (obecnie `M0`–`M9` mają pełne tytuły/odprawy w `fs2_campaign_vp.i`, a `data/m00.pak .. m28.pak` zawierają wszystkie 29 misji).
+- [ ] **Geometria dużych stacji `.pof` (`data/shp_6.msh`)** oraz usunięcie nieużywanego `data/m29.pak`.
+- [ ] **Dalsza optymalizacja CPU na fizycznym THEA1200** (redukcja pozostałych `mulu`/`muls` w `fs2_hud.i` i `fs2_world.i`, opcjonalny lekki tryb tła).
+- [ ] **Paczki WHDLoad `.lha`** po pełnym domknięciu kampanii.

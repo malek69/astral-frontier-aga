@@ -1,8 +1,8 @@
 **Polski** | [English](MODDING_EN.md) | [README (PL)](README.md) | [Roadmap (PL)](ROADMAP.md) | [Wiki](docs/wiki/Home.md)
 
-# Przewodnik Modowania i Architektura Silnika (v2.0.5)
+# Przewodnik Modowania i Architektura Silnika (v2.0.8)
 
-**Astral Frontier: Solaris AGA** wykorzystuje modularny silnik **[Aura3D AGA Engine v2.0.5](https://github.com/malek69/aura3d-aga-engine)** w czystym asemblerze Motorola M68k (`vasmm68k_mot`), przenoszący kampanie i mody z **FreeSpace 2 Open** na Amigę 1200 (040/060) oraz **THEA1200**.
+**Astral Frontier: Solaris AGA** wykorzystuje modularny silnik **[Aura3D AGA Engine v2.0.8](https://github.com/malek69/aura3d-aga-engine)** w czystym asemblerze Motorola M68k (`vasmm68k_mot`), przenoszący kampanie i mody z **FreeSpace 2 Open** na Amigę 1200 (040/060) oraz **THEA1200**.
 
 > **Ważne:** budowanie paczek **WHDLoad `.lha` jest obecnie wstrzymane** — aktywnym formatem dystrybucji są bootowalne obrazy **`.hdf` + `.cfg`** dla THEA1200 oraz archiwa **`_FSUAE.zip`** dla emulatorów.
 
@@ -29,7 +29,7 @@ Uruchomienie: `./start_workbench.sh`. Edytor jest podzielony na 4 moduły w `too
 - Podgląd fabrycznych punktów pilota `PILOT (EYE)` oraz luf działek `GPNT` z plików `.pof`.
 - Generator wieżyczek i radarów 3D (`wb_subobjects.py`), automatyczne światłocienie, łatanie dziur i stożki silników (`Bank 3`).
 
-## 3. Aktualna architektura kodu źródłowego (`v2.0.5`)
+## 3. Aktualna architektura kodu źródłowego (`v2.0.8`)
 
 ### Silnik `engine/` (`46` modułów `.i`)
 - `engine/aura3d_v2.i` — główny integracyjny potok 3D (`640×480`, 256 kolorów, 16-bit Z-Buffer `614 400 B`).
