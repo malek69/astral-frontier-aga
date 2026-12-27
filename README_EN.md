@@ -9,7 +9,7 @@
 
 ## About the Project — *Solaris* Port for THEA1200 / Amiga AGA
 
-**Astral Frontier: Solaris AGA** is a native port of the standalone space combat game **Solaris** (*FreeSpace 2 Open*) written in **pure Motorola M68k assembly** (`vasmm68k_mot`) on top of the modular **[Aura3D AGA Engine v2.0.6](https://github.com/malek69/aura3d-aga-engine)** — with zero C++/SDL overhead — targeting **`640×480` (256 colors AGA, Non-Interlaced, `50 Hz`)**.
+**Astral Frontier: Solaris AGA** is a native port of the standalone space combat game **Solaris** (*FreeSpace 2 Open*) written in **pure Motorola M68k assembly** (`vasmm68k_mot`) on top of the modular **[Aura3D AGA Engine v2.0.8](https://github.com/malek69/aura3d-aga-engine)** — with zero C++/SDL overhead — targeting **`640×480` (256 colors AGA, Non-Interlaced, `50 Hz`)**.
 
 ### What Is *Solaris* and Where Is It Hosted?
 - **What *Solaris* Is:** a free standalone total-conversion game (*0rph3u5* / *Hard Light Productions*) built on **FreeSpace 2 Open (SCP)**, set in the **25th century** during the conflict between the *Commonwealth / Federation* and the *Qahtadnan Union*. You fly a **Viper Defender** starfighter from the carrier **FNS Artemis** (*Task Force 55*).

@@ -9,7 +9,7 @@
 
 ## O projekcie — Konwersja gry *Solaris* na THEA1200 / Amiga AGA
 
-**Astral Frontier: Solaris AGA** to port gry kosmicznej **Solaris** (*FreeSpace 2 Open*) napisany w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) na bazie modułowego silnika **[Aura3D AGA Engine v2.0.6](https://github.com/malek69/aura3d-aga-engine)** — bez warstw C++/SDL — w natywnej rozdzielczości **`640×480` (256 kolorów AGA, Non-Interlaced, `50 Hz`)**.
+**Astral Frontier: Solaris AGA** to port gry kosmicznej **Solaris** (*FreeSpace 2 Open*) napisany w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) na bazie modułowego silnika **[Aura3D AGA Engine v2.0.8](https://github.com/malek69/aura3d-aga-engine)** — bez warstw C++/SDL — w natywnej rozdzielczości **`640×480` (256 kolorów AGA, Non-Interlaced, `50 Hz`)**.
 
 ### Czym jest *Solaris* i skąd pochodzą zasoby?
 - **Co to jest *Solaris*:** darmowa gra typu *standalone total conversion* (*0rph3u5* / *Hard Light Productions*) na silniku **FreeSpace 2 Open (SCP)**, osadzona w **XXV wieku** w konflikcie między *Commonwealth / Federation* a *Qahtadnan Union*. Wcielasz się w pilota myśliwca **Viper Defender** na pokładzie **FNS Artemis** (*Task Force 55*).
