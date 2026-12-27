@@ -65,6 +65,12 @@ fs2_render_space_skybox:
         dbf     d2,.nb_x
         lea     1920(a1),a1             ; przeskocz juz wypelnione linie y+1..y+3
         addq.w  #4,d6
+        tst.b   fs2_hud_split           ; w trybie lotu mglawica tylko do y=383 (oszczedza 20%!)
+        beq.s   .nb_full
+        cmp.w   #384,d6
+        blt.w   .nb_y
+        bra.s   .sb_end
+.nb_full:
         cmp.w   #480,d6
         blt.w   .nb_y
 
@@ -81,6 +87,8 @@ fs2_lead_init:  ds.b 1
         even
 fs2_lead_sx:    ds.w 1
 fs2_lead_sy:    ds.w 1
+fs2_hud_split:  ds.b 1
+        even
         section code,code
 
 fs2_update_and_draw_world:
@@ -97,7 +105,13 @@ fs2_update_and_draw_world:
         bsr.w   fs2_spawn_missile
 .chk_fire_key:
         movem.l d0-d7/a0-a5,-(sp)
+        tst.b   fs2_hud_split
+        beq.s   .cz_full
+        jsr     clear_zbuffer_hud
+        bra.s   .cz_done
+.cz_full:
         jsr     clear_zbuffer_v2
+.cz_done:
         clr.b   target_locked
 
         ; Klawisz E ($12) = auto-namierzanie najblizszego wroga (Shivan)

@@ -1,54 +1,39 @@
         section code,code
 fs2_draw_cockpit_hud:
 .hud_normal:
-        movem.l d0-d3/a0-a1,-(sp)
-        move.l  #$80808080,d2
-        ; 1. Lewy panel celu (wewnatrz ramki X=14..234 -> 220 px = 55 longwordow, Y=401..471 -> 71 linii)
-        lea     chunky_buf+408*640+16,a0
-        moveq   #65,d1
-.hb1_y: moveq   #12,d0
-        move.l  a0,a1
-.hb1_x: move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        dbf     d0,.hb1_x
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        lea     640(a0),a0
-        dbf     d1,.hb1_y
-
-        ; 2. Srodkowy radar (wewnatrz ramki X=242..398 -> 156 px = 39 longwordow, Y=385..475 -> 91 linii)
-        lea     chunky_buf+385*640+242,a0
-        moveq   #90,d1
-.hb2_y: moveq   #8,d0
-        move.l  a0,a1
-.hb2_x: move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        dbf     d0,.hb2_x
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        lea     640(a0),a0
-        dbf     d1,.hb2_y
-
-        ; 3. Prawy panel tarcz (wewnatrz ramki X=406..626 -> 220 px = 55 longwordow, Y=401..471 -> 71 linii)
-        lea     chunky_buf+408*640+408,a0
-        moveq   #65,d1
-.hb3_y: moveq   #12,d0
-        move.l  a0,a1
-.hb3_x: move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        dbf     d0,.hb3_x
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        lea     640(a0),a0
-        dbf     d1,.hb3_y
-        movem.l (sp)+,d0-d3/a0-a1
+        movem.l d0-d7/a0-a5,-(sp)
+        ; Cale pasmo konsoli HUD (X=0..639, Y=384..479 -> 61440 B = 64 * 20 * 48 B)
+        ; Szybkie czyszczenie 12-rejestrowym movem.l zamiast 3 osobnych petli!
+        lea     chunky_buf+307200,a0
+        move.l  #$80808080,d0
+        move.l  d0,d1
+        move.l  d0,d2
+        move.l  d0,d3
+        move.l  d0,d4
+        move.l  d0,d5
+        move.l  d0,d6
+        move.l  d0,d7
+        move.l  d0,a2
+        move.l  d0,a3
+        move.l  d0,a4
+        move.l  d0,a5
+        move.w  #64-1,a1
+.hb_clr:
+        REPT 20
+        movem.l d0-d7/a2-a5,-(a0)
+        ENDR
+        subq.w  #1,a1
+        cmpa.w  #-1,a1
+        bne.s   .hb_clr
+        ; Podwojna pozioma linia odciecia konsoli na Y=384 (jasna ramka + cien)
+        lea     chunky_buf+384*640,a0
+        move.l  #$92929292,d0           ; kolor 146 (ramka MFD)
+        move.l  #$90909090,d1           ; kolor 144 (cien pod ramka)
+        move.w  #159,d2                 ; 160 * 4 = 640 px
+.hb_ln: move.l  d0,(a0)+
+        move.l  d1,636(a0)
+        dbf     d2,.hb_ln
+        movem.l (sp)+,d0-d7/a0-a5
         movem.l d0-d7/a0-a5,-(sp)
         clr.w   cam_ox
         clr.w   cam_oy
@@ -485,7 +470,6 @@ fs2_draw_cockpit_hud:
         dbf     d0,.m2_b2
         lea     1280(a1),a1
         dbf     d1,.m2_ry
-        bra.s   .holo_dn
 
 .holo_dn:
         movem.l (sp)+,d0-d7/a0-a4

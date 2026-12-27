@@ -43,6 +43,8 @@ start:
 
     jsr     fs2_run_full_prologue
     jsr     fs2_init_campaign_mission
+    move.b  #1,fs2_hud_split
+    move.b  #3,c2p_hud_cnt          ; pierwsze 2 klatki odswieza oba bufory pasa HUD-a
     clr.w   user_yaw
     clr.w   user_pitch
     clr.l   cam_x
@@ -77,7 +79,7 @@ mainloop:
     bsr.w   fs2_check_victory
     bsr.w   fs2_check_defeat
 
-    jsr     c2p_160x128_to_aga
+    jsr     c2p_hud_split_to_aga
     jsr     hud_fps_tick
     ;jsr     hud_draw_overlay
 

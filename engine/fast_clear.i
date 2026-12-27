@@ -52,3 +52,30 @@ clear_zbuffer_v2:
     bne.s   .cz_lp
     movem.l (sp)+,d0-d7/a0-a5
     rts
+
+; Szybkie czyszczenie Z-bufora tylko dla okna 3D (y=0..383, oszczedza 122880 B/klatke)
+clear_zbuffer_hud:
+    movem.l d0-d7/a0-a5,-(sp)
+    lea     zbuf_3d+491520,a0
+    move.l  #$7fff7fff,d0
+    move.l  d0,d1
+    move.l  d0,d2
+    move.l  d0,d3
+    move.l  d0,d4
+    move.l  d0,d5
+    move.l  d0,d6
+    move.l  d0,d7
+    move.l  d0,a2
+    move.l  d0,a3
+    move.l  d0,a4
+    move.l  d0,a5
+    move.w  #512-1,a1               ; 512 * 20 * 48 B = 491520 B (y=0..383)
+.czh_lp:
+    REPT 20
+    movem.l d0-d7/a2-a5,-(a0)
+    ENDR
+    subq.w  #1,a1
+    cmpa.w  #-1,a1
+    bne.s   .czh_lp
+    movem.l (sp)+,d0-d7/a0-a5
+    rts

@@ -67,6 +67,7 @@ c2p_640x480_to_aga:
         move.l  a1,d0
         add.l   #BM_PLANE_SZ,d0
         move.l  d0,c2p_end              ; koniec BPL1 (9600 * 4 = 38400 bajtow)
+c2p_common_body:
         cnop    0,4
 .c2p_lp:
         ; Odczyt 32 pikseli w kolejnosci Kalmsa: (7, 5, 3, 1, 6, 4, 2, 0)
@@ -132,7 +133,31 @@ c2p_160x128_to_aga:
         move.b  #1,swap_ready
         rts
 
+; Podzielony C2P dla trybu gry z odcietym HUD-em (y=0..383 co klatke, y=384..479 co 2 pary klatek)
+c2p_hud_split_to_aga:
+        movem.l d0-d7/a0-a6,-(sp)
+        lea     chunky_buf,a0
+        move.l  draw_bpl1,a1
+        move.l  draw_bpl2,a2
+        move.l  draw_bpl3,a3
+        move.l  draw_bpl4,a4
+        move.l  a1,d0
+        add.l   #30720,d0               ; domyslnie: tylko y=0..383 (80 * 384 = 30720 B)
+        move.b  c2p_hud_cnt,d1
+        addq.b  #1,d1
+        and.b   #3,d1
+        move.b  d1,c2p_hud_cnt
+        cmp.b   #2,d1                   ; dla 0 i 1 odswiez pelne 480 linii (oba bufory double-buff!)
+        bhs.s   .c2p_sp_go
+        add.l   #7680,d0                ; + y=384..479 (80 * 96 = 7680 B -> razem 38400 B)
+.c2p_sp_go:
+        move.l  d0,c2p_end
+        move.b  #1,swap_ready
+        bra.w   c2p_common_body
+
         section aura_bss,bss_p
         even
 c2p_end:ds.l    1
+c2p_hud_cnt: ds.b 1
+        even
         section code,code
