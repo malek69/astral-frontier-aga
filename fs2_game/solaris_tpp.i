@@ -8,8 +8,40 @@
 ; ============================================================================
 
 solaris_tpp_enter:
+        ; Plynne przejscie kamery FPP <-> TPP (kamera fizycznie odlatuje/wraca!)
+        move.w  #0,d1                   ; cel dla FPP: 0 (fotel pilota)
         tst.b   fs2_chase_cam
+        beq.s   .tpp_tgt_ok
+        move.w  #1380,d1                ; cel dla TPP: 1380 za rufa
+        tst.b   boost_held
+        beq.s   .tpp_tgt_ok
+        add.w   #260,d1                 ; dopalacz oddala kamere jeszcze bardziej
+.tpp_tgt_ok:
+        move.w  tpp_cam_dist,d0
+        cmp.w   d1,d0
+        beq.s   .tpp_d_ok
+        blt.s   .tpp_d_inc
+        sub.w   #200,d0
+        cmp.w   d1,d0
+        bge.s   .tpp_d_set
+        move.w  d1,d0
+        bra.s   .tpp_d_set
+.tpp_d_inc:
+        add.w   #200,d0
+        cmp.w   d1,d0
+        ble.s   .tpp_d_set
+        move.w  d1,d0
+.tpp_d_set:
+        move.w  d0,tpp_cam_dist
+.tpp_d_ok:
+        ; Jesli kamera juz na fotelu pilota (dist <= 220 i FPP), zakoncz bez rysowania modelu
+        tst.w   tpp_cam_dist
         beq.w   .tpp_ret
+        tst.b   fs2_chase_cam
+        bne.s   .tpp_active
+        cmp.w   #220,tpp_cam_dist
+        ble.w   .tpp_ret_clr
+.tpp_active:
 
         ; Zapamietaj prawdziwa pozycje statku gracza (dla przywrocenia na koncu klatki!)
         move.l  cam_x,fs2_cc_sx
@@ -55,13 +87,9 @@ solaris_tpp_enter:
         add.w   d0,d4
         move.w  d4,tpp_lag_roll
 
-        ; --- Cofnij kamere za rufe o 1380 jedn. (+260 na dopalaczu) ---
+        ; --- Cofnij kamere za rufe o tpp_cam_dist (plynny odlot FPP <-> TPP!) ---
         lea     cam_m00,a0
-        move.w  #1380,d1
-        tst.b   boost_held
-        beq.s   .tpp_no_ab
-        add.w   #260,d1
-.tpp_no_ab:
+        move.w  tpp_cam_dist,d1
         move.w  12(a0),d0
         muls.w  d1,d0
         asl.l   #6,d0
@@ -75,17 +103,21 @@ solaris_tpp_enter:
         asl.l   #6,d0
         sub.l   d0,cam_z
 
-        ; Unies kamere nad skrzydlami o 310 jedn.
+        ; Unies kamere nad skrzydlami proporcjonalnie do tpp_cam_dist (max 310 jedn.)
+        move.w  tpp_cam_dist,d1
+        muls.w  #310,d1
+        divs.w  #1380,d1
+        move.w  d1,tpp_cam_up
         move.w  6(a0),d0
-        muls.w  #310,d0
+        muls.w  d1,d0
         asl.l   #6,d0
         add.l   d0,cam_x
         move.w  8(a0),d0
-        muls.w  #310,d0
+        muls.w  d1,d0
         asl.l   #6,d0
         add.l   d0,cam_y
         move.w  10(a0),d0
-        muls.w  #310,d0
+        muls.w  d1,d0
         asl.l   #6,d0
         add.l   d0,cam_z
 
@@ -129,16 +161,19 @@ solaris_tpp_enter:
         move.w  (sp)+,user_pitch
         move.w  (sp)+,user_yaw
 
-        ; Pozycja statku na ekranie (DYNAMICZNE przesuniecie zamiast sztywnego hologramu!)
+        ; Pozycja statku na ekranie (proporcjonalnie do tpp_cam_dist — plynny odlot!)
         move.w  tpp_lag_yaw,d4
         asl.w   #1,d4                   ; X: plywa w bok podczas skretu!
         move.w  tpp_lag_pitch,d5
         asl.w   #1,d5
-        sub.w   #210,d5                 ; Y: unosi sie i opada przy wznoszeniu/nurkowaniu
-        move.w  #1380,d6
-        tst.b   boost_held
-        beq.s   .tpp_z_ok
-        add.w   #200,d6                 ; dopalacz wypycha statek do przodu!
+        move.w  tpp_cam_up,d6
+        muls.w  #210,d6
+        divs.w  #310,d6
+        sub.w   d6,d5                   ; Y: plynnie zjezdza w dol gdy kamera leci do tylu
+        move.w  tpp_cam_dist,d6
+        cmp.w   #320,d6
+        bge.s   .tpp_z_ok
+        move.w  #320,d6                 ; nie wchodz w Z_NEAR przy odlocie z kokpitu
 .tpp_z_ok:
         ; Zapisz fizyczna pozycje 3D statku gracza wzgledem kamery TPP (rx, ry, rz)
         move.w  d4,tpp_ship_rx
@@ -159,6 +194,9 @@ solaris_tpp_enter:
         movem.l d0-d3,(a0)
         move.w  (sp)+,16(a0)
         movem.l (sp)+,d0-d7/a0-a4
+.tpp_ret_clr:
+        clr.w   tpp_cam_dist
+        clr.w   tpp_cam_up
 .tpp_ret:
         rts
 
@@ -170,4 +208,6 @@ tpp_lag_roll:   ds.w 1
 tpp_ship_rx:    ds.w 1
 tpp_ship_ry:    ds.w 1
 tpp_ship_rz:    ds.w 1
+tpp_cam_dist:   ds.w 1
+tpp_cam_up:     ds.w 1
         section code,code

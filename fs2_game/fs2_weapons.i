@@ -64,8 +64,8 @@ fs2_draw_hitscan_beams:
 .pb_go:
         ; Wspolny model 3D dzialek statku gracza (rx = ship_x +/- 140, ry = ship_y, rz = ship_z)
         ; FPP: kamera na siedzeniu pilota -> dzialka tuz przed szybą (0, -45, 220)
-        ; TPP: kamera za statkiem -> te same dzialka w pozycji modelu (tpp_ship_rx, tpp_ship_ry, tpp_ship_rz)
-        tst.b   fs2_chase_cam
+        ; TPP i przejscie: kamera odlatuje za statek -> te same dzialka w pozycji modelu
+        tst.w   tpp_cam_dist
         bne.s   .pb_tpp
         moveq   #0,d4                   ; ship_rx (FPP)
         move.w  #-45,d5                 ; ship_ry (FPP)

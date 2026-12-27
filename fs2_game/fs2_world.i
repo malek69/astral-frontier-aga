@@ -604,7 +604,7 @@ fs2_update_and_draw_world:
         jsr     aura3d_update_draw_particles
         ; vortex on wave arrival only
         bsr.w   fs2_mission_director
-        tst.b   fs2_chase_cam           ; przywroc pozycje gracza po renderowaniu F2!
+        tst.w   tpp_cam_dist            ; przywroc pozycje gracza takze podczas odlotu/powrotu F2!
         beq.s   .no_cc_restore
         move.l  fs2_cc_sx,cam_x
         move.l  fs2_cc_sy,cam_y
