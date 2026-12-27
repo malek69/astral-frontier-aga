@@ -16,8 +16,8 @@ fs2_laser_last_tick: ds.l 1
 
 fs2_play_laser_sfx:
         movem.l d0-d1/a0,-(sp)
-        ; Bramka cooldownu 20 VBL (~0.4 s) — koniec efektu karabinu maszynowego!
-        move.l  vbl_tick,d0
+        ; Bramka cooldownu 20 tickow 50 Hz (hw_vbl_cnt -> prawdziwe ~0.4 s niezalezne od FPS!)
+        move.l  hw_vbl_cnt,d0
         move.l  d0,d1
         sub.l   fs2_laser_last_tick,d1
         cmp.l   #20,d1
@@ -39,7 +39,7 @@ fs2_play_laser_sfx:
 ; Samo ciagle buczenie cewek (bez ataku piuuu!) — dla trzymanego przycisku strzalu
 fs2_play_laser_hum:
         movem.l d0-d1/a0,-(sp)
-        move.l  vbl_tick,fs2_laser_last_tick
+        move.l  hw_vbl_cnt,fs2_laser_last_tick
         lea     sfx16_laser+16000,a0
         move.l  #14000,d0
         moveq   #0,d1

@@ -93,6 +93,8 @@ fs2_laser_was_held: ds.b 1
         even
 fs2_pbeam_tx:   ds.w 1
 fs2_pbeam_ty:   ds.w 1
+fs2_last_hw_vbl: ds.l 1
+fs2_dt:         ds.w 1
         section code,code
 
 fs2_update_and_draw_world:
@@ -157,14 +159,34 @@ fs2_update_and_draw_world:
 .cv_re: bsr.w   fs2_target_nearest_enemy
 .no_tgt:
 
+        ; Prawdziwy delta-time (hw_vbl_cnt 50 Hz PAL, niezalezny od FPS!)
+        move.l  hw_vbl_cnt,d0
+        move.l  d0,d1
+        sub.l   fs2_last_hw_vbl,d1
+        move.l  d0,fs2_last_hw_vbl
+        cmp.l   #1,d1
+        bge.s   .dt_min
+        moveq   #1,d1
+.dt_min:cmp.l   #5,d1
+        ble.s   .dt_ok
+        moveq   #5,d1                   ; bezpieczny cap: max 5 krokow / klatke
+.dt_ok: move.w  d1,fs2_dt
+
+        move.w  fs2_dt,d1
         tst.w   fs2_fire_cd
-        beq.s   .chk_fr
-        subq.w  #1,fs2_fire_cd
-        bra.w   .cam_pos
+        ble.s   .chk_fr
+        sub.w   d1,fs2_fire_cd
+        bpl.s   .fc_ok
+        clr.w   fs2_fire_cd
+.fc_ok: tst.w   fs2_fire_cd
+        bne.w   .cam_pos
 .chk_fr:tst.w   fs2_msl_cd
-        beq.s   .chk_msl
-        subq.w  #1,fs2_msl_cd
-        bra.s   .chk_pr
+        ble.s   .chk_msl
+        sub.w   d1,fs2_msl_cd
+        bpl.s   .mc_ok
+        clr.w   fs2_msl_cd
+.mc_ok: tst.w   fs2_msl_cd
+        bne.s   .chk_pr
 .chk_msl:
         cmp.b   #$37,kbd_held_raw         ; M = rakieta
         beq.s   .do_msl
@@ -218,7 +240,7 @@ fs2_update_and_draw_world:
 .fr_go: bsr.w   fs2_spawn_player_bolts
         tst.b   fs2_laser_was_held      ; pierwsze wcisniecie -> piuuu + cewki!
         beq.s   .fr_sfx_atk
-        move.l  vbl_tick,d0             ; trzymanie -> SAMO ciagle buczenie cewek co 28 VBL (~0.56 s)
+        move.l  hw_vbl_cnt,d0           ; trzymanie -> SAMO ciagle buczenie cewek co 28 VBL (~0.56 s @ 50 Hz!)
         sub.l   fs2_laser_last_tick,d0
         cmp.l   #28,d0
         blt.s   .cam_pos
@@ -262,8 +284,17 @@ fs2_update_and_draw_world:
         bne.s   .slrs_rdy
         jsr     solaris_sync_from_legacy
 .slrs_rdy:
+        ; Petla doganiania dt (1..5 krokow po 1 tick @ 50 Hz -> takie samo tempo AI i fizyki na THEA1200!)
+        move.w  fs2_dt,d7
+        subq.w  #1,d7
+        bpl.s   .dt_ai_lp
+        moveq   #0,d7
+.dt_ai_lp:
+        move.w  d7,-(sp)
         jsr     solaris_ai_step
         jsr     solaris_physics_step
+        move.w  (sp)+,d7
+        dbf     d7,.dt_ai_lp
         jsr     solaris_sync_to_legacy
 
         jsr     solaris_tpp_enter

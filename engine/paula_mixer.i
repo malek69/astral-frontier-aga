@@ -162,7 +162,7 @@ paula14_mix_frame:
         movem.l d0/a2/a6,-(sp)
         ; TM-089: KRYTYCZNY FIX! Zabezpieczenie przed podwojnym tickiem w jednej ramce VBL!
         ; (Wczesniej pt_music + fs2_audio_tick odliczaly timery glosow i SFX 2x za szybko!)
-        move.l  vbl_tick,d0
+        move.l  hw_vbl_cnt,d0
         cmp.l   p14_last_vbl,d0
         beq.w   .mx_dn
         move.l  d0,p14_last_vbl
