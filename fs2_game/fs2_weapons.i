@@ -62,13 +62,27 @@ fs2_draw_hitscan_beams:
         ble.s   .pb_go
         move.w  #380,d3
 .pb_go:
-        ; Lewy laser: (140, 382) -> (d2, d3)
+        tst.b   fs2_chase_cam
+        bne.s   .pb_tpp
+        ; FPP: lewe i prawe dzialko pod owiewka (140, 382) i (500, 382)
         move.w  #140,d0
         move.w  #382,d1
         bsr.w   fs2_draw_pbeam_seg
-        ; Prawy laser: (500, 382) -> (d2, d3)
         move.w  #500,d0
         move.w  #382,d1
+        bsr.w   fs2_draw_pbeam_seg
+        bra.s   .pb_end
+.pb_tpp:
+        ; TPP: prosto ze skrzydel widocznego statku gracza (tpp_ship_sx +/- 42, tpp_ship_sy - 6)
+        move.w  tpp_ship_sx,d0
+        sub.w   #42,d0
+        move.w  tpp_ship_sy,d1
+        subq.w  #6,d1
+        bsr.w   fs2_draw_pbeam_seg
+        move.w  tpp_ship_sx,d0
+        add.w   #42,d0
+        move.w  tpp_ship_sy,d1
+        subq.w  #6,d1
         bsr.w   fs2_draw_pbeam_seg
 .pb_end:
         movem.l (sp)+,d0-d7/a0-a1
@@ -454,15 +468,19 @@ fs2_update_and_draw_bolts:
         ; Jesli rakieta naprowadzana (OWNER == 2), koryguj kurs na namierzony cel + smuga!
         cmp.b   #2,20(a1)
         bne.w   .bl_mv
-        ; Ognisto-dymna smuga czasteczek 3D za rakieta (v2.0.7)
+        ; Krotka ognista smuga czasteczek 3D za rakieta (co 4. klatke, 1 iskra!)
+        move.b  vbl_tick+3,d0
+        and.b   #3,d0
+        bne.s   .no_mtrail
         movem.l d0-d2/d6-d7,-(sp)
         move.l  (a1),d0
         move.l  4(a1),d1
         move.l  8(a1),d2
-        moveq   #2,d7
+        moveq   #1,d7
         move.b  #191,d6
         jsr     aura3d_spawn_particles
         movem.l (sp)+,d0-d2/d6-d7
+.no_mtrail:
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
         lsl.w   #5,d0
