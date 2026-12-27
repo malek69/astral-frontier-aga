@@ -77,7 +77,7 @@ fs2_draw_hitscan_beams:
         move.w  tpp_ship_rz,d6
         cmp.w   #200,d6
         bge.s   .pb_proj
-        move.w  #1380,d6
+        move.w  #2100,d6
 .pb_proj:
         ; Zapamietaj cel (d2, d3) i rzutuj lewe dzialko (rx = d4 - 140, ry = d5, rz = d6)
         movem.w d2-d3,-(sp)
@@ -127,13 +127,13 @@ fs2_draw_pbeam_seg:
         sub.w   d0,d4                   ; dx
         move.w  d3,d5
         sub.w   d1,d5                   ; dy
-        moveq   #63,d7                  ; 64 kroki (gladka, ciagla wiazka!)
+        move.w  #255,d7                 ; 256 krokow (krok <= 1.5 px: 100% ciagla wiazka!)
         ext.l   d4
         asl.l   #8,d4
-        divs.l  #64,d4
+        divs.l  #256,d4
         ext.l   d5
         asl.l   #8,d5
-        divs.l  #64,d5
+        divs.l  #256,d5
         ext.l   d0
         asl.l   #8,d0
         ext.l   d1

@@ -12,10 +12,10 @@ solaris_tpp_enter:
         move.w  #0,d1                   ; cel dla FPP: 0 (fotel pilota)
         tst.b   fs2_chase_cam
         beq.s   .tpp_tgt_ok
-        move.w  #1380,d1                ; cel dla TPP: 1380 za rufa
+        move.w  #2100,d1                ; cel dla TPP: 2100 za rufa (dalej i wygodniej!)
         tst.b   boost_held
         beq.s   .tpp_tgt_ok
-        add.w   #260,d1                 ; dopalacz oddala kamere jeszcze bardziej
+        add.w   #300,d1                 ; dopalacz oddala kamere jeszcze bardziej
 .tpp_tgt_ok:
         move.w  tpp_cam_dist,d0
         cmp.w   d1,d0
@@ -103,10 +103,10 @@ solaris_tpp_enter:
         asl.l   #6,d0
         sub.l   d0,cam_z
 
-        ; Unies kamere nad skrzydlami proporcjonalnie do tpp_cam_dist (max 310 jedn.)
+        ; Unies kamere wyzej nad skrzydlami proporcjonalnie do tpp_cam_dist (max 520 jedn.)
         move.w  tpp_cam_dist,d1
-        muls.w  #310,d1
-        divs.w  #1380,d1
+        muls.w  #520,d1
+        divs.w  #2100,d1
         move.w  d1,tpp_cam_up
         move.w  6(a0),d0
         muls.w  d1,d0
@@ -144,6 +144,8 @@ solaris_tpp_enter:
         move.w  tpp_lag_yaw,d0
         asr.w   #2,d0
         neg.w   d0                      ; dziob ucieka w strone skretu
+        add.w   #128,d0                 ; 180 st.: widzimy RUFE i silniki, a nie dziob!
+        and.w   #$ff,d0
         move.w  tpp_lag_pitch,d1
         asr.w   #2,d1
         move.w  tpp_lag_roll,d2
@@ -167,9 +169,9 @@ solaris_tpp_enter:
         move.w  tpp_lag_pitch,d5
         asl.w   #1,d5
         move.w  tpp_cam_up,d6
-        muls.w  #210,d6
-        divs.w  #310,d6
-        sub.w   d6,d5                   ; Y: plynnie zjezdza w dol gdy kamera leci do tylu
+        muls.w  #340,d6
+        divs.w  #520,d6
+        sub.w   d6,d5                   ; Y: statek nizej nad konsola, czysty celownik przed soba!
         move.w  tpp_cam_dist,d6
         cmp.w   #320,d6
         bge.s   .tpp_z_ok
