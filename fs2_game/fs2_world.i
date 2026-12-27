@@ -216,13 +216,15 @@ fs2_update_and_draw_world:
         move.w  #3,fs2_fire_cd
 .fg_n2:
 .fr_go: bsr.w   fs2_spawn_player_bolts
-        tst.b   fs2_laser_was_held      ; pierwsze wcisniecie -> od razu piuuu!
-        beq.s   .fr_sfx_go
-        move.l  vbl_tick,d0             ; przy trzymaniu -> odswiez buczenie co 32 VBL (~0.64 s)
+        tst.b   fs2_laser_was_held      ; pierwsze wcisniecie -> piuuu + cewki!
+        beq.s   .fr_sfx_atk
+        move.l  vbl_tick,d0             ; trzymanie -> SAMO ciagle buczenie cewek co 28 VBL (~0.56 s)
         sub.l   fs2_laser_last_tick,d0
-        cmp.l   #32,d0
+        cmp.l   #28,d0
         blt.s   .cam_pos
-.fr_sfx_go:
+        jsr     fs2_play_laser_hum
+        bra.s   .cam_pos
+.fr_sfx_atk:
         move.b  #1,fs2_laser_was_held
         jsr     fs2_play_laser_sfx
 

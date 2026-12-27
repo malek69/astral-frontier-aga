@@ -36,6 +36,17 @@ fs2_play_laser_sfx:
         movem.l (sp)+,d0-d1/a0
         rts
 
+; Samo ciagle buczenie cewek (bez ataku piuuu!) — dla trzymanego przycisku strzalu
+fs2_play_laser_hum:
+        movem.l d0-d1/a0,-(sp)
+        move.l  vbl_tick,fs2_laser_last_tick
+        lea     sfx16_laser+16000,a0
+        move.l  #14000,d0
+        moveq   #0,d1
+        jsr     p14_trigger_sfx
+        movem.l (sp)+,d0-d1/a0
+        rts
+
 fs2_play_msl_sfx:
         movem.l d0-d1/a0,-(sp)
         lea     sfx16_msl,a0
