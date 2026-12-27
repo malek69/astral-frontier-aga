@@ -197,7 +197,7 @@ fs2_update_and_draw_world:
         bra.s   .do_fr
 .no_fire_rst:
         clr.b   fs2_laser_was_held      ; spust puszczony -> nastepne wcisniecie odpali nowe piuuu!
-        bra.s   .cam_pos
+        bra.w   .cam_pos
 .do_fr: cmp.w   #6,weapon_energy
         blt.s   .cam_pos
         tst.w   fs2_wpn_primary
@@ -216,8 +216,13 @@ fs2_update_and_draw_world:
         move.w  #3,fs2_fire_cd
 .fg_n2:
 .fr_go: bsr.w   fs2_spawn_player_bolts
-        tst.b   fs2_laser_was_held      ; odpal SFX tylko przy WCIŚNIĘCIU spustu (nie w kółko!)
-        bne.s   .cam_pos
+        tst.b   fs2_laser_was_held      ; pierwsze wcisniecie -> od razu piuuu!
+        beq.s   .fr_sfx_go
+        move.l  vbl_tick,d0             ; przy trzymaniu -> odswiez buczenie co 32 VBL (~0.64 s)
+        sub.l   fs2_laser_last_tick,d0
+        cmp.l   #32,d0
+        blt.s   .cam_pos
+.fr_sfx_go:
         move.b  #1,fs2_laser_was_held
         jsr     fs2_play_laser_sfx
 
