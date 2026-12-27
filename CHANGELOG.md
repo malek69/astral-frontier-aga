@@ -2,6 +2,31 @@
 
 > [English (EN)](CHANGELOG_EN.md) | [README (PL)](README.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.0.8] — 2026-12-27 (Konsola HUD `Y=384` + Ikona 2D, Zegar `50 Hz`, Płynne TPP, Wiązki & Audio)
+
+### Dodano
+- **Odcięta konsola HUD na `Y = 384` z ikoną taktyczną 2D (`fs2_hud.i`):**
+  - usunięty mini-render 3D celu w lewym MFD (zero `zbuf_3d` / `draw_mesh_v2` w HUD-zie), zastąpiony szybką ikoną 2D `48×32 px` (myśliwiec / bombowiec / okręt liniowy);
+  - czyszczenie całego pasa `Y = 384..479` jednym szybkim `movem.l` z podwójną linią ramki `#146/#144`;
+  - krótszy skybox mgławicy (`y = 0..383`, `-20%`), krótsze czyszczenie Z-bufora (`clear_zbuffer_hud`, `-122 880 B`/klatkę) oraz podzielony C2P (`c2p_hud_split_to_aga` — okno 3D co klatkę, pas HUD-a co drugą parę klatek).
+- **Wspólny fizyczny model 3D działek gracza i płynne TPP (`solaris_tpp.i`, `fs2_weapons.i`):**
+  - płynny odlot i powrót kamery FPP ↔ TPP (`tpp_cam_dist` `0 ↔ 1700`, wysokość `420`, rufa i silniki do kamery, czysty celownik);
+  - rakiety `MX-50` startują spod dziobu statku gracza (`fs2_cc_sx/y/z` w TPP, `fwd * 320`, `up * -60`);
+  - **smukłe lasery myśliwców** (`a3d_beam_thin = 1`, `1 px` rdzeń + obwódka) vs **grube działa `CAPITAL` `4×4`**, przycinanie wiązek 3D do ekranu (`aura3d_beams.i`, zero kropek), **stożek autoaima `±96 px`**, krótkie błyski trafień (`asr.w #3`, `life = 6`) i rzadsza smuga rakiety (co `8.` klatkę).
+- **Dwuczęściowy laser `sfx16_laser.bin` & balans audio (`fs2_audio.i`, `paula_mixer.i`):**
+  - pierwsze wciśnięcie spustu odpala atak *piuuu*, a trzymanie podtrzymuje **samo ciągłe buczenie cewek** (`fs2_play_laser_hum`, `+16000 B`, `f_coil = 111.83 Hz`);
+  - kanał głosowy `AUD3` obniżony z `64` → **`32`**, żeby komunikaty nie zagłuszały laserów (`AUD2 = 64`).
+- **Zegar sprzętowy `50 Hz` (`hw_vbl_cnt`) dla `dt` (`fs2_world.i`, `fs2_audio.i`, `paula_mixer.i`):**
+  - realny krok czasowy `fs2_dt` (`1..5`) napędza cooldowny broni (`fs2_fire_cd`, `fs2_msl_cd`), podkroki `solaris_ai_step` + `solaris_physics_step` i bramkę cooldownu SFX lasera — koniec spowolnienia 10× na THEA1200.
+
+### Poprawiono
+- **Techdemo w grze (`solaris_techdemo.i`):** pełny pas rozpiski `Y = 384..479` (zero śmieci), `clear_zbuffer_hud`, wzajemny ogień myśliwców (`Slot 0 ↔ Slot 7`) i torpeda bombowca (`Slot 4 → Slot 13`).
+- **Wydajność (`engine/aura3d_raster.i`, `engine/aura3d_beams.i`, `engine/aura3d_particles.i`):** usunięte `mulu.w #640` (`(y << 7) + (y << 9)`), nowe `LOD1` dla myśliwców/bombowców (`50`/`47`/`54` wierzch.).
+- **Naprawa `tpp_cam_dist` (`solaris_tpp.i`):** dodane brakujące `bra.s .tpp_ret` przed `.tpp_ret_clr:` oraz usunięte zbędne `add.w #128,d0`.
+- Build `PL` (`76 206 B`) i `EN` (`76 180 B`): **`0` błędów, `0` ostrzeżeń**.
+
+---
+
 ## [v2.0.7] — 2026-12-26 (8 Sprite'ów AGA `SPR0..7`, Naprawa AI/Audio `AUD2`, Kampania Eskadra vs Eskadra & Szczelne `LOD`-y)
 
 ### Dodano

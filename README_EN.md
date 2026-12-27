@@ -5,7 +5,7 @@
 | **English (EN)** | **README (EN)** | [Changelog (EN)](CHANGELOG_EN.md) | [Modding (EN)](MODDING_EN.md) | [Roadmap (EN)](ROADMAP_EN.md) |
 | **Polski (PL)** | [README (PL)](README.md) | [Changelog (PL)](CHANGELOG.md) | [Modding (PL)](MODDING.md) | [Roadmap (PL)](ROADMAP.md) |
 
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.0.7"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.0.8"></p>
 
 ## About the Project — *Solaris* Port for THEA1200 / Amiga AGA
 
@@ -16,7 +16,7 @@
 - **Original Source:** **FSNebula / KnossosNET** (`fsnebula.org`, package `solaris`) and **Hard Light Productions** (`hard-light.net`).
 - **Conversion Pipeline:** tools in `tools/` (`fetch_open_pack.py`, `import_mod_pack.py`) download and convert `.pof` meshes, `.dds` textures, 29 `.fs2` missions, Visual Novel scripts, and `.ogg` audio into native Amiga AGA formats (binary `packs/` and `.hdf`/`.zip`/`.lha` artifacts are excluded from Git).
 
-## Current Status (`v2.0.7` — Actual State)
+## Current Status (`v2.0.8` — Actual State)
 
 The repository currently contains **`46` engine modules (`engine/*.i`)** and **`34` game modules (`fs2_game/*.i`)**.
 

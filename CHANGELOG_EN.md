@@ -2,6 +2,31 @@
 
 > [Polski (PL)](CHANGELOG.md) | [README (EN)](README_EN.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.0.8] — 2026-12-27 (`Y=384` HUD Console + 2D Icon, `50 Hz` Clock, Smooth TPP, Beams & Audio)
+
+### Added
+- **Clean `Y = 384` HUD console with 2D tactical icon (`fs2_hud.i`):**
+  - removed the 3D mini-render from the left MFD (zero `zbuf_3d` / `draw_mesh_v2` in HUD), replaced with a fast `48×32 px` 2D silhouette icon (fighter / bomber / capital ship);
+  - single 12-reg `movem.l` clear across `Y = 384..479` with double divider line `#146/#144`;
+  - shorter nebula skybox (`y = 0..383`, `-20%`), shorter Z-buffer clear (`clear_zbuffer_hud`, `-122 880 B`/frame), and split C2P (`c2p_hud_split_to_aga`).
+- **Unified 3D player gun model & smooth TPP (`solaris_tpp.i`, `fs2_weapons.i`):**
+  - smooth FPP ↔ TPP camera fly-out/in (`tpp_cam_dist` `0 ↔ 1700`, height `420`, stern facing camera, clear crosshair);
+  - `MX-50` missiles spawn ahead of the player ship nose (`fs2_cc_sx/y/z` in TPP, `fwd * 320`, `up * -60`);
+  - **thin fighter lasers** (`a3d_beam_thin = 1`) vs **thick `4×4` `CAPITAL` beams**, screen-space beam clipping (`aura3d_beams.i`, no dotted lines), **`±96 px` auto-aim cone**, short hit flashes (`asr.w #3`, `life = 6`), and sparser missile smoke trails (every 8th frame).
+- **Two-part laser SFX `sfx16_laser.bin` & audio balance (`fs2_audio.i`, `paula_mixer.i`):**
+  - trigger press plays *piuuu*, holding sustains **continuous coil hum** (`fs2_play_laser_hum`, `+16000 B`, `f_coil = 111.83 Hz`);
+  - `AUD3` voice/radio channel lowered `64` → **`32`** so comms never drown out lasers (`AUD2 = 64`).
+- **Hardware `50 Hz` clock (`hw_vbl_cnt`) for `dt` (`fs2_world.i`, `fs2_audio.i`, `paula_mixer.i`):**
+  - real `fs2_dt` (`1..5`) drives weapon cooldowns (`fs2_fire_cd`, `fs2_msl_cd`), `solaris_ai_step` + `solaris_physics_step` catch-up substeps, and laser SFX cooldowns.
+
+### Fixed
+- **In-game techdemo (`solaris_techdemo.i`):** full `Y = 384..479` banner strip (zero garbage), `clear_zbuffer_hud`, fighter dogfight lasers (`Slot 0 ↔ Slot 7`), and bomber torpedo (`Slot 4 → Slot 13`).
+- **Performance (`engine/aura3d_raster.i`, `engine/aura3d_beams.i`, `engine/aura3d_particles.i`):** removed `mulu.w #640` (`(y << 7) + (y << 9)`), added lightweight `LOD1` for fighters/bombers (`50`/`47`/`54` verts).
+- **Fixed `tpp_cam_dist` fallthrough (`solaris_tpp.i`):** added missing `bra.s .tpp_ret` before `.tpp_ret_clr:` and removed extra `add.w #128,d0`.
+- `PL` (`76 206 B`) and `EN` (`76 180 B`) builds: **`0` errors, `0` warnings**.
+
+---
+
 ## [v2.0.7] — 2026-12-26 (8 AGA Sprites `SPR0..7`, AI/Audio `AUD2` Fixes, Squadron Campaign & Watertight `LOD`s)
 
 ### Added
