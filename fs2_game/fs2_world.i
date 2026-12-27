@@ -88,7 +88,10 @@ fs2_lead_init:  ds.b 1
 fs2_lead_sx:    ds.w 1
 fs2_lead_sy:    ds.w 1
 fs2_hud_split:  ds.b 1
+fs2_pbeam_timer: ds.b 1
         even
+fs2_pbeam_tx:   ds.w 1
+fs2_pbeam_ty:   ds.w 1
         section code,code
 
 fs2_update_and_draw_world:
@@ -716,6 +719,8 @@ fs2_draw_target_and_lead:
         cmp.w   #452,d4
         bgt.w   .tl_dn
         move.b  #1,fs2_tgt_onscreen
+        move.w  d3,fs2_pbeam_tx
+        move.w  d4,fs2_pbeam_ty
         move.w  d3,d0
         move.w  d4,d1
         lea     chunky_buf,a0

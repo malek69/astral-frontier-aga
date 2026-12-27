@@ -44,6 +44,96 @@ fs2_draw_hitscan_beams:
 .dhb_nx:
         lea     FS2_HBEAM_SIZE(a1),a1
         dbf     d5,.dhb_lp
+
+        ; Ciagly podwojny laser gracza (2D bez bledow Z_NEAR/<<14 — ZAWSZE widoczny!)
+        tst.b   fire_held
+        bne.s   .pb_drw
+        tst.b   fs2_pbeam_timer
+        beq.w   .pb_end
+        subq.b  #1,fs2_pbeam_timer
+.pb_drw:
+        move.w  #320,d2                 ; domyslnie: srodek celownika (320, 240)
+        move.w  #240,d3
+        tst.b   fs2_tgt_onscreen
+        beq.s   .pb_go
+        move.w  fs2_pbeam_tx,d2
+        move.w  fs2_pbeam_ty,d3
+        cmp.w   #380,d3
+        ble.s   .pb_go
+        move.w  #380,d3
+.pb_go:
+        ; Lewy laser: (140, 382) -> (d2, d3)
+        move.w  #140,d0
+        move.w  #382,d1
+        bsr.w   fs2_draw_pbeam_seg
+        ; Prawy laser: (500, 382) -> (d2, d3)
+        move.w  #500,d0
+        move.w  #382,d1
+        bsr.w   fs2_draw_pbeam_seg
+.pb_end:
+        movem.l (sp)+,d0-d7/a0-a1
+        rts
+
+; Rysuje pojedyncza gruba wiazke lasera gracza (d0,d1) -> (d2,d3) w oknie 3D (y<=383)
+fs2_draw_pbeam_seg:
+        movem.l d0-d7/a0-a1,-(sp)
+        lea     chunky_buf,a0
+        move.w  d2,d4
+        sub.w   d0,d4                   ; dx
+        move.w  d3,d5
+        sub.w   d1,d5                   ; dy
+        moveq   #63,d7                  ; 64 kroki (gladka, ciagla wiazka!)
+        ext.l   d4
+        asl.l   #8,d4
+        divs.l  #64,d4
+        ext.l   d5
+        asl.l   #8,d5
+        divs.l  #64,d5
+        ext.l   d0
+        asl.l   #8,d0
+        ext.l   d1
+        asl.l   #8,d1
+.pbs_lp:
+        move.l  d0,d2
+        asr.l   #8,d2                   ; sx
+        move.l  d1,d3
+        asr.l   #8,d3                   ; sy
+        cmp.w   #2,d2
+        blt.s   .pbs_nx
+        cmp.w   #637,d2
+        bgt.s   .pbs_nx
+        cmp.w   #2,d3
+        blt.s   .pbs_nx
+        cmp.w   #381,d3
+        bgt.s   .pbs_nx
+        moveq   #0,d6
+        move.w  d3,d6
+        lsl.l   #7,d6
+        move.l  d6,a1
+        lsl.l   #2,d6
+        add.l   a1,d6                   ; sy * 640
+        ext.l   d2
+        add.l   d2,d6
+        lea     (a0,d6.l),a1
+        ; Cyjanowa otoczka 4x4 (kolor 154)
+        move.b  #154,-641(a1)
+        move.b  #154,-640(a1)
+        move.b  #154,-639(a1)
+        move.b  #154,-1(a1)
+        move.b  #154,2(a1)
+        move.b  #154,639(a1)
+        move.b  #154,642(a1)
+        move.b  #154,1280(a1)
+        move.b  #154,1281(a1)
+        ; Bialy rdzen 2x2 (kolor 255)
+        move.b  #255,(a1)
+        move.b  #255,1(a1)
+        move.b  #255,640(a1)
+        move.b  #255,641(a1)
+.pbs_nx:
+        add.l   d4,d0
+        add.l   d5,d1
+        dbf     d7,.pbs_lp
         movem.l (sp)+,d0-d7/a0-a1
         rts
 
@@ -54,36 +144,10 @@ fs2_spawn_player_bolts:
         movem.l d0-d7/a0-a2,-(sp)
         bsr.w   fso_calc_bolt_vectors
 
-        ; Wyznacz punkt trafienia gracza (namierzony cel -> natychmiastowe trafienie + iskry!)
-        lea     fs2_hbeams,a1
-        moveq   #FS2_MAX_HBEAMS-1,d0
-.pb_f:  tst.b   25(a1)
-        beq.s   .pb_ok
-        lea     FS2_HBEAM_SIZE(a1),a1
-        dbf     d0,.pb_f
-        lea     fs2_hbeams,a1
-.pb_ok:
-        ; Start: lewa gondola gracza (wzgledem kamery)
-        move.w  fso_l_ox,d3
-        ext.l   d3
-        asl.l   #8,d3
-        asl.l   #6,d3
-        add.l   cam_x,d3
-        move.l  d3,(a1)
-        move.w  fso_l_oy,d3
-        ext.l   d3
-        asl.l   #8,d3
-        asl.l   #6,d3
-        add.l   cam_y,d3
-        move.l  d3,4(a1)
-        move.w  fso_l_oz,d3
-        ext.l   d3
-        asl.l   #8,d3
-        asl.l   #6,d3
-        add.l   cam_z,d3
-        move.l  d3,8(a1)
+        ; Aktywuj wizualny podwojny laser gracza (rysowany bezposrednio w 2D bez Z_NEAR!)
+        move.b  #4,fs2_pbeam_timer
 
-        ; Jesli wróg na ekranie -> natychmiastowy HITSCAN w cel + DMG + hit marker!
+        ; Jesli wrog na ekranie -> natychmiastowy HITSCAN w cel + DMG + hit marker!
         tst.b   fs2_tgt_onscreen
         beq.w   .pb_miss
         move.w  #FS2_MAX_SHIPS-1,d0
@@ -95,11 +159,6 @@ fs2_spawn_player_bolts:
         ble.s   .pb_miss
         cmp.b   #1,29(a2)               ; tylko wróg (team == 1)
         bne.s   .pb_miss
-        move.l  (a2),12(a1)
-        move.l  4(a2),16(a1)
-        move.l  8(a2),20(a1)
-        move.b  #154,24(a1)             ; cyjanowy ciagly laser gracza
-        move.b  #3,25(a1)
         ; Natychmiastowe DMG + iskry + hit marker SPR1
         sub.w   #12,24(a2)
         bgt.s   .pb_hit
@@ -121,25 +180,6 @@ fs2_spawn_player_bolts:
         bra.w   .sb_dn
 
 .pb_miss:
-        ; Brak celu na ekranie -> ciagly laser wzdluz osi celownika na dystans 4000
-        lea     cam_m00,a2
-        move.w  12(a2),d3
-        muls.w  #4000,d3
-        asl.l   #6,d3
-        add.l   cam_x,d3
-        move.l  d3,12(a1)
-        move.w  14(a2),d3
-        muls.w  #4000,d3
-        asl.l   #6,d3
-        add.l   cam_y,d3
-        move.l  d3,16(a1)
-        move.w  16(a2),d3
-        muls.w  #4000,d3
-        asl.l   #6,d3
-        add.l   cam_z,d3
-        move.l  d3,20(a1)
-        move.b  #154,24(a1)
-        move.b  #3,25(a1)
         bra.w   .sb_dn
 
         move.w  fso_l_oy,d5
