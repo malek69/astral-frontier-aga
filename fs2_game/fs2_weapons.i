@@ -90,7 +90,7 @@ fs2_draw_hitscan_beams:
         move.w  tpp_ship_rz,d6
         cmp.w   #200,d6
         bge.s   .pb_proj
-        move.w  #2100,d6
+        move.w  #1700,d6
 .pb_proj:
         ; Zapamietaj cel (d2, d3) i rzutuj lewe dzialko (rx = d4 - 140, ry = d5, rz = d6)
         movem.w d2-d3,-(sp)
