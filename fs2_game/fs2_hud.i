@@ -416,101 +416,77 @@ fs2_draw_cockpit_hud:
         adda.w  #640,a2
         dbf     d0,.bx_v
 
-        ; Pelny, cieniowany model 3D namierzonego wroga w okienku MFD (X=205, Y=446)
-        movem.l a4-a5,-(sp)
-        move.b  fs2_tgt_type,d0
-        cmp.b   #5,d0
-        beq.w   .m3_dei
-        cmp.b   #4,d0
-        beq.s   .m3_nep
-        cmp.b   #1,d0
-; Domyslnie Qahtadnan Raider (LOD1: 47 wierzch. zamiast 424 — 9x szybciej w MFD!)
-.m3_mar:lea     fs2_mara_lod1_verts,a0
-        lea     fs2_mara_lod1_mesh,a3
-        move.w  #fs2_mara_lod1_vert_count,d7
-        move.w  #6200,d6
-        bra.s   .m3_go
-.m3_nep:lea     fs2_nephilim_lod1_verts,a0
-        lea     fs2_nephilim_lod1_mesh,a3
-        move.w  #fs2_nephilim_lod1_vert_count,d7
-        move.w  #6800,d6
-        bra.s   .m3_go
-.m3_dei:lea     fs2_deimos_lod1_verts,a0
-        lea     fs2_deimos_lod1_mesh,a3
-        move.w  #fs2_deimos_lod1_vert_count,d7
-        move.w  #8800,d6
-.m3_go:
-        ; Wyczysc tlo i Z-bufor dokladnie w prostokacie okienka MFD (X=171..239, Y=419..473)
+        ; Ultralekki schemat taktyczny 2D celu w okienku MFD (X=167..231, Y=417..471)
+        ; Zero obliczen 3D, zero Z-bufora, zero draw_mesh_v2!
         lea     chunky_buf+417*640+167,a0
-        lea     zbuf_3d+417*1280+166*2,a1
         moveq   #54,d1
-        move.l  #$7fff7fff,d2
-.m3_zb: moveq   #15,d0
-.m3_zc: clr.l   (a0)+
-        move.l  d2,(a1)+
-        move.l  d2,(a1)+
-        dbf     d0,.m3_zc
+        moveq   #0,d2
+.m2_cl: moveq   #15,d0
+.m2_cx: move.l  d2,(a0)+
+        dbf     d0,.m2_cx
         clr.b   (a0)+
         lea     640-65(a0),a0
-        lea     1280-128(a1),a1
-        dbf     d1,.m3_zb
+        dbf     d1,.m2_cl
 
-        ; Tymczasowo wylacz kamere 3D gracza i zoom, zeby mini-model stal idealnie w ramce MFD!
-        move.b  cam_3d_active,-(sp)
-        move.w  user_zoom,-(sp)
-        clr.b   cam_3d_active
-        clr.w   user_zoom
-        clr.w   cam_ox
-        clr.w   cam_oy
-        clr.w   cam_oz
-        clr.w   cam_sin
-        move.w  #256,cam_cos
-
-        lea     sin_tab_1024,a0
-        move.w  vbl_tick+2,d0
-        lsl.w   #2,d0
-        and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d1          ; sin(a)
-        add.w   #256,d0
-        and.w   #$3ff,d0
-        move.w  (a0,d0.w*2),d2          ; cos(a)
-        lea     rot_m00,a0
-        move.w  d2,(a0)
-        clr.w   2(a0)
-        move.w  d1,4(a0)
-        clr.w   6(a0)
-        move.w  #256,8(a0)
-        clr.w   10(a0)
-        neg.w   d1
-        move.w  d1,12(a0)
-        clr.w   14(a0)
-        move.w  d2,16(a0)
-
-        ; Matematycznie dokladny srodek okienka MFD (X=205, Y=446) dla d6=6400 (20 * 320):
-        move.w  #6400,d6
-        move.w  #-1512,d4               ; sx = 320 + (-1512 * 512 / 6400) = 199 (srodek ramki 166..232)!
-        move.w  #-2575,d5               ; sy = 240 - (-2575 * 512 / 6400) = 446!
-
-        ; Przywroc wskaznik wierzcholkow przed transformacja
+        ; Wybierz sylwetke 2D (24x16 px w skali 2x = 48x32 px) wg fs2_tgt_type
         move.b  fs2_tgt_type,d0
         cmp.b   #5,d0
-        beq.s   .v_dei
+        beq.s   .m2_cap
+        cmp.b   #3,d0
+        beq.s   .m2_cap
+        cmp.b   #2,d0
+        beq.s   .m2_cap
+        cmp.b   #6,d0
+        beq.s   .m2_cap
         cmp.b   #4,d0
-        beq.s   .v_nep
-        lea     fs2_mara_lod1_verts,a0
-        bra.s   .v_prj
-.v_nep: lea     fs2_nephilim_lod1_verts,a0
-        bra.s   .v_prj
-.v_dei: lea     fs2_deimos_lod1_verts,a0
-.v_prj: lea     v2_proj_buf,a1
-        jsr     transform_and_project_verts
-        move.l  a3,a0
-        lea     v2_proj_buf,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
-        move.w  (sp)+,user_zoom
-        move.b  (sp)+,cam_3d_active
-        movem.l (sp)+,a4-a5
+        beq.s   .m2_bmb
+        lea     hud_ico2d_fgt(pc),a0
+        move.b  #188,d4                 ; karmazyn/czerwony (mysliwiec)
+        bra.s   .m2_drw
+.m2_bmb:lea     hud_ico2d_bmb(pc),a0
+        move.b  #190,d4                 ; pomarancz/zloto (bombowiec)
+        bra.s   .m2_drw
+.m2_cap:lea     hud_ico2d_cap(pc),a0
+        move.b  #186,d4                 ; zloty/czerwony (okret liniowy)
+.m2_drw:
+        ; Narysuj ikone 24x16 w skali 2x (48x32 px) wycentrowana w (175, 428)
+        lea     chunky_buf+428*640+175,a1
+        moveq   #15,d1                  ; 16 wierszy
+.m2_ry: move.b  (a0)+,d2                ; lewy bajt (8 px)
+        move.b  (a0)+,d3                ; srodkowy bajt (8 px)
+        move.b  (a0)+,d5                ; prawy bajt (8 px)
+        move.l  a1,a2
+        moveq   #7,d0
+.m2_b0: btst    d0,d2
+        beq.s   .m2_s0
+        move.b  d4,(a2)
+        move.b  d4,1(a2)
+        move.b  d4,640(a2)
+        move.b  d4,641(a2)
+.m2_s0: addq.l  #2,a2
+        dbf     d0,.m2_b0
+        moveq   #7,d0
+.m2_b1: btst    d0,d3
+        beq.s   .m2_s1
+        move.b  d4,(a2)
+        move.b  d4,1(a2)
+        move.b  d4,640(a2)
+        move.b  d4,641(a2)
+.m2_s1: addq.l  #2,a2
+        dbf     d0,.m2_b1
+        moveq   #7,d0
+.m2_b2: btst    d0,d5
+        beq.s   .m2_s2
+        move.b  d4,(a2)
+        move.b  d4,1(a2)
+        move.b  d4,640(a2)
+        move.b  d4,641(a2)
+.m2_s2: addq.l  #2,a2
+        dbf     d0,.m2_b2
+        lea     1280(a1),a1
+        dbf     d1,.m2_ry
+        bra.s   .holo_dn
+
 .holo_dn:
         movem.l (sp)+,d0-d7/a0-a4
 
@@ -1235,6 +1211,59 @@ hud_tgt4:     dc.b "QAHTADNAN BOMBER",0
 hud_tgt5:     dc.b "QAHTADNAN DESTROYER",0
 hud_tgt_ally: dc.b "SOJUSZNIK GTVA",0
 hud_tgt_none: dc.b "BRAK WROGOW",0
+        even
+; Sylwetki taktyczne 2D (24x16 = 3 bajty x 16 wierszy = 48 B kazda)
+hud_ico2d_fgt:
+        dc.b %00000000,%00011000,%00000000
+        dc.b %00000000,%00011000,%00000000
+        dc.b %00000000,%00111100,%00000000
+        dc.b %00000000,%00100100,%00000000
+        dc.b %00000000,%01111110,%00000000
+        dc.b %00000001,%11111111,%10000000
+        dc.b %00000111,%11000011,%11100000
+        dc.b %00011111,%11111111,%11111000
+        dc.b %01111111,%11111111,%11111110
+        dc.b %11100011,%11111111,%11000111
+        dc.b %11000001,%11111111,%10000011
+        dc.b %00000001,%11000011,%10000000
+        dc.b %00000000,%11011011,%00000000
+        dc.b %00000000,%01100110,%00000000
+        dc.b %00000000,%00100100,%00000000
+        dc.b %00000000,%00000000,%00000000
+hud_ico2d_bmb:
+        dc.b %00000000,%00000000,%00000000
+        dc.b %00000000,%00111100,%00000000
+        dc.b %00000000,%01111110,%00000000
+        dc.b %00000110,%01100110,%01100000
+        dc.b %00001111,%11111111,%11110000
+        dc.b %00111111,%11111111,%11111100
+        dc.b %01111111,%11000011,%11111110
+        dc.b %11111111,%11111111,%11111111
+        dc.b %11111111,%11111111,%11111111
+        dc.b %01111011,%11111111,%11011110
+        dc.b %00110011,%11111111,%11001100
+        dc.b %00000011,%11011011,%11000000
+        dc.b %00000001,%11011011,%10000000
+        dc.b %00000001,%10011001,%10000000
+        dc.b %00000000,%00000000,%00000000
+        dc.b %00000000,%00000000,%00000000
+hud_ico2d_cap:
+        dc.b %00000000,%00000000,%00000000
+        dc.b %00000000,%00000000,%00000000
+        dc.b %00000000,%00111100,%00000000
+        dc.b %00000000,%01111110,%00000000
+        dc.b %00000111,%11111111,%11100000
+        dc.b %00011111,%11000011,%11111000
+        dc.b %01111111,%11111111,%11111110
+        dc.b %11111111,%11111111,%11111111
+        dc.b %11111111,%11111111,%11111111
+        dc.b %01111111,%11111111,%11111110
+        dc.b %00011111,%11011011,%11111000
+        dc.b %00000111,%11000011,%11100000
+        dc.b %00000000,%01111110,%00000000
+        dc.b %00000000,%00000000,%00000000
+        dc.b %00000000,%00000000,%00000000
+        dc.b %00000000,%00000000,%00000000
         even
 hud_sub_ptrs: dc.l hud_sub0,hud_sub1,hud_sub2,hud_sub3
 hud_sub0:     dc.b "SYS: KADLUB GLOWNY",0
