@@ -56,6 +56,19 @@ fs2_draw_hitscan_beams:
         move.w  #240,d3
         tst.b   fs2_tgt_onscreen
         beq.s   .pb_go
+        ; Stozek autoaima: przyciagaj wiazke tylko gdy cel jest w +/-96 px od celownika (320, 240)
+        move.w  fs2_pbeam_tx,d0
+        sub.w   #320,d0
+        bpl.s   .aa_x1
+        neg.w   d0
+.aa_x1: cmp.w   #96,d0
+        bgt.s   .pb_go
+        move.w  fs2_pbeam_ty,d0
+        sub.w   #240,d0
+        bpl.s   .aa_y1
+        neg.w   d0
+.aa_y1: cmp.w   #96,d0
+        bgt.s   .pb_go
         move.w  fs2_pbeam_tx,d2
         move.w  fs2_pbeam_ty,d3
         cmp.w   #380,d3
@@ -192,9 +205,21 @@ fs2_spawn_player_bolts:
         ; Aktywuj wizualny podwojny laser gracza (rysowany bezposrednio w 2D bez Z_NEAR!)
         move.b  #4,fs2_pbeam_timer
 
-        ; Jesli wrog na ekranie -> natychmiastowy HITSCAN w cel + DMG + hit marker!
+        ; Jesli wrog w stozku autoaima (+/-96 px od celownika) -> natychmiastowe DMG + hit marker!
         tst.b   fs2_tgt_onscreen
         beq.w   .pb_miss
+        move.w  fs2_pbeam_tx,d0
+        sub.w   #320,d0
+        bpl.s   .ah_x1
+        neg.w   d0
+.ah_x1: cmp.w   #96,d0
+        bgt.w   .pb_miss
+        move.w  fs2_pbeam_ty,d0
+        sub.w   #240,d0
+        bpl.s   .ah_y1
+        neg.w   d0
+.ah_y1: cmp.w   #96,d0
+        bgt.w   .pb_miss
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
         lsl.w   #5,d0

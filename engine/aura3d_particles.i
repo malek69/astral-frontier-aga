@@ -41,24 +41,24 @@ aura3d_spawn_particles:
         eor.w   #$9e37,d3
         move.w  d3,a3d_part_seed
         ext.w   d3
-        asr.w   #1,d3
-        move.w  d3,12(a0)               ; vx
+        asr.w   #3,d3
+        move.w  d3,12(a0)               ; vx (krotki rozbryzg w miejscu trafienia!)
 
         rol.w   #5,d3
         eor.w   #$3c6e,d3
         move.w  d3,a3d_part_seed
         ext.w   d3
-        asr.w   #1,d3
+        asr.w   #3,d3
         move.w  d3,14(a0)               ; vy
 
         rol.w   #7,d3
         eor.w   #$71d5,d3
         move.w  d3,a3d_part_seed
         ext.w   d3
-        asr.w   #1,d3
+        asr.w   #3,d3
         move.w  d3,16(a0)               ; vz
 
-        move.w  #18,18(a0)              ; czas zycia = 18 klatek
+        move.w  #6,18(a0)               ; czas zycia = 6 klatek (krotki blysk trafienia!)
         move.b  d6,20(a0)
         subq.w  #1,d7
         bmi.s   .sp_done
