@@ -51,10 +51,13 @@ pt_init:
     move.w  #6,pt_speed
     lea     $dff000,a5
     move.w  #$0007,$96(a5)
+    move.b  #1,pt_ready             ; dopiero teraz VBL moze wywolac pt_music!
     movem.l (sp)+,d0-d4/a0-a6
     rts
 
 pt_music:
+    tst.b   pt_ready
+    beq.w   .pt_not_ready
     movem.l d0-d7/a0-a6,-(sp)
     addq.w  #1,pt_tick_cnt
     move.w  pt_tick_cnt(pc),d0
@@ -181,12 +184,14 @@ pt_music:
     clr.w   pt_song_pos
 .pt_done:
     movem.l (sp)+,d0-d7/a0-a6
+.pt_not_ready:
     rts
 pt_song_pos: dc.w 0
 pt_pat_row:  dc.w 0
 pt_tick_cnt: dc.w 0
 pt_speed:    dc.w 6
 pt_song_len: dc.b 1,0
+pt_ready:    dc.b 0,0
 pt_cur_smp:  ds.w 4
 pt_smp_ptrs: ds.l 32
 pt_smp_lens: ds.w 32
