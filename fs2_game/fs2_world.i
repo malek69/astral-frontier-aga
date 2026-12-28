@@ -23,7 +23,89 @@ fs2_render_space_skybox:
         blt.s   .d4_lp
         move.b  #1,fs2_dup4_ready
 .d4_ok:
-        ; Panoramiczna mglawica kosmiczna 360 st. (Neb01.pcx -> 256x256 z zawijaniem wg cam_yaw/cam_pitch)
+        ; Panoramiczna mglawica kosmiczna 360 st. z BUFOREM CACHE (fs2_sky_cache 640x384)!
+        ; Regenerowana tylko gdy kamera obróci sie o >= 4 jednostki lub poza trybem gry.
+        ; W pozostalych klatkach: blyskawiczna liniowa kopia 12-rejestrowym movem.l!
+        tst.b   fs2_hud_split
+        beq.w   .nb_live                ; prolog/odprawa/tytul: bez cache (pelne 480)
+        tst.b   fs2_sky_cache_ok
+        beq.s   .nb_rebuild
+        move.w  cam_yaw,d0
+        sub.w   fs2_sky_lyaw,d0
+        bpl.s   .sc_y1
+        neg.w   d0
+.sc_y1: cmp.w   #4,d0
+        bge.s   .nb_rebuild
+        move.w  cam_pitch,d0
+        sub.w   fs2_sky_lpitch,d0
+        bpl.s   .sc_p1
+        neg.w   d0
+.sc_p1: cmp.w   #4,d0
+        blt.w   .nb_copy_cache
+.nb_rebuild:
+        move.w  cam_yaw,fs2_sky_lyaw
+        move.w  cam_pitch,fs2_sky_lpitch
+        move.b  #1,fs2_sky_cache_ok
+        lea     fs2_dup4_lut,a0
+        lea     fs2_sky_cache,a1        ; renderuj gladka mglawice 8x4 do cache!
+        lea     fs2_sky_nebula,a2
+        moveq   #0,d1
+        move.w  cam_yaw,d4
+        asl.w   #1,d4
+        move.w  cam_pitch,d5
+        asl.w   #1,d5
+        moveq   #0,d6
+        move.w  #816,d7
+.nc_y:  moveq   #0,d0
+        move.w  d6,d0
+        lsr.w   #1,d0
+        add.w   d5,d0
+        and.w   #$ff,d0
+        lsl.w   #8,d0
+        lea     (a2,d0.l),a3
+        moveq   #0,d1
+        move.b  d4,d1
+        lsl.w   #8,d1
+        move.w  #19,d2
+        cnop    0,4
+.nc_x:  REPT 4
+        move.w  d1,d0
+        lsr.w   #8,d0
+        move.b  (a3,d0.w),d0
+        move.l  (a0,d0.w*4),d3
+        add.w   d7,d1
+        move.l  d3,1920(a1)
+        move.l  d3,1924(a1)
+        move.l  d3,1280(a1)
+        move.l  d3,1284(a1)
+        move.l  d3,640(a1)
+        move.l  d3,644(a1)
+        move.l  d3,4(a1)
+        move.l  d3,(a1)
+        addq.l  #8,a1
+        ENDR
+        dbf     d2,.nc_x
+        lea     1920(a1),a1
+        addq.w  #4,d6
+        cmp.w   #384,d6
+        blt.w   .nc_y
+.nb_copy_cache:
+        ; Szybka liniowa kopia fs2_sky_cache -> chunky_buf (245760 B = 256 * 20 * 48 B!)
+        movem.l d4-d7/a4-a6,-(sp)
+        lea     fs2_sky_cache,a0
+        lea     chunky_buf,a1
+        move.w  #256-1,d4
+.cp_sc:
+        REPT 20
+        movem.l (a0)+,d0-d3/d5-d7/a2-a6
+        movem.l d0-d3/d5-d7/a2-a6,(a1)
+        lea     48(a1),a1
+        ENDR
+        dbf     d4,.cp_sc
+        movem.l (sp)+,d4-d7/a4-a6
+        bra.w   .sb_end
+
+.nb_live:
         lea     fs2_dup4_lut,a0
         lea     chunky_buf,a1
         lea     fs2_sky_nebula,a2
@@ -103,6 +185,13 @@ fs2_pbeam_tx:   ds.w 1
 fs2_pbeam_ty:   ds.w 1
 fs2_last_hw_vbl: ds.l 1
 fs2_dt:         ds.w 1
+fs2_sky_lyaw:   ds.w 1
+fs2_sky_lpitch: ds.w 1
+fs2_sky_cache_ok: ds.b 1
+        even
+        section fastram_bss,bss_p
+        cnop    0,16
+fs2_sky_cache:  ds.b 640*384
         section code,code
 
 fs2_update_and_draw_world:
