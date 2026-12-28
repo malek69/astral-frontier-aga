@@ -5,7 +5,7 @@
         section aura_3d_data,data_p
         even
 a3d_clip_ymax:  dc.w 479            ; domyslnie pelne 480; w grze 383 (nad HUD-em!)
-a3d_flat_dist:  dc.w 10000          ; sz0 >= 10000 (~rz >= 2500): szybki tryb flat-shaded (bez UV/tex)
+a3d_flat_dist:  dc.w 32767          ; tymczasowo wylaczone (test stabilnosci: 100% sprawdzona sciezka .span_y)
 a3d_tri_flat:   dc.b 0
 a3d_flat_col:   dc.b 0
         section code,code

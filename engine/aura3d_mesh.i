@@ -34,37 +34,6 @@ draw_mesh_v2:
     or.w    4(a5),d0
     bmi.w   .dm_skip_tri
 
-    ; Trivial frustum reject: caly trojkat poza jedna krawedzia ekranu -> zero pola/UV/cienia/tekstury!
-    move.w  (a3),d0
-    move.w  (a4),d1
-    move.w  (a5),d2
-    move.w  d0,d3
-    and.w   d1,d3
-    and.w   d2,d3
-    bmi.w   .dm_skip_tri            ; wszystkie 3 X < 0
-    cmp.w   #639,d0
-    ble.s   .fx_ok
-    cmp.w   #639,d1
-    ble.s   .fx_ok
-    cmp.w   #639,d2
-    bgt.w   .dm_skip_tri            ; wszystkie 3 X > 639
-.fx_ok:
-    move.w  2(a3),d0
-    move.w  2(a4),d1
-    move.w  2(a5),d2
-    move.w  d0,d3
-    and.w   d1,d3
-    and.w   d2,d3
-    bmi.w   .dm_skip_tri            ; wszystkie 3 Y < 0
-    move.w  a3d_clip_ymax,d3
-    cmp.w   d3,d0
-    ble.s   .fy_ok
-    cmp.w   d3,d1
-    ble.s   .fy_ok
-    cmp.w   d3,d2
-    bgt.w   .dm_skip_tri            ; wszystkie 3 Y > a3d_clip_ymax
-.fy_ok:
-
     ; Szybki unsigned guard-band (X w [-64..703], Y w [-64..447]): blokuje uciekajace trojkaty!
     move.w  (a3),d0
     add.w   #64,d0
@@ -119,8 +88,6 @@ draw_mesh_v2:
     bpl.s   .dm_pos_area
     neg.l   d0
 .dm_pos_area:
-    cmp.l   #2,d0                   ; odrzuc sub-pikselowe trojkaty (<1 px^2): zero UV/tex/cienia!
-    blt.w   .dm_skip_tri
 
     ; Zbuduj pakiet 3 wierzcholkow dla draw_uv_z_tri w v2_tri_pkt
     lea     v2_tri_pkt,a6
