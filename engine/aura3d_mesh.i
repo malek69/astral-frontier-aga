@@ -175,54 +175,11 @@ draw_mesh_v2:
     lsl.l   #6,d1
     lea     (a2,d1.l),a5
 
-    move.w  (a0)+,d0                ; gladki shade bazowy (6..15)
-    ; Prawdziwe oswietlenie kierunkowe 3D: dot(N_3d, L_cam) wzgledem stalego slonca w przestrzeni!
-    ; v2_tri_pkt: [sx0(0), sy0(2), sz0(4), u0(6), v0(8), sx1(10), sy1(12), sz1(14), ..., sx2(20), sy2(22), sz2(24)]
-    lea     v2_tri_pkt,a4
-    move.w  12(a4),d1
-    sub.w   2(a4),d1                ; dy10 = sy1 - sy0
-    move.w  24(a4),d2
-    sub.w   4(a4),d2                ; dz20 = sz2 - sz0
-    muls.w  d2,d1                   ; dy10 * dz20
-    move.w  14(a4),d2
-    sub.w   4(a4),d2                ; dz10 = sz1 - sz0
-    move.w  22(a4),d3
-    sub.w   2(a4),d3                ; dy20 = sy2 - sy0
-    muls.w  d3,d2                   ; dz10 * dy20
-    sub.l   d2,d1                   ; Nx
-    asr.l   #6,d1
-    muls.w  a3d_sun_lx,d1           ; Nx * lx
-
-    move.w  14(a4),d2
-    sub.w   4(a4),d2                ; dz10
-    move.w  20(a4),d3
-    sub.w   (a4),d3                 ; dx20 = sx2 - sx0
-    muls.w  d3,d2
-    move.w  10(a4),d3
-    sub.w   (a4),d3                 ; dx10 = sx1 - sx0
-    move.w  24(a4),d4
-    sub.w   4(a4),d4                ; dz20
-    muls.w  d4,d3
-    sub.l   d3,d2                   ; Ny
-    asr.l   #6,d2
-    muls.w  a3d_sun_ly,d2           ; Ny * ly
-    add.l   d2,d1
-
-    asr.l   #8,d1
-    asr.l   #5,d1                   ; plynny wklad kierunkowy 3D (-3..+3) bez przepalania
-    cmp.w   #3,d1
-    ble.s   .sh_s1
-    moveq   #3,d1
-.sh_s1:
-    cmp.w   #-3,d1
-    bge.s   .sh_s2
-    moveq   #-3,d1
-.sh_s2:
-    add.w   d1,d0
-    ; v2.0.7: dynamiczny blysk eksplozji rozjasniajacy pobliskie bryly 3D!
+    move.w  (a0)+,d0                ; gladki shade bazowy (6..15, bez 6x muls.w na trojkat!)
+    ; Dynamiczny blysk eksplozji rozjasniajacy pobliskie bryly 3D
     add.w   a3d_flash_boost,d0
     ; Przyciemnianie odleglosciowe w mglawicy dopiero od 4200 (nie sciemniaj okretow w intro!)
-    move.w  4(a4),d1                ; sz0
+    move.w  4(a3),d1                ; sz0
     cmp.w   #4200,d1
     blt.s   .sh_z1
     subq.w  #1,d0
