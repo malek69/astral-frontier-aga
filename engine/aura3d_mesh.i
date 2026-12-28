@@ -4,7 +4,6 @@
 ; ============================================================================
 draw_mesh_v2:
     movem.l d0-d7/a0-a6,-(sp)
-    bsr.w   aura3d_calc_cam_sun
     move.w  (a0)+,d7                ; liczba trojkatow
     subq.w  #1,d7
     bmi.w   .dm_done
@@ -65,95 +64,6 @@ draw_mesh_v2:
     cmp.w   d3,d2
     bgt.w   .dm_skip_tri            ; wszystkie 3 Y > a3d_clip_ymax
 .fy_ok:
-
-    ; TM-078: ciasny bezpieczny Guard-band (zero trojkatow ciagnacych do rogu 0,0!)
-    move.w  (a3),d0
-    cmp.w   #-32,d0
-    blt.w   .dm_skip_tri
-    cmp.w   #671,d0
-    bgt.w   .dm_skip_tri
-    move.w  2(a3),d0
-    cmp.w   #-32,d0
-    blt.w   .dm_skip_tri
-    cmp.w   #415,d0                 ; powyzej pasa HUD-a (383+32)
-    bgt.w   .dm_skip_tri
-
-    move.w  (a4),d0
-    cmp.w   #-32,d0
-    blt.w   .dm_skip_tri
-    cmp.w   #671,d0
-    bgt.w   .dm_skip_tri
-    move.w  2(a4),d0
-    cmp.w   #-32,d0
-    blt.w   .dm_skip_tri
-    cmp.w   #415,d0
-    bgt.w   .dm_skip_tri
-
-    move.w  (a5),d0
-    cmp.w   #-32,d0
-    blt.w   .dm_skip_tri
-    cmp.w   #671,d0
-    bgt.w   .dm_skip_tri
-    move.w  2(a5),d0
-    cmp.w   #-32,d0
-    blt.w   .dm_skip_tri
-    cmp.w   #415,d0
-    bgt.w   .dm_skip_tri
-
-    ; Odrzucenie nienaturalnie rozciagnietych igiel (> 320 x 320 px; nie wycinaj duzych trojkatow z bliska!)
-    move.w  (a3),d0
-    sub.w   (a4),d0
-    bpl.s   .dx01
-    neg.w   d0
-.dx01:
-    cmp.w   #320,d0
-    bgt.w   .dm_skip_tri
-    move.w  (a4),d0
-    sub.w   (a5),d0
-    bpl.s   .dx12
-    neg.w   d0
-.dx12:
-    cmp.w   #320,d0
-    bgt.w   .dm_skip_tri
-
-    move.w  2(a3),d0
-    sub.w   2(a4),d0
-    bpl.s   .dy01
-    neg.w   d0
-.dy01:
-    cmp.w   #320,d0
-    bgt.w   .dm_skip_tri
-    move.w  (a5),d0
-    sub.w   (a3),d0
-    bpl.s   .dx20
-    neg.w   d0
-.dx20:
-    cmp.w   #320,d0
-    bgt.w   .dm_skip_tri
-    move.w  2(a5),d0
-    sub.w   2(a3),d0
-    bpl.s   .dy20
-    neg.w   d0
-.dy20:
-    cmp.w   #320,d0
-    bgt.w   .dm_skip_tri
-    move.w  2(a4),d0
-    sub.w   2(a5),d0
-    bpl.s   .dy12
-    neg.w   d0
-.dy12:
-    cmp.w   #320,d0
-    bgt.w   .dm_skip_tri
-    ; Guard przeciwko zdegenerowanym wierzcholkom w lewym gornym rogu (0,0)
-    move.w  (a3),d0
-    or.w    2(a3),d0
-    beq.w   .dm_skip_tri
-    move.w  (a4),d0
-    or.w    2(a4),d0
-    beq.w   .dm_skip_tri
-    move.w  (a5),d0
-    or.w    2(a5),d0
-    beq.w   .dm_skip_tri
 
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
     move.w  (a4),d0
