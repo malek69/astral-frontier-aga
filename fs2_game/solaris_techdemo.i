@@ -530,11 +530,18 @@ solaris_run_techdemo:
         beq.w   .tm_nep
         cmp.b   #1,29(a4)
         beq.w   .tm_mar
+        ; Pelny LOD0 dla bliskiego Vipera (<=2200, zero dziur!), LOD1 z daleka!
+        cmp.w   #2200,td_rz
+        ble.s   .tm_h0
         lea     fs2_hercules_lod1_verts,a0
         move.w  #fs2_hercules_lod1_vert_count,d0
         lea     fs2_hercules_lod1_mesh,a3
         bra.w   .tm_go
-.tm_mar:cmp.w   #1500,td_rz
+.tm_h0: lea     fs2_hercules_verts,a0
+        move.w  #fs2_hercules_vert_count,d0
+        lea     fs2_hercules_mesh,a3
+        bra.w   .tm_go
+.tm_mar:cmp.w   #2200,td_rz
         ble.s   .tm_m0
         lea     fs2_mara_lod1_verts,a0
         move.w  #fs2_mara_lod1_vert_count,d0
@@ -544,7 +551,7 @@ solaris_run_techdemo:
         move.w  #fs2_mara_vert_count,d0
         lea     fs2_mara_mesh,a3
         bra.w   .tm_go
-.tm_nep:cmp.w   #1500,td_rz
+.tm_nep:cmp.w   #2200,td_rz
         ble.s   .tm_n0
         lea     fs2_nephilim_lod1_verts,a0
         move.w  #fs2_nephilim_lod1_vert_count,d0
