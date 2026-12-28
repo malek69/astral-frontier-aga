@@ -65,6 +65,32 @@ draw_mesh_v2:
     bgt.w   .dm_skip_tri            ; wszystkie 3 Y > a3d_clip_ymax
 .fy_ok:
 
+    ; Szybki unsigned guard-band (X w [-64..703], Y w [-64..447]): blokuje uciekajace trojkaty!
+    move.w  (a3),d0
+    add.w   #64,d0
+    cmp.w   #768,d0
+    bhi.w   .dm_skip_tri
+    move.w  (a4),d0
+    add.w   #64,d0
+    cmp.w   #768,d0
+    bhi.w   .dm_skip_tri
+    move.w  (a5),d0
+    add.w   #64,d0
+    cmp.w   #768,d0
+    bhi.w   .dm_skip_tri
+    move.w  2(a3),d0
+    add.w   #64,d0
+    cmp.w   #512,d0
+    bhi.w   .dm_skip_tri
+    move.w  2(a4),d0
+    add.w   #64,d0
+    cmp.w   #512,d0
+    bhi.w   .dm_skip_tri
+    move.w  2(a5),d0
+    add.w   #64,d0
+    cmp.w   #512,d0
+    bhi.w   .dm_skip_tri
+
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
     move.w  (a4),d0
     sub.w   (a3),d0                 ; x1 - x0
