@@ -1,4 +1,4 @@
-**Nawigacja:** [Strona Główna](Home.md) | [Architektura](Architecture.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [Dystrybucja .HDF](Distribution-HDF.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md)
+**Nawigacja:** [Strona Główna](Home.md) | [Architektura](Architecture.md) | [Wydajność & Zasoby](Performance-Budget.md) | [Mapa Pamięci](Memory-Map.md) | [AGA & Paula](Hardware-AGA-Paula.md) | [Dystrybucja .HDF](Distribution-HDF.md) | [Moduły](Modules.md) | [Stałe & Rejestry](Constants.md) | [Struktura](Structure.md) | [Indeks API](API-Reference.md)
 
 ---
 
@@ -13,6 +13,7 @@
 
 ## Spis rozdziałów Wiki
 * **[Architektura Silnika i Gry (`Architecture.md`)](Architecture.md)** — tryby THEA1200 Bare-Metal AGA i potok klatki
+* **[Budżet Wydajności, Zasobów i Zależności (`Performance-Budget.md`)](Performance-Budget.md)** — co ile procent zjada, co i jak robi, co od czego zależy, budżet pamięci i zasady stabilności
 * **[AGA & Paula (`Hardware-AGA-Paula.md`)](Hardware-AGA-Paula.md)** — `640×480` bare-metal, `BPLCON3`, bezprzerwaniowe DMA `AUD0–AUD3`
 * **[Mapa Pamięci (`Memory-Map.md`)](Memory-Map.md)** — rozkład hunków Fast RAM / Chip RAM
 * **[Dystrybucja `.HDF` (`Distribution-HDF.md`)](Distribution-HDF.md)** — bootowalne obrazy FFS/RDB dla THEA1200 (PL/EN; budowanie `.lha` wstrzymane)
