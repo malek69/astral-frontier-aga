@@ -143,12 +143,8 @@ c2p_hud_split_to_aga:
         move.l  draw_bpl4,a4
         move.l  a1,d0
         add.l   #30720,d0               ; domyslnie: tylko y=0..383 (80 * 384 = 30720 B)
-        move.b  c2p_hud_cnt,d1
-        addq.b  #1,d1
-        and.b   #3,d1
-        move.b  d1,c2p_hud_cnt
-        cmp.b   #2,d1                   ; dla 0 i 1 odswiez pelne 480 linii (oba bufory double-buff!)
-        bhs.s   .c2p_sp_go
+        tst.b   c2p_hud_now             ; wyliczone na poczatku fs2_draw_cockpit_hud!
+        beq.s   .c2p_sp_go
         add.l   #7680,d0                ; + y=384..479 (80 * 96 = 7680 B -> razem 38400 B)
 .c2p_sp_go:
         move.l  d0,c2p_end
@@ -159,5 +155,6 @@ c2p_hud_split_to_aga:
         even
 c2p_end:ds.l    1
 c2p_hud_cnt: ds.b 1
+c2p_hud_now: ds.b 1
         even
         section code,code

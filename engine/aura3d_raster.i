@@ -2,6 +2,10 @@
 ; ============================================================================
 ; aura3d_raster.i - Superskalarny Rasteryzer Skanlinii UV + 16-bit Z-Buffer
 ; ============================================================================
+        section aura_3d_data,data_p
+        even
+a3d_clip_ymax:  dc.w 479            ; domyslnie pelne 480; w grze 383 (nad HUD-em!)
+        section code,code
 draw_uv_z_tri:
     movem.l d0-d7/a0-a6,-(sp)
     move.l  a5,v2_tex_ptr
@@ -46,9 +50,9 @@ draw_uv_z_tri:
     bpl.s   .yc1
     moveq   #0,d6
 .yc1:
-    cmp.w   #479,d7
+    cmp.w   a3d_clip_ymax,d7
     ble.s   .yc2
-    move.w  #479,d7
+    move.w  a3d_clip_ymax,d7
 .yc2:
     cmp.w   d6,d7
     ble.w   .uvz_done
@@ -304,9 +308,9 @@ scan_uvz_edge:
     move.l  d1,a0                   ; a0 = cur_v (16.16)
     move.w  (sp)+,d1                ; d1 = y0
     lea     v2_edge_buf,a2
-    cmp.w   #479,d3                 ; obciecie y_end raz przed petla!
+    cmp.w   a3d_clip_ymax,d3        ; obciecie y_end raz przed petla (383 w locie!)
     ble.s   .se_ylim_ok
-    move.w  #479,d3
+    move.w  a3d_clip_ymax,d3
 .se_ylim_ok:
     cmp.w   d3,d1
     bgt.w   .se_done

@@ -52,6 +52,14 @@ fs2_render_space_skybox:
         move.b  (a3,d0.w),d0            ; gora d0.w juz 0 ($00xx)
         move.l  (a0,d0.w*4),d3          ; 0xbbbbbbbb w 1 instrukcji!
         add.w   d7,d1
+        move.l  d3,4480(a1)
+        move.l  d3,4484(a1)
+        move.l  d3,3840(a1)
+        move.l  d3,3844(a1)
+        move.l  d3,3200(a1)
+        move.l  d3,3204(a1)
+        move.l  d3,2560(a1)
+        move.l  d3,2564(a1)
         move.l  d3,1920(a1)
         move.l  d3,1924(a1)
         move.l  d3,1280(a1)
@@ -63,8 +71,8 @@ fs2_render_space_skybox:
         addq.l  #8,a1
         ENDR
         dbf     d2,.nb_x
-        lea     1920(a1),a1             ; przeskocz juz wypelnione linie y+1..y+3
-        addq.w  #4,d6
+        lea     4480(a1),a1             ; przeskocz juz wypelnione linie y+1..y+7 (2x mniej odczytow!)
+        addq.w  #8,d6
         tst.b   fs2_hud_split           ; w trybie lotu mglawica tylko do y=383 (oszczedza 20%!)
         beq.s   .nb_full
         cmp.w   #384,d6
@@ -458,13 +466,13 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; LOD_MID od rz >= 1400 (duze okrety), LOD1 od rz >= 2500 (mysliwce) / 3200 (duze okrety)
+        ; LOD1 dla mysliwcow/bombowcow juz od rz >= 1400 (9x mniej wierzcholkow!)
+        ; LOD_MID dla duzych okretow (1400..3199), LOD1 od rz >= 3200
         cmp.w   #1400,d0
         blt.w   .lod0_go
         cmp.w   #3200,d0
         bge.w   .chk_lod1
-        cmp.w   #2500,d0
-        bge.w   .chk_fgt_lod1
+        bra.w   .chk_fgt_lod1
 .do_lodm:
         move.b  28(a4),d1
         cmp.b   #1,29(a4)

@@ -1,6 +1,16 @@
         section code,code
 fs2_draw_cockpit_hud:
 .hud_normal:
+        ; Synchronizuj licznik pasa HUD-a z c2p_hud_split_to_aga (zero zbednego rysowania w polowie klatek!)
+        move.b  c2p_hud_cnt,d0
+        addq.b  #1,d0
+        and.b   #3,d0
+        move.b  d0,c2p_hud_cnt
+        cmp.b   #2,d0
+        shs     c2p_hud_now
+        eor.b   #1,c2p_hud_now          ; 1 = w tej klatce rysujemy i wysylamy pas Y=384..479
+        tst.b   c2p_hud_now
+        beq.w   .skip_hud_clr
         movem.l d0-d7/a0-a5,-(sp)
         ; Cale pasmo konsoli HUD (X=0..639, Y=384..479 -> 61440 B = 64 * 20 * 48 B)
         ; Szybkie czyszczenie 12-rejestrowym movem.l zamiast 3 osobnych petli!
@@ -34,6 +44,7 @@ fs2_draw_cockpit_hud:
         move.l  d1,636(a0)
         dbf     d2,.hb_ln
         movem.l (sp)+,d0-d7/a0-a5
+.skip_hud_clr:
         movem.l d0-d7/a0-a5,-(sp)
         clr.w   cam_ox
         clr.w   cam_oy
@@ -73,6 +84,9 @@ fs2_draw_cockpit_hud:
         bsr.w   hud_draw_strut
 .skip_struts:
 
+        ; 2-4. Ramki MFD tylko gdy pas Y=384..479 jest wysylany w tej klatce!
+        tst.b   c2p_hud_now
+        beq.s   .skip_mfd_rect
         ; 2. Lewy panel MFD (X=8..238, Y=412..476) - idealny prostokat!
         moveq   #8,d0
         move.w  #412,d1
@@ -93,6 +107,7 @@ fs2_draw_cockpit_hud:
         move.w  #229,d2
         moveq   #64,d3
         bsr.w   hud_draw_rect
+.skip_mfd_rect:
 
         ; --- Przestrzenny wskaznik kierunku do celu (WIELKA ZOLTA STRZALKA #25 gdy cel POZA ekranem!) ---
         move.b  #1,spr_hud_active
