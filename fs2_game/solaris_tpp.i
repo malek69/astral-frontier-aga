@@ -180,12 +180,12 @@ solaris_tpp_enter:
         move.w  d4,tpp_ship_rx
         move.w  d5,tpp_ship_ry
         move.w  d6,tpp_ship_rz
-        ; Uzyj lekkiej siatki fs2_hercules_lod1 (136 tris zamiast 1022 -> 7.5x szybciej w TPP!)
-        lea     fs2_hercules_lod1_verts,a0
+        ; Pelny, ladny model LOD0 na pierwszym planie w TPP!
+        lea     fs2_hercules_verts,a0
         lea     fs2_proj_verts,a1
-        move.w  #fs2_hercules_lod1_vert_count,d7
+        move.w  #fs2_hercules_vert_count,d7
         jsr     transform_and_project_verts
-        lea     fs2_hercules_lod1_mesh,a0
+        lea     fs2_hercules_mesh,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
