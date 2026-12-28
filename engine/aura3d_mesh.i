@@ -100,20 +100,20 @@ draw_mesh_v2:
     cmp.w   #415,d0
     bgt.w   .dm_skip_tri
 
-    ; Odrzucenie nienaturalnie rozciagnietych igiel (> 180 x 180 px)
+    ; Odrzucenie nienaturalnie rozciagnietych igiel (> 320 x 320 px; nie wycinaj duzych trojkatow z bliska!)
     move.w  (a3),d0
     sub.w   (a4),d0
     bpl.s   .dx01
     neg.w   d0
 .dx01:
-    cmp.w   #180,d0
+    cmp.w   #320,d0
     bgt.w   .dm_skip_tri
     move.w  (a4),d0
     sub.w   (a5),d0
     bpl.s   .dx12
     neg.w   d0
 .dx12:
-    cmp.w   #180,d0
+    cmp.w   #320,d0
     bgt.w   .dm_skip_tri
 
     move.w  2(a3),d0
@@ -121,28 +121,28 @@ draw_mesh_v2:
     bpl.s   .dy01
     neg.w   d0
 .dy01:
-    cmp.w   #180,d0
+    cmp.w   #320,d0
     bgt.w   .dm_skip_tri
     move.w  (a5),d0
     sub.w   (a3),d0
     bpl.s   .dx20
     neg.w   d0
 .dx20:
-    cmp.w   #180,d0
+    cmp.w   #320,d0
     bgt.w   .dm_skip_tri
     move.w  2(a5),d0
     sub.w   2(a3),d0
     bpl.s   .dy20
     neg.w   d0
 .dy20:
-    cmp.w   #180,d0
+    cmp.w   #320,d0
     bgt.w   .dm_skip_tri
     move.w  2(a4),d0
     sub.w   2(a5),d0
     bpl.s   .dy12
     neg.w   d0
 .dy12:
-    cmp.w   #180,d0
+    cmp.w   #320,d0
     bgt.w   .dm_skip_tri
     ; Guard przeciwko zdegenerowanym wierzcholkom w lewym gornym rogu (0,0)
     move.w  (a3),d0
