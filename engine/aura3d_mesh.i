@@ -44,7 +44,7 @@ draw_mesh_v2:
     move.w  2(a3),d0
     cmp.w   #-32,d0
     blt.w   .dm_skip_tri
-    cmp.w   #511,d0
+    cmp.w   #415,d0                 ; powyzej pasa HUD-a (383+32)
     bgt.w   .dm_skip_tri
 
     move.w  (a4),d0
@@ -55,7 +55,7 @@ draw_mesh_v2:
     move.w  2(a4),d0
     cmp.w   #-32,d0
     blt.w   .dm_skip_tri
-    cmp.w   #511,d0
+    cmp.w   #415,d0
     bgt.w   .dm_skip_tri
 
     move.w  (a5),d0
@@ -66,7 +66,7 @@ draw_mesh_v2:
     move.w  2(a5),d0
     cmp.w   #-32,d0
     blt.w   .dm_skip_tri
-    cmp.w   #511,d0
+    cmp.w   #415,d0
     bgt.w   .dm_skip_tri
 
     ; Odrzucenie nienaturalnie rozciagnietych igiel (> 180 x 180 px)

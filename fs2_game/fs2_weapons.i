@@ -143,13 +143,11 @@ fs2_draw_pbeam_seg:
         sub.w   d0,d4                   ; dx
         move.w  d3,d5
         sub.w   d1,d5                   ; dy
-        move.w  #255,d7                 ; 256 krokow (krok <= 1.5 px: 100% ciagla wiazka!)
+        move.w  #127,d7                 ; 128 krokow (2x szybciej, ZERO divs.l!)
         ext.l   d4
-        asl.l   #8,d4
-        divs.l  #256,d4
+        asl.l   #1,d4                   ; (dx << 8) / 128 == dx << 1
         ext.l   d5
-        asl.l   #8,d5
-        divs.l  #256,d5
+        asl.l   #1,d5                   ; (dy << 8) / 128 == dy << 1
         ext.l   d0
         asl.l   #8,d0
         ext.l   d1
