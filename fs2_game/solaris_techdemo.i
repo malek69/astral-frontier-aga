@@ -512,16 +512,22 @@ solaris_run_techdemo:
         beq.w   .tm_nep
         cmp.b   #1,29(a4)
         beq.w   .tm_mar
-        lea     fs2_hercules_verts,a0
-        move.w  #fs2_hercules_vert_count,d0
-        lea     fs2_hercules_mesh,a3
+        lea     fs2_hercules_lod1_verts,a0
+        move.w  #fs2_hercules_lod1_vert_count,d0
+        lea     fs2_hercules_lod1_mesh,a3
         bra.w   .tm_go
-.tm_mar:lea     fs2_mara_verts,a0
+.tm_mar:cmp.w   #1500,td_rz
+        ble.s   .tm_m0
+        lea     fs2_mara_lod1_verts,a0
+        move.w  #fs2_mara_lod1_vert_count,d0
+        lea     fs2_mara_lod1_mesh,a3
+        bra.w   .tm_go
+.tm_m0: lea     fs2_mara_verts,a0
         move.w  #fs2_mara_vert_count,d0
         lea     fs2_mara_mesh,a3
         bra.w   .tm_go
-.tm_nep:cmp.w   #2500,td_rz
-        blt.s   .tm_n0
+.tm_nep:cmp.w   #1500,td_rz
+        ble.s   .tm_n0
         lea     fs2_nephilim_lod1_verts,a0
         move.w  #fs2_nephilim_lod1_vert_count,d0
         lea     fs2_nephilim_lod1_mesh,a3
@@ -531,52 +537,34 @@ solaris_run_techdemo:
         lea     fs2_nephilim_mesh,a3
         bra.w   .tm_go
 .tm_fen:cmp.w   #7500,td_rz
-        blt.s   .tm_f1
+        ble.s   .tm_f1
         lea     fs2_fenris_lod1_verts,a0
         move.w  #fs2_fenris_lod1_vert_count,d0
         lea     fs2_fenris_lod1_mesh,a3
         bra.w   .tm_go
-.tm_f1: cmp.w   #2200,td_rz
-        blt.s   .tm_f0
-        lea     fs2_fenris_lodm_verts,a0
+.tm_f1: lea     fs2_fenris_lodm_verts,a0
         move.w  #fs2_fenris_lodm_vert_count,d0
         lea     fs2_fenris_lodm_mesh,a3
         bra.w   .tm_go
-.tm_f0: lea     fs2_fenris_verts,a0
-        move.w  #fs2_fenris_vert_count,d0
-        lea     fs2_fenris_mesh,a3
-        bra.w   .tm_go
 .tm_cap:cmp.w   #7500,td_rz
-        blt.s   .tm_c1
+        ble.s   .tm_c1
         lea     fs2_capital_lod1_verts,a0
         move.w  #fs2_capital_lod1_vert_count,d0
         lea     fs2_capital_lod1_mesh,a3
         bra.w   .tm_go
-.tm_c1: cmp.w   #2200,td_rz
-        blt.s   .tm_c0
-        lea     fs2_capital_lodm_verts,a0
+.tm_c1: lea     fs2_capital_lodm_verts,a0
         move.w  #fs2_capital_lodm_vert_count,d0
         lea     fs2_capital_lodm_mesh,a3
         bra.w   .tm_go
-.tm_c0: lea     fs2_capital_verts,a0
-        move.w  #fs2_capital_vert_count,d0
-        lea     fs2_capital_mesh,a3
-        bra.w   .tm_go
 .tm_dei:cmp.w   #7500,td_rz
-        blt.s   .tm_d1
+        ble.s   .tm_d1
         lea     fs2_deimos_lod1_verts,a0
         move.w  #fs2_deimos_lod1_vert_count,d0
         lea     fs2_deimos_lod1_mesh,a3
         bra.w   .tm_go
-.tm_d1: cmp.w   #2200,td_rz
-        blt.s   .tm_d0
-        lea     fs2_deimos_lodm_verts,a0
+.tm_d1: lea     fs2_deimos_lodm_verts,a0
         move.w  #fs2_deimos_lodm_vert_count,d0
         lea     fs2_deimos_lodm_mesh,a3
-        bra.w   .tm_go
-.tm_d0: lea     fs2_deimos_verts,a0
-        move.w  #fs2_deimos_vert_count,d0
-        lea     fs2_deimos_mesh,a3
 
 .tm_go: move.l  d7,-(sp)
         move.w  d0,d7
