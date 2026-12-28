@@ -23,6 +23,12 @@ solaris_run_techdemo:
         clr.w   td_ship_idx
         clr.w   td_timer
         clr.b   lmb_latched
+        clr.b   fire_held
+        clr.b   fs2_pbeam_timer
+        clr.b   fs2_laser_was_held
+        clr.b   fs2_tgt_onscreen
+        clr.b   fs2_sky_cache_ok
+        clr.w   a3d_flash_boost
         move.b  #$ff,kbd_latched_raw
         move.b  #$ff,kbd_held_raw
         clr.w   td_fps_cnt
@@ -126,6 +132,8 @@ solaris_run_techdemo:
         bsr.w   .td_draw_ships
 
         ; 5. Prawdziwe wiazki laserowe 3D, salwy okretow liniowych, ogien mysliwcow i bombowcow!
+        clr.b   fire_held               ; w trybie widza nie rysuj starego lasera gracza!
+        clr.b   fs2_pbeam_timer
         jsr     fs2_update_and_draw_bolts
         jsr     fs2_draw_hitscan_beams
         ; Naprzemienne serie laserowe mysliwcow (smukle wiazki) + torpeda bombowca!
@@ -290,6 +298,12 @@ solaris_run_techdemo:
         move.w  td_saved_mission,fs2_campaign_mission
         move.b  td_saved_chase,fs2_chase_cam
         clr.b   lmb_latched
+        clr.b   fire_held
+        clr.b   fs2_pbeam_timer
+        clr.b   fs2_laser_was_held
+        clr.b   fs2_sky_cache_ok
+        clr.b   fs2_hud_split
+        move.w  #479,a3d_clip_ymax
         move.b  #$ff,kbd_latched_raw
         move.b  #$ff,kbd_held_raw
         clr.w   td_fps_cnt
@@ -304,11 +318,15 @@ solaris_run_techdemo:
 ; ----------------------------------------------------------------------------
 .td_spawn_battle:
         movem.l d0-d7/a0-a2,-(sp)
-        ; Wyczysc wszystkie stare pociski
+        ; Wyczysc wszystkie stare pociski i wiazki hitscan z misji!
         lea     fs2_bolts,a0
         move.w  #(64*24/4)-1,d0
 .sb_cb: clr.l   (a0)+
         dbf     d0,.sb_cb
+        lea     fs2_hbeams,a0
+        move.w  #(FS2_MAX_HBEAMS*FS2_HBEAM_SIZE/4)-1,d0
+.sb_ch: clr.l   (a0)+
+        dbf     d0,.sb_ch
 
         lea     td_fleet_tbl(pc),a1
         lea     fs2_ships,a0
