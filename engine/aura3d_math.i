@@ -310,7 +310,7 @@ aura3d_camera_lookat:
 ; transform_and_project_verts (algorytm g3_start_instance_matrix z fs2_open)
 ; ============================================================================
 transform_and_project_verts:
-    movem.l d0-d7/a0-a4,-(sp)
+    movem.l d0-d7/a0-a6,-(sp)
     subq.w  #1,d7
     bmi.w   .tp_done
 
@@ -428,6 +428,7 @@ transform_and_project_verts:
 
 .inst_ready:
     lea     inst_m00,a2
+    lea     recip_table_32,a3       ; raz przed petla (zero lea i zero divs.w w .tp_lp!)
     move.w  inst_cx,d4
     move.w  inst_cy,d5
     move.w  inst_cz,d6
@@ -436,37 +437,12 @@ transform_and_project_verts:
     move.w  (a0)+,d0                ; vx
     move.w  (a0)+,d1                ; vy
     move.w  (a0)+,d2                ; vz
+    ; Zachowaj oryginalne vx,vy,vz w wolnych rejestrach a4,a5,a6 (ZERO stosu!)
+    move.w  d0,a4
+    move.w  d1,a5
+    move.w  d2,a6
 
-    ; rx = (vx*im00 + vy*im01 + vz*im02) >> 8 + inst_cx
-    move.w  d0,d3
-    muls.w  (a2),d3
-    move.w  d1,-(sp)
-    muls.w  2(a2),d1
-    add.l   d1,d3
-    move.w  (sp)+,d1
-    move.w  d2,-(sp)
-    muls.w  4(a2),d2
-    add.l   d2,d3
-    move.w  (sp)+,d2
-    asr.l   #8,d3
-    add.w   d4,d3
-    move.w  d3,-(sp)                ; zachowaj rx na stosie
-
-    ; ry = (vx*im10 + vy*im11 + vz*im12) >> 8 + inst_cy
-    move.w  d0,d3
-    muls.w  6(a2),d3
-    move.w  d1,-(sp)
-    muls.w  8(a2),d1
-    add.l   d1,d3
-    move.w  (sp)+,d1
-    move.w  d2,-(sp)
-    muls.w  10(a2),d2
-    add.l   d2,d3
-    move.w  (sp)+,d2
-    asr.l   #8,d3
-    add.w   d5,d3                   ; d3 = ry
-
-    ; rz = (vx*im20 + vy*im21 + vz*im22) >> 8 + inst_cz
+    ; rz = (vx*im20 + vy*im21 + vz*im22) >> 8 + inst_cz (najpierw Z_NEAR test -> szybsze odrzucenie!)
     muls.w  12(a2),d0
     muls.w  14(a2),d1
     add.l   d1,d0
@@ -474,43 +450,65 @@ transform_and_project_verts:
     add.l   d2,d0
     asr.l   #8,d0
     add.w   d6,d0                   ; d0 = rz
-
-    move.w  d3,d1                   ; d1 = ry
-    move.w  (sp)+,d3                ; d3 = rx
-    move.w  d0,d2                   ; d2 = rz
-
-    cmp.w   #220,d2
+    cmp.w   #220,d0
     bge.s   .z_clip_ok
-    move.l  #$7fff7fff,(a1)+        ; bez fałszywego (0,0) przy odrzuceniu Z_NEAR!
+    move.l  #$7fff7fff,(a1)+        ; odrzucony bez liczenia rx i ry!
     move.w  #$ffff,(a1)+
     dbf     d7,.tp_lp
     bra.w   .tp_done
 
 .z_clip_ok:
-    cmp.w   #8190,d2
+    cmp.w   #8190,d0
     ble.s   .z_max_ok
-    move.w  #8190,d2
+    move.w  #8190,d0
 .z_max_ok:
-    move.w  d2,-(sp)
-    cmp.w   #2048,d2
-    bgt.s   .pz_div
+    move.w  d0,-(sp)                ; zachowaj rz
+
+    ; rx = (vx*im00 + vy*im01 + vz*im02) >> 8 + inst_cx
+    move.w  a4,d3
+    muls.w  (a2),d3
+    move.w  a5,d1
+    muls.w  2(a2),d1
+    add.l   d1,d3
+    move.w  a6,d1
+    muls.w  4(a2),d1
+    add.l   d1,d3
+    asr.l   #8,d3
+    add.w   d4,d3                   ; d3 = rx
+
+    ; ry = (vx*im10 + vy*im11 + vz*im12) >> 8 + inst_cy
+    move.w  a4,d2
+    muls.w  6(a2),d2
+    move.w  a5,d1
+    muls.w  8(a2),d1
+    add.l   d1,d2
+    move.w  a6,d1
+    muls.w  10(a2),d1
+    add.l   d1,d2
+    asr.l   #8,d2
+    add.w   d5,d2
+    move.w  d2,d1                   ; d1 = ry
+
+    ; Szybka odwrotnosc recip_table_32 dla CALEGO zakresu rz=220..8190 (ZERO divs.w!)
     ext.l   d3
     ext.l   d1
-    lea     recip_table_32,a3
-    move.l  (a3,d2.w*4),d0          ; 65536 / d2
+    cmp.w   #2048,d0
+    bgt.s   .pz_far
+    move.l  (a3,d0.w*4),d0          ; 65536 / rz
     muls.l  d0,d3
-    asr.l   #8,d3                   ; (d3 << 8) / d2 (zgodne z .pz_div, zero kurczenia!)
+    asr.l   #8,d3
     muls.l  d0,d1
     asr.l   #8,d1
     bra.s   .pz_scr
-.pz_div:
-    ext.l   d2
-    ext.l   d3
-    asl.l   #8,d3
-    divs.l  d2,d3
-    ext.l   d1
-    asl.l   #8,d1
-    divs.l  d2,d1
+.pz_far:
+    lsr.w   #2,d0                   ; rz/4 mieści sie w [512..2047]
+    move.l  (a3,d0.w*4),d0          ; 65536 / (rz/4)
+    muls.l  d0,d3
+    asr.l   #8,d3
+    asr.l   #2,d3                   ; (d3 << 8) / rz
+    muls.l  d0,d1
+    asr.l   #8,d1
+    asr.l   #2,d1
 .pz_scr:
     asl.l   #1,d3
     asl.l   #1,d1
@@ -525,7 +523,7 @@ transform_and_project_verts:
 
     dbf     d7,.tp_lp
 .tp_done:
-    movem.l (sp)+,d0-d7/a0-a4
+    movem.l (sp)+,d0-d7/a0-a6
     rts
 
 ; ----------------------------------------------------------------------------
