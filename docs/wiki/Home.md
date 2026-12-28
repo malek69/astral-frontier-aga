@@ -2,11 +2,11 @@
 
 ---
 
-# Astral Frontier: Solaris AGA — Encyklopedia Techniczna (`v2.0.8`)
+# Astral Frontier: Solaris AGA — Encyklopedia Techniczna (`v2.0.9`)
 
 | Statystyka | Wartość |
 |---|---|
-| **Wersja projektu** | **`v2.0.8`** (silnik **[Aura3D AGA Engine v2.0.8](https://github.com/malek69/aura3d-aga-engine)**) |
+| **Wersja projektu** | **`v2.0.9`** (silnik **[Aura3D AGA Engine v2.0.9](https://github.com/malek69/aura3d-aga-engine)**) |
 | **Moduły kodu (`engine/` + `fs2_game/` + `tools/`)** | **119** |
 | **Funkcje / Etykiety API** | **1 062** |
 | **Audyt QA (`tools/qa_solaris_audit.py`)** | **0 błędów, 0 ostrzeżeń** |

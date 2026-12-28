@@ -2,11 +2,11 @@
 
 ---
 
-# Architektura Silnika 3D i Gry (`v2.0.8`)
+# Architektura Silnika 3D i Gry (`v2.0.9`)
 
 Projekt dzieli się na trzy warstwy przeznaczone dla **THEA1200**, **Amigi 1200 / 4000 (`MC68020+`)** oraz **Emu68 / PiStorm32**, uruchamiane z bootowalnego obrazu **`.hdf` RDB FFS (`9 MB`)**:
 
-1. **`engine/` (`Aura3D v2.0.8`)** — w pełni **bare-metal** silnik sprzętowy AGA (`640×480`, 256 kol., `50 Hz`, własna copperlista `bm_copper` + 8 sprite'ów `SPR0`–`SPR7`), **32-bitowy C2P Miki Kalmsa** (`c2p_chunky.i`, w tym `c2p_hud_split_to_aga`), rasteryzator trójkątów UV/Z-buffer (`aura3d_raster.i`), przycinane wiązki 3D (`aura3d_beams.i`), krótkie błyski cząsteczek (`aura3d_particles.i`), szybkie czyszczenie buforów (`fast_clear.i`, `clear_zbuffer_hud`) oraz mikser audio Paula DMA (`paula_hal.i`, `paula_mixer.i`).
+1. **`engine/` (`Aura3D v2.0.9`)** — w pełni **bare-metal** silnik sprzętowy AGA (`640×480`, 256 kol., `50 Hz`, własna copperlista `bm_copper` + 8 sprite'ów `SPR0`–`SPR7`), **32-bitowy C2P Miki Kalmsa** (`c2p_chunky.i`, w tym `c2p_hud_split_to_aga`), rasteryzator trójkątów UV/Z-buffer (`aura3d_raster.i`), przycinane wiązki 3D (`aura3d_beams.i`), krótkie błyski cząsteczek (`aura3d_particles.i`), szybkie czyszczenie buforów (`fast_clear.i`, `clear_zbuffer_hud`) oraz mikser audio Paula DMA (`paula_hal.i`, `paula_mixer.i`).
 2. **`fs2_game/`** — logika gry, kampania (`29` misji `m00.pak .. m28.pak`, `10` głównych `M0`–`M9` w `fs2_campaign_vp.i`), prolog VN, ekran tytułowy, AI myśliwców i krążowników (`solaris_ai.i`), fizyka (`solaris_physics.i`), płynne TPP (`solaris_tpp.i`), uzbrojenie i lasery (`fs2_weapons.i`), techdemo (`solaris_techdemo.i`) oraz konsola HUD `Y = 384` z ikoną taktyczną 2D (`fs2_hud.i`).
 3. **`tools/`** — narzędzia Python do konwersji modeli `.pof`, tekstur, audio, budowania obrazów `.hdf` i paczek `_FSUAE.zip` (`build_fs2.py`), generowania Wiki (`gen_wiki.py`) oraz audytu kodu (`code_police.py`, `qa_solaris_audit.py`).
 

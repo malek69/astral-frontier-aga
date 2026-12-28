@@ -1,18 +1,18 @@
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.0.8"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.0.9"></p>
 
 <p align="center">
-  <strong>Astral Frontier: Solaris AGA v2.0.8</strong><br>
-  <a href="https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.8"><strong>Pobierz v2.0.8 (THEA1200 / FS-UAE / WinUAE)</strong></a> &bull;
+  <strong>Astral Frontier: Solaris AGA v2.0.9</strong><br>
+  <a href="https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.9"><strong>Pobierz v2.0.9 (THEA1200 / FS-UAE / WinUAE)</strong></a> &bull;
   <a href="README_EN.md">English</a> &bull;
   <a href="CHANGELOG.md">Changelog</a> &bull;
   <a href="docs/wiki/Home.md">Wiki</a> &bull;
   <a href="MODDING.md">Modding</a> &bull;
-  <a href="https://github.com/malek69/aura3d-aga-engine">Silnik Aura3D v2.0.8</a>
+  <a href="https://github.com/malek69/aura3d-aga-engine">Silnik Aura3D v2.0.9</a>
 </p>
 
 ## O projekcie
 
-**Astral Frontier: Solaris AGA** to natywny port kosmicznej gry akcji **Solaris** (*FreeSpace 2 Open*, *0rph3u5* / *Hard Light Productions*) napisany w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) na silniku **[Aura3D AGA Engine v2.0.8](https://github.com/malek69/aura3d-aga-engine)** — bez C++/SDL — w trybie **`640×480`, 256 kolorów AGA, Non-Interlaced, `50 Hz` PAL**.
+**Astral Frontier: Solaris AGA** to natywny port kosmicznej gry akcji **Solaris** (*FreeSpace 2 Open*, *0rph3u5* / *Hard Light Productions*) napisany w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) na silniku **[Aura3D AGA Engine v2.0.9](https://github.com/malek69/aura3d-aga-engine)** — bez C++/SDL — w trybie **`640×480`, 256 kolorów AGA, Non-Interlaced, `50 Hz` PAL**.
 
 Wcielasz się w pilota myśliwca **Viper Defender** na pokładzie **FNS Artemis** (*Task Force 55*), walcząc z siłami *Qahtadnan Union* w kampanii **29 misji** z pełnymi odprawami VN, hangarem 3D i trybem **Techdemo AI vs AI**.
 
@@ -26,9 +26,9 @@ Wcielasz się w pilota myśliwca **Viper Defender** na pokładzie **FNS Artemis*
 
 ---
 
-## Pobieranie (`v2.0.8`)
+## Pobieranie (`v2.0.9`)
 
-Wszystkie paczki znajdziesz w **[GitHub Releases](https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.8)**:
+Wszystkie paczki znajdziesz w **[GitHub Releases](https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.9)**:
 
 - **`AstralFrontier_Solaris_AGA_PL_THEA1200.zip`** — gotowa paczka **PL** na pendrive USB (`.hdf` + `.cfg`)
 - **`AstralFrontier_Solaris_AGA_EN_THEA1200.zip`** — gotowa paczka **EN** na pendrive USB (`.hdf` + `.cfg`)

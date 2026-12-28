@@ -2,9 +2,9 @@
 
 ---
 
-# Dystrybucja `.HDF` i Paczki `v2.0.8`
+# Dystrybucja `.HDF` i Paczki `v2.0.9`
 
-**Astral Frontier: Solaris AGA** dystrybuowany jest w **[GitHub Releases](https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.8)** jako **4 czyste paczki**:
+**Astral Frontier: Solaris AGA** dystrybuowany jest w **[GitHub Releases](https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.9)** jako **4 czyste paczki**:
 
 - **`AstralFrontier_Solaris_AGA_PL_THEA1200.zip`** — gotowa paczka **PL** na pendrive USB (`.hdf` + `.cfg`)
 - **`AstralFrontier_Solaris_AGA_EN_THEA1200.zip`** — gotowa paczka **EN** na pendrive USB (`.hdf` + `.cfg`)
