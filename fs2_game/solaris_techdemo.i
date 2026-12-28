@@ -523,10 +523,16 @@ solaris_run_techdemo:
         beq.w   .tm_nep
         cmp.b   #1,29(a4)
         beq.w   .tm_mar
-        ; Pelny LOD0 dla bliskiego Vipera (<=2200, zero dziur!), LOD1 z daleka!
+        ; Mysliwce/bombowce: pelny LOD0 (<=2200), gladki LODM (<=5500), lekki LOD1 (>5500)
+        cmp.w   #5500,td_rz
+        bgt.s   .tm_h1
         cmp.w   #2200,td_rz
         ble.s   .tm_h0
-        lea     fs2_hercules_lod1_verts,a0
+        lea     fs2_hercules_lodm_verts,a0
+        move.w  #fs2_hercules_lodm_vert_count,d0
+        lea     fs2_hercules_lodm_mesh,a3
+        bra.w   .tm_go
+.tm_h1: lea     fs2_hercules_lod1_verts,a0
         move.w  #fs2_hercules_lod1_vert_count,d0
         lea     fs2_hercules_lod1_mesh,a3
         bra.w   .tm_go
@@ -534,10 +540,15 @@ solaris_run_techdemo:
         move.w  #fs2_hercules_vert_count,d0
         lea     fs2_hercules_mesh,a3
         bra.w   .tm_go
-.tm_mar: ; Pelny fs2_mara do sredniego dystansu (<=4000, zero "prostokata z dziura"!)
-        cmp.w   #4000,td_rz
+.tm_mar:cmp.w   #5500,td_rz
+        bgt.s   .tm_m1
+        cmp.w   #2200,td_rz
         ble.s   .tm_m0
-        lea     fs2_mara_lod1_verts,a0
+        lea     fs2_mara_lodm_verts,a0
+        move.w  #fs2_mara_lodm_vert_count,d0
+        lea     fs2_mara_lodm_mesh,a3
+        bra.w   .tm_go
+.tm_m1: lea     fs2_mara_lod1_verts,a0
         move.w  #fs2_mara_lod1_vert_count,d0
         lea     fs2_mara_lod1_mesh,a3
         bra.w   .tm_go
@@ -545,9 +556,15 @@ solaris_run_techdemo:
         move.w  #fs2_mara_vert_count,d0
         lea     fs2_mara_mesh,a3
         bra.w   .tm_go
-.tm_nep:cmp.w   #3500,td_rz
+.tm_nep:cmp.w   #5500,td_rz
+        bgt.s   .tm_n1
+        cmp.w   #2200,td_rz
         ble.s   .tm_n0
-        lea     fs2_nephilim_lod1_verts,a0
+        lea     fs2_nephilim_lodm_verts,a0
+        move.w  #fs2_nephilim_lodm_vert_count,d0
+        lea     fs2_nephilim_lodm_mesh,a3
+        bra.w   .tm_go
+.tm_n1: lea     fs2_nephilim_lod1_verts,a0
         move.w  #fs2_nephilim_lod1_vert_count,d0
         lea     fs2_nephilim_lod1_mesh,a3
         bra.w   .tm_go

@@ -6,6 +6,7 @@
         even
 a3d_clip_ymax:  dc.w 479            ; domyslnie pelne 480; w grze 383 (nad HUD-em!)
 a3d_flat_dist:  dc.w 32767          ; tymczasowo wylaczone (test stabilnosci: 100% sprawdzona sciezka .span_y)
+a3d_2x2_dist:   dc.w 12000          ; sz0 >= 12000 (rz >= 3000): rysowanie dalekich obiektow blokami 2x2!
 a3d_tri_flat:   dc.b 0
 a3d_flat_col:   dc.b 0
         section code,code
@@ -128,6 +129,9 @@ draw_uv_z_tri:
     move.l  v2_tex_ptr,a4
     move.l  v2_shade_ptr,a5
     lea     recip_table_32,a6       ; raz przed petla .span_y!
+    move.w  v2_verts+4,d0           ; sz0
+    cmp.w   a3d_2x2_dist,d0
+    bge.w   .span_2x2_entry
     tst.b   a3d_tri_flat
     bne.w   .flat_span_y
 
@@ -276,6 +280,139 @@ draw_uv_z_tri:
     lea     recip_table_32,a6       ; przywroc po petli .px_lp
     cmp.w   d7,d6
     ble.w   .span_y
+    bra.w   .uvz_done
+
+; ----------------------------------------------------------------------------
+; Dalekie obiekty (sz0 >= 12000, rz >= 3000): rysowanie blokami 2x2 z tekstura UV!
+;   - 2x mniej linii (.span_2x2_y skacze co 2 wiersze)
+;   - 2x mniej Z-testow i odczytow tekstury na wiersz -> ~4x szybszy fillrate!
+; ----------------------------------------------------------------------------
+.span_2x2_entry:
+    move.w  v2_ymax,d0
+    move.w  a3d_clip_ymax,d1
+    subq.w  #1,d1                   ; gwarancja ze wiersz y+1 jest zawsze w buforze!
+    cmp.w   d1,d0
+    ble.s   .s2_ym_ok
+    move.w  d1,v2_ymax
+.s2_ym_ok:
+    cmp.w   v2_ymin,d1
+    blt.w   .uvz_done
+.span_2x2_y:
+    move.w  (a0),d0                 ; xl
+    move.w  16(a0),d1               ; xr
+    cmp.w   d0,d1
+    ble.w   .s2_next_y
+    move.w  d1,d2
+    sub.w   d0,d2
+    ble.w   .s2_next_y
+    cmp.w   #2048,d2
+    ble.s   .s2_dx_ok
+    move.w  #2048,d2
+.s2_dx_ok:
+    move.l  (a6,d2.w*4),d2          ; 1/dx (16.16)
+    move.l  4(a0),d3                ; zl
+    move.l  20(a0),d4               ; zr
+    sub.l   d3,d4
+    muls.l  d2,d6:d4
+    move.w  d6,d4
+    swap    d4
+    move.l  d4,v2_dz
+
+    move.l  8(a0),d4                ; ul
+    move.l  24(a0),d5               ; ur
+    sub.l   d4,d5
+    muls.l  d2,d6:d5
+    move.w  d6,d5
+    swap    d5
+    move.l  d5,v2_du
+
+    move.l  12(a0),d5               ; vl
+    move.l  28(a0),a6               ; vr
+    sub.l   d5,a6
+    move.l  a6,d4
+    muls.l  d2,d6:d4
+    move.w  d6,d4
+    swap    d4
+    move.l  d4,d2                   ; dv/dx
+
+    tst.w   d0
+    bpl.s   .s2_xl_ok
+    neg.w   d0
+    ext.l   d0
+    move.l  v2_dz,d4
+    muls.l  d0,d4
+    add.l   d4,d3
+    move.l  v2_du,d4
+    muls.l  d0,d4
+    add.l   8(a0),d4
+    move.l  d2,d6
+    muls.l  d0,d6
+    add.l   d6,d5
+    moveq   #0,d0
+    bra.s   .s2_xr_clip
+.s2_xl_ok:
+    move.l  8(a0),d4
+.s2_xr_clip:
+    cmp.w   #638,d1                 ; gwarancja ze x+1 <= 639!
+    ble.s   .s2_xr_ok
+    move.w  #638,d1
+.s2_xr_ok:
+    sub.w   d0,d1
+    bmi.w   .s2_next_y
+    lsr.w   #1,d1                   ; liczba blokow 2x2 - 1
+
+    movem.l a0-a1,-(sp)
+    lea     (a1,d0.w),a3
+    lea     (a2,d0.w*2),a6
+    move.l  v2_du,d7
+    add.l   d7,d7                   ; krok 2 px w U
+    move.l  v2_dz,a0
+    add.l   a0,a0                   ; krok 2 px w Z
+    move.l  d2,a1
+    add.l   a1,a1                   ; krok 2 px w V
+    moveq   #127,d2
+    moveq   #0,d6
+.s2_px_lp:
+    move.l  d3,d0
+    swap    d0
+    cmp.w   (a6),d0
+    bge.s   .s2_skip
+    move.w  d0,(a6)
+    move.w  d0,2(a6)
+    move.l  d5,d0
+    swap    d0
+    and.w   d2,d0
+    lsl.w   #7,d0
+    move.l  d4,d6
+    swap    d6
+    and.w   d2,d6
+    or.w    d6,d0
+    move.b  (a4,d0.w),d6
+    move.b  (a5,d6.w),d6
+    move.b  d6,(a3)
+    move.b  d6,1(a3)
+    move.b  d6,640(a3)
+    move.b  d6,641(a3)
+.s2_skip:
+    addq.l  #2,a3
+    addq.l  #4,a6
+    add.l   a0,d3
+    add.l   d7,d4
+    add.l   a1,d5
+    dbf     d1,.s2_px_lp
+    movem.l (sp)+,a0-a1
+
+.s2_next_y:
+    move.w  v2_ymax,d7
+    move.w  v2_cur_y,d6
+    addq.w  #2,d6                   ; krok 2 wiersze!
+    move.w  d6,v2_cur_y
+    lea     64(a0),a0
+    lea     1280(a1),a1
+    lea     2560(a2),a2
+    lea     recip_table_32,a6
+    cmp.w   d7,d6
+    ble.w   .span_2x2_y
     bra.w   .uvz_done
 
 ; ----------------------------------------------------------------------------
