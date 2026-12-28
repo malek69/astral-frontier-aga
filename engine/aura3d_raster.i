@@ -5,6 +5,9 @@
         section aura_3d_data,data_p
         even
 a3d_clip_ymax:  dc.w 479            ; domyslnie pelne 480; w grze 383 (nad HUD-em!)
+a3d_flat_dist:  dc.w 10000          ; sz0 >= 10000 (~rz >= 2500): szybki tryb flat-shaded (bez UV/tex)
+a3d_tri_flat:   dc.b 0
+a3d_flat_col:   dc.b 0
         section code,code
 draw_uv_z_tri:
     movem.l d0-d7/a0-a6,-(sp)
@@ -24,6 +27,25 @@ draw_uv_z_tri:
     move.l  (a4)+,(a0)+
     move.l  (a4)+,(a0)+
     move.w  (a4)+,(a0)+
+
+    ; Dalekie LOD/trojkaty (sz0 >= 10000): wez bazowy kolor z (u0,v0) + shade LUT, zero UV/tex w pikselu!
+    clr.b   a3d_tri_flat
+    lea     v2_verts,a0
+    move.w  4(a0),d0                ; sz0
+    cmp.w   a3d_flat_dist,d0
+    blt.s   .uvz_tex_mode
+    move.w  8(a0),d0                ; v0
+    and.w   #127,d0
+    lsl.w   #7,d0
+    move.w  6(a0),d1                ; u0
+    and.w   #127,d1
+    or.w    d1,d0
+    moveq   #0,d1
+    move.b  (a5,d0.w),d1            ; texel bazowy
+    move.l  v2_shade_ptr,a4
+    move.b  (a4,d1.w),a3d_flat_col  ; gotowy kolor po cieniowaniu
+    move.b  #1,a3d_tri_flat
+.uvz_tex_mode:
 
     lea     v2_verts,a0
     move.w  2(a0),d6
@@ -105,6 +127,9 @@ draw_uv_z_tri:
 
     move.l  v2_tex_ptr,a4
     move.l  v2_shade_ptr,a5
+    lea     recip_table_32,a6       ; raz przed petla .span_y!
+    tst.b   a3d_tri_flat
+    bne.w   .flat_span_y
 
 .span_y:
     move.w  (a0),d0                 ; xl
@@ -119,7 +144,6 @@ draw_uv_z_tri:
     ble.s   .dx_ok
     move.w  #2048,d2
 .dx_ok:
-    lea     recip_table_32,a6
     move.l  (a6,d2.w*4),d2          ; d2 = 1/dx w formacie 16.16 (zero divs.l!)
 
     move.l  4(a0),d3                ; zl
@@ -160,6 +184,8 @@ draw_uv_z_tri:
     move.l  d2,d6
     muls.l  d0,d6
     add.l   d6,d5
+    tst.l   v2_uv_anim_u
+    beq.s   .no_uva_c
     move.w  v2_uv_anim_u,d6
     swap    d6
     clr.w   d6
@@ -168,10 +194,13 @@ draw_uv_z_tri:
     swap    d6
     clr.w   d6
     add.l   d6,d5
+.no_uva_c:
     moveq   #0,d0
     bra.s   .xr_clip
 .xl_clip_ok:
     move.l  8(a0),d4
+    tst.l   v2_uv_anim_u
+    beq.s   .xr_clip
     move.w  v2_uv_anim_u,d6
     swap    d6
     clr.w   d6
@@ -238,8 +267,85 @@ draw_uv_z_tri:
     lea     32(a0),a0
     lea     640(a1),a1
     lea     1280(a2),a2
+    lea     recip_table_32,a6       ; przywroc po petli .px_lp
     cmp.w   d7,d6
     ble.w   .span_y
+    bra.w   .uvz_done
+
+; ----------------------------------------------------------------------------
+; Ultraszybka sciezka FLAT-SHADED dla dalekich trojkatow (sz0 >= 10000):
+; ZERO muls.l dla UV, ZERO odczytu tekstury, ZERO lookupu cienia w pikselu!
+; ----------------------------------------------------------------------------
+.flat_span_y:
+    move.w  (a0),d0                 ; xl
+    move.w  16(a0),d1               ; xr
+    cmp.w   d0,d1
+    ble.w   .flat_next_y
+
+    move.w  d1,d2
+    sub.w   d0,d2                   ; dx > 0
+    ble.w   .flat_next_y
+    cmp.w   #2048,d2
+    ble.s   .fdx_ok
+    move.w  #2048,d2
+.fdx_ok:
+    move.l  (a6,d2.w*4),d2          ; 1/dx (16.16)
+    move.l  4(a0),d3                ; zl
+    move.l  20(a0),d4               ; zr
+    sub.l   d3,d4
+    muls.l  d2,d6:d4
+    move.w  d6,d4
+    swap    d4                      ; d4 = dz/dx (16.16)
+
+    tst.w   d0
+    bpl.s   .fxr_clip
+    neg.w   d0
+    ext.l   d0
+    move.l  d4,d5
+    muls.l  d0,d5
+    add.l   d5,d3
+    moveq   #0,d0
+.fxr_clip:
+    cmp.w   #639,d1
+    ble.s   .fxr_ok
+    move.w  #639,d1
+.fxr_ok:
+    sub.w   d0,d1
+    bmi.w   .flat_next_y
+
+    movem.l a0-a1/a6,-(sp)
+    lea     (a1,d0.w),a3
+    lea     (a2,d0.w*2),a6
+    move.l  d4,a0                   ; dz/dx
+    move.b  a3d_flat_col,d7
+    cnop    0,4
+.pf_lp:
+    move.l  d3,d0
+    swap    d0
+    cmp.w   (a6)+,d0
+    bge.s   .pf_skip
+    move.w  d0,-2(a6)
+    move.b  d7,(a3)+
+    add.l   a0,d3
+    dbf     d1,.pf_lp
+    bra.s   .pf_done
+.pf_skip:
+    addq.l  #1,a3
+    add.l   a0,d3
+    dbf     d1,.pf_lp
+.pf_done:
+    movem.l (sp)+,a0-a1/a6
+
+.flat_next_y:
+    move.w  v2_ymax,d7
+    move.w  v2_cur_y,d6
+    addq.w  #1,d6
+    move.w  d6,v2_cur_y
+    lea     32(a0),a0
+    lea     640(a1),a1
+    lea     1280(a2),a2
+    cmp.w   d7,d6
+    ble.w   .flat_span_y
 
 .uvz_done:
     movem.l (sp)+,d0-d7/a0-a6
