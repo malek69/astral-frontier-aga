@@ -91,6 +91,17 @@ draw_mesh_v2:
     cmp.w   #512,d0
     bhi.w   .dm_skip_tri
 
+    ; Guard przeciwko zdegenerowanym wierzcholkom w lewym gornym rogu (0,0)
+    move.w  (a3),d0
+    or.w    2(a3),d0
+    beq.w   .dm_skip_tri
+    move.w  (a4),d0
+    or.w    2(a4),d0
+    beq.w   .dm_skip_tri
+    move.w  (a5),d0
+    or.w    2(a5),d0
+    beq.w   .dm_skip_tri
+
     ; Backface culling + pole 2D: cross = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0)
     move.w  (a4),d0
     sub.w   (a3),d0                 ; x1 - x0
