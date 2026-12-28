@@ -555,9 +555,9 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; LOD1 dla mysliwcow/bombowcow juz od rz >= 1400 (9x mniej wierzcholkow!)
-        ; LOD_MID dla duzych okretow (1400..6499), LOD1 dopiero od rz >= 6500 (koniec monolitu!)
-        cmp.w   #1400,d0
+        ; LOD1 dla mysliwcow/bombowcow juz od rz >= 900 (9x mniej wierzcholkow!)
+        ; LOD_MID dla duzych okretow (0..6499), LOD1 dopiero od rz >= 6500 (koniec monolitu!)
+        cmp.w   #900,d0
         blt.w   .lod0_go
         cmp.w   #6500,d0
         bge.w   .chk_lod1
