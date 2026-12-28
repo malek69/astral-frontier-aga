@@ -2,6 +2,44 @@
 
 > [English (EN)](CHANGELOG_EN.md) | [README (PL)](README.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.0.9] — 2026-12-28 (Skok FPS: Techdemo `5–8 → 12–16 FPS` THEA1200, Pełne `LODM` 3 Myśliwców, Bloki `2×2`, Stabilność)
+
+### Wyniki na fizycznym THEA1200 (`640×480`, 256 kolorów AGA, `50 Hz` PAL)
+- **Techdemo w grze:** skok z **`5–8 FPS`** → **stabilne `12 FPS`** (`16 FPS` na czerwonym myśliwcu, `10 FPS` na niebieskim, `08` tylko na starcie / przy ciężkim ujęciu).
+- **Samo tło (cache mgławicy + C2P + HUD):** **`49 FPS`** sufitu (`20,4 ms`).
+- **Powiązane demo silnika (`Aura3D Battle Cinematic`):** z **`9–12 FPS`** → **średnio `17 FPS`** (w Amiberry pełne **`50 FPS`**).
+
+### Optymalizacje i poprawki
+- **Cache mgławicy (`fs2_sky_cache`):** bufor `640×384` z szybką liniową kopią `12-reg movem.l` (próg przeliczania obniżony z `4` na **`2`** dla płynniejszego obrotu tła).
+- **Matematyka wierzchołków (`engine/aura3d_math.i`):**
+  - `transform_and_project_verts`: zero operacji stosu w pętli `.tp_lp` (`vx, vy, vz` trzymane w `a4/a5/a6` z bezpiecznym `movem.l d0-d7/a0-a6`);
+  - wcześniejszy test `Z_NEAR` (`rz >= 220`) przed liczeniem `rx/ry`;
+  - zero `divs.w`/`divs.l` dla całego zakresu `rz = 220..8190` (`recip_table_32` + przesunięcie `rz >> 2` dla `rz > 2048`).
+- **Potok trójkątów (`engine/aura3d_mesh.i`):**
+  - usunięte `6× muls.w` oświetlenia kierunkowego per-triangle oraz martwe `aura3d_calc_cam_sun` (zostaje `base_shade` z modelu + `a3d_flash_boost` + przyciemnianie odległościowe `4200/6500`);
+  - usunięte zdublowane ciężkie testy wycinania, zostawiony lekki `unsigned guard-band` (`[-64..703]×[-64..447]`) + `guard (0,0)`;
+  - naprawione brakujące `lea v2_tri_pkt,a4` (przyczyna chwilowego czarnego ekranu po wywaleniu oświetlenia).
+- **Rasteryzator (`engine/aura3d_raster.i`):**
+  - **rysuje dalekie obiekty blokami `2×2` z teksturą UV** (`sz0 >= 12000`, `rz >= 3000`: `2×` mniej linii, `2×` mniej Z-testów i odczytów tekstury na wiersz);
+  - `lea recip_table_32,a6` wyciągnięte przed pętlę `.span_y`;
+  - bezpieczne `tst.w v2_uv_anim_u` / `tst.w v2_uv_anim_v` zamiast ryzykownego `tst.l`.
+- **Pełne 3 poziomy `LOD` dla wszystkich 6 statków (`fs2_game/fs2_models.i`):**
+  - audyt siatek: usunięte `136` duplikatów (`DUP = 0`) i rozjaśnione `7 774` ciemne trójkąty (`shade < 6 → 6`);
+  - wygenerowane brakujące siatki średnie **`LODM`** (vertex clustering): `fs2_hercules_lodm` (`336` tr.), `fs2_mara_lodm` (`330` tr.), `fs2_nephilim_lodm` (`494` tr.) — usunięte dziurawe `fs2_mara_lod1` (`94` tr., `37%` otwartych krawędzi);
+  - w TPP nasz `VIPER DEFENDER` na pełnym **`LOD0`** (`fs2_hercules`); w techdemie **`LOD0`** (`<= 2200`), **`LODM`** (`> 2200`), a dla dużych okrętów próg `LODM → LOD1` obniżony z `7500` na **`5000`**.
+- **Lasery, AI i stabilność:**
+  - koniec spirali śmierci `fs2_dt` (`solaris_ai_step` `1×`/klatkę, `solaris_physics_step` max `2` podkroki);
+  - lasery gracza `fs2_draw_pbeam_seg` (`128` kroków, zero `divs.l`);
+  - w `solaris_techdemo.i`: pełne czyszczenie `fire_held`, `fs2_pbeam_timer`, `fs2_laser_was_held`, `fs2_hbeams`, `fs2_sky_cache_ok`, `a3d_flash_boost` (koniec z „strzelającym starym laserem z misji” i wywalaniem do intra); usunięte czerwone kropki (`kolor 191`);
+  - bezpiecznik **`pt_ready`** w `fs2_game/fs2_ptplayer.i` (wyścig `AddIntServer` ↔ `pt_init`).
+
+### Rozterki i wnioski techniczne
+- **Nie włączać jednostronnego backface cullingu** na obecnych siatkach: audyt pokazał, że modele z konwersji są *non-manifold* (`30–335` krawędzi współdzielonych przez `> 2` trójkąty), a symulacja BFS windingu zwiększyła liczbę błędów — dwustronny Z-Buffer zostaje celowo, żeby nie otwierać dziur.
+- **Zbyt agresywne wycinanie w `draw_mesh_v2` też kosztuje CPU:** zdublowany `guard-band` + `6×` test igieł + `trivial frustum reject` dawały ~`96` instrukcji per-triangle jeszcze przed liczeniem pola; na widocznych obiektach to czysty narzut.
+- **Ścieżka `.flat_span_y` została tymczasowo wyłączona (`a3d_flat_dist = 32767`):** po jej wyłączeniu oraz zastąpieniu `tst.l v2_uv_anim_u` bezpiecznymi `tst.w` (zgodnie ze starą notatką w `TIMEMACHINE.md` o `JIT=8192`) resety zniknęły.
+- **Po wywaleniu gry ciężko wyjść do karuzeli THEA1200 nie przez wyciek RAM-u:** w pętli głównej nie ma `AllocMem`; dzieje się tak wyłącznie dlatego, że `sys_takeover` przejmuje sprzęt (`Forbid()`, `PORTS IRQ`, `COP1LC`), więc po nagłym wyjątku `68k` nie wykonuje się `sys_restore`.
+- **`fs-uae` vs `Amiberry`:** w `fs-uae` `68040/JIT` demo osiągało `10–12 FPS` (stary build `08–10 FPS`), podczas gdy w **Amiberry 8.6.1** ten sam obraz leci na pełnym **`50 FPS` PAL**.
+
 ## [v2.0.8] — 2026-12-27 (Konsola HUD `Y=384` + Ikona 2D, Zegar `50 Hz`, Płynne TPP, Wiązki & Audio)
 
 ### Dodano

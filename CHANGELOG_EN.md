@@ -2,6 +2,28 @@
 
 > [Polski (PL)](CHANGELOG.md) | [README (EN)](README_EN.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.0.9] — 2026-12-28 (FPS Jump: Techdemo `5–8 → 12–16 FPS` THEA1200, Fighter `LODM`, `2×2` Distant Raster, Stability)
+
+### Real THEA1200 Results (`640×480`, 256-color AGA, `50 Hz` PAL)
+- **In-game Techdemo:** **`5–8 FPS`** → **stable `12 FPS`** (`16 FPS` on red fighter, `10 FPS` on blue fighter, `08` on start / heavy close-ups).
+- **Background only (nebula cache + C2P + HUD):** **`49 FPS`** ceiling (`20.4 ms`).
+- **Engine showcase (`Aura3D Battle Cinematic`):** **`9–12 FPS`** → **avg `17 FPS`** (**`50 FPS`** in Amiberry).
+
+### Key Optimizations & Fixes
+- **Nebula cache (`fs2_sky_cache`):** `640×384` cache with `12-reg movem.l` linear copy (rebuild threshold lowered from `4` to **`2`** for smoother camera rotation).
+- **Vertex transform (`engine/aura3d_math.i`):** zero stack ops in `.tp_lp` (`vx, vy, vz` kept in `a4/a5/a6` with safe `movem.l d0-d7/a0-a6`), early `Z_NEAR` reject (`rz >= 220`), zero `divs.w`/`divs.l` across `rz = 220..8190` via `recip_table_32` + `rz >> 2`.
+- **Mesh pipeline (`engine/aura3d_mesh.i`):** removed `6× muls.w` directional lighting and dead `aura3d_calc_cam_sun` (uses `base_shade` + `a3d_flash_boost` + distance fog `4200/6500`), restored `lea v2_tri_pkt,a4`, slimmed culling to `Z-near` + unsigned guard-band `[-64..703]×[-64..447]` + `(0,0)` guard.
+- **Rasterizer (`engine/aura3d_raster.i`):** **`2×2` UV-textured block rendering** for distant triangles (`sz0 >= 12000`, `rz >= 3000`), hoisted `lea recip_table_32,a6`, safe `tst.w v2_uv_anim_u/v`.
+- **Complete 3-tier `LOD` for all 6 ships (`fs2_game/fs2_models.i`):** removed `136` duplicate triangles (`DUP = 0`), lifted `7,774` dark triangles (`shade < 6 → 6`), generated missing fighter **`LODM`** meshes (`fs2_hercules_lodm` `336` tris, `fs2_mara_lodm` `330` tris, `fs2_nephilim_lodm` `494` tris), dropped holey `fs2_mara_lod1`, kept full **`LOD0`** for player TPP and close-ups (`<= 2200`), lowered capital `LODM → LOD1` threshold from `7500` to **`5000`**.
+- **Stability & Techdemo:** fixed `dt` death spiral (`AI 1×/frame`, `physics max 2 substeps`), `fs2_draw_pbeam_seg` (`128` steps, zero `divs.l`), full mission-state cleanup on techdemo enter/exit (`fire_held`, `fs2_pbeam_timer`, `fs2_hbeams`, `fs2_sky_cache_ok`, `a3d_flash_boost`), removed red particle dots (`color 191`), added `pt_ready` guard in `fs2_ptplayer.i`.
+
+### Engineering Trade-offs & Lessons Learned
+- **Single-sided backface culling stays OFF** because imported meshes are *non-manifold* (`30–335` edges shared by `> 2` triangles); BFS winding made errors worse.
+- **Heavy per-triangle culling hurts visible objects:** redundant guard-bands and `6×` needle checks burned `~96` instructions per triangle before computing 2D area.
+- **`.flat_span_y` disabled (`a3d_flat_dist = 32767`)** and `tst.l v2_uv_anim_u` replaced with `tst.w` (matching the historical `TIMEMACHINE.md` note on `JIT=8192`).
+- **Hard carousel exit after a crash is not a RAM leak:** there is no `AllocMem` in the main loop; `sys_takeover` owns the hardware (`Forbid()`, `PORTS IRQ`, `COP1LC`), so an exception before `sys_restore` leaves Amiberry waiting on bare metal.
+- **`fs-uae` vs `Amiberry`:** `fs-uae` ran the new build at `10–12 FPS` (old build `08–10 FPS`), while **Amiberry 8.6.1** hits full **`50 FPS` PAL**.
+
 ## [v2.0.8] — 2026-12-27 (`Y=384` HUD Console + 2D Icon, `50 Hz` Clock, Smooth TPP, Beams & Audio)
 
 ### Added
