@@ -229,13 +229,6 @@ solaris_run_techdemo:
         move.l  a2,a0
         move.b  #255,d6
         jsr     a3d_draw_beam_3d
-        clr.b   a3d_beam_thin
-        move.l  A3D_E_POS_X(a1),d0
-        move.l  A3D_E_POS_Y(a1),d1
-        move.l  A3D_E_POS_Z(a1),d2
-        moveq   #2,d7
-        move.b  #191,d6
-        jsr     aura3d_spawn_particles
 .tfp_clr:
         clr.b   a3d_beam_thin
 .tfp_r: rts
@@ -541,7 +534,8 @@ solaris_run_techdemo:
         move.w  #fs2_hercules_vert_count,d0
         lea     fs2_hercules_mesh,a3
         bra.w   .tm_go
-.tm_mar:cmp.w   #2200,td_rz
+.tm_mar: ; Pelny fs2_mara do sredniego dystansu (<=4000, zero "prostokata z dziura"!)
+        cmp.w   #4000,td_rz
         ble.s   .tm_m0
         lea     fs2_mara_lod1_verts,a0
         move.w  #fs2_mara_lod1_vert_count,d0
@@ -551,7 +545,7 @@ solaris_run_techdemo:
         move.w  #fs2_mara_vert_count,d0
         lea     fs2_mara_mesh,a3
         bra.w   .tm_go
-.tm_nep:cmp.w   #2200,td_rz
+.tm_nep:cmp.w   #3500,td_rz
         ble.s   .tm_n0
         lea     fs2_nephilim_lod1_verts,a0
         move.w  #fs2_nephilim_lod1_vert_count,d0
