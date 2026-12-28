@@ -115,6 +115,7 @@ solaris_run_techdemo:
 
         ; 3. Niebo kosmiczne + z-buffer (window 0..383!) + gwiazdy 3D
         move.b  #1,fs2_hud_split
+        move.w  #383,a3d_clip_ymax
         jsr     fs2_render_space_skybox
         jsr     clear_zbuffer_hud
         lea     fs2_starfield_3d,a0
@@ -182,12 +183,34 @@ solaris_run_techdemo:
         move.b  #154,d7
 .td_bm_go:
         bsr.w   .td_fire_pair
-        bra.s   .no_beam
+        bra.w   .no_beam
 .td_fire_pair:
         tst.w   A3D_E_HULL(a0)
-        ble.s   .tfp_r
+        ble.w   .tfp_r
         tst.w   A3D_E_HULL(a1)
-        ble.s   .tfp_r
+        ble.w   .tfp_r
+        ; Dla mysliwcow (a3d_beam_thin != 0) strzelaj TYLKO gdy cel przed dziobem (dot > 0)!
+        tst.b   a3d_beam_thin
+        beq.s   .tfp_go
+        move.l  A3D_E_POS_X(a1),d0
+        sub.l   A3D_E_POS_X(a0),d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  A3D_E_POS_Y(a1),d1
+        sub.l   A3D_E_POS_Y(a0),d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  A3D_E_POS_Z(a1),d2
+        sub.l   A3D_E_POS_Z(a0),d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        muls.w  A3D_E_FWD_X(a0),d0
+        muls.w  A3D_E_FWD_Y(a0),d1
+        add.l   d1,d0
+        muls.w  A3D_E_FWD_Z(a0),d2
+        add.l   d2,d0
+        ble.s   .tfp_clr                ; cel z tylu -> nie strzelaj przez wlasna rufe!
+.tfp_go:
         lea     td_beam_pkt,a2
         move.l  A3D_E_POS_X(a0),(a2)
         move.l  A3D_E_POS_Y(a0),4(a2)
@@ -205,6 +228,8 @@ solaris_run_techdemo:
         moveq   #2,d7
         move.b  #191,d6
         jsr     aura3d_spawn_particles
+.tfp_clr:
+        clr.b   a3d_beam_thin
 .tfp_r: rts
 .no_beam:
         jsr     aura3d_update_draw_particles
@@ -495,7 +520,13 @@ solaris_run_techdemo:
         move.w  #fs2_mara_vert_count,d0
         lea     fs2_mara_mesh,a3
         bra.w   .tm_go
-.tm_nep:lea     fs2_nephilim_verts,a0
+.tm_nep:cmp.w   #2500,td_rz
+        blt.s   .tm_n0
+        lea     fs2_nephilim_lod1_verts,a0
+        move.w  #fs2_nephilim_lod1_vert_count,d0
+        lea     fs2_nephilim_lod1_mesh,a3
+        bra.w   .tm_go
+.tm_n0: lea     fs2_nephilim_verts,a0
         move.w  #fs2_nephilim_vert_count,d0
         lea     fs2_nephilim_mesh,a3
         bra.w   .tm_go
