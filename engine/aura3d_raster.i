@@ -184,8 +184,11 @@ draw_uv_z_tri:
     move.l  d2,d6
     muls.l  d0,d6
     add.l   d6,d5
-    tst.l   v2_uv_anim_u
+    tst.w   v2_uv_anim_u
+    bne.s   .do_uva_c
+    tst.w   v2_uv_anim_v
     beq.s   .no_uva_c
+.do_uva_c:
     move.w  v2_uv_anim_u,d6
     swap    d6
     clr.w   d6
@@ -199,8 +202,11 @@ draw_uv_z_tri:
     bra.s   .xr_clip
 .xl_clip_ok:
     move.l  8(a0),d4
-    tst.l   v2_uv_anim_u
+    tst.w   v2_uv_anim_u
+    bne.s   .do_uva_ok
+    tst.w   v2_uv_anim_v
     beq.s   .xr_clip
+.do_uva_ok:
     move.w  v2_uv_anim_u,d6
     swap    d6
     clr.w   d6
