@@ -381,14 +381,19 @@ fs2_update_and_draw_world:
         bne.s   .slrs_rdy
         jsr     solaris_sync_from_legacy
 .slrs_rdy:
-        ; Petla doganiania dt (1..5 krokow po 1 tick @ 50 Hz -> takie samo tempo AI i fizyki na THEA1200!)
+        ; Zero spirali smierci: AI 1x na klatke, fizyka max 2 podkroki!
+        ; (Cooldowny broni fs2_fire_cd/fs2_msl_cd nadal korzystaja z pelnego fs2_dt 1..5!)
+        jsr     solaris_ai_step
         move.w  fs2_dt,d7
+        cmp.w   #2,d7
+        ble.s   .dt_ph_ok
+        moveq   #2,d7
+.dt_ph_ok:
         subq.w  #1,d7
         bpl.s   .dt_ai_lp
         moveq   #0,d7
 .dt_ai_lp:
         move.w  d7,-(sp)
-        jsr     solaris_ai_step
         jsr     solaris_physics_step
         move.w  (sp)+,d7
         dbf     d7,.dt_ai_lp
