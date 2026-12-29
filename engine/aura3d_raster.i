@@ -4,6 +4,7 @@
 ; ============================================================================
         section aura_3d_data,data_p
         even
+a3d_clip_ymin:  dc.w 0              ; domyslnie 0; w locie 48 (gorny pasek taktyczny HUD!)
 a3d_clip_ymax:  dc.w 479            ; domyslnie pelne 480; w grze 383 (nad HUD-em!)
 a3d_flat_dist:  dc.w 32767          ; tymczasowo wylaczone (test stabilnosci: 100% sprawdzona sciezka .span_y)
 a3d_2x2_dist:   dc.w 12000          ; sz0 >= 12000 (rz >= 3000): rysowanie dalekich obiektow blokami 2x2!
@@ -69,9 +70,9 @@ draw_uv_z_tri:
     bge.s   .y2b
     move.w  d0,d7
 .y2b:
-    tst.w   d6
-    bpl.s   .yc1
-    moveq   #0,d6
+    cmp.w   a3d_clip_ymin,d6
+    bge.s   .yc1
+    move.w  a3d_clip_ymin,d6
 .yc1:
     cmp.w   a3d_clip_ymax,d7
     ble.s   .yc2

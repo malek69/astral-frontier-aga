@@ -45,6 +45,38 @@ fs2_draw_cockpit_hud:
         dbf     d2,.hb_ln
         movem.l (sp)+,d0-d7/a0-a5
 .skip_hud_clr:
+
+        ; Gorny pasek taktyczny HUD (Y=0..47, 30720 B) + podwojna linia ramki Y=46/47
+        movem.l d0-d7/a0-a5,-(sp)
+        lea     chunky_buf+48*640,a0
+        move.l  #$80808080,d0
+        move.l  d0,d1
+        move.l  d0,d2
+        move.l  d0,d3
+        move.l  d0,d4
+        move.l  d0,d5
+        move.l  d0,d6
+        move.l  d0,d7
+        move.l  d0,a2
+        move.l  d0,a3
+        move.l  d0,a4
+        move.l  d0,a5
+        movea.w #31,a1                  ; 32 * 20 * 48 B = 30720 B = 640 * 48!
+.ht_clr:
+        REPT 20
+        movem.l d0-d7/a2-a5,-(a0)
+        ENDR
+        subq.w  #1,a1
+        cmpa.w  #-1,a1
+        bne.s   .ht_clr
+        lea     chunky_buf+46*640,a0
+        move.l  #$90909090,d0           ; cien nad ramka
+        move.l  #$92929292,d1           ; jasna ramka MFD na Y=47
+        move.w  #159,d2
+.ht_ln: move.l  d0,(a0)+
+        move.l  d1,636(a0)
+        dbf     d2,.ht_ln
+        movem.l (sp)+,d0-d7/a0-a5
         movem.l d0-d7/a0-a5,-(sp)
         clr.w   cam_ox
         clr.w   cam_oy
@@ -343,7 +375,7 @@ fs2_draw_cockpit_hud:
         beq.s   .no_rad_txt
         movem.l d0-d3/a0-a3,-(sp)
         move.l  d0,a2
-        lea     chunky_buf+42*640+16,a3
+        lea     chunky_buf+30*640+16,a3
         jsr     fs2_draw_mini_text
         movem.l (sp)+,d0-d3/a0-a3
 .no_rad_txt:
@@ -358,7 +390,7 @@ fs2_draw_cockpit_hud:
 .wv_ok: add.b   #'1',d0
         lea     hud_wave_lbl,a2
         move.b  d0,5(a2)
-        lea     chunky_buf+42*640+460,a3
+        lea     chunky_buf+30*640+460,a3
         jsr     fs2_draw_mini_text
         movem.l (sp)+,d0-d3/a0-a3
 
