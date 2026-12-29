@@ -125,6 +125,10 @@ solaris_events_step:
 .se_spawn_wave:
         lea     fs2_ships,a0
         lea     .se_wave_tbl(pc),a1
+        cmp.b   #2,se_wave
+        blt.s   .ssw_go
+        lea     .se_wave3_tbl(pc),a1    ; Fala 3: nowe jednostki shp_6.msh i shp_7.msh!
+.ssw_go:
         moveq   #FS2_MAX_SHIPS-1,d1
         moveq   #0,d3                   ; liczba odrodzonych wrogow (max 4)
 .ssw_lp:
@@ -171,15 +175,26 @@ solaris_events_step:
         jsr     solaris_sync_from_legacy
 .ssw_r: rts
 
-; 4 posilki wroga na fale: [x.w, y.w, z.w, hull.w, type.b, team.b]
+; Fala 2: posilki wroga [x.w, y.w, z.w, hull.w, type.b, team.b]
 .se_wave_tbl:
-        dc.w -1800,  260, 4600, 220     ; Bombowiec Nephilim #1
+        dc.w -1800,  260, 4600, 240     ; Bombowiec Nephilim #1
         dc.b 4,1
-        dc.w  1800,  180, 4800, 220     ; Bombowiec Nephilim #2
+        dc.w  1800,  180, 4800, 240     ; Bombowiec Nephilim #2
         dc.b 4,1
-        dc.w  -900, -140, 5200, 180     ; Eskorta Raider #1
-        dc.b 1,1
+        dc.w  -900, -140, 5200, 260     ; Nowy szturmowiec wroga (shp_7.msh)
+        dc.b 7,1
         dc.w   900,  340, 5400, 180     ; Eskorta Raider #2
+        dc.b 1,1
+
+; Fala 3: finalny szturm [x.w, y.w, z.w, hull.w, type.b, team.b]
+.se_wave3_tbl:
+        dc.w     0,  220, 4800, 420     ; Nowy ciezki okret wroga (shp_6.msh)
+        dc.b 6,1
+        dc.w -1600,  -80, 5000, 260     ; Nowy szturmowiec wroga (shp_7.msh)
+        dc.b 7,1
+        dc.w  1600,  260, 5100, 240     ; Bombowiec Nephilim
+        dc.b 4,1
+        dc.w   600, -160, 5400, 180     ; Eskorta Raider
         dc.b 1,1
 
         section fs2_bss,bss_p

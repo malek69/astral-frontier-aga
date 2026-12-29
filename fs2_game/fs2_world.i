@@ -443,6 +443,10 @@ fs2_update_and_draw_world:
         bge.w   .m_dei
         cmp.b   #4,d0
         beq.w   .m_nep
+        cmp.b   #6,d0
+        beq.w   .m_dsk6
+        cmp.b   #7,d0
+        beq.w   .m_dsk7
         lea     fs2_mara_verts,a0
         move.w  #fs2_mara_vert_count,d0
         lea     fs2_mara_mesh,a3
@@ -455,7 +459,9 @@ fs2_update_and_draw_world:
         cmp.b   #5,d0
         beq.w   .m_fen
         cmp.b   #6,d0
-        beq.w   .m_cap
+        beq.w   .m_dsk6
+        cmp.b   #7,d0
+        beq.w   .m_dsk7
         lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d0
         lea     fs2_hercules_mesh,a3
