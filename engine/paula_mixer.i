@@ -148,7 +148,7 @@ p14_trigger_sfx:
         move.l  #p14_vox_b0,$d0(a6)
         move.w  d2,$d4(a6)
         move.w  #222,$d6(a6)            ; 16 kHz (period=222 -> do 4.01 s!)
-        move.w  #32,$d8(a6)             ; glos/radio 2x ciszej niz SFX (nie zaglusza laserow!)
+        move.w  #44,$d8(a6)             ; glos/radio wyrazniejszy na tle laserow!
         move.w  #$8208,$96(a6)          ; wlacz AUD3
         ; TM-081: NIE nadpisuj AUD3LC natychmiast! Kolejkuj zero na nastepna klatke VBL!
         move.b  #1,p14_vox_qzero
@@ -172,11 +172,11 @@ paula14_mix_frame:
         bne.s   .m_off
         tst.l   p14_mus_len
         beq.s   .m_off
-        ; TM-096: auto-ducking muzyki (12 podczas glosu pilota, 18 normalnie!)
-        moveq   #18,d0
+        ; Auto-ducking muzyki: 26 normalnie (wyzszy SNR 8-bit), 12 podczas glosu pilota!
+        moveq   #26,d0
         tst.w   p14_vox_active
         beq.s   .m_vol
-        moveq   #10,d0
+        moveq   #12,d0
 .m_vol: move.w  d0,$a8(a6)
         move.w  d0,$b8(a6)
         move.w  $1e(a6),d0
