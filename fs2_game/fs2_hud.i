@@ -348,6 +348,20 @@ fs2_draw_cockpit_hud:
         movem.l (sp)+,d0-d3/a0-a3
 .no_rad_txt:
 
+        ; Wskaznik aktualnej fali bitwy (FALA 1/3, 2/3, 3/3) w prawym gornym rogu
+        movem.l d0-d3/a0-a3,-(sp)
+        moveq   #0,d0
+        move.b  se_wave,d0
+        cmp.b   #2,d0
+        ble.s   .wv_ok
+        moveq   #2,d0
+.wv_ok: add.b   #'1',d0
+        lea     hud_wave_lbl,a2
+        move.b  d0,5(a2)
+        lea     chunky_buf+42*640+460,a3
+        jsr     fs2_draw_mini_text
+        movem.l (sp)+,d0-d3/a0-a3
+
         lea     hud_ady(pc),a1
         lea     hud_adx(pc),a2
         moveq   #12,d7
@@ -1222,6 +1236,7 @@ hud_tgt4:     dc.b "QAHTADNAN BOMBER",0
 hud_tgt5:     dc.b "QAHTADNAN DESTROYER",0
 hud_tgt6:     dc.b "QAHTADNAN CRUISER",0
 hud_tgt7:     dc.b "QAHTADNAN STRIKER",0
+        even
 hud_tgt_ally: dc.b "SOJUSZNIK GTVA",0
 hud_tgt_none: dc.b "BRAK WROGOW",0
         even
@@ -1345,6 +1360,9 @@ hud_t_alp: dc.b "ESKADRA ALPHA  1 2 3 4",0
 hud_t_cmd: dc.b "DOWODZTWO SOLARIS  OPERACJA SOLARIS",0
         even
         section fs2_hud_vars,data_p
+        even
+hud_wave_lbl: dc.b "FALA 1/3",0
+        even
         even
 fs2_hud_lock_lbl: dc.b "LOCK",0
         even

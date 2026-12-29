@@ -52,6 +52,29 @@ solaris_events_step:
         move.b  #2,ets_eng
 .ae_done:
 
+        ; 2b. Co 16 klatek: realny wplyw Auto-ETS na regeneracje tarcz i energii broni!
+        move.w  se_timer,d0
+        and.w   #15,d0
+        bne.s   .ae_no_reg
+        cmp.b   #2,ets_shd
+        bne.s   .ae_r_wpn
+        cmp.w   #100,player_shield
+        bge.s   .ae_r_wpn
+        addq.w  #2,player_shield
+        cmp.w   #100,player_shield
+        ble.s   .ae_r_wpn
+        move.w  #100,player_shield
+.ae_r_wpn:
+        tst.b   fire_held
+        bne.s   .ae_no_reg
+        cmp.w   #100,weapon_energy
+        bge.s   .ae_no_reg
+        addq.w  #3,weapon_energy
+        cmp.w   #100,weapon_energy
+        ble.s   .ae_no_reg
+        move.w  #100,weapon_energy
+.ae_no_reg:
+
         ; 2. Licznik czasu i policzenie zywych wrogow (team == 1)
         addq.w  #1,se_timer
         move.w  se_timer,d0
