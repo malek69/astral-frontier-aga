@@ -67,7 +67,7 @@ fs2_stage_intro_video:
         jsr     solaris_play_vec_cutscene
 
         bsr.w   ui_reset_cam
-        moveq   #A3D_VIEW_LETTERBOX,d0
+        moveq   #A3D_VIEW_HUD,d0        ; czysty widescreen Y=56..383 jak w grze!
         jsr     a3d_scene_set_viewport
         clr.w   vec_cam_z
         clr.b   vec_cockpit_mode
@@ -375,24 +375,24 @@ fs2_stage_intro_video:
         jsr     draw_mesh_v2
 
 .iv_ui:
-        ; Prawdziwy kinowy letterbox 2.35:1 (czarne pasy Y=0..43 i Y=396..479, zero niebieskiego pudla!)
+        ; Czysty kinowy widescreen (gorny pas Y=0..55, dolny pas Y=384..479, okno 3D Y=56..383!)
         movem.l d0-d1/a0,-(sp)
         lea     chunky_buf,a0
-        move.w  #(44*640/4)-1,d0
+        move.w  #(56*640/4)-1,d0
         moveq   #0,d1
 .iv_lt: move.l  d1,(a0)+
         dbf     d0,.iv_lt
-        lea     chunky_buf+43*640,a0
+        lea     chunky_buf+55*640,a0
         move.w  #159,d0
         move.l  #$92929292,d1
 .iv_tl: move.l  d1,(a0)+
         dbf     d0,.iv_tl
-        lea     chunky_buf+396*640,a0
-        move.w  #(84*640/4)-1,d0
+        lea     chunky_buf+384*640,a0
+        move.w  #(96*640/4)-1,d0
         moveq   #0,d1
 .iv_lb: move.l  d1,(a0)+
         dbf     d0,.iv_lb
-        lea     chunky_buf+396*640,a0
+        lea     chunky_buf+384*640,a0
         move.w  #159,d0
         move.l  #$92929292,d1
 .iv_bl: move.l  d1,(a0)+
@@ -400,10 +400,10 @@ fs2_stage_intro_video:
         movem.l (sp)+,d0-d1/a0
 
         lea     fs2_iv_hdr_l(pc),a2
-        lea     chunky_buf+16*640+24,a3
+        lea     chunky_buf+22*640+24,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_hdr_r(pc),a2
-        lea     chunky_buf+16*640+440,a3
+        lea     chunky_buf+22*640+440,a3
         jsr     fs2_draw_mini_text
 
         move.w  #600,d3

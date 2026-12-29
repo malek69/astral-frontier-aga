@@ -341,8 +341,8 @@ sv_fill_tri:
 sv_pal_map:
         dc.b 128,111,150,154,255,184,186,188,190,144,148,152,158,110,146,255
         even
-sv_hdr_l:    dc.b "SOLARIS   SILNIK WEKTOROWY N-GON",0
-sv_hdr_r:    dc.b "KODEK EON   640X480 AGA",0
+sv_hdr_l:    dc.b "SOLARIS   AKT I   TASK FORCE 55",0
+sv_hdr_r:    dc.b "FNS ARTEMIS   SEKTOR DURIUS",0
 sv_skip_txt: dc.b "POMIN   SPACJA   LPM",0
         even
 
