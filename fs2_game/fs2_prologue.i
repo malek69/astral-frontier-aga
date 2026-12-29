@@ -808,18 +808,45 @@ fs2_stage_cmd_briefing:
         move.w  #196,d3
         bsr.w   ui_draw_panel
 
-        ; Wycentrowany obracajacy sie model 3D Viper Defender (d4=+1460, d5=+460, d6=2850 -> srodek X=529, Y=168)
+        ; Kontekstowy holo-podglad 3D w odprawie Solaris (Viper / Artemis / Deimos / Nephilim)
         addq.w  #4,fs2_mh_ang
         move.w  fs2_mh_ang,d2
         bsr.w   ui_set_rot_y
-        lea     fs2_hercules_verts,a0
-        move.w  #fs2_hercules_vert_count,d7
-        lea     fs2_proj_verts,a1
         move.w  #1720,d4
         move.w  #660,d5
         move.w  #4150,d6
+        move.w  fs2_campaign_mission,d0
+        and.w   #3,d0
+        cmp.w   #1,d0
+        beq.s   .cb_m_art
+        cmp.w   #2,d0
+        beq.s   .cb_m_dei
+        cmp.w   #3,d0
+        beq.s   .cb_m_nep
+        lea     fs2_hercules_verts,a0
+        move.w  #fs2_hercules_vert_count,d7
+        lea     fs2_hercules_mesh,a3
+        bra.s   .cb_m_go
+.cb_m_art:
+        lea     fs2_capital_verts,a0
+        move.w  #fs2_capital_vert_count,d7
+        lea     fs2_capital_mesh,a3
+        move.w  #4900,d6
+        bra.s   .cb_m_go
+.cb_m_dei:
+        lea     fs2_deimos_verts,a0
+        move.w  #fs2_deimos_vert_count,d7
+        lea     fs2_deimos_mesh,a3
+        move.w  #4900,d6
+        bra.s   .cb_m_go
+.cb_m_nep:
+        lea     fs2_nephilim_verts,a0
+        move.w  #fs2_nephilim_vert_count,d7
+        lea     fs2_nephilim_mesh,a3
+.cb_m_go:
+        lea     fs2_proj_verts,a1
         jsr     transform_and_project_verts
-        lea     fs2_hercules_mesh,a0
+        move.l  a3,a0
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
@@ -936,7 +963,145 @@ fs2_stage_cmd_briefing:
         move.b  fs2_loadout_sec,d0
         move.w  d0,fs2_wpn_secondary    ; przekaz wybor rakiet do misji!
         jsr     fs2_select_battle_music
+        bsr.w   fs2_play_subspace_cutscene ; kodowana wstawka skoku nadprzestrzennego!
         rts
+
+; ============================================================================
+; fs2_play_subspace_cutscene: kodowana wstawka skoku nadprzestrzennego (640x480)
+;   Pędzące promienie tunelu nadprzestrzennego + zblizenie FNS Artemis + letterbox
+;   Czas: ~1.8 s (90 klatek @ 50 Hz), pomijalna A / B / SPACJA / LPM
+; ============================================================================
+fs2_play_subspace_cutscene:
+        movem.l d0-d7/a0-a5,-(sp)
+        clr.w   a3d_clip_ymin
+        move.w  #479,a3d_clip_ymax
+        bsr.w   ui_reset_cam
+        jsr     fs2_play_betty_subspace
+        move.w  #90,fs2_pr_timer
+        clr.b   lmb_latched
+        move.b  #$ff,kbd_latched_raw
+.ssc_lp:
+        jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     fs2_audio_tick
+
+        ; Ciemne tlo tunelu nadprzestrzennego (0..479 -> 0)
+        lea     chunky_buf,a0
+        move.w  #(480*640/16)-1,d0
+        move.l  #$00000000,d1
+.ssc_bg:move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        move.l  d1,(a0)+
+        dbf     d0,.ssc_bg
+
+        ; Kodowany efekt tunelu: 16 pedzacych linii swiatla z centrum (320, 240)
+        move.w  #90,d5
+        sub.w   fs2_pr_timer,d5         ; t = 0..89
+        lea     sin_tab_1024,a2
+        moveq   #15,d7
+.ssc_ray:
+        move.w  d7,d0
+        lsl.w   #6,d0                   ; kat = i * 64 (0..960)
+        move.w  d5,d1
+        lsl.w   #2,d1
+        add.w   d1,d0
+        and.w   #$3ff,d0
+        move.w  (a2,d0.w*2),d2          ; sin
+        add.w   #256,d0
+        and.w   #$3ff,d0
+        move.w  (a2,d0.w*2),d3          ; cos
+        ; Start: promien 40 + (t & 15)*10, Koniec: +140
+        move.w  d5,d4
+        add.w   d7,d4
+        and.w   #15,d4
+        mulu.w  #12,d4
+        add.w   #32,d4                  ; r0
+        move.w  d4,d0
+        muls.w  d3,d0
+        asr.l   #8,d0
+        add.w   #320,d0                 ; x0
+        move.w  d4,d1
+        muls.w  d2,d1
+        asr.l   #8,d1
+        add.w   #240,d1                 ; y0
+        add.w   #96,d4                  ; r1
+        move.w  d4,d6
+        muls.w  d3,d6
+        asr.l   #8,d6
+        add.w   #320,d6                 ; x1
+        move.w  d4,a4
+        move.w  d4,d3
+        muls.w  d2,d3
+        asr.l   #8,d3
+        add.w   #240,d3                 ; y1
+        move.w  d6,d2
+        movem.l d5/d7/a2,-(sp)
+        jsr     fs2_draw_pbeam_seg
+        movem.l (sp)+,d5/d7/a2
+        dbf     d7,.ssc_ray
+
+        ; Przelot FNS Artemis w glebi tunelu
+        jsr     clear_zbuffer_v2
+        move.w  #180,d0
+        moveq   #4,d1
+        moveq   #0,d2
+        jsr     build_rot_matrix_3d
+        move.w  #90,d3
+        sub.w   fs2_pr_timer,d3
+        move.w  #-180,d4
+        add.w   d3,d4
+        move.w  #20,d5
+        move.w  #4200,d6
+        move.w  d3,d0
+        muls.w  #24,d0
+        sub.w   d0,d6                   ; zblizenie 4200 -> 2064!
+        cmp.w   #1200,d6
+        bge.s   .ssc_z
+        move.w  #1200,d6
+.ssc_z: lea     fs2_capital_verts,a0
+        lea     fs2_proj_verts,a1
+        move.w  #fs2_capital_vert_count,d7
+        jsr     transform_and_project_verts
+        lea     fs2_capital_mesh,a0
+        lea     fs2_proj_verts,a1
+        lea     uv_tex_bank,a2
+        jsr     draw_mesh_v2
+
+        ; Kinowy napis na dole tunelu
+        lea     chunky_buf+412*640+196,a3
+        lea     fs2_ssc_txt(pc),a2
+        jsr     fs2_draw_mini_text
+        jsr     c2p_160x128_to_aga
+
+        ; Wyjscie / pominiecie
+        tst.b   lmb_latched
+        bne.s   .ssc_end
+        btst    #6,CIAAPRA
+        beq.s   .ssc_end
+        move.l  cd32_pad_pressed,d0
+        btst    #CD32B_RED,d0
+        bne.s   .ssc_end
+        btst    #CD32B_BLUE,d0
+        bne.s   .ssc_end
+        cmp.b   #$40,kbd_latched_raw
+        beq.s   .ssc_end
+        cmp.b   #$44,kbd_latched_raw
+        beq.s   .ssc_end
+        subq.w  #1,fs2_pr_timer
+        bgt.w   .ssc_lp
+.ssc_end:
+        clr.b   lmb_latched
+        move.b  #$ff,kbd_latched_raw
+        move.w  #28,a3d_clip_ymin       ; przywroc pas HUD przed wejsciem do misji!
+        move.w  #383,a3d_clip_ymax
+        move.w  #4,a3d_flash_boost      ; blysk wyjscia z nadprzestrzeni!
+        movem.l (sp)+,d0-d7/a0-a5
+        rts
+
+fs2_ssc_txt:    dc.b "SKOK NADPRZESTRZENNY   SEKTOR DURIUS",0
+        even
 
     section fs2_pr_data,data_p
     even
