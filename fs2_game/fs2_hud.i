@@ -137,29 +137,16 @@ fs2_draw_cockpit_hud:
         ; CZYSTY WIDESCREEN 16:9 3D: usuniete skosne linie owiewki (hud_draw_strut)!
         ; Zostaja tylko 2 belki (Y=0..55 i Y=416..479) + sprzetowe sprite'y SPR0..SPR7!
 
-        ; 2-4. Ramki MFD tylko gdy pas Y=416..479 jest wysylany w tej klatce!
+        ; 2. Minimalistyczny styl Solaris: 2 cienkie pionowe separatory (X=248 i X=392, Y=422..474)
+        ;    3 rowne plaskie strefy bez ciasnych ramek: CEL+IKONA | RADAR 3D | TARCZE+KILLE
         tst.b   c2p_hud_now
         beq.s   .skip_mfd_rect
-        ; 2. Lewy panel MFD (X=8..238, Y=420..476) - kompaktowy prostokat!
-        moveq   #8,d0
-        move.w  #420,d1
-        move.w  #230,d2
-        moveq   #56,d3
-        bsr.w   hud_draw_rect
-
-        ; 3. Srodkowy panel radaru (X=258..382, Y=419..476) - mniejszy i smuklejszy!
-        move.w  #258,d0
-        move.w  #419,d1
-        move.w  #124,d2
-        moveq   #57,d3
-        bsr.w   hud_draw_rect
-
-        ; 4. Prawy panel MFD (X=402..631, Y=420..476) - kompaktowy prostokat!
-        move.w  #402,d0
-        move.w  #420,d1
-        move.w  #229,d2
-        moveq   #56,d3
-        bsr.w   hud_draw_rect
+        lea     chunky_buf+422*640,a0
+        moveq   #51,d0                  ; 52 linie (Y=422..473)
+.hb_sep:move.b  #58,248(a0)
+        move.b  #58,392(a0)
+        lea     640(a0),a0
+        dbf     d0,.hb_sep
 .skip_mfd_rect:
 
         ; --- Przestrzenny wskaznik kierunku do celu (WIELKA ZOLTA STRZALKA #25 gdy cel POZA ekranem!) ---
@@ -309,31 +296,22 @@ fs2_draw_cockpit_hud:
         bra.w   .holo_dn
 .hl_ok:
 
-        ; Ramka okienka podgladu celu 2D w lewym MFD (X=166..232, Y=423..472)
-        ; (Usunieta stara ramka holo Y=414 i martwy wybor siatki 3D!)
+        ; Subtelne poziome linie pola ikony 2D celu (bez ciasnej ramki: X=172..236, Y=425 / Y=471)
         move.l  a5,a0
-        adda.l  #423*640+166,a0
-        moveq   #66,d0
+        adda.l  #425*640+172,a0
+        moveq   #63,d0
 .bx_h:  move.b  #58,(a0,d0.w)
-        move.b  #58,49*640(a0,d0.w)
+        move.b  #58,46*640(a0,d0.w)
         dbf     d0,.bx_h
-        moveq   #49,d0
-        move.l  a0,a2
-.bx_v:  move.b  #58,(a2)
-        move.b  #58,66(a2)
-        adda.w  #640,a2
-        dbf     d0,.bx_v
 
-        ; Ultralekki schemat taktyczny 2D celu w okienku MFD (X=167..231, Y=424..472)
-        ; Zero obliczen 3D, zero Z-bufora, zero draw_mesh_v2!
-        lea     chunky_buf+424*640+167,a0
-        moveq   #47,d1
+        ; Ultralekki schemat taktyczny 2D celu w czystym polu (X=172..235, Y=426..470)
+        lea     chunky_buf+426*640+172,a0
+        moveq   #43,d1
         moveq   #0,d2
 .m2_cl: moveq   #15,d0
 .m2_cx: move.l  d2,(a0)+
         dbf     d0,.m2_cx
-        clr.b   (a0)+
-        lea     640-65(a0),a0
+        lea     640-64(a0),a0
         dbf     d1,.m2_cl
 
         ; Wybierz sylwetke 2D (24x16 px w skali 2x = 48x32 px) wg fs2_tgt_type
@@ -357,8 +335,8 @@ fs2_draw_cockpit_hud:
 .m2_cap:lea     hud_ico2d_cap(pc),a0
         move.b  #186,d4                 ; zloty/czerwony (okret liniowy)
 .m2_drw:
-        ; Narysuj ikone 24x16 w skali 2x (48x32 px) wycentrowana w (175, 432)
-        lea     chunky_buf+432*640+175,a1
+        ; Narysuj ikone 24x16 w skali 2x (48x32 px) wycentrowana w (180, 432)
+        lea     chunky_buf+432*640+180,a1
         moveq   #15,d1                  ; 16 wierszy
 .m2_ry: move.b  (a0)+,d2                ; lewy bajt (8 px)
         move.b  (a0)+,d3                ; srodkowy bajt (8 px)
