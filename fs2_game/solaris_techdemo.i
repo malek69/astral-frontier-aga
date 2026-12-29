@@ -263,7 +263,7 @@ solaris_run_techdemo:
         beq.s   .td_no_fc
         jsr     hud_draw_talking_face
         move.l  se_msg_ptr,a2
-        lea     chunky_buf+8*640+34,a3
+        lea     chunky_buf+8*640+16,a3
         jsr     fs2_draw_mini_text
         bra.s   .td_fps_go
 .td_no_fc:

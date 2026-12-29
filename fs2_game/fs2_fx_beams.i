@@ -72,6 +72,65 @@ fs2_draw_explosion_3d:
         cmp.w   #460,d4
         bgt.w   .bm_pop
 
+        ; Wektorowy blysk fali uderzeniowej N-gon (Vector Engine bezposrednio na scenie 3D!)
+        movem.l d3-d7/a0,-(sp)
+        move.w  #20,d5
+        sub.w   fs2_boom_timer,d5
+        add.w   #2,d5
+        lsl.w   #1,d5                   ; promien r = 4..44 px (rosnie w czasie!)
+        move.w  d5,d7
+        asr.w   #1,d7                   ; r/2 dla skosnych wierzcholkow
+        lea     sv_dyn_poly,a0
+        move.w  #8,(a0)+                ; 8-katna fala uderzeniowa!
+        move.w  d3,(a0)+
+        move.w  d4,d0
+        sub.w   d5,d0
+        move.w  d0,(a0)+
+        move.w  d3,d0
+        add.w   d7,d0
+        move.w  d0,(a0)+
+        move.w  d4,d0
+        sub.w   d7,d0
+        move.w  d0,(a0)+
+        move.w  d3,d0
+        add.w   d5,d0
+        move.w  d0,(a0)+
+        move.w  d4,(a0)+
+        move.w  d3,d0
+        add.w   d7,d0
+        move.w  d0,(a0)+
+        move.w  d4,d0
+        add.w   d7,d0
+        move.w  d0,(a0)+
+        move.w  d3,(a0)+
+        move.w  d4,d0
+        add.w   d5,d0
+        move.w  d0,(a0)+
+        move.w  d3,d0
+        sub.w   d7,d0
+        move.w  d0,(a0)+
+        move.w  d4,d0
+        add.w   d7,d0
+        move.w  d0,(a0)+
+        move.w  d3,d0
+        sub.w   d5,d0
+        move.w  d0,(a0)+
+        move.w  d4,(a0)+
+        move.w  d3,d0
+        sub.w   d7,d0
+        move.w  d0,(a0)+
+        move.w  d4,d0
+        sub.w   d7,d0
+        move.w  d0,(a0)+
+        move.b  #190,d6                 ; zloty-pomaranczowy rozblysk
+        cmp.w   #12,fs2_boom_timer
+        ble.s   .bm_ng_go
+        move.b  #255,d6                 ; poczatkowy bialy flash!
+.bm_ng_go:
+        lea     sv_dyn_poly,a0
+        jsr     sv_fill_ngon
+        movem.l (sp)+,d3-d7/a0
+
         ; Gorace biale jadro kuli ognia + zlota korona + ognista aura
         lea     chunky_buf,a0
         move.w  d4,d0

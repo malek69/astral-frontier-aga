@@ -1356,6 +1356,12 @@ fs2_loadout_sec:      dc.b 0
         section code,code
 
 fs2_stage_chapter1_outro:
+        ; Zakodowana wstawka wektorowa N-gon po Akcie I (klatki 160..319!)
+        move.w  #160,d0
+        move.w  #160,d1
+        lea     fs2_out_0(pc),a1
+        lea     fs2_out_1(pc),a2
+        jsr     solaris_play_vec_cutscene
         bsr.w   ui_reset_cam
         move.w  #240,fs2_pr_timer
 .co_lp: jsr     wait_vbl
@@ -1400,6 +1406,12 @@ fs2_out_hint: dc.b "DALEJ   SPACJA   LPM",0
 ; ============================================================================
 fs2_stage_campaign_finale:
         movem.l d1-d7/a0-a3,-(sp)
+        ; Finalowa sekwencja wektorowa N-gon (klatki 360..574 — pelne 575 klatek!)
+        move.w  #360,d0
+        move.w  #215,d1
+        lea     fs2_fin_t0(pc),a1
+        lea     fs2_fin_t1(pc),a2
+        jsr     solaris_play_vec_cutscene
         bsr.w   ui_reset_cam
         jsr     fs2_play_voice_victory
         jsr     fs2_play_radio_sfx
