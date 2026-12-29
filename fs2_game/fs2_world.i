@@ -96,17 +96,21 @@ fs2_render_space_skybox:
         cmp.w   #384,d6
         blt.w   .nc_y
 .nb_copy_cache:
-        ; Szybka liniowa kopia fs2_sky_cache -> chunky_buf (245760 B = 256 * 20 * 48 B!)
+        ; Szybka liniowa kopia fs2_sky_cache -> chunky_buf TYLKO dla okna 3D (y=28..383!)
+        ; Zero zapisywania za gorna belka HUD (oszczedza 17920 B/klatke!)
         movem.l d4-d7/a4-a6,-(sp)
-        lea     fs2_sky_cache,a0
-        lea     chunky_buf,a1
-        move.w  #256-1,d4
+        lea     fs2_sky_cache+28*640,a0
+        lea     chunky_buf+28*640,a1
+        move.w  #356-1,d4
 .cp_sc:
-        REPT 20
+        REPT 13                         ; 13 * 48 = 624 B
         movem.l (a0)+,d0-d3/d5-d7/a2-a6
         movem.l d0-d3/d5-d7/a2-a6,(a1)
         lea     48(a1),a1
         ENDR
+        movem.l (a0)+,d0-d3             ; + 16 B = 640 B / linie!
+        movem.l d0-d3,(a1)
+        lea     16(a1),a1
         dbf     d4,.cp_sc
         movem.l (sp)+,d4-d7/a4-a6
         bra.w   .sb_end

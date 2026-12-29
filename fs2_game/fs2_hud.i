@@ -97,20 +97,20 @@ fs2_draw_cockpit_hud:
         asr.w   #1,d6
 
         ; 1. Gorny lewy i prawy naroznik owiewki
-        ; 1. Rozporki szyby kokpitu TYLKO w widoku FPP (ukryj w TPP / Chase Cam!)
+        ; 1. Rozporki szyby kokpitu TYLKO w widoku FPP i OD Y=28 (nie wchodza na gorna belke!)
         tst.b   fs2_chase_cam
         bne.s   .skip_struts
         moveq   #0,d0
-        move.w  #84,d1
+        move.w  #102,d1
         sub.w   d6,d1
-        move.w  #112,d2
-        moveq   #0,d3
+        move.w  #88,d2
+        moveq   #28,d3
         bsr.w   hud_draw_strut
 
-        move.w  #527,d0
-        moveq   #0,d1
+        move.w  #551,d0
+        moveq   #28,d1
         move.w  #639,d2
-        move.w  #84,d3
+        move.w  #102,d3
         add.w   d6,d3
         bsr.w   hud_draw_strut
 .skip_struts:
@@ -389,7 +389,7 @@ fs2_draw_cockpit_hud:
 .wv_ok: add.b   #'1',d0
         lea     hud_wave_lbl,a2
         move.b  d0,5(a2)
-        lea     chunky_buf+8*640+500,a3
+        lea     chunky_buf+8*640+540,a3
         jsr     fs2_draw_mini_text
         movem.l (sp)+,d0-d3/a0-a3
 

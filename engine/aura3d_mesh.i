@@ -255,8 +255,9 @@ aura3d_draw_starfield:
         asl.l   #1,d0
         neg.w   d0
         add.w   #240,d0
-        bmi.s   .sf_nx
-        cmp.w   #479,d0
+        cmp.w   a3d_clip_ymin,d0        ; zero gwiazd za gorna belka HUD!
+        blt.s   .sf_nx
+        cmp.w   a3d_clip_ymax,d0        ; zero gwiazd za dolnym HUD!
         bgt.s   .sf_nx
 
         ; d0 * 640 bez mulu.w: (d0 << 7) + (d0 << 9)

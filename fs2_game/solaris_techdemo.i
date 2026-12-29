@@ -687,7 +687,7 @@ td_fps_lbl:     dc.b "FPS ",0
         even
 td_hdr_a:   dc.b "KAMERA",0
 td_hdr_b:   dc.b "WYJSCIE",0
-td_hdr:     dc.b "AURA3D SHOWCASE   14 BYTOW   BEAMS 3D   MIKSER 2-GLOSOWY",0
+td_hdr:     dc.b "AURA3D SHOWCASE   14 BYTOW   BEAMS 3D",0
 td_name_0:  dc.b "KAMERA OBSERWACYJNA   ARTEMIS   COMMONWEALTH   QAHTADNAN",0
 td_name_1:  dc.b "KAMERA FOLLOW ENTITY   VIPER DEFENDER W CENTRUM OGNIA",0
         even
