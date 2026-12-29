@@ -161,7 +161,7 @@ fs2_draw_pbeam_seg:
         blt.w   .pbs_nx
         cmp.w   #637,d2
         bgt.w   .pbs_nx
-        cmp.w   #2,d3
+        cmp.w   a3d_clip_ymin,d3        ; zero wiazek lasera po gornej belce HUD!
         blt.w   .pbs_nx
         cmp.w   #381,d3
         bgt.w   .pbs_nx

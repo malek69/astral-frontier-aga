@@ -109,6 +109,12 @@ solaris_events_step:
         bsr.w   .se_count_enemies       ; d2 = liczba zywych wrogow
         cmp.w   #2,d2
         ble.s   .se_do_w2
+        cmp.w   #280,d0                 ; srodkowy meldunek skrzydlowego w trakcie Fali 1
+        bne.s   .se_w2_t
+        lea     se_txt_m1(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #150,se_msg_timer
+.se_w2_t:
         cmp.w   #700,d0
         blt.w   .se_dn
 .se_do_w2:
@@ -128,6 +134,12 @@ solaris_events_step:
         bsr.w   .se_count_enemies
         cmp.w   #2,d2
         ble.s   .se_do_w3
+        cmp.w   #980,d0                 ; meldunek FNS Artemis w trakcie Fali 2
+        bne.s   .se_w3_t
+        lea     se_txt_m2(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #150,se_msg_timer
+.se_w3_t:
         cmp.w   #1400,d0
         blt.w   .se_dn
 .se_do_w3:
@@ -146,12 +158,19 @@ solaris_events_step:
         bne.w   .se_dn
         bsr.w   .se_count_enemies
         tst.w   d2
-        bne.w   .se_dn
+        bne.s   .se_s3_m
         move.b  #4,se_stage
         lea     se_txt_vic(pc),a0
         move.l  a0,se_msg_ptr
         move.w  #200,se_msg_timer
         jsr     fs2_play_voice_victory
+        bra.w   .se_dn
+.se_s3_m:
+        cmp.w   #1680,d0                ; meldunek dowodztwa w trakcie finalnej Fali 3
+        bne.w   .se_dn
+        lea     se_txt_m3(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #160,se_msg_timer
 
 .se_dn: movem.l (sp)+,d0-d3/d7/a0-a1
         rts
@@ -254,8 +273,11 @@ solaris_events_step:
         dc.b 1,1
 
 se_txt_w1:      dc.b "ALPHA ONE  SZYK BOJOWY  RUSZAMY",0
+se_txt_m1:      dc.b "ALPHA TWO  OSLANIAM FLANKE  OGNIA",0
 se_txt_w2:      dc.b "BETTY  SKOK WROGA  NEPHILIM I STRIKER",0
+se_txt_m2:      dc.b "ARTEMIS  PRZECHWYCIC BOMBOWCE WROGA",0
 se_txt_w3:      dc.b "ARTEMIS  QAHTADNAN CRUISER W SEKTORZE",0
+se_txt_m3:      dc.b "DOWODZTWO  DOBIC KRAZOWNIK QAHTADNAN",0
 se_txt_vic:     dc.b "FNS ARTEMIS  SEKTOR CZYSTY  WRACAJCIE",0
         even
 

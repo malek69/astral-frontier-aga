@@ -10,6 +10,8 @@ vp_m0_brief: dc.b "PATROL MGLAWICY DURIUS  PRZECHWYC ZWIADOWCOW WROGA",0
 vp_m0_radio: dc.b "ALPHA ONE  WYKRYTO ZWIAD I STRIKERA  DO ATAKU",0
         even
 vp_m0_ships:
+        dc.w -3200,-240,5200,2,0,1800     ; FNS Artemis w oddali (wielka wojna!)
+        dc.w  3100, 260,8800,5,1,900      ; Qahtadnan w oddali
         dc.w -1500,-100,1900,0,0,900      ; Alpha 2 (szeroki szyk V)
         dc.w  1550, 120,2050,0,0,900      ; Alpha 3
         dc.w  -650, 220,2550,0,0,900      ; Alpha 4
@@ -17,8 +19,6 @@ vp_m0_ships:
         dc.w -2100, 180,5800,1,1,360      ; Zwiad Raider 1 (prawdziwy dystans kosmosu!)
         dc.w  2150,-160,6200,1,1,360      ; Zwiad Raider 2
         dc.w   180, 280,7200,7,1,420      ; dowodca zwiadu: STRIKER (shp_7.msh)
-        dc.w     0,   0,15000,1,1,0
-        dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0

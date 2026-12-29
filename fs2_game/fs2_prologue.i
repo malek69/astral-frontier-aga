@@ -320,6 +320,19 @@ fs2_stage_intro_video:
         movem.l (sp)+,d3-d7/a0-a3
 .iv_no_sp:
         jsr     aura3d_update_draw_particles
+        ; Filmowa wiazka laserowa 3D w Akcie III (zywiołowa bitwa Solarisa!)
+        move.w  vbl_tick+2,d0
+        and.w   #15,d0
+        cmp.w   #6,d0
+        bgt.s   .iv_no_bm
+        movem.l d3-d7/a0-a3,-(sp)
+        move.w  #80,d0
+        move.w  #195,d1
+        move.w  #430,d2
+        move.w  #240,d3
+        jsr     fs2_draw_pbeam_seg
+        movem.l (sp)+,d3-d7/a0-a3
+.iv_no_bm:
         bra.w   .iv_ui
 
 .iv_sc4:
@@ -1060,7 +1073,7 @@ fs2_pr_timer:    dc.w 0
 fs2_mh_ang:      dc.w 0
     section code,code
     even
-fs2_mh_ship_lbl: dc.b "FNS ARTEMIS   VIPER DEFENDER",0
+fs2_mh_ship_lbl: dc.b "SOLARIS   TASK FORCE 55",0
 fs2_in_a1_0:     dc.b "FNS ARTEMIS   PIATA FLOTA FEDERACJI SOLARIS",0
 fs2_in_a1_1:     dc.b "KPT GILES AHAB CAVILL   DOWODCA SKRZYDLA",0
 fs2_in_a1_2:     dc.b "WITAJ NA POKLADZIE PORUCZNIKU ROSS",0
