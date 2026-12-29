@@ -59,6 +59,13 @@ ui_reset_cam:
         rts
 
 fs2_stage_intro_video:
+        ; 0. Prolog wektorowy N-gon (kodek Another World / EON w 640x480!)
+        moveq   #0,d0
+        move.w  #160,d1
+        lea     fs2_iv_s1a(pc),a1
+        lea     fs2_iv_s1b(pc),a2
+        jsr     solaris_play_vec_cutscene
+
         bsr.w   ui_reset_cam
         clr.w   a3d_clip_ymin           ; pelne 640x480 dla intra (bez ucinania!)
         move.w  #479,a3d_clip_ymax
