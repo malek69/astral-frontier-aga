@@ -19,13 +19,22 @@
 solaris_events_reset:
         movem.l d0/a0,-(sp)
         clr.w   se_timer
+        clr.w   se_stage_timer
         clr.b   se_stage
         clr.b   se_wave
         move.b  #$ff,hud_tb_lwave       ; wymus swieze narysowanie gornej belki w obu buforach!
+        move.b  #$ff,hud_tb_lspk
         move.b  #2,hud_tb_cnt
         clr.b   se_wing_order
         clr.b   se_wing_said
         move.b  #1,se_speaker           ; FNS Artemis / Dowodztwo
+        tst.b   fs2_is_polygon
+        beq.s   .ser_camp
+        lea     se_txt_poly(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #180,se_msg_timer
+        bra.s   .ser_dn
+.ser_camp:
         ; Pokaz od razu fabularny meldunek radiowy dla aktualnej misji Solarisa!
         move.w  fs2_campaign_mission,d0
         cmp.w   #9,d0
@@ -35,7 +44,7 @@ solaris_events_reset:
         lea     vp_camp_radios,a0
         move.l  (a0,d0.w),se_msg_ptr
         move.w  #180,se_msg_timer
-        movem.l (sp)+,d0/a0
+.ser_dn:movem.l (sp)+,d0/a0
         rts
 
 solaris_events_step:
@@ -108,22 +117,21 @@ solaris_events_step:
         move.w  #100,weapon_energy
 .ae_no_reg:
 
-        ; 2. Licznik czasu i policzenie zywych wrogow (team == 1)
+        ; 2. Licznik czasu i ochrona poligonu (na poligonie bez fal kampanii i zwyciestwa!)
         addq.w  #1,se_timer
-        move.w  se_timer,d0
+        tst.b   fs2_is_polygon
+        bne.w   .se_dn
+        addq.w  #1,se_stage_timer
+        move.w  se_stage_timer,d0
         cmp.b   #0,se_stage
         bne.s   .se_s1
-        cmp.w   #90,d0
+        cmp.w   #110,d0
         blt.w   .se_dn
         move.b  #1,se_stage
+        clr.w   se_stage_timer
         clr.b   se_speaker              ; Alpha One / skrzydlowy
-        move.w  fs2_campaign_mission,d1
-        cmp.w   #9,d1
-        ble.s   .se_r1
-        moveq   #9,d1
-.se_r1: lsl.w   #2,d1
-        lea     vp_camp_radios,a0
-        move.l  (a0,d1.w),se_msg_ptr
+        lea     se_txt_w1(pc),a0        ; unikalny rozkaz ataku (bez powtarzania vp_camp_radios!)
+        move.l  a0,se_msg_ptr
         move.w  #160,se_msg_timer
         jsr     fs2_play_voice_engage
         bra.w   .se_dn
@@ -134,18 +142,19 @@ solaris_events_step:
         bsr.w   .se_count_enemies       ; d2 = liczba zywych wrogow
         cmp.w   #2,d2
         ble.s   .se_do_w2
-        cmp.w   #280,d0                 ; srodkowy meldunek skrzydlowego w trakcie Fali 1
+        cmp.w   #220,d0                 ; gwarantowany srodkowy meldunek skrzydlowego w Fali 1
         bne.s   .se_w2_t
         clr.b   se_speaker              ; Alpha Two
         lea     se_txt_m1(pc),a0
         move.l  a0,se_msg_ptr
         move.w  #150,se_msg_timer
 .se_w2_t:
-        cmp.w   #700,d0
+        cmp.w   #680,d0
         blt.w   .se_dn
 .se_do_w2:
         move.b  #2,se_stage
         move.b  #1,se_wave
+        clr.w   se_stage_timer
         move.b  #2,se_speaker           ; Betty (alarm!)
         lea     se_txt_w2(pc),a0
         move.l  a0,se_msg_ptr
@@ -162,18 +171,19 @@ solaris_events_step:
         bsr.w   .se_count_enemies
         cmp.w   #2,d2
         ble.s   .se_do_w3
-        cmp.w   #980,d0                 ; meldunek FNS Artemis w trakcie Fali 2
+        cmp.w   #220,d0                 ; gwarantowany meldunek FNS Artemis w Fali 2
         bne.s   .se_w3_t
         move.b  #1,se_speaker           ; FNS Artemis
         lea     se_txt_m2(pc),a0
         move.l  a0,se_msg_ptr
         move.w  #150,se_msg_timer
 .se_w3_t:
-        cmp.w   #1400,d0
+        cmp.w   #680,d0
         blt.w   .se_dn
 .se_do_w3:
         move.b  #3,se_stage
         move.b  #2,se_wave
+        clr.w   se_stage_timer
         move.b  #2,se_speaker           ; alarm / Cruiser w sektorze
         lea     se_txt_w3(pc),a0
         move.l  a0,se_msg_ptr
@@ -191,6 +201,7 @@ solaris_events_step:
         tst.w   d2
         bne.s   .se_s3_m
         move.b  #4,se_stage
+        clr.w   se_stage_timer
         move.b  #1,se_speaker           ; FNS Artemis
         lea     se_txt_vic(pc),a0
         move.l  a0,se_msg_ptr
@@ -198,8 +209,9 @@ solaris_events_step:
         jsr     fs2_play_voice_victory
         bra.w   .se_dn
 .se_s3_m:
-        cmp.w   #1680,d0                ; meldunek dowodztwa w trakcie finalnej Fali 3
+        cmp.w   #220,d0                 ; gwarantowany meldunek dowodztwa w finalnej Fali 3
         bne.w   .se_dn
+        move.b  #1,se_speaker           ; FNS Artemis
         lea     se_txt_m3(pc),a0
         move.l  a0,se_msg_ptr
         move.w  #160,se_msg_timer
@@ -312,11 +324,13 @@ se_txt_w3:      dc.b "ARTEMIS  QAHTADNAN CRUISER W SEKTORZE",0
 se_txt_m3:      dc.b "DOWODZTWO  DOBIC KRAZOWNIK QAHTADNAN",0
 se_txt_vic:     dc.b "FNS ARTEMIS  SEKTOR CZYSTY  WRACAJCIE",0
 se_txt_cover:   dc.b "ALPHA TWO  OSLANIAM CIE  TARCZE NISKO",0
+se_txt_poly:    dc.b "POLIGON BOJOWY  TEST UZBROJENIA I TARCZ",0
         even
 
         section fs2_bss,bss_p
         even
 se_timer:       ds.w 1
+se_stage_timer: ds.w 1
 se_msg_timer:   ds.w 1
 se_msg_ptr:     ds.l 1
 se_stage:       ds.b 1

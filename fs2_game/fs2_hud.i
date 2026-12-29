@@ -51,6 +51,9 @@ fs2_draw_cockpit_hud:
         move.b  se_wave,d0
         cmp.b   hud_tb_lwave,d0
         bne.s   .ht_do_dirty
+        move.b  se_speaker,d0
+        cmp.b   hud_tb_lspk,d0
+        bne.s   .ht_do_dirty
         move.l  se_msg_ptr,d0
         tst.w   se_msg_timer
         bne.s   .ht_chk_ptr
@@ -63,6 +66,7 @@ fs2_draw_cockpit_hud:
         bra.w   .ht_skip_all
 .ht_do_dirty:
         move.b  se_wave,hud_tb_lwave
+        move.b  se_speaker,hud_tb_lspk
         move.l  se_msg_ptr,d0
         tst.w   se_msg_timer
         bne.s   .ht_sv_p
@@ -1311,6 +1315,7 @@ hud_t_cmd: dc.b "DOWODZTWO SOLARIS  OPERACJA SOLARIS",0
         even
 hud_wave_lbl: dc.b "FALA 1/3",0
 hud_tb_lwave: dc.b $ff
+hud_tb_lspk:  dc.b $ff
 hud_tb_cnt:   dc.b 2
         even
 hud_tb_lptr:  dc.l $ffffffff
