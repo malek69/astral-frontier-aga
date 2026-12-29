@@ -40,9 +40,14 @@ fs2_play_laser_sfx:
 fs2_play_laser_hum:
         movem.l d0-d1/a0,-(sp)
         move.l  hw_vbl_cnt,fs2_laser_last_tick
+        tst.w   fs2_wpn_primary
+        bne.s   .ph_prm
         lea     sfx16_laser+16000,a0
         move.l  #14000,d0
-        moveq   #0,d1
+        bra.s   .ph_go
+.ph_prm:lea     sfx16_prom,a0           ; ciezki basowy puls PROM / VULCAN!
+        move.l  #9796,d0
+.ph_go: moveq   #0,d1
         jsr     p14_trigger_sfx
         movem.l (sp)+,d0-d1/a0
         rts

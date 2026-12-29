@@ -68,7 +68,7 @@ solaris_events_step:
         move.b  #2,se_stage
         move.b  #1,se_wave
         bsr.w   .se_spawn_wave          ; Fala 2: bombowce Nephilim + Raider
-        jsr     fs2_play_voice_alert
+        jsr     fs2_play_betty_subspace ; komunikat Betty o skoku z nadprzestrzeni!
         move.w  #3,a3d_flash_boost      ; blysk skoku z nadprzestrzeni!
         bra.w   .se_dn
 
