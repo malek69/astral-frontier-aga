@@ -336,6 +336,18 @@ fs2_draw_cockpit_hud:
         movem.l (sp)+,d0-d3/a0-a3
 .no_lk_txt:
 
+        ; Dynamiczny pasek gadek skrzydlowych / Betty na gorze ekranu (0% CPU gdy pusty!)
+        tst.w   se_msg_timer
+        beq.s   .no_rad_txt
+        move.l  se_msg_ptr,d0
+        beq.s   .no_rad_txt
+        movem.l d0-d3/a0-a3,-(sp)
+        move.l  d0,a2
+        lea     chunky_buf+42*640+16,a3
+        jsr     fs2_draw_mini_text
+        movem.l (sp)+,d0-d3/a0-a3
+.no_rad_txt:
+
         lea     hud_ady(pc),a1
         lea     hud_adx(pc),a2
         moveq   #12,d7
@@ -577,9 +589,9 @@ fs2_draw_cockpit_hud:
 .tt_ene:
         moveq   #0,d0
         move.b  fs2_tgt_type,d0
-        cmp.w   #5,d0
+        cmp.w   #7,d0
         ble.s   .tt_ok
-        moveq   #3,d0                   ; type=6 -> QAHTADNAN DESTROYER (nie RAIDER!)
+        moveq   #3,d0                   ; fallback -> QAHTADNAN DESTROYER
 .tt_ok: lsl.w   #2,d0
         lea     hud_tgt_ptrs(pc),a0
         move.l  (a0,d0.w),a2
@@ -1201,13 +1213,15 @@ hud_arc_offsets:
         dc.b 0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2
         dc.b 3,3,4,4,5,5,6,6,7,8,9,10,11,12,13,14
         even
-hud_tgt_ptrs: dc.l hud_tgt0,hud_tgt1,hud_tgt2,hud_tgt3,hud_tgt4,hud_tgt5
+hud_tgt_ptrs: dc.l hud_tgt0,hud_tgt1,hud_tgt2,hud_tgt3,hud_tgt4,hud_tgt5,hud_tgt6,hud_tgt7
 hud_tgt0:     dc.b "QAHTADNAN RAIDER",0
 hud_tgt1:     dc.b "QAHTADNAN RAIDER",0
 hud_tgt2:     dc.b "QAHTADNAN DESTROYER",0
 hud_tgt3:     dc.b "QAHTADNAN DESTROYER",0
 hud_tgt4:     dc.b "QAHTADNAN BOMBER",0
 hud_tgt5:     dc.b "QAHTADNAN DESTROYER",0
+hud_tgt6:     dc.b "QAHTADNAN CRUISER",0
+hud_tgt7:     dc.b "QAHTADNAN STRIKER",0
 hud_tgt_ally: dc.b "SOJUSZNIK GTVA",0
 hud_tgt_none: dc.b "BRAK WROGOW",0
         even

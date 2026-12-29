@@ -18,6 +18,8 @@
 
 solaris_events_reset:
         clr.w   se_timer
+        clr.w   se_msg_timer
+        clr.l   se_msg_ptr
         clr.b   se_stage
         clr.b   se_wave
         rts
@@ -25,7 +27,12 @@ solaris_events_reset:
 solaris_events_step:
         movem.l d0-d3/d7/a0-a1,-(sp)
 
-        ; 1. Auto-ETS: inteligentne przelaczanie energii dla pada THEA1200
+        ; 1. Odliczanie aktywnego komunikatu radiowego na HUD-zie
+        tst.w   se_msg_timer
+        beq.s   .ae_chk
+        subq.w  #1,se_msg_timer
+.ae_chk:
+        ; 2. Auto-ETS: inteligentne przelaczanie energii dla pada THEA1200
         tst.b   fire_held
         beq.s   .ae_no_fire
         move.b  #2,ets_gun
@@ -53,6 +60,9 @@ solaris_events_step:
         cmp.w   #90,d0
         blt.w   .se_dn
         move.b  #1,se_stage
+        lea     se_txt_w1(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #150,se_msg_timer
         jsr     fs2_play_voice_engage
         bra.w   .se_dn
 
@@ -67,6 +77,9 @@ solaris_events_step:
 .se_do_w2:
         move.b  #2,se_stage
         move.b  #1,se_wave
+        lea     se_txt_w2(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #180,se_msg_timer
         bsr.w   .se_spawn_wave          ; Fala 2: bombowce Nephilim + Raider
         jsr     fs2_play_betty_subspace ; komunikat Betty o skoku z nadprzestrzeni!
         move.w  #3,a3d_flash_boost      ; blysk skoku z nadprzestrzeni!
@@ -83,6 +96,9 @@ solaris_events_step:
 .se_do_w3:
         move.b  #3,se_stage
         move.b  #2,se_wave
+        lea     se_txt_w3(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #180,se_msg_timer
         bsr.w   .se_spawn_wave          ; Fala 3: finalne posilki wroga
         jsr     fs2_play_betty_comms
         move.w  #4,a3d_flash_boost
@@ -95,6 +111,9 @@ solaris_events_step:
         tst.w   d2
         bne.w   .se_dn
         move.b  #4,se_stage
+        lea     se_txt_vic(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #200,se_msg_timer
         jsr     fs2_play_voice_victory
 
 .se_dn: movem.l (sp)+,d0-d3/d7/a0-a1
@@ -197,9 +216,17 @@ solaris_events_step:
         dc.w   600, -160, 5400, 180     ; Eskorta Raider
         dc.b 1,1
 
+se_txt_w1:      dc.b "ALPHA ONE  ESKADRA GOTOWA  ATAKOWAC",0
+se_txt_w2:      dc.b "BETTY  WYKRYTO SKOK  BOMBOWCE NEPHILIM",0
+se_txt_w3:      dc.b "ALPHA TWO  CIEZKI OKRET  OSLANIAM CIE",0
+se_txt_vic:     dc.b "FNS ARTEMIS  SEKTOR CZYSTY  SWIETNIE",0
+        even
+
         section fs2_bss,bss_p
         even
 se_timer:       ds.w 1
+se_msg_timer:   ds.w 1
+se_msg_ptr:     ds.l 1
 se_stage:       ds.b 1
 se_wave:        ds.b 1
         even
