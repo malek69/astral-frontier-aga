@@ -98,6 +98,7 @@ solaris_run_techdemo:
         tst.w   d2
         bne.s   .td_run_ai
         bsr.w   .td_spawn_battle
+        jsr     solaris_events_reset
         jsr     fs2_play_voice_alert
 
 .td_run_ai:
