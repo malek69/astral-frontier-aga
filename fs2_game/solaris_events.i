@@ -21,6 +21,8 @@ solaris_events_reset:
         clr.w   se_timer
         clr.b   se_stage
         clr.b   se_wave
+        clr.b   se_wing_order
+        clr.b   se_wing_said
         move.b  #1,se_speaker           ; FNS Artemis / Dowodztwo
         ; Pokaz od razu fabularny meldunek radiowy dla aktualnej misji Solarisa!
         move.w  fs2_campaign_mission,d0
@@ -62,10 +64,29 @@ solaris_events_step:
         move.b  #2,ets_eng
 .ae_done:
 
-        ; 2b. Co 16 klatek: realny wplyw Auto-ETS na regeneracje tarcz i energii broni!
+        ; 2b. Co 16 klatek: realny wplyw Auto-ETS + Auto-Wingman na regeneracje tarcz i energii broni!
         move.w  se_timer,d0
         and.w   #15,d0
-        bne.s   .ae_no_reg
+        bne.w   .ae_no_reg
+        ; Auto-Wingman: tarcze < 50% -> skrzydlowi automatycznie "CHRON MNIE" (+1 tarcza + meldunek)
+        cmp.w   #50,player_shield
+        bge.s   .aw_atk
+        move.b  #1,se_wing_order
+        tst.b   se_wing_said
+        bne.s   .aw_bonus
+        move.b  #1,se_wing_said
+        clr.b   se_speaker
+        lea     se_txt_cover(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #130,se_msg_timer
+.aw_bonus:
+        addq.w  #1,player_shield
+        bra.s   .aw_done
+.aw_atk:clr.b   se_wing_order
+        cmp.w   #75,player_shield
+        blt.s   .aw_done
+        clr.b   se_wing_said
+.aw_done:
         cmp.b   #2,ets_shd
         bne.s   .ae_r_wpn
         cmp.w   #100,player_shield
@@ -286,6 +307,7 @@ se_txt_m2:      dc.b "ARTEMIS  PRZECHWYCIC BOMBOWCE WROGA",0
 se_txt_w3:      dc.b "ARTEMIS  QAHTADNAN CRUISER W SEKTORZE",0
 se_txt_m3:      dc.b "DOWODZTWO  DOBIC KRAZOWNIK QAHTADNAN",0
 se_txt_vic:     dc.b "FNS ARTEMIS  SEKTOR CZYSTY  WRACAJCIE",0
+se_txt_cover:   dc.b "ALPHA TWO  OSLANIAM CIE  TARCZE NISKO",0
         even
 
         section fs2_bss,bss_p
@@ -296,5 +318,7 @@ se_msg_ptr:     ds.l 1
 se_stage:       ds.b 1
 se_wave:        ds.b 1
 se_speaker:     ds.b 1
+se_wing_order:  ds.b 1
+se_wing_said:   ds.b 1
         even
         section code,code
