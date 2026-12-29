@@ -351,48 +351,18 @@ fs2_draw_cockpit_hud:
         dbf     d1,.dn_hd
 .no_off_ind:
 
-        ; 6. Celownik FreeSpace Open (320, 240)
-        move.b  #62,d3
-        tst.b   target_locked
-        beq.s   .xh_c
-        move.b  #190,d3
-.xh_c:  move.l  a5,a0
+        ; 6. Celownik, HIT MARKER X i LOCK obsluguja SPRZETOWE sprite'y AGA SPR0..SPR2 (50 Hz, 0% CPU!)
+        ; (zero programowego dubla w chunky_buf!)
+        move.l  a5,a0
         adda.l  #240*640+320,a0
-        move.b  #255,(a0)
-        move.b  d3,-16(a0)
-        move.b  d3,-14(a0)
-        move.b  d3,-12(a0)
-        move.b  d3,12(a0)
-        move.b  d3,14(a0)
-        move.b  d3,16(a0)
-        move.b  d3,-14*640(a0)
-        move.b  d3,-11*640(a0)
-        move.b  d3,11*640(a0)
-        move.b  d3,14*640(a0)
         tst.w   hit_marker_timer
         ble.s   .no_hm
         subq.w  #1,hit_marker_timer
         move.b  #10,spr_hit_timer       ; SPR1: sprzetowy hit marker X 50 Hz
-        move.b  #190,-6*640-6(a0)
-        move.b  #190,-5*640-5(a0)
-        move.b  #190,-6*640+6(a0)
-        move.b  #190,-5*640+5(a0)
-        move.b  #190,5*640-5(a0)
-        move.b  #190,6*640-6(a0)
-        move.b  #190,5*640+5(a0)
-        move.b  #190,6*640+6(a0)
 .no_hm:
-        ; v2.0.7: wskaznik LOCK (SPR2 50 Hz + napis pod celownikiem)
         tst.b   fs2_tgt_onscreen
         beq.s   .no_lk_txt
         move.b  #1,spr_lock_flag        ; SPR2: sprzetowy LOCK 50 Hz
-        btst    #2,vbl_tick+3
-        beq.s   .no_lk_txt
-        movem.l d0-d3/a0-a3,-(sp)
-        lea     chunky_buf+260*640+308,a3
-        lea     fs2_hud_lock_lbl,a2
-        jsr     fs2_draw_mini_text
-        movem.l (sp)+,d0-d3/a0-a3
 .no_lk_txt:
 
         ; DUZY portret Solarisa 56x64 pod belka (0% CPU gdy cisza na radiu!)

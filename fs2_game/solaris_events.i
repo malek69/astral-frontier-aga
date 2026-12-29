@@ -151,6 +151,7 @@ solaris_events_step:
         move.w  #180,se_msg_timer
         bsr.w   .se_spawn_wave          ; Fala 2: bombowce Nephilim + Raider
         jsr     fs2_play_betty_subspace ; komunikat Betty o skoku z nadprzestrzeni!
+        move.b  #150,spr_alert_timer    ; SPR7: sprzetowy pulsacyjny ALERT (3 s @ 50 Hz)!
         move.w  #3,a3d_flash_boost      ; blysk skoku z nadprzestrzeni!
         bra.w   .se_dn
 
@@ -178,6 +179,7 @@ solaris_events_step:
         move.w  #180,se_msg_timer
         bsr.w   .se_spawn_wave          ; Fala 3: finalne posilki wroga
         jsr     fs2_play_betty_comms
+        move.b  #150,spr_alert_timer    ; SPR7: sprzetowy ALERT Fali 3 (3 s @ 50 Hz)!
         move.w  #4,a3d_flash_boost
         bra.w   .se_dn
 
