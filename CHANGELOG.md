@@ -2,6 +2,16 @@
 
 > [English (EN)](CHANGELOG_EN.md) | [README (PL)](README.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.1.0] — 2026-12-29 (Prawdziwy Mikser `14-bit` Paula `28 150 Hz`, Atomowy `wait_vbl`, `-136,7 KB` Chip RAM)
+
+### Zweryfikowane na fizycznym THEA1200
+- **Nowy programowy mikser `14-bit` Paula (`engine/paula_hal.i`, `engine/paula_mixer.i`):**
+  - sprzętowe parowanie **`AUD0` (`vol=64`) + `AUD3` (`vol=1`) = L**, **`AUD1` (`vol=64`) + `AUD2` (`vol=1`) = P** (`DMACON = $820f`, wszystkie 4 kanały w lockstepie @ `28 150 Hz`);
+  - miksowanie w CPU do buforów `P14_MUS_BLK = 4096` (`~145 ms`, niska latencja): muzyka (pętla + auto-ducking `-6 dB`), **2 niezależne głosy SFX `16-bit BE`** prosto z Fast/ROM RAM oraz **głos/radio Betty `16-bit BE` @ `16 kHz`** z resamplingiem `16.16` (`step = 37249`) i twardą saturacją `[-32768..+32767]`;
+  - oszczędność **`-136,7 KB` Chip RAM** (`chip_mod`: `153 252 B` → **`16 514 B`**), przy zaledwie `+12 B` kodu.
+- **Atomowy `wait_vbl` (`engine/gfx_engine.i`):** podmiana `bm_bpl0 ↔ bm_bpl1` przeniesiona **po** wejściu w VBL (`VPOSR`), co eliminuje tearing podczas lotu i walki.
+- **Dokumentacja Wiki:** zaktualizowano `Hardware-AGA-Paula.md` oraz `Memory-Map.md` do faktycznego trybu **`640×480 PAL HIRES LACE` (`BEAMCON0 = $0020`, `BPLCON0 = $8215`)** i nowego rozmiaru `chip_mod` (`16 514 B`).
+
 ## [v2.0.9] — 2026-12-28 (Skok FPS: Techdemo `5–8 → 12–16 FPS` THEA1200, Pełne `LODM` 3 Myśliwców, Bloki `2×2`, Stabilność)
 
 ### Wyniki na fizycznym THEA1200 (`640×480`, 256 kolorów AGA, `50 Hz` PAL)

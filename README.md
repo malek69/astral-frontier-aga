@@ -1,13 +1,13 @@
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.0.9"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.1.0"></p>
 
 <p align="center">
-  <strong>Astral Frontier: Solaris AGA v2.0.9</strong><br>
-  <a href="https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.9"><strong>Pobierz v2.0.9 (THEA1200 / FS-UAE / WinUAE)</strong></a> &bull;
+  <strong>Astral Frontier: Solaris AGA v2.1.0</strong><br>
+  <a href="https://github.com/malek69/astral-frontier-aga/releases/tag/v2.1.0"><strong>Pobierz v2.1.0 (THEA1200 / FS-UAE / WinUAE)</strong></a> &bull;
   <a href="README_EN.md">English</a> &bull;
   <a href="CHANGELOG.md">Changelog</a> &bull;
   <a href="docs/wiki/Home.md">Wiki</a> &bull;
   <a href="MODDING.md">Modding</a> &bull;
-  <a href="https://github.com/malek69/aura3d-aga-engine">Silnik Aura3D v2.0.9</a>
+  <a href="https://github.com/malek69/aura3d-aga-engine">Silnik Aura3D v2.1.0</a>
 </p>
 
 ## O projekcie
@@ -26,9 +26,9 @@ Wcielasz się w pilota myśliwca **Viper Defender** na pokładzie **FNS Artemis*
 
 ---
 
-## Pobieranie (`v2.0.9`)
+## Pobieranie (`v2.1.0`)
 
-Wszystkie paczki znajdziesz w **[GitHub Releases](https://github.com/malek69/astral-frontier-aga/releases/tag/v2.0.9)**:
+Wszystkie paczki znajdziesz w **[GitHub Releases](https://github.com/malek69/astral-frontier-aga/releases/tag/v2.1.0)**:
 
 - **`AstralFrontier_Solaris_AGA_PL_THEA1200.zip`** — gotowa paczka **PL** na pendrive USB (`.hdf` + `.cfg`)
 - **`AstralFrontier_Solaris_AGA_EN_THEA1200.zip`** — gotowa paczka **EN** na pendrive USB (`.hdf` + `.cfg`)

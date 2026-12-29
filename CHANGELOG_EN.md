@@ -2,6 +2,16 @@
 
 > [Polski (PL)](CHANGELOG.md) | [README (EN)](README_EN.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.1.0] — 2026-12-29 (True `14-bit` Paula Software Mixer `28 150 Hz`, Atomic `wait_vbl`, `-136.7 KB` Chip RAM)
+
+### Verified on real THEA1200 hardware
+- **Rebuilt `14-bit` Paula software mixer (`engine/paula_hal.i`, `engine/paula_mixer.i`):**
+  - hardware channel pairing **`AUD0` (`vol=64`) + `AUD3` (`vol=1`) = L**, **`AUD1` (`vol=64`) + `AUD2` (`vol=1`) = R** (`DMACON = $820f`, 4-channel lockstep @ `28 150 Hz`);
+  - CPU mixing into `P14_MUS_BLK = 4096` (`~145 ms`, low latency): music (looping + `-6 dB` voice auto-ducking), **2 independent `16-bit BE` SFX voices** read directly from Fast/ROM RAM, and **Betty radio/voice (`16 kHz` → `28 150 Hz` via `16.16` fixed-point resampler, `step = 37249`)** with hard saturation `[-32768..+32767]`;
+  - saves **`136.7 KB` of Chip RAM** (`chip_mod`: `153 252 B` → **`16 514 B`**) with only `+12 B` of extra code.
+- **Atomic `wait_vbl` (`engine/gfx_engine.i`):** moved `bm_set_cop_planes` **after** the `VPOSR` wait to eliminate page-flip tearing during combat.
+- **Wiki updates:** updated `Hardware-AGA-Paula.md` and `Memory-Map.md` to reflect the actual **`640×480 PAL HIRES LACE` (`BEAMCON0 = $0020`, `BPLCON0 = $8215`)** mode and new `chip_mod` size (`16 514 B`).
+
 ## [v2.0.9] — 2026-12-28 (FPS Jump: Techdemo `5–8 → 12–16 FPS` THEA1200, Fighter `LODM`, `2×2` Distant Raster, Stability)
 
 ### Real THEA1200 Results (`640×480`, 256-color AGA, `50 Hz` PAL)
