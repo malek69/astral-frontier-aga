@@ -1046,105 +1046,45 @@ hud_mfd_box:
 
 
 ; ============================================================================
-; hud_draw_talking_face: portret Solarisa 48x48 WEWNATRZ gornej belki (X=8, Y=4)
-;   Zero wchodzenia w czyste okno widescreen 3D (Y=56..383)!
-;   se_speaker: 0 = Alpha (ziel./cyjan), 1 = Artemis (nieb.), 2 = Betty (czerw.)
+; hud_draw_talking_face: PRAWDZIWE gadajace glowy z sparky_fs2.vp (48x48 AGA)
+;   data/face_alpha.raw   (Head-TP1a.ani) — skrzydlowy Alpha
+;   data/face_artemis.raw (Head-CM1a.ani) — oficer FNS Artemis
+;   data/face_betty.raw   (Head-BSHa.ani) — dowodztwo / Betty
+;   Rysowane WEWNATRZ gornej belki Y=0..55 (X=8, Y=4), 0% CPU gdy cisza!
 ; ============================================================================
 hud_draw_talking_face:
-        movem.l d0-d5/a0-a1,-(sp)
-        lea     chunky_buf+4*640+8,a0
-        ; 1. Tlo okienka 48x48 + ramka #146
-        moveq   #47,d1
-.hf_bg: move.l  a0,a1
-        moveq   #47,d0
-        move.b  #132,d2
-        cmp.w   #47,d1
-        beq.s   .hf_bd
-        tst.w   d1
-        bne.s   .hf_bx
-.hf_bd: move.b  #146,d2
-.hf_bx: move.b  d2,(a1)+
-        dbf     d0,.hf_bx
-        move.b  #146,(a0)
-        move.b  #146,47(a0)
-        lea     640(a0),a0
-        dbf     d1,.hf_bg
-
-        ; 2. Kolory nadawcy (se_speaker)
-        move.b  #154,d3                 ; Alpha: cyjanowy wizjer
-        move.b  #55,d4                  ; Alpha: zielony helm
+        movem.l d0-d3/a0-a2,-(sp)
+        lea     fs2_face_alpha,a2
         move.b  se_speaker,d0
-        beq.s   .hf_col_ok
+        beq.s   .hf_src_ok
         cmp.b   #1,d0
         bne.s   .hf_sp2
-        move.b  #158,d3                 ; Artemis: jasny niebieski wizjer
-        move.b  #111,d4                 ; Artemis: granatowy helm oficera
-        bra.s   .hf_col_ok
-.hf_sp2:move.b  #190,d3                 ; Betty: zloto-pomaranczowy wizjer
-        move.b  #184,d4                 ; Betty: czerwony modul AI
-.hf_col_ok:
-
-        ; 3. Kopula helmu / glowa (24x20 na X=20, Y=10)
-        lea     chunky_buf+10*640+20,a0
-        moveq   #19,d1
-.hf_hl: move.l  a0,a1
-        moveq   #23,d0
-.hf_hx: move.b  d4,(a1)+
-        dbf     d0,.hf_hx
+        lea     fs2_face_artemis,a2
+        bra.s   .hf_src_ok
+.hf_sp2:lea     fs2_face_betty,a2
+.hf_src_ok:
+        lea     chunky_buf+4*640+8,a0
+        moveq   #47,d1
+.hf_ry: move.l  a0,a1
+        moveq   #11,d0                  ; 12 * 4 = 48 B / wiersz (szybkie move.l!)
+.hf_rx: move.l  (a2)+,(a1)+
+        dbf     d0,.hf_rx
         lea     640(a0),a0
-        dbf     d1,.hf_hl
+        dbf     d1,.hf_ry
 
-        ; 4. Szeroki wizjer z bialym odblaskiem (20x6 na X=22, Y=16)
-        lea     chunky_buf+16*640+22,a0
-        moveq   #5,d1
-.hf_vz: move.l  a0,a1
-        moveq   #19,d0
-.hf_vx: move.b  d3,(a1)+
-        dbf     d0,.hf_vx
+        ; Ramka MFD #146 wokol portretu 48x48
+        lea     chunky_buf+4*640+8,a0
+        moveq   #47,d0
+.hf_tb: move.b  #146,(a0,d0.w)
+        move.b  #146,47*640(a0,d0.w)
+        dbf     d0,.hf_tb
+        moveq   #47,d1
+.hf_lr: move.b  #146,(a0)
+        move.b  #146,47(a0)
         lea     640(a0),a0
-        dbf     d1,.hf_vz
-        lea     chunky_buf+17*640+24,a0
-        move.b  #255,(a0)
-        move.b  #255,1(a0)
-        move.b  #255,640(a0)
-        move.b  #255,641(a0)
+        dbf     d1,.hf_lr
 
-        ; 5. Ramiona / skafander (34x14 na X=15, Y=34)
-        lea     chunky_buf+34*640+15,a0
-        moveq   #13,d1
-.hf_sh: move.l  a0,a1
-        moveq   #33,d0
-.hf_sx: move.b  d4,(a1)+
-        dbf     d0,.hf_sx
-        lea     640(a0),a0
-        dbf     d1,.hf_sh
-
-        ; 6. Animowane usta / modulator glosu (3 stany z hw_vbl_cnt!)
-        move.w  hw_vbl_cnt+2,d0
-        lsr.w   #2,d0
-        and.w   #3,d0
-        lea     chunky_buf+26*640+26,a0
-        move.b  #255,d5
-        cmp.w   #0,d0
-        beq.s   .hf_m0
-        cmp.w   #2,d0
-        beq.s   .hf_m2
-        moveq   #11,d1
-.hf_m1: move.b  d5,(a0,d1.w)
-        move.b  d3,640(a0,d1.w)
-        dbf     d1,.hf_m1
-        bra.s   .hf_tx
-.hf_m0: moveq   #11,d1
-.hf_m0l:move.b  d3,(a0,d1.w)
-        dbf     d1,.hf_m0l
-        bra.s   .hf_tx
-.hf_m2: moveq   #11,d1
-.hf_m2l:move.b  d3,-640(a0,d1.w)
-        move.b  d5,(a0,d1.w)
-        move.b  d3,640(a0,d1.w)
-        dbf     d1,.hf_m2l
-
-.hf_tx: ; 7. Migajaca dioda transmisji radia TX (X=48..51, Y=8..11)
+        ; Migajaca dioda transmisji radia TX (X=48..51, Y=8..11)
         btst    #2,hw_vbl_cnt+3
         beq.s   .hf_dn
         lea     chunky_buf+8*640+48,a0
@@ -1155,8 +1095,15 @@ hud_draw_talking_face:
         move.b  #190,3(a0)
         lea     640(a0),a0
         dbf     d1,.hf_td
-.hf_dn: movem.l (sp)+,d0-d5/a0-a1
+.hf_dn: movem.l (sp)+,d0-d3/a0-a2
         rts
+
+        section rom_p,data_p
+        even
+fs2_face_alpha:   incbin "data/face_alpha.raw"
+fs2_face_artemis: incbin "data/face_artemis.raw"
+fs2_face_betty:   incbin "data/face_betty.raw"
+        section code,code
 
 fs2_draw_mini_text:
         movem.l d0-d4/a0-a3,-(sp)
