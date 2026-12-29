@@ -53,7 +53,7 @@ clear_zbuffer_v2:
     movem.l (sp)+,d0-d7/a0-a5
     rts
 
-; Szybkie czyszczenie Z-bufora tylko dla okna 3D (y=28..383, oszczedza 158720 B/klatke!)
+; Szybkie czyszczenie Z-bufora tylko dla widescreen 3D (y=56..383 -> 328 linii!)
 clear_zbuffer_hud:
     movem.l d0-d7/a0-a5,-(sp)
     lea     zbuf_3d+384*1280,a0     ; koniec okna 3D (y=383)
@@ -69,7 +69,7 @@ clear_zbuffer_hud:
     move.l  d0,a3
     move.l  d0,a4
     move.l  d0,a5
-    move.w  #356-1,a1               ; 356 linii (y=28..383)
+    move.w  #328-1,a1               ; 328 linii (y=56..383)
 .czh_lp:
     REPT 26                         ; 26 * 48 = 1248 B
     movem.l d0-d7/a2-a5,-(a0)

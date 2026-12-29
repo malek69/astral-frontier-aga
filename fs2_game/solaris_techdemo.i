@@ -264,22 +264,22 @@ solaris_run_techdemo:
         beq.s   .td_no_fc
         jsr     hud_draw_talking_face
         move.l  se_msg_ptr,a2
-        lea     chunky_buf+8*640+16,a3
+        lea     chunky_buf+22*640+68,a3
         jsr     fs2_draw_mini_text
         bra.s   .td_fps_go
 .td_no_fc:
-        lea     chunky_buf+8*640+16,a3
+        lea     chunky_buf+22*640+16,a3
         lea     td_hdr(pc),a2
         jsr     fs2_draw_mini_text
 .td_fps_go:
-        lea     chunky_buf+8*640+524,a3
+        lea     chunky_buf+22*640+524,a3
         lea     td_fps_lbl(pc),a2
         jsr     fs2_draw_mini_text
         move.w  td_fps_val,d0
         lea     fs2_num_buf,a2
         jsr     fs2_u16_to_3dec
         lea     fs2_num_buf,a2
-        lea     chunky_buf+8*640+554,a3
+        lea     chunky_buf+22*640+554,a3
         jsr     fs2_draw_mini_text
         lea     chunky_buf+410*640+44,a3
         moveq   #'A',d0
@@ -630,18 +630,18 @@ solaris_run_techdemo:
 
 .draw_letterbox:
         movem.l d0-d1/a0,-(sp)
-        ; Waska gorna belka taktyczna Y=0..27 (taka sama jak w grze!) + ramka Y=26/27
+        ; Czysta gorna belka widescreen Y=0..55 (taka sama jak w grze!) + ramka Y=54/55
         lea     chunky_buf,a0
-        move.w  #(28*640/4)-1,d0
+        move.w  #(56*640/4)-1,d0
         move.l  #$80808080,d1
 .lb_t:  move.l  d1,(a0)+
         dbf     d0,.lb_t
-        lea     chunky_buf+26*640,a0
+        lea     chunky_buf+54*640,a0
         move.w  #159,d0
         move.l  #$90909090,d1
 .lb_tl: move.l  d1,(a0)+
         dbf     d0,.lb_tl
-        lea     chunky_buf+27*640,a0
+        lea     chunky_buf+55*640,a0
         move.w  #159,d0
         move.l  #$92929292,d1
 .lb_tl2:move.l  d1,(a0)+

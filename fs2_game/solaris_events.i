@@ -21,7 +21,8 @@ solaris_events_reset:
         clr.w   se_timer
         clr.b   se_stage
         clr.b   se_wave
-        move.b  #$ff,hud_tb_lwave       ; wymus swieze narysowanie gornej belki!
+        move.b  #$ff,hud_tb_lwave       ; wymus swieze narysowanie gornej belki w obu buforach!
+        move.b  #2,hud_tb_cnt
         clr.b   se_wing_order
         clr.b   se_wing_said
         move.b  #1,se_speaker           ; FNS Artemis / Dowodztwo

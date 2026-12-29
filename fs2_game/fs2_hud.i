@@ -46,8 +46,7 @@ fs2_draw_cockpit_hud:
         movem.l (sp)+,d0-d7/a0-a5
 .skip_hud_clr:
 
-        ; Waski gorny pasek taktyczny HUD (Y=0..27, 17920 B) — RYSUJ TYLKO ZMIANY (dirty-check)!
-        ; W 98% klatek lotu oszczedza 17920 B zapisu do pamieci!
+        ; Gorny pasek taktyczny HUD WIDESCREEN (Y=0..55, 56 px) — Dirty-Check na 2 buforach!
         move.b  se_wave,d0
         cmp.b   hud_tb_lwave,d0
         bne.s   .ht_do_dirty
@@ -57,7 +56,10 @@ fs2_draw_cockpit_hud:
         moveq   #0,d0
 .ht_chk_ptr:
         cmp.l   hud_tb_lptr,d0
-        beq.w   .ht_skip_all
+        bne.s   .ht_do_dirty
+        tst.b   hud_tb_cnt
+        bne.s   .ht_draw_now
+        bra.w   .ht_skip_all
 .ht_do_dirty:
         move.b  se_wave,hud_tb_lwave
         move.l  se_msg_ptr,d0
@@ -66,28 +68,31 @@ fs2_draw_cockpit_hud:
         moveq   #0,d0
 .ht_sv_p:
         move.l  d0,hud_tb_lptr
+        move.b  #2,hud_tb_cnt           ; odswiez oba bufory AGA (zero smieci z poprzednich ekranow!)
+.ht_draw_now:
+        subq.b  #1,hud_tb_cnt
         movem.l d0-d7/a0-a5,-(sp)
-        move.w  #27,d0
+        move.w  #55,d0                  ; 56 linii (Y=0..55)
         lea     chunky_buf,a0
         move.l  #$80808080,d1
-.ht_row:move.w  #159,d2                 ; 160 * 4 = 640 B (dokladnie 28 linii = 17920 B!)
+.ht_row:move.w  #159,d2                 ; 160 * 4 = 640 B / linie
 .ht_col:move.l  d1,(a0)+
         dbf     d2,.ht_col
         dbf     d0,.ht_row
-        lea     chunky_buf+26*640,a0
+        lea     chunky_buf+54*640,a0
         move.l  #$90909090,d0           ; cien nad ramka
-        move.l  #$92929292,d1           ; jasna ramka MFD na Y=27
+        move.l  #$92929292,d1           ; jasna ramka MFD na Y=55
         move.w  #159,d2
 .ht_ln: move.l  d0,(a0)+
         move.l  d1,636(a0)
         dbf     d2,.ht_ln
-        ; Tekst radiowy na belce (jezeli aktywny)
+        ; Tekst radiowy na belce (obok duzej glowy 48x48!)
         tst.w   se_msg_timer
         beq.s   .ht_no_msg
         move.l  se_msg_ptr,d0
         beq.s   .ht_no_msg
         move.l  d0,a2
-        lea     chunky_buf+8*640+16,a3
+        lea     chunky_buf+22*640+68,a3
         jsr     fs2_draw_mini_text
 .ht_no_msg:
         ; Wskaznik fali (FALA 1/3..3/3) w prawym rogu belki
@@ -100,7 +105,7 @@ fs2_draw_cockpit_hud:
         add.b   #'1',d0
         lea     hud_wave_lbl,a2
         move.b  d0,5(a2)
-        lea     chunky_buf+8*640+540,a3
+        lea     chunky_buf+22*640+540,a3
         jsr     fs2_draw_mini_text
         movem.l (sp)+,d0-d7/a0-a5
 .ht_skip_all:
@@ -124,24 +129,8 @@ fs2_draw_cockpit_hud:
         move.w  ship_bank,d6
         asr.w   #1,d6
 
-        ; 1. Gorny lewy i prawy naroznik owiewki
-        ; 1. Rozporki szyby kokpitu TYLKO w widoku FPP i OD Y=28 (nie wchodza na gorna belke!)
-        tst.b   fs2_chase_cam
-        bne.s   .skip_struts
-        moveq   #0,d0
-        move.w  #102,d1
-        sub.w   d6,d1
-        move.w  #88,d2
-        moveq   #28,d3
-        bsr.w   hud_draw_strut
-
-        move.w  #551,d0
-        moveq   #28,d1
-        move.w  #639,d2
-        move.w  #102,d3
-        add.w   d6,d3
-        bsr.w   hud_draw_strut
-.skip_struts:
+        ; CZYSTY WIDESCREEN 3D: usuniete skosne linie owiewki (hud_draw_strut)!
+        ; Zostaja tylko 2 belki (Y=0..55 i Y=384..479) + sprzetowe sprite'y SPR0..SPR7!
 
         ; 2-4. Ramki MFD tylko gdy pas Y=384..479 jest wysylany w tej klatce!
         tst.b   c2p_hud_now
@@ -1057,19 +1046,19 @@ hud_mfd_box:
 
 
 ; ============================================================================
-; hud_draw_talking_face: DUZY kodowany portret Solarisa 56x64 (X=12, Y=34)
-;   Pojawia sie TYLKO podczas transmisji radiowej (0% CPU gdy cisza!).
+; hud_draw_talking_face: portret Solarisa 48x48 WEWNATRZ gornej belki (X=8, Y=4)
+;   Zero wchodzenia w czyste okno widescreen 3D (Y=56..383)!
 ;   se_speaker: 0 = Alpha (ziel./cyjan), 1 = Artemis (nieb.), 2 = Betty (czerw.)
 ; ============================================================================
 hud_draw_talking_face:
         movem.l d0-d5/a0-a1,-(sp)
-        lea     chunky_buf+34*640+12,a0
-        ; 1. Tlo okienka 56x64 + podwojna ramka MFD #146/#158
-        moveq   #63,d1
+        lea     chunky_buf+4*640+8,a0
+        ; 1. Tlo okienka 48x48 + ramka #146
+        moveq   #47,d1
 .hf_bg: move.l  a0,a1
-        moveq   #55,d0
+        moveq   #47,d0
         move.b  #132,d2
-        cmp.w   #63,d1
+        cmp.w   #47,d1
         beq.s   .hf_bd
         tst.w   d1
         bne.s   .hf_bx
@@ -1077,7 +1066,7 @@ hud_draw_talking_face:
 .hf_bx: move.b  d2,(a1)+
         dbf     d0,.hf_bx
         move.b  #146,(a0)
-        move.b  #146,55(a0)
+        move.b  #146,47(a0)
         lea     640(a0),a0
         dbf     d1,.hf_bg
 
@@ -1095,37 +1084,36 @@ hud_draw_talking_face:
         move.b  #184,d4                 ; Betty: czerwony modul AI
 .hf_col_ok:
 
-        ; 3. Kopula helmu / glowa (28x24 na X=26, Y=42)
-        lea     chunky_buf+42*640+26,a0
-        moveq   #23,d1
+        ; 3. Kopula helmu / glowa (24x20 na X=20, Y=10)
+        lea     chunky_buf+10*640+20,a0
+        moveq   #19,d1
 .hf_hl: move.l  a0,a1
-        moveq   #27,d0
+        moveq   #23,d0
 .hf_hx: move.b  d4,(a1)+
         dbf     d0,.hf_hx
         lea     640(a0),a0
         dbf     d1,.hf_hl
 
-        ; 4. Szeroki wizjer z bialym odblaskiem (24x8 na X=28, Y=48)
-        lea     chunky_buf+48*640+28,a0
-        moveq   #7,d1
+        ; 4. Szeroki wizjer z bialym odblaskiem (20x6 na X=22, Y=16)
+        lea     chunky_buf+16*640+22,a0
+        moveq   #5,d1
 .hf_vz: move.l  a0,a1
-        moveq   #23,d0
+        moveq   #19,d0
 .hf_vx: move.b  d3,(a1)+
         dbf     d0,.hf_vx
         lea     640(a0),a0
         dbf     d1,.hf_vz
-        lea     chunky_buf+49*640+30,a0
+        lea     chunky_buf+17*640+24,a0
         move.b  #255,(a0)
         move.b  #255,1(a0)
-        move.b  #255,2(a0)
         move.b  #255,640(a0)
         move.b  #255,641(a0)
 
-        ; 5. Ramiona / skafander (40x18 na X=20, Y=74)
-        lea     chunky_buf+74*640+20,a0
-        moveq   #17,d1
+        ; 5. Ramiona / skafander (34x14 na X=15, Y=34)
+        lea     chunky_buf+34*640+15,a0
+        moveq   #13,d1
 .hf_sh: move.l  a0,a1
-        moveq   #39,d0
+        moveq   #33,d0
 .hf_sx: move.b  d4,(a1)+
         dbf     d0,.hf_sx
         lea     640(a0),a0
@@ -1135,37 +1123,31 @@ hud_draw_talking_face:
         move.w  hw_vbl_cnt+2,d0
         lsr.w   #2,d0
         and.w   #3,d0
-        lea     chunky_buf+62*640+33,a0
+        lea     chunky_buf+26*640+26,a0
         move.b  #255,d5
         cmp.w   #0,d0
         beq.s   .hf_m0
         cmp.w   #2,d0
         beq.s   .hf_m2
-        ; Usta otwarte: 14x3 px
-        moveq   #13,d1
+        moveq   #11,d1
 .hf_m1: move.b  d5,(a0,d1.w)
         move.b  d3,640(a0,d1.w)
-        move.b  d3,1280(a0,d1.w)
         dbf     d1,.hf_m1
         bra.s   .hf_tx
-.hf_m0: ; Usta zamkniete: cienka kreska 14x1
-        moveq   #13,d1
+.hf_m0: moveq   #11,d1
 .hf_m0l:move.b  d3,(a0,d1.w)
         dbf     d1,.hf_m0l
         bra.s   .hf_tx
-.hf_m2: ; Szerokie otwarcie (mocny akcent): 14x5
-        moveq   #13,d1
+.hf_m2: moveq   #11,d1
 .hf_m2l:move.b  d3,-640(a0,d1.w)
         move.b  d5,(a0,d1.w)
-        move.b  d5,640(a0,d1.w)
-        move.b  d3,1280(a0,d1.w)
-        move.b  d3,1920(a0,d1.w)
+        move.b  d3,640(a0,d1.w)
         dbf     d1,.hf_m2l
 
-.hf_tx: ; 7. Migajaca dioda transmisji radia TX (X=58..63, Y=38..41)
+.hf_tx: ; 7. Migajaca dioda transmisji radia TX (X=48..51, Y=8..11)
         btst    #2,hw_vbl_cnt+3
         beq.s   .hf_dn
-        lea     chunky_buf+38*640+58,a0
+        lea     chunky_buf+8*640+48,a0
         moveq   #3,d1
 .hf_td: move.b  #190,(a0)
         move.b  #190,1(a0)
@@ -1496,6 +1478,7 @@ hud_t_cmd: dc.b "DOWODZTWO SOLARIS  OPERACJA SOLARIS",0
         even
 hud_wave_lbl: dc.b "FALA 1/3",0
 hud_tb_lwave: dc.b $ff
+hud_tb_cnt:   dc.b 2
         even
 hud_tb_lptr:  dc.l $ffffffff
         even
