@@ -237,6 +237,7 @@ fs2_stage_intro_video:
         lea     fs2_proj_verts,a1
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
+        bsr.w   fs2_draw_solaris_starmap ; oryginalna mapa ukladow z m1_vn.txt!
         bra.w   .iv_ui
 
 .iv_sc3:
@@ -404,38 +405,38 @@ fs2_stage_intro_video:
         cmp.w   #150,d3
         bge.s   .tx_2
         lea     fs2_iv_s1a(pc),a2
-        lea     chunky_buf+410*640+36,a3
+        lea     chunky_buf+404*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s1b(pc),a2
-        lea     chunky_buf+428*640+36,a3
+        lea     chunky_buf+422*640+36,a3
         jsr     fs2_draw_mini_text
         bra.w   .tx_sk
 .tx_2:  cmp.w   #300,d3
         bge.s   .tx_3
         lea     fs2_iv_s2a(pc),a2
-        lea     chunky_buf+410*640+36,a3
+        lea     chunky_buf+404*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s2b(pc),a2
-        lea     chunky_buf+428*640+36,a3
+        lea     chunky_buf+422*640+36,a3
         jsr     fs2_draw_mini_text
         bra.w   .tx_sk
 .tx_3:  cmp.w   #450,d3
         bge.s   .tx_4
         lea     fs2_iv_s3a,a2
-        lea     chunky_buf+410*640+36,a3
+        lea     chunky_buf+404*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s3b,a2
-        lea     chunky_buf+428*640+36,a3
+        lea     chunky_buf+422*640+36,a3
         jsr     fs2_draw_mini_text
         bra.s   .tx_sk
 .tx_4:  lea     fs2_iv_s4a,a2
-        lea     chunky_buf+410*640+36,a3
+        lea     chunky_buf+404*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s4b,a2
-        lea     chunky_buf+428*640+36,a3
+        lea     chunky_buf+422*640+36,a3
         jsr     fs2_draw_mini_text
 
-.tx_sk: lea     chunky_buf+452*640+420,a3
+.tx_sk: lea     chunky_buf+450*640+420,a3
         moveq   #'A',d0
         lea     fs2_pr_skip(pc),a2
         jsr     fs2_draw_pad_hint
@@ -470,11 +471,84 @@ fs2_stage_intro_video:
         rts
 
 fs2_iv_hdr_l: dc.b "SOLARIS   AKT I   TASK FORCE 55",0
-fs2_iv_hdr_r: dc.b "FNS ARTEMIS   SEKTOR DURIUS",0
-fs2_iv_s1a: dc.b "XXV WIEK  LUDZKOSC WYRUSZYLA W KOSMOS PODZIELONA",0
-fs2_iv_s1b: dc.b "PO WIELKIEJ WOJNIE KOLONIE PRZYSIEGLY  NIGDY WIECEJ",0
-fs2_iv_s2a: dc.b "40 LAT POZNIEJ  TASK FORCE 55 WCHODZI DO UKLADU DURIUS",0
-fs2_iv_s2b: dc.b "FNS ARTEMIS  KRAZOWNIK LOTNISKOWIEC PIATEJ FLOTY",0
+fs2_iv_hdr_r: dc.b "FNS ARTEMIS   MORIK - DURIUS",0
+fs2_iv_s1a: dc.b "KPT GILES AHAB CAVILL  WITAJ NA POKLADZIE FNS ARTEMIS",0
+fs2_iv_s1b: dc.b "HYBRYDA KRAZOWNIKA I LOTNISKOWCA PIATEJ FLOTY",0
+fs2_iv_s2a: dc.b "KPT MARIS RAMLY  NADESZLY ROZKAZY OD ADM. MATELJANA",0
+fs2_iv_s2b: dc.b "ARTEMIS DOLACZA DO TASK FORCE 55  KIERUNEK: DURIUS",0
+        even
+
+; ============================================================================
+; fs2_draw_solaris_starmap: oryginalna mapa 9 ukladow z m1_vn.txt Solarisa!
+;   Zielony (#55) = Federacja, Zolty (#190) = Durius/Akkad, Czerwony (#184) = Elam
+; ============================================================================
+fs2_draw_solaris_starmap:
+        movem.l d0-d4/a0-a4,-(sp)
+        lea     .sm_nodes(pc),a4
+        moveq   #8,d4
+.sm_lp: move.w  (a4)+,d0                ; x
+        move.w  (a4)+,d1                ; y
+        move.b  (a4)+,d2                ; kolor
+        addq.l  #1,a4                   ; pad
+        move.l  (a4)+,a2                ; nazwa
+        lea     chunky_buf,a0
+        move.w  d1,d3
+        mulu.w  #640,d3
+        add.l   d3,a0
+        add.w   d0,a0
+        ; 5x5 swiecacy wezel ukladu
+        move.b  d2,-641(a0)
+        move.b  d2,-640(a0)
+        move.b  d2,-639(a0)
+        move.b  d2,-1(a0)
+        move.b  #255,(a0)
+        move.b  d2,1(a0)
+        move.b  d2,639(a0)
+        move.b  d2,640(a0)
+        move.b  d2,641(a0)
+        lea     8(a0),a3
+        sub.w   #4*640,a3
+        jsr     fs2_draw_mini_text
+        dbf     d4,.sm_lp
+        movem.l (sp)+,d0-d4/a0-a4
+        rts
+.sm_nodes:
+        dc.w 160,210
+        dc.b 55,0
+        dc.l .sm_bast
+        dc.w 204,225
+        dc.b 55,0
+        dc.l .sm_shen
+        dc.w 275,225
+        dc.b 55,0
+        dc.l .sm_morik
+        dc.w 352,250
+        dc.b 190,0
+        dc.l .sm_durius
+        dc.w 416,240
+        dc.b 190,0
+        dc.l .sm_akkad
+        dc.w 192,125
+        dc.b 184,0
+        dc.l .sm_alph
+        dc.w 243,145
+        dc.b 184,0
+        dc.l .sm_acti
+        dc.w 358,150
+        dc.b 184,0
+        dc.l .sm_makk
+        dc.w 403,140
+        dc.b 184,0
+        dc.l .sm_qass
+.sm_bast:   dc.b "BAST",0
+.sm_shen:   dc.b "SHEN KUO",0
+.sm_morik:  dc.b "MORIK",0
+.sm_durius: dc.b "DURIUS",0
+.sm_akkad:  dc.b "AKKAD",0
+.sm_alph:   dc.b "ALPHARD",0
+.sm_acti:   dc.b "ACTIUM",0
+.sm_makk:   dc.b "MAKKAH",0
+.sm_qass:   dc.b "QASSAN",0
         even
 
 fs2_stage_main_hall:
