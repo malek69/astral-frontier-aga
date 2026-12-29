@@ -420,6 +420,7 @@ fs2_update_and_draw_world:
         move.w  #128,d7
         jsr     aura3d_draw_starfield
 
+        clr.b   fs2_tgt_onscreen        ; reset przed petla (naprawia znikajace strzalki celu!)
         lea     fs2_ships,a4
         moveq   #FS2_MAX_SHIPS-1,d7
 
@@ -739,13 +740,18 @@ fs2_update_and_draw_world:
         bne.s   .sh_nx
         move.w  24(a4),fs2_tgt_hull
         move.b  28(a4),fs2_tgt_type
-        move.l  8(a4),d0
-        sub.l   cam_z,d0
+        move.l  (a4),d0
+        sub.l   cam_x,d0
+        bpl.s   .dx_p
+        neg.l   d0
+.dx_p:  move.l  8(a4),d1
+        sub.l   cam_z,d1
+        bpl.s   .dz_p
+        neg.l   d1
+.dz_p:  add.l   d1,d0
         asr.l   #8,d0
         asr.l   #6,d0
-        bpl.s   .dz_p
-        neg.w   d0
-.dz_p:  lsr.w   #2,d0
+        lsr.w   #2,d0
         cmp.w   #999,d0
         ble.s   .dz_ok
         move.w  #999,d0
