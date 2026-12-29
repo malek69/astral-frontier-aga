@@ -103,7 +103,7 @@ fs2_ttl_5:      dc.b "START   SPACJA   LPM",0
 fs2_check_victory:
         tst.w   fs2_kills
         beq.w   .cv_dn
-        cmp.w   #2,fs2_stage
+        cmp.b   #4,se_stage             ; solaris_events_step ustawia se_stage = 4 po Fali 3!
         bne.w   .cv_dn
         movem.l d0-d7/a0-a3,-(sp)
         jsr     fs2_play_voice_victory
