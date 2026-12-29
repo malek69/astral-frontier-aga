@@ -1,19 +1,69 @@
         lea     fs2_vic_4(pc),a2
-        lea     chunky_buf+234*640+200,a3
+        lea     chunky_buf+202*640+136,a3
         jsr     fs2_draw_mini_text
 
         move.w  fs2_kills,d0
         lea     fs2_num_buf,a2
         jsr     fs2_u16_to_3dec
         lea     fs2_num_buf,a2
-        lea     chunky_buf+234*640+354,a3
+        lea     chunky_buf+202*640+360,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_hull(pc),a2
+        lea     chunky_buf+222*640+136,a3
+        jsr     fs2_draw_mini_text
+        move.w  player_hull,d0
+        bpl.s   .vh_pos
+        moveq   #0,d0
+.vh_pos:lea     fs2_num_buf,a2
+        jsr     fs2_u16_to_3dec
+        lea     fs2_num_buf,a2
+        lea     chunky_buf+222*640+360,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_shd(pc),a2
+        lea     chunky_buf+242*640+136,a3
+        jsr     fs2_draw_mini_text
+        move.w  player_shield,d0
+        bpl.s   .vs_pos
+        moveq   #0,d0
+.vs_pos:lea     fs2_num_buf,a2
+        jsr     fs2_u16_to_3dec
+        lea     fs2_num_buf,a2
+        lea     chunky_buf+242*640+360,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_vic_wave(pc),a2
+        lea     chunky_buf+262*640+136,a3
+        jsr     fs2_draw_mini_text
+        move.b  se_wave,d0
+        add.b   #'1',d0
+        lea     hud_wave_lbl,a2
+        move.b  d0,5(a2)
+        lea     chunky_buf+262*640+360,a3
         jsr     fs2_draw_mini_text
 
         jsr     fs2_get_pilot_rank_ptr
-        lea     chunky_buf+254*640+200,a3
+        lea     chunky_buf+286*640+136,a3
         jsr     fs2_draw_mini_text
 
-        lea     chunky_buf+278*640+220,a3
+        ; Zapowiedz nastepnej operacji kampanii
+        lea     fs2_vic_next(pc),a2
+        lea     chunky_buf+308*640+136,a3
+        jsr     fs2_draw_mini_text
+        move.w  fs2_campaign_mission,d0
+        addq.w  #1,d0
+        cmp.w   #9,d0
+        bgt.s   .vn_fin
+        lsl.w   #2,d0
+        lea     vp_camp_titles,a0
+        move.l  (a0,d0.w),a2
+        bra.s   .vn_dr
+.vn_fin:lea     fs2_vic_fin(pc),a2
+.vn_dr: lea     chunky_buf+308*640+300,a3
+        jsr     fs2_draw_mini_text
+
+        lea     chunky_buf+336*640+210,a3
         moveq   #'A',d0
         lea     fs2_vic_5(pc),a2
         jsr     fs2_draw_pad_hint
@@ -79,10 +129,15 @@
         movem.l (sp)+,d0-d7/a0-a3
 .cv_dn: rts
 
-fs2_vic_1:      dc.b "OPERACJA SOLARIS ZAKONCZONA",0
+fs2_vic_1:      dc.b "RAPORT PO MISJI   OPERACJA UKONCZONA",0
 fs2_vic_2:      dc.b "SEKTOR CAPELLA ZABEZPIECZONY",0
 fs2_vic_3:      dc.b "ESKADRA VIPER UTRZYMALA POZYCJE",0
 fs2_vic_4:      dc.b "POTWIERDZONE ZESTRZELENIA",0
+fs2_vic_hull:   dc.b "POZOSTALY KADLUB",0
+fs2_vic_shd:    dc.b "POZOSTALE TARCZE",0
+fs2_vic_wave:   dc.b "OSIAGNIETA FALA",0
+fs2_vic_next:   dc.b "NASTEPNA OPERACJA",0
+fs2_vic_fin:    dc.b "KONTYNUACJA KAMPANII",0
 fs2_vic_5:      dc.b "DALEJ   SPACJA   LPM",0
         even
 

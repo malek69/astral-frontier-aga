@@ -52,8 +52,14 @@ fs2_render_space_skybox:
         moveq   #0,d1
         move.w  cam_yaw,d4
         asl.w   #1,d4
+        move.w  fs2_campaign_mission,d0 ; unikalny kadr mglawicy per misja (0% CPU!)
+        mulu.w  #43,d0
+        add.w   d0,d4
         move.w  cam_pitch,d5
         asl.w   #1,d5
+        move.w  fs2_campaign_mission,d0
+        mulu.w  #71,d0
+        add.w   d0,d5
         moveq   #0,d6
         move.w  #816,d7
 .nc_y:  moveq   #0,d0
@@ -112,8 +118,14 @@ fs2_render_space_skybox:
         moveq   #0,d1                   ; wyzeruj starsze bity d1.w (indeks 0..255 w teksturze mglawicy!)
         move.w  cam_yaw,d4
         asl.w   #1,d4                   ; u_offset (0..255)
+        move.w  fs2_campaign_mission,d0 ; unikalny kadr mglawicy per misja (0% CPU!)
+        mulu.w  #43,d0
+        add.w   d0,d4
         move.w  cam_pitch,d5
         asl.w   #1,d5                   ; v_offset (0..255)
+        move.w  fs2_campaign_mission,d0
+        mulu.w  #71,d0
+        add.w   d0,d5
         moveq   #0,d6                   ; y = 0..476 (krok 4: 4x szybciej na THEA1200!)
         move.w  #816,d7                 ; krok 8.8 u_step x8 (1 probka / 8 px)
 .nb_y:  moveq   #0,d0
@@ -1030,6 +1042,7 @@ fs2_init_campaign_mission:
         clr.w   fs2_boom_timer
         clr.b   fs2_betty_hull_warned
         clr.b   solaris_inited          ; TM-050: przebuduj solaris_objs dla nowej misji!
+        clr.b   fs2_sky_cache_ok        ; przelicz mglawice dla nowej misji!
         clr.w   fs2_stage
         move.w  #100,player_shield
         ; TM-047: startowy ciag 55 (plynne wejscie do walki bez mijania formacji)

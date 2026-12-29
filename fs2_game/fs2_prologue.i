@@ -429,9 +429,9 @@ fs2_stage_intro_video:
         bsr.w   fs2_wait_release
         rts
 
-fs2_iv_s1a: dc.b "XXV WIEK  LUDZKOSC WYRUSZYLA W KOSMOS NIE JAKO ZJEDNOCZONA RASA",0
+fs2_iv_s1a: dc.b "XXV WIEK  LUDZKOSC WYRUSZYLA W KOSMOS PODZIELONA",0
 fs2_iv_s1b: dc.b "PO WIELKIEJ WOJNIE KOLONIE PRZYSIEGLY  NIGDY WIECEJ",0
-fs2_iv_s2a: dc.b "MINELO 40 LAT  FEDERACJA WYSYLA TASK FORCE 55 DO UKLADU DURIUS",0
+fs2_iv_s2a: dc.b "40 LAT POZNIEJ  TASK FORCE 55 WCHODZI DO UKLADU DURIUS",0
 fs2_iv_s2b: dc.b "FNS ARTEMIS  KRAZOWNIK LOTNISKOWIEC PIATEJ FLOTY",0
         even
 
@@ -737,9 +737,18 @@ fs2_stage_cmd_briefing:
         lea     chunky_buf+314*640+28,a3
         jsr     fs2_draw_mini_text
         lea     fs2_disk_mis_buf+64,a2
-        lea     chunky_buf+336*640+28,a3
+        tst.b   (a2)
+        bne.s   .cb_g1
+        move.w  fs2_campaign_mission,d0
+        cmp.w   #9,d0
+        ble.s   .cb_gf
+        moveq   #9,d0
+.cb_gf: lsl.w   #2,d0
+        lea     vp_camp_briefs,a0
+        move.l  (a0,d0.w),a2
+.cb_g1: lea     chunky_buf+336*640+28,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_disk_mis_buf+128,a2
+        lea     fs2_vn_waves(pc),a2
         lea     chunky_buf+356*640+28,a3
         jsr     fs2_draw_mini_text
 
@@ -777,14 +786,26 @@ fs2_stage_cmd_briefing:
         tst.b   fs2_loadout_pri
         beq.s   .cb_p
         lea     fs2_mb_eqp_p1(pc),a2
-.cb_p:  lea     chunky_buf+296*640+444,a3
+.cb_p:  lea     chunky_buf+290*640+444,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_mb_eqp_pd0(pc),a2
+        tst.b   fs2_loadout_pri
+        beq.s   .cb_pd
+        lea     fs2_mb_eqp_pd1(pc),a2
+.cb_pd: lea     chunky_buf+308*640+444,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp_s0(pc),a2
         tst.b   fs2_loadout_sec
         beq.s   .cb_s
         lea     fs2_mb_eqp_s1(pc),a2
-.cb_s:  lea     chunky_buf+334*640+444,a3
+.cb_s:  lea     chunky_buf+332*640+444,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_mb_eqp_sd0(pc),a2
+        tst.b   fs2_loadout_sec
+        beq.s   .cb_sd
+        lea     fs2_mb_eqp_sd1(pc),a2
+.cb_sd: lea     chunky_buf+350*640+444,a3
         jsr     fs2_draw_mini_text
 
         ; 6. Dolny pasek startu misji bojowej (X=16, Y=388, W=608, H=62)
@@ -875,6 +896,7 @@ fs2_vn_page:     dc.w 0
     even
 fs2_vn_hdr:      dc.b "KOMUNIKATOR FLOTY SOLARIS   TRANSKRYPT VN",0
 fs2_vn_goal_hdr: dc.b "CELE OPERACJI TASK FORCE 55",0
+fs2_vn_waves:    dc.b "FALE: 1 ZWIAD  2 NEPHILIM  3 CRUISER",0
 fs2_vn_next:     dc.b "START MISJI",0
 fs2_vn_pad_x:    dc.b "BRON GL.",0
 fs2_vn_pad_y:    dc.b "RAKIETY",0
@@ -888,7 +910,8 @@ fs2_cycle_mission:
         cmp.w   #29,fs2_campaign_mission
         blt.s   .cm_ok
         clr.w   fs2_campaign_mission
-.cm_ok: move.w  fs2_campaign_mission,d0
+.cm_ok: clr.b   fs2_sky_cache_ok
+        move.w  fs2_campaign_mission,d0
         jsr     fs2_load_disk_mission
         rts
 
@@ -1017,8 +1040,12 @@ fs2_hz_arch:     dc.b "KLAWISZ 3     POWTORZ PRZELOT NAD FNS ARTEMIS",0
 fs2_cb_hdr:      dc.b "FLEET COMMUNIQUE   FNS ARTEMIS   KPT CAVILL",0
 fs2_mb_eqp_p0:   dc.b "1: DZIALKA  MAXIM",0
 fs2_mb_eqp_p1:   dc.b "1: DZIALKA  PROM / VULCAN",0
+fs2_mb_eqp_pd0:  dc.b "   DMG 12  SZYBKIE  CYJAN",0
+fs2_mb_eqp_pd1:  dc.b "   DMG 24  CIEZKIE  ZLOTO",0
 fs2_mb_eqp_s0:   dc.b "2: RAKIETY  RAPIER",0
 fs2_mb_eqp_s1:   dc.b "2: RAKIETY  PHALANX TORP",0
+fs2_mb_eqp_sd0:  dc.b "   SZYBKA  MYSLIWCE",0
+fs2_mb_eqp_sd1:  dc.b "   CIEZKA  KRAZOWNIKI",0
 fs2_mb_go:       dc.b "SPACJA  LPM   START MISJI BOJOWEJ",0
         even
 
@@ -1234,7 +1261,7 @@ fs2_fin_t2: dc.b "FNS ARTEMIS I ESKADRA VIPER WRACAJA DO BAZY FLOTY",0
 fs2_fin_s0: dc.b "LACZNE ZESTRZELENIA",0
 fs2_fin_s1: dc.b "UKONCZONE MISJE      029 / 029",0
 fs2_fin_c0: dc.b "ORYGINALNY SOLARIS   0RPH3U5  HARD LIGHT PRODUCTIONS",0
-fs2_fin_c1: dc.b "KONWERSJA AMIGA AGA  ASTRAL FRONTIER   AURA3D V2.0.5",0
+fs2_fin_c1: dc.b "KONWERSJA AMIGA AGA  ASTRAL FRONTIER   AURA3D V2.1.0",0
 fs2_fin_c2: dc.b "DZIEKUJEMY ZA GRE    TASK FORCE 55",0
 fs2_fin_ha: dc.b "NOWA KAMPANIA",0
 fs2_fin_hb: dc.b "POWROT DO HANGARU",0
@@ -1254,9 +1281,9 @@ fs2_sky_nebula: incbin "data/sky_nebula.raw"
 
         section rom_p,data_p
         even
-fs2_iv_s3a: dc.b "FNS ARTEMIS ODPOWIADA OGNIEM ZE WSZYSTKICH WIEZYCZEK ARTYLERYJSKICH.",0
-fs2_iv_s3b: dc.b "ESKADRA ALPHA STARTUJE Z POKLADU, BY ZATRZYMAC INWAZJE QAHTADNAN.",0
-fs2_iv_s4a: dc.b "PORUCZNIK ROSS - TWOJ MYSLIWIEC VIPER DEFENDER JEST GOTOWY DO STARTU.",0
-fs2_iv_s4b: dc.b "DOLACZ DO ESKADRY ALPHA I BRON SEKTORA DURIUS. POWODZENIA, PILOCIE!",0
+fs2_iv_s3a: dc.b "FNS ARTEMIS ODPOWIADA OGNIEM ZE WSZYSTKICH WIEZYCZEK",0
+fs2_iv_s3b: dc.b "ESKADRA ALPHA STARTUJE, BY ZATRZYMAC FLOTE QAHTADNAN",0
+fs2_iv_s4a: dc.b "PORUCZNIK ROSS  TWOJ VIPER DEFENDER GOTOWY DO STARTU",0
+fs2_iv_s4b: dc.b "DOLACZ DO ESKADRY ALPHA I BRON SEKTORA DURIUS!",0
         even
         section code,code

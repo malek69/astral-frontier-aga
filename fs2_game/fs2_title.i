@@ -115,21 +115,15 @@ fs2_check_victory:
 
         jsr     fs2_render_space_skybox
 
-        ; Ramka podsumowania misji GTVA (X=24..296, Y=48..196)
-        lea     chunky_buf+158*640+184,a0
-        move.w  #271,d0
-.vh_lp: move.b  #158,(a0,d0.w)
-        move.b  #158,148*640(a0,d0.w)
-        move.b  #148,28*640(a0,d0.w)
-        dbf     d0,.vh_lp
-        move.w  #148,d1
-.vv_lp: move.b  #158,(a0)
-        move.b  #158,271(a0)
-        adda.w  #640,a0
-        dbf     d1,.vv_lp
+        ; Szeroki panel raportu po misji (Debriefing, X=96, Y=108, W=448, H=256)
+        move.w  #96,d0
+        move.w  #108,d1
+        move.w  #448,d2
+        move.w  #256,d3
+        jsr     ui_draw_panel
 
         lea     fs2_vic_1(pc),a2
-        lea     chunky_buf+168*640+228,a3
+        lea     chunky_buf+124*640+136,a3
         jsr     fs2_draw_mini_text
 
         move.w  fs2_campaign_mission,d0
@@ -142,10 +136,10 @@ fs2_check_victory:
         lea     fs2_camp_vic_ptrs,a0
         move.l  (a0,d0.w),a2
 .vc_p_dr:
-        lea     chunky_buf+198*640+200,a3
+        lea     chunky_buf+152*640+136,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_vic_3(pc),a2
-        lea     chunky_buf+216*640+200,a3
+        lea     chunky_buf+172*640+136,a3
         jsr     fs2_draw_mini_text
 
