@@ -1,135 +1,166 @@
         section code,code
 ; ============================================================================
-; paula_mixer.i - Dual-Bus Mikser Paula (TM-051)
-;   AUD0/1: Muzyka stereo (28150 Hz)
-;   AUD2:   SFX (lasery, plazma, rakiety, wybuchy) - nigdy nie przerywa glosu!
-;   AUD3:   GLOS (skrzydlowi, Betty, radio) - pelne zdania do 2.33 s bez ucinania!
+; paula_mixer.i - Programowy Mikser 14-bit Paula (styl UNZ / R4aCPC @ 28150 Hz)
+;   Miksuje w CPU do pary buforow (a2=hi 8-bit, a3=lo 6-bit):
+;     - muzyka (8-bit signed @ 28150 Hz, petla + auto-ducking podczas glosu)
+;     - 2 niezalezne glosy SFX (16-bit signed BE @ 28150 Hz)
+;     - glos / radio Betty (16-bit signed BE @ 16 kHz -> resampling 16.16)
+;   Twarda saturacja [-32768..+32767] + bezszwowy podzial na hi (vol=64) i lo (vol=1)!
 ; ============================================================================
 p14_fill_mus_blk:
-        movem.l d0-d2/d6-d7/a1,-(sp)
-        move.l  p14_mus_ptr,a1
-        move.l  p14_mus_pos,d6
+        movem.l d0-d7/a0-a6,-(sp)
+        move.l  p14_mus_ptr,a1          ; a1 = kursor muzyki
+        move.l  p14_mus_pos,d6          ; d6 = pozycja w muzyce
+        move.l  p14_mus_len,d5          ; d5 = dlugosc muzyki
+        move.l  p14_sfx0_ptr,a4         ; a4 = SFX slot 0
+        move.l  p14_sfx1_ptr,a5         ; a5 = SFX slot 1
+        move.l  p14_vox_base,a6         ; a6 = glos Betty (16 kHz)
         move.w  #P14_MUS_BLK-1,d7
-.mlp:   moveq   #0,d2
+
+.mlp:
+        moveq   #0,d0                   ; akumulator 32-bit signed
+
+        ; --- 1. Muzyka (8-bit signed @ 28150 Hz -> skala 14-bit) ---
         tst.b   p14_mute_flag
-        bne.s   .mwr
-        move.l  p14_mus_len,d0
-        beq.s   .mwr
-        move.b  (a1)+,d2
+        bne.s   .no_mus
+        tst.l   d5
+        beq.s   .no_mus
+        move.b  (a1)+,d1
+        ext.w   d1
+        ; Auto-ducking podczas glosu: << 5 (~50%) zamiast << 6 (pelna)
+        tst.l   p14_vox_len
+        beq.s   .m_full
+        asl.w   #5,d1
+        bra.s   .m_add
+.m_full:
+        asl.w   #6,d1
+.m_add: ext.l   d1
+        add.l   d1,d0
         addq.l  #1,d6
-        cmp.l   d6,d0
-        bgt.s   .mwr
+        cmp.l   d5,d6
+        blt.s   .no_mus
         moveq   #0,d6
         move.l  p14_mus_base,a1
-.mwr:   move.b  d2,(a2)+
+.no_mus:
+
+        ; --- 2. SFX slot 0 (16-bit signed BE @ 28150 Hz) ---
+        tst.l   p14_sfx0_rem
+        beq.s   .no_s0
+        move.w  (a4)+,d1
+        asr.w   #1,d1                   ; czysty headroom (-6 dB)
+        ext.l   d1
+        add.l   d1,d0
+        subq.l  #1,p14_sfx0_rem
+.no_s0:
+
+        ; --- 3. SFX slot 1 (16-bit signed BE @ 28150 Hz) ---
+        tst.l   p14_sfx1_rem
+        beq.s   .no_s1
+        move.w  (a5)+,d1
+        asr.w   #1,d1
+        ext.l   d1
+        add.l   d1,d0
+        subq.l  #1,p14_sfx1_rem
+.no_s1:
+
+        ; --- 4. Glos / radio Betty (16-bit signed BE @ 16 kHz -> resampling 16.16) ---
+        tst.l   p14_vox_len
+        beq.s   .no_vx
+        move.l  p14_vox_phase,d2
+        move.l  d2,d3
+        lsr.l   #8,d3
+        lsr.l   #8,d3                   ; indeks probki (integer)
+        cmp.l   p14_vox_len,d3
+        bhs.s   .vx_end
+        add.l   d3,d3                   ; * 2 bajty (16-bit)
+        move.w  (a6,d3.l),d1
+        asr.w   #1,d1                   ; czytelny poziom glosu
+        ext.l   d1
+        add.l   d1,d0
+        add.l   #P14_VOX_STEP,d2
+        move.l  d2,p14_vox_phase
+        bra.s   .no_vx
+.vx_end:
+        clr.l   p14_vox_len
+        clr.l   p14_vox_phase
+.no_vx:
+
+        ; --- 5. Saturacja [-32768..+32767] -> podzial 14-bit: hi (vol=64) + lo (vol=1) ---
+        cmp.l   #32767,d0
+        ble.s   .sat_lo
+        move.l  #32767,d0
+.sat_lo:
+        cmp.l   #-32768,d0
+        bge.s   .sat_ok
+        move.l  #-32768,d0
+.sat_ok:
+        move.w  d0,d1
+        asr.w   #8,d1                   ; hi = gorne 8 bitow signed
+        move.b  d1,(a2)+
+        asl.w   #8,d1
+        sub.w   d1,d0                   ; reszta
+        asr.w   #2,d0                   ; lo = dolne 6 bitow signed (vol=1)
+        move.b  d0,(a3)+
+
         dbf     d7,.mlp
+
         move.l  a1,p14_mus_ptr
         move.l  d6,p14_mus_pos
-        movem.l (sp)+,d0-d2/d6-d7/a1
+        move.l  a4,p14_sfx0_ptr
+        move.l  a5,p14_sfx1_ptr
+        movem.l (sp)+,d0-d7/a0-a6
         rts
 
 ; ----------------------------------------------------------------------------
 ; p14_trigger_sfx:
-;   a0 = zrodlo 16-bit signed PCM BE
+;   a0   = zrodlo 16-bit signed PCM BE (w Fast/ROM RAM, bez kopiowania!)
 ;   d0.l = liczba probek
-;   d1.w = priorytet / szyna (0..2 = AUD2 SFX, 3..5 = AUD3 GLOS/RADIO)
+;   d1.w = priorytet / szyna (0..2 = SFX 28150 Hz, 3..5 = GLOS/RADIO 16 kHz)
 ; ----------------------------------------------------------------------------
 p14_trigger_sfx:
-        movem.l d0-d4/a0-a2/a6,-(sp)
+        movem.l d0-d3/a0,-(sp)
+        tst.l   d0
+        ble.w   .trg_done
         cmp.w   #3,d1
-        bge.w   .trg_vox
+        bge.s   .trg_vox
 
-        ; --- SZYNA AUD2: SFX z 2-glosowym mikserem addytywnym (TM-093!) ---
-        cmp.l   #P14_SFX_SMP,d0
-        ble.s   .slen_ok
-        move.l  #P14_SFX_SMP,d0
-.slen_ok:
-        lea     p14_sfx_b0,a1
-        move.l  d0,d2
-        lsr.l   #1,d2                   ; slowa dla AUD2LEN
-        move.l  d0,d3
-        subq.l  #1,d3
-        bmi.w   .trg_done
-
-        ; Jesli na AUD2 juz gra inny SFX, ZMIKSUJ addytywnie z saturacja [-127..+127]!
-        tst.w   p14_dma_active
-        beq.s   .scv_fresh
-.scv_mix:
-        move.w  (a0)+,d4
-        asr.w   #8,d4                   ; nowa probka -128..+127
-        move.b  (a1),d1
-        ext.w   d1                      ; istniejaca probka -128..+127
-        add.w   d1,d4
-        cmp.w   #127,d4
-        ble.s   .sm_lo
-        moveq   #127,d4
-.sm_lo: cmp.w   #-127,d4
-        bge.s   .sm_wr
-        move.w  #-127,d4
-.sm_wr: move.b  d4,(a1)+
-        dbf     d3,.scv_mix
-        bra.s   .scv_len
-
-.scv_fresh:
-.scv:   move.w  (a0)+,d4
-        asr.w   #8,d4
-        move.b  d4,(a1)+
-        dbf     d3,.scv
-
-.scv_len:
-        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 3 (32-bit!)
+        ; --- SFX (2 glosy w Fast RAM, zero kopiowania do Chip RAM!) ---
+        tst.l   p14_sfx0_rem
+        beq.s   .use_s0
+        tst.l   p14_sfx1_rem
+        beq.s   .use_s1
+        ; Oba zajete -> nadpisz ten, ktoremu mniej zostalo
+        move.l  p14_sfx0_rem,d2
+        cmp.l   p14_sfx1_rem,d2
+        bgt.s   .use_s1
+.use_s0:
+        move.l  a0,p14_sfx0_ptr
+        move.l  d0,p14_sfx0_rem
+        bra.s   .s_tmr
+.use_s1:
+        move.l  a0,p14_sfx1_ptr
+        move.l  d0,p14_sfx1_rem
+.s_tmr:
+        ; Czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 3
         move.l  d0,d3
         mulu.l  #50,d3
         divu.l  #28150,d3
         addq.w  #3,d3
         cmp.w   p14_dma_active,d3
-        ble.s   .scv_tm
+        ble.s   .trg_done
         move.w  d3,p14_dma_active
-.scv_tm:
-        ; ZAWSZE restartuj DMA AUD2 na p14_sfx_b0 (bo VBL qzero przelacza AUD2LC na p14_zero_b0!)
-        move.b  #1,p14_sfx_running
-
-        lea     $dff000,a6
-        move.w  #$0004,$96(a6)          ; wylacz tylko AUD2 (nie ruszaj AUD3!)
-        ; TM-086: odczekaj 2 linie rastra (wymaganie sprzetowe Paula DMA!)
-        moveq   #2,d4
-.w_s1:  move.b  $6(a6),d3
-.w_s2:  cmp.b   $6(a6),d3
-        beq.s   .w_s2
-        dbf     d4,.w_s1
-        move.l  #p14_sfx_b0,$c0(a6)
-        move.w  d2,$c4(a6)
-        move.w  #126,$c6(a6)
-        move.w  #64,$c8(a6)
-        move.w  #$8204,$96(a6)          ; wlacz AUD2
-        ; TM-081: NIE nadpisuj AUD2LC natychmiast! Kolejkuj zero na nastepna klatke VBL!
-        move.b  #1,p14_sfx_qzero
-        bra.w   .trg_done
+        bra.s   .trg_done
 
 .trg_vox:
-        ; --- SZYNA AUD3: GLOS / SKRZYDLOWI / BETTY / RADIO (do 2.33 s!) ---
-        ; Nie przerywaj wlasnego glosu w pol slowa jesli jeszcze trwa (chyba ze alert d1==5!)
+        ; --- GLOS / BETTY / RADIO (16 kHz -> resampling w mikserze CPU!) ---
         cmp.w   #5,d1
         bge.s   .v_go
         tst.w   p14_vox_active
-        bne.w   .trg_done
+        bne.s   .trg_done
 .v_go:
-        cmp.l   #P14_VOX_SMP,d0
-        ble.s   .vlen_ok
-        move.l  #P14_VOX_SMP,d0
-.vlen_ok:
-        lea     p14_vox_b0,a1
-        move.l  d0,d2
-        lsr.l   #1,d2                   ; slowa dla AUD3LEN (max 32768)
-        move.l  d0,d3
-        subq.l  #1,d3
-        bmi.w   .trg_done
-.vcv:   move.w  (a0)+,d4
-        asr.w   #8,d4
-        move.b  d4,(a1)+
-        dbf     d3,.vcv
-
-        ; Dokladny czas trwania w klatkach 50 Hz: (samples * 50) / 16000 + 4 (AUD3 @ 16 kHz!)
+        move.l  a0,p14_vox_base
+        move.l  d0,p14_vox_len
+        clr.l   p14_vox_phase
         move.l  d0,d3
         mulu.l  #50,d3
         divu.l  #16000,d3
@@ -137,83 +168,47 @@ p14_trigger_sfx:
         move.w  d3,p14_vox_active
         move.w  d3,p14_voice_hold
 
-        lea     $dff000,a6
-        move.w  #$0008,$96(a6)          ; wylacz tylko AUD3 (nie ruszaj AUD2!)
-        ; TM-086: odczekaj 2 linie rastra (wymaganie sprzetowe Paula DMA!)
-        moveq   #2,d4
-.w_v1:  move.b  $6(a6),d3
-.w_v2:  cmp.b   $6(a6),d3
-        beq.s   .w_v2
-        dbf     d4,.w_v1
-        move.l  #p14_vox_b0,$d0(a6)
-        move.w  d2,$d4(a6)
-        move.w  #222,$d6(a6)            ; 16 kHz (period=222 -> do 4.01 s!)
-        move.w  #44,$d8(a6)             ; glos/radio wyrazniejszy na tle laserow!
-        move.w  #$8208,$96(a6)          ; wlacz AUD3
-        ; TM-081: NIE nadpisuj AUD3LC natychmiast! Kolejkuj zero na nastepna klatke VBL!
-        move.b  #1,p14_vox_qzero
-
 .trg_done:
-        movem.l (sp)+,d0-d4/a0-a2/a6
+        movem.l (sp)+,d0-d3/a0
         rts
 
 pt_music:
 paula14_mix_frame:
-        movem.l d0/a2/a6,-(sp)
-        ; TM-089: KRYTYCZNY FIX! Zabezpieczenie przed podwojnym tickiem w jednej ramce VBL!
-        ; (Wczesniej pt_music + fs2_audio_tick odliczaly timery glosow i SFX 2x za szybko!)
+        movem.l d0/a2-a3/a6,-(sp)
+        ; Deduplikacja po hw_vbl_cnt (1 tick na ramke VBL!)
         move.l  hw_vbl_cnt,d0
         cmp.l   p14_last_vbl,d0
         beq.w   .mx_dn
         move.l  d0,p14_last_vbl
 
         lea     $dff000,a6
-        tst.b   p14_mute_flag
-        bne.s   .m_off
-        tst.l   p14_mus_len
-        beq.s   .m_off
-        ; Auto-ducking muzyki: 26 normalnie (wyzszy SNR 8-bit), 12 podczas glosu pilota!
-        moveq   #26,d0
-        tst.w   p14_vox_active
-        beq.s   .m_vol
-        moveq   #12,d0
-.m_vol: move.w  d0,$a8(a6)
-        move.w  d0,$b8(a6)
         move.w  $1e(a6),d0
         btst    #7,d0
-        beq.s   .chk_sfx
-        move.w  #$0180,$9c(a6)
+        beq.s   .chk_tmr
+        move.w  #$0180,$9c(a6)          ; skasuj AUD0 IRQ flag
         tst.w   p14_buf_idx
         bne.s   .q_b1
+        ; Buf 0 skonczyl -> zakolejkuj gotowy Buf 0 (na nastepny po Buf 1), wypelnij Buf 0!
         move.w  #1,p14_buf_idx
         lea     p14_mus_b0,a2
+        lea     p14_lo_b0,a3
         bsr.w   p14_fill_mus_blk
         move.l  #p14_mus_b0,$a0(a6)
         move.l  #p14_mus_b0,$b0(a6)
-        bra.s   .chk_sfx
-.q_b1:  clr.w   p14_buf_idx
+        move.l  #p14_lo_b0,$c0(a6)
+        move.l  #p14_lo_b0,$d0(a6)
+        bra.s   .chk_tmr
+.q_b1:
+        clr.w   p14_buf_idx
         lea     p14_mus_b1,a2
+        lea     p14_lo_b1,a3
         bsr.w   p14_fill_mus_blk
         move.l  #p14_mus_b1,$a0(a6)
         move.l  #p14_mus_b1,$b0(a6)
-        bra.s   .chk_sfx
-.m_off: clr.w   $a8(a6)
-        clr.w   $b8(a6)
+        move.l  #p14_lo_b1,$c0(a6)
+        move.l  #p14_lo_b1,$d0(a6)
 
-.chk_sfx:
-        ; TM-081: zakolejkuj p14_zero_b0 dopiero PO 1 pelnej ramce VBL (20 ms >> 2 linie rastra!)
-        tst.b   p14_sfx_qzero
-        beq.s   .no_sqz
-        clr.b   p14_sfx_qzero
-        move.l  #p14_zero_b0,$c0(a6)
-        move.w  #64,$c4(a6)
-.no_sqz:
-        tst.b   p14_vox_qzero
-        beq.s   .no_vqz
-        clr.b   p14_vox_qzero
-        move.l  #p14_zero_b0,$d0(a6)
-        move.w  #64,$d4(a6)
-.no_vqz:
+.chk_tmr:
         tst.w   p14_voice_hold
         beq.s   .chk_dma
         subq.w  #1,p14_voice_hold
@@ -221,16 +216,11 @@ paula14_mix_frame:
         tst.w   p14_dma_active
         beq.s   .chk_vox
         subq.w  #1,p14_dma_active
-        bne.s   .chk_vox
-        clr.b   p14_sfx_running
-        clr.w   $c8(a6)
 .chk_vox:
         tst.w   p14_vox_active
         beq.s   .mx_dn
         subq.w  #1,p14_vox_active
-        bne.s   .mx_dn
-        clr.w   $d8(a6)
-.mx_dn: movem.l (sp)+,d0/a2/a6
+.mx_dn: movem.l (sp)+,d0/a2-a3/a6
         rts
 
         section aura_bss,data_p
@@ -248,6 +238,13 @@ p14_mus_len:     ds.l 1
 p14_mus_base:    ds.l 1
 p14_mus_ptr:     ds.l 1
 p14_mus_pos:     ds.l 1
+p14_sfx0_ptr:    ds.l 1
+p14_sfx0_rem:    ds.l 1
+p14_sfx1_ptr:    ds.l 1
+p14_sfx1_rem:    ds.l 1
+p14_vox_base:    ds.l 1
+p14_vox_len:     ds.l 1
+p14_vox_phase:   ds.l 1
 p14_dma_active:  ds.w 1
 p14_sfx_prio:    ds.w 1
 p14_vox_active:  ds.w 1
