@@ -7,6 +7,7 @@ draw_mesh_v2:
     move.w  (a0)+,d7                ; liczba trojkatow
     subq.w  #1,d7
     bmi.w   .dm_done
+    move.w  a3d_flash_boost,d6      ; raz przed petla (zero odczytu z pamieci na trojkat!)
 
 .dm_tri_lp:
     move.w  (a0)+,d0                ; i0 * 6 (bez mulu.w!)
@@ -123,8 +124,8 @@ draw_mesh_v2:
     lea     (a2,d1.l),a5
 
     move.w  (a0)+,d0                ; gladki shade bazowy (6..15, bez 6x muls.w na trojkat!)
-    ; Dynamiczny blysk eksplozji rozjasniajacy pobliskie bryly 3D
-    add.w   a3d_flash_boost,d0
+    ; Dynamiczny blysk eksplozji rozjasniajacy pobliskie bryly 3D (z rejestru d6)
+    add.w   d6,d0
     ; Przyciemnianie odleglosciowe w mglawicy dopiero od 4200 (nie sciemniaj okretow w intro!)
     move.w  4(a3),d1                ; sz0
     cmp.w   #4200,d1
@@ -172,12 +173,13 @@ draw_mesh_v2:
 ;        d7.w = liczba gwiazd (np. 128)
 ; ----------------------------------------------------------------------------
 aura3d_draw_starfield:
-        movem.l d0-d7/a0-a4,-(sp)
+        movem.l d0-d7/a0-a6,-(sp)
         subq.w  #1,d7
         bmi.w   .sf_done
         lea     cam_m00,a1
         lea     chunky_buf,a2
         lea     zbuf_3d,a3
+        lea     recip_table_32,a4       ; raz przed petla (zero lea/push/pop na gwiazde!)
         move.l  cam_x,d4
         asr.l   #8,d4
         asr.l   #6,d4
@@ -200,17 +202,15 @@ aura3d_draw_starfield:
         sub.w   d6,d2
         and.w   #$0fff,d2
         sub.w   #$0800,d2
+        move.w  d1,a5                   ; bez stosu!
+        move.w  d2,a6
 
         move.w  d0,d3
         muls.w  12(a1),d3
-        move.w  d1,-(sp)
         muls.w  14(a1),d1
         add.l   d1,d3
-        move.w  (sp)+,d1
-        move.w  d2,-(sp)
         muls.w  16(a1),d2
         add.l   d2,d3
-        move.w  (sp)+,d2
         asr.l   #8,d3
         cmp.w   #140,d3
         blt.w   .sf_nx
@@ -220,31 +220,28 @@ aura3d_draw_starfield:
         move.w  d3,-(sp)
         move.w  d0,d3
         muls.w  (a1),d3
-        move.w  d1,-(sp)
+        move.w  a5,d1
         muls.w  2(a1),d1
         add.l   d1,d3
-        move.w  (sp)+,d1
-        move.w  d2,-(sp)
-        muls.w  4(a1),d2
-        add.l   d2,d3
-        move.w  (sp)+,d2
+        move.w  a6,d1
+        muls.w  4(a1),d1
+        add.l   d1,d3
         asr.l   #8,d3
 
         muls.w  6(a1),d0
+        move.w  a5,d1
         muls.w  8(a1),d1
         add.l   d1,d0
-        muls.w  10(a1),d2
-        add.l   d2,d0
+        move.w  a6,d1
+        muls.w  10(a1),d1
+        add.l   d1,d0
         asr.l   #8,d0
 
         move.w  (sp)+,d2
-        ; Projekcja gwiazdy przez recip_table_32 (zero divs.l d2!)
+        ; Projekcja gwiazdy przez recip_table_32 (a4 ustawione raz przed petla!)
         ext.l   d3
         ext.l   d0
-        move.l  a2,-(sp)
-        lea     recip_table_32,a2
-        move.l  (a2,d2.w*4),d1          ; 65536 / d2 (d2 = 140..2040)
-        move.l  (sp)+,a2
+        move.l  (a4,d2.w*4),d1          ; 65536 / d2 (d2 = 140..2040)
         muls.l  d1,d3
         asr.l   #8,d3
         asl.l   #1,d3
@@ -278,7 +275,7 @@ aura3d_draw_starfield:
         move.b  #127,1(a2,d0.l)
 .sf_nx: dbf     d7,.sf_lp
 .sf_done:
-        movem.l (sp)+,d0-d7/a0-a4
+        movem.l (sp)+,d0-d7/a0-a6
         rts
 
 ; ----------------------------------------------------------------------------
