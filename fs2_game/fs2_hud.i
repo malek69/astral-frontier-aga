@@ -228,7 +228,7 @@ fs2_draw_cockpit_hud:
         bge.s   .ar_dir
         move.w  #100,d3
 .ar_dir:
-        ; JEDNA duza, wyrazna strzalka naprowadzajaca tuz obok celownika (promien 44 px!)
+        ; Sprzetowe strzalki kierunkowe AGA SPR3..SPR6 (50 Hz, 0% CPU — ZERO dubla w chunky_buf!)
         move.w  d3,d0
         bpl.s   .ar_ax
         neg.w   d0
@@ -236,115 +236,27 @@ fs2_draw_cockpit_hud:
         bpl.s   .ar_ay
         neg.w   d1
 .ar_ay: cmp.w   d1,d0
-        blt.w   .ar_vert
+        blt.s   .ar_vert
         tst.w   d3
         bmi.s   .ar_left
-        ; --- PRAWO (->) w (368, 240) - WIELKA ZOLTA (#25 = #FFFF00) ---
-        bset    #1,spr_dir_mask
-        lea     240*640+368(a5),a0
-        moveq   #15,d0
-.rp_sh: move.b  #25,-1280(a0)
-        move.b  #25,-640(a0)
-        move.b  #25,(a0)
-        move.b  #25,640(a0)
-        move.b  #25,1280(a0)
-        addq.l  #1,a0
-        dbf     d0,.rp_sh
-        moveq   #10,d1
-        move.l  a0,a1
-        move.l  a0,a2
-.rp_hd: move.b  #25,(a1)
-        move.b  #25,1(a1)
-        move.b  #25,2(a1)
-        move.b  #25,(a2)
-        move.b  #25,1(a2)
-        move.b  #25,2(a2)
-        lea     -641(a1),a1
-        lea     639(a2),a2
-        dbf     d1,.rp_hd
-        bra.w   .no_off_ind
+        bset    #1,spr_dir_mask         ; SPR4: PRAWO
+        bra.s   .no_off_ind
 .ar_left:
-        ; --- LEWO (<-) w (272, 240) - WIELKA ZOLTA (#25 = #FFFF00) ---
-        bset    #0,spr_dir_mask
-        lea     240*640+272(a5),a0
-        moveq   #15,d0
-.lp_sh: move.b  #25,-1280(a0)
-        move.b  #25,-640(a0)
-        move.b  #25,(a0)
-        move.b  #25,640(a0)
-        move.b  #25,1280(a0)
-        subq.l  #1,a0
-        dbf     d0,.lp_sh
-        moveq   #10,d1
-        move.l  a0,a1
-        move.l  a0,a2
-.lp_hd: move.b  #25,(a1)
-        move.b  #25,-1(a1)
-        move.b  #25,-2(a1)
-        move.b  #25,(a2)
-        move.b  #25,-1(a2)
-        move.b  #25,-2(a2)
-        lea     -639(a1),a1
-        lea     641(a2),a2
-        dbf     d1,.lp_hd
-        bra.w   .no_off_ind
+        bset    #0,spr_dir_mask         ; SPR3: LEWO
+        bra.s   .no_off_ind
 .ar_vert:
         tst.w   d4
         bgt.s   .ar_dn
-        ; --- GORA (^) w (320, 192) - WIELKA ZOLTA (#25 = #FFFF00) ---
-        bset    #2,spr_dir_mask
-        lea     192*640+320(a5),a0
-        moveq   #15,d0
-.up_sh: move.b  #25,-2(a0)
-        move.b  #25,-1(a0)
-        move.b  #25,(a0)
-        move.b  #25,1(a0)
-        move.b  #25,2(a0)
-        lea     -640(a0),a0
-        dbf     d0,.up_sh
-        moveq   #10,d1
-        move.l  a0,a1
-        move.l  a0,a2
-.up_hd: move.b  #25,(a1)
-        move.b  #25,-640(a1)
-        move.b  #25,-1280(a1)
-        move.b  #25,(a2)
-        move.b  #25,-640(a2)
-        move.b  #25,-1280(a2)
-        lea     639(a1),a1
-        lea     641(a2),a2
-        dbf     d1,.up_hd
+        bset    #2,spr_dir_mask         ; SPR5: GORA
         bra.s   .no_off_ind
 .ar_dn:
-        ; --- DOL (v) w (320, 288) - WIELKA ZOLTA (#25 = #FFFF00) ---
-        bset    #3,spr_dir_mask
-        lea     288*640+320(a5),a0
-        moveq   #15,d0
-.dn_sh: move.b  #25,-2(a0)
-        move.b  #25,-1(a0)
-        move.b  #25,(a0)
-        move.b  #25,1(a0)
-        move.b  #25,2(a0)
-        lea     640(a0),a0
-        dbf     d0,.dn_sh
-        moveq   #10,d1
-        move.l  a0,a1
-        move.l  a0,a2
-.dn_hd: move.b  #25,(a1)
-        move.b  #25,640(a1)
-        move.b  #25,1280(a1)
-        move.b  #25,(a2)
-        move.b  #25,640(a2)
-        move.b  #25,1280(a2)
-        lea     -641(a1),a1
-        lea     -639(a2),a2
-        dbf     d1,.dn_hd
+        bset    #3,spr_dir_mask         ; SPR6: DOL
 .no_off_ind:
 
         ; 6. Celownik, HIT MARKER X i LOCK obsluguja SPRZETOWE sprite'y AGA SPR0..SPR2 (50 Hz, 0% CPU!)
         ; (zero programowego dubla w chunky_buf!)
         move.l  a5,a0
-        adda.l  #240*640+320,a0
+        adda.l  #236*640+320,a0         ; srodek okna widescreen 16:9 (Y=56..415)
         tst.w   hit_marker_timer
         ble.s   .no_hm
         subq.w  #1,hit_marker_timer
@@ -393,52 +305,15 @@ fs2_draw_cockpit_hud:
         bra.w   .holo_dn
 .hl_ok:
 
-        ; Ramka holoprojektora w lewym MFD
+        ; Ramka okienka podgladu celu 2D w lewym MFD (X=166..232, Y=423..472)
+        ; (Usunieta stara ramka holo Y=414 i martwy wybor siatki 3D!)
         move.l  a5,a0
-        adda.l  #414*640+186,a0
-        moveq   #42,d0
-.hl_h:  move.b  #146,(a0,d0.w)
-        move.b  #146,40*640(a0,d0.w)
-        dbf     d0,.hl_h
-
-        ; Wybierz siatke wierzcholkow namierzonego typu statku
-        move.b  28(a4),d0
-        cmp.b   #5,d0
-        beq.s   .hl_dei
-        cmp.b   #4,d0
-        beq.s   .hl_nep
-        cmp.b   #3,d0
-        beq.s   .hl_cap
-        cmp.b   #2,d0
-        beq.s   .hl_fen
-        cmp.b   #1,d0
-        beq.s   .hl_mar
-        lea     fs2_hercules_verts,a1
-        move.w  #fs2_hercules_vert_count,d7
-        bra.s   .hl_go
-.hl_mar:lea     fs2_mara_verts,a1
-        move.w  #fs2_mara_vert_count,d7
-        bra.s   .hl_go
-.hl_fen:lea     fs2_fenris_verts,a1
-        move.w  #fs2_fenris_vert_count,d7
-        bra.s   .hl_go
-.hl_cap:lea     fs2_capital_verts,a1
-        move.w  #fs2_capital_vert_count,d7
-        bra.s   .hl_go
-.hl_nep:lea     fs2_nephilim_verts,a1
-        move.w  #fs2_nephilim_vert_count,d7
-        bra.s   .hl_go
-.hl_dei:lea     fs2_deimos_verts,a1
-        move.w  #fs2_deimos_vert_count,d7
-.hl_go:
-        ; Ramka okienka podgladu celu w lewym MFD (X=170..240, Y=418..474)
-        move.l  a5,a0
-        adda.l  #416*640+166,a0
+        adda.l  #423*640+166,a0
         moveq   #66,d0
 .bx_h:  move.b  #58,(a0,d0.w)
-        move.b  #58,56*640(a0,d0.w)
+        move.b  #58,49*640(a0,d0.w)
         dbf     d0,.bx_h
-        moveq   #56,d0
+        moveq   #49,d0
         move.l  a0,a2
 .bx_v:  move.b  #58,(a2)
         move.b  #58,66(a2)
@@ -527,7 +402,7 @@ fs2_draw_cockpit_hud:
 .wa_ok: moveq   #63,d3
 .wa_lp: move.b  (a1)+,d0
         ext.w   d0
-        move.w  #208,d1
+        move.w  #204,d1
         add.w   d3,d1
         muls.w  #640,d1
         add.l   #244,d1
@@ -549,7 +424,7 @@ fs2_draw_cockpit_hud:
 .ta_ok: moveq   #63,d3
 .ta_lp: move.b  (a1)+,d0
         ext.w   d0
-        move.w  #208,d1
+        move.w  #204,d1
         add.w   d3,d1
         muls.w  #640,d1
         add.l   #396,d1

@@ -531,9 +531,9 @@ bm_copper:      ds.l 1024
 bm_spr_blank:
         dc.w    0,0,0,0
         cnop    0,8
-; Sprzetowy celownik SPR0 (16x15 px, srodek okna PAL 640x480: V=$a0..$af, H=$c4)
+; Sprzetowy celownik SPR0 (16x15 px, srodek okna widescreen Y=56..415 -> V=$9c..$ab, H=$c4)
 bm_spr0_crosshair:
-        dc.w    $a0c4,$af00             ; VSTRT=$a0, HSTRT=$c4, VSTOP=$af
+        dc.w    $9cc4,$ab00             ; VSTRT=$9c, HSTRT=$c4, VSTOP=$ab
         dc.w    %0000000110000000,%0000000000000000
         dc.w    %0000000110000000,%0000000000000000
         dc.w    %0000000110000000,%0000000110000000
@@ -551,9 +551,9 @@ bm_spr0_crosshair:
         dc.w    %0000000110000000,%0000000000000000
         dc.w    0,0
         cnop    0,8
-; SPR1: znacznik trafienia HIT MARKER X (16x15 px, srodek ekranu)
+; SPR1: znacznik trafienia HIT MARKER X (16x15 px, srodek okna widescreen)
 bm_spr1_hitmark:
-        dc.w    $a0c4,$af00
+        dc.w    $9cc4,$ab00
         dc.w    %0000000000000000,%0000000000000000
         dc.w    %0100000000000010,%0100000000000010
         dc.w    %0010000000000100,%0010000000000100
@@ -571,9 +571,9 @@ bm_spr1_hitmark:
         dc.w    %0000000000000000,%0000000000000000
         dc.w    0,0
         cnop    0,8
-; SPR2: wskaznik LOCK pod celownikiem (16x11 px, V=$b6..$c1, H=$c4)
+; SPR2: wskaznik LOCK pod celownikiem (16x11 px, V=$b0..$bb, H=$c4)
 bm_spr2_lock:
-        dc.w    $b6c4,$c100
+        dc.w    $b0c4,$bb00
         dc.w    %1111000000001111,%0000000000000000
         dc.w    %1000000000000001,%1000000000000001
         dc.w    %1000000000000001,%0000000000000000
@@ -587,9 +587,9 @@ bm_spr2_lock:
         dc.w    %1111000000001111,%0000000000000000
         dc.w    0,0
         cnop    0,8
-; SPR3: strzalka kierunkowa LEWO (16x15 px, V=$a0..$af, H=$94)
+; SPR3: strzalka kierunkowa LEWO (16x15 px, V=$9c..$ab, H=$94)
 bm_spr3_left:
-        dc.w    $a094,$af00
+        dc.w    $9c94,$ab00
         dc.w    %0000000000000000,%0000000000000000
         dc.w    %0000000000000000,%0000000000000000
         dc.w    %0000000100000000,%0000000100000000
@@ -607,9 +607,9 @@ bm_spr3_left:
         dc.w    %0000000000000000,%0000000000000000
         dc.w    0,0
         cnop    0,8
-; SPR4: strzalka kierunkowa PRAWO (16x15 px, V=$a0..$af, H=$f4)
+; SPR4: strzalka kierunkowa PRAWO (16x15 px, V=$9c..$ab, H=$f4)
 bm_spr4_right:
-        dc.w    $a0f4,$af00
+        dc.w    $9cf4,$ab00
         dc.w    %0000000000000000,%0000000000000000
         dc.w    %0000000000000000,%0000000000000000
         dc.w    %0000000010000000,%0000000010000000
@@ -627,9 +627,9 @@ bm_spr4_right:
         dc.w    %0000000000000000,%0000000000000000
         dc.w    0,0
         cnop    0,8
-; SPR5: strzalka kierunkowa GORA (16x15 px, V=$42..$51, H=$c4)
+; SPR5: strzalka kierunkowa GORA (16x15 px, V=$58..$67, H=$c4 — czysto pod gorna belka Y=56!)
 bm_spr5_up:
-        dc.w    $42c4,$5100
+        dc.w    $58c4,$6700
         dc.w    %0000000000000000,%0000000000000000
         dc.w    %0000000110000000,%0000000110000000
         dc.w    %0000001111000000,%0000001111000000
@@ -647,9 +647,9 @@ bm_spr5_up:
         dc.w    %0000000000000000,%0000000000000000
         dc.w    0,0
         cnop    0,8
-; SPR6: strzalka kierunkowa DOL (16x15 px, V=$ea..$f9, H=$c4)
+; SPR6: strzalka kierunkowa DOL (16x15 px, V=$e2..$f1, H=$c4 — czysto nad dolna belka Y=416!)
 bm_spr6_down:
-        dc.w    $eac4,$f900
+        dc.w    $e2c4,$f100
         dc.w    %0000000000000000,%0000000000000000
         dc.w    %0000000000000000,%0000000000000000
         dc.w    %0000000110000000,%0000000000000000
