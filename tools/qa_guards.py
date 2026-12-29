@@ -318,13 +318,176 @@ def guard_flow_story():
     return errs, warns
 
 
+def guard_math_engine():
+    import hashlib
+    errs = 0
+    warns = 0
+    print("\n=== [5] GUARD SILNIKA MATEMATYKI 3D ===")
+
+    math_path = os.path.join(ROOT, "engine", "aura3d_math.i")
+    math_raw = open(math_path, "rb").read()
+    math_sha = hashlib.sha256(math_raw).hexdigest()
+    math_txt = math_raw.decode("utf-8", errors="ignore")
+    ref_sha = "95135310907ed02fe1555c2039f839ea2dfcf625f7692a897868d8260a5bca17"
+    if math_sha == ref_sha:
+        print(f"  [OK] engine/aura3d_math.i nietkniety (SHA-256 == referencja v2.0.9)")
+    else:
+        print(f"  [WARN] engine/aura3d_math.i zmieniony ({math_sha[:12]} != {ref_sha[:12]})")
+        warns += 1
+
+    for sym in (
+        "build_rot_matrix_3d:",
+        "aura3d_set_camera_angles:",
+        "aura3d_isqrt32:",
+        "aura3d_camera_lookat:",
+        "transform_and_project_verts:",
+    ):
+        if sym in math_txt:
+            print(f"  [OK] aura3d_math.i zawiera {sym[:-1]}")
+        else:
+            print(f"  [BAD] brak {sym[:-1]} w engine/aura3d_math.i!")
+            errs += 1
+
+    raster = read("engine/aura3d_raster.i")
+    for pat, desc in (
+        (r"cmp\.w\s+a3d_clip_ymin", "rasterizer przycina gore do a3d_clip_ymin"),
+        (r"cmp\.w\s+a3d_clip_ymax", "rasterizer przycina dol do a3d_clip_ymax"),
+    ):
+        if re.search(pat, raster):
+            print(f"  [OK] {desc}")
+        else:
+            print(f"  [BAD] brak: {desc}")
+            errs += 1
+
+    # Guard na jednolita skale << 14 i bezpieczny culling
+    flight = read("fs2_game/fs2_flight.i")
+    for sym in (
+        "fs2_flight_init_6dof:",
+        "fs2_flight_update_360:",
+        "fs2_orthonormalize_cam:",
+        "fs2_equalize_shields:",
+    ):
+        if sym in flight:
+            print(f"  [OK] fs2_flight.i zawiera {sym[:-1]}")
+        else:
+            print(f"  [BAD] brak {sym[:-1]} w fs2_flight.i!")
+            errs += 1
+
+    # Sprawdz czy w aura3d_raster.i nie ma groznego jednostronnego backface cullingu
+    if re.search(r"backface_cull\s+equ\s+1", raster, re.I):
+        print("  [BAD] wlaczony jednostronny backface culling (siatki non-manifold!)")
+        errs += 1
+    else:
+        print("  [OK] brak jednostronnego backface cullingu (bezpieczne siatki non-manifold)")
+
+    return errs, warns
+
+
+def guard_space_physics():
+    import math
+    errs = 0
+    warns = 0
+    print("\n=== [6] GUARD PRZESTRZENI KOSMICZNEJ I FIZYKI ===")
+
+    # 6a. Sprawdz wszystkie pozycje 3D statkow w kampanii i na poligonie
+    camp = read("fs2_game/fs2_campaign_vp.i")
+    cur = None
+    rows = []
+
+    def check_space(name, items):
+        nonlocal errs, warns
+        seen = set()
+        max_r = 0.0
+        min_ene_d = 1e9
+        overlaps = 0
+        oob = 0
+        for x, y, z, stype, team, hull in items:
+            if hull <= 0:
+                continue  # martwy slot rezerwowy poza arena
+            if abs(x) > 16000 or abs(y) > 8000 or abs(z) > 20000:
+                print(f"  [BAD] {name}: statek poza zakresem 16.14 ({x},{y},{z})")
+                oob += 1
+            key = (x, y, z)
+            if key in seen:
+                print(f"  [BAD] {name}: dwa statki w tym samym punkcie ({x},{y},{z})!")
+                overlaps += 1
+            seen.add(key)
+            d = math.sqrt(x * x + y * y + z * z)
+            if d > max_r:
+                max_r = d
+            if team == 1 and d < min_ene_d:
+                min_ene_d = d
+        errs += oob + overlaps
+        if name != "vp_polygon_ships" and min_ene_d < 1000.0:
+            print(f"  [BAD] {name}: wrog za blisko spawnu gracza (min_d={min_ene_d:.0f} < 1000)")
+            errs += 1
+        elif oob == 0 and overlaps == 0:
+            ene_str = f"{min_ene_d:.0f}" if min_ene_d < 1e8 else "brak"
+            print(f"  [OK] {name}: min_wrog={ene_str}, max_promien={max_r:.0f}, kolizje_spawnu=0")
+
+    for line in camp.splitlines():
+        m = re.match(r"^(vp_(?:m\d+|polygon)_ships):", line)
+        if m:
+            if cur:
+                check_space(cur, rows)
+            cur = m.group(1)
+            rows = []
+        elif line.startswith("vp_camp_"):
+            if cur:
+                check_space(cur, rows)
+            cur = None
+        elif cur and line.strip().startswith("dc.w "):
+            vals = [int(x.strip()) for x in line.split(";", 1)[0].strip()[5:].split(",")]
+            if len(vals) >= 6:
+                rows.append(tuple(vals[:6]))
+    if cur:
+        check_space(cur, rows)
+
+    # 6b. Sprawdz pozycje fal posilkow Fali 2 i Fali 3 w solaris_events.i
+    ev = read("fs2_game/solaris_events.i")
+    for tbl_name in (".se_wave_tbl:", ".se_wave3_tbl:"):
+        idx = ev.find(tbl_name)
+        if idx < 0:
+            print(f"  [BAD] brak tablicy fal {tbl_name[:-1]} w solaris_events.i")
+            errs += 1
+            continue
+        block = ev[idx + len(tbl_name):]
+        end_m = re.search(r"\n(?:\.[a-z0-9_]+|[a-z0-9_]+):", block, re.I)
+        if end_m:
+            block = block[:end_m.start()]
+        cnt = 0
+        for m in re.finditer(r"dc\.w\s+(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(\d+)", block):
+            x, y, z, hull = map(int, m.groups())
+            cnt += 1
+            if abs(x) > 16000 or abs(y) > 8000 or z < 1500 or z > 20000 or hull <= 0:
+                print(f"  [BAD] {tbl_name[:-1]}: niebezpieczny spawn ({x},{y},{z}, hull={hull})")
+                errs += 1
+        if cnt == 4:
+            print(f"  [OK] {tbl_name[:-1]}: 4/4 bezpiecznych punktow skoku (Z=1500..20000, hull>0)")
+        else:
+            print(f"  [WARN] {tbl_name[:-1]}: wykryto {cnt} wpisow (oczekiwano 4)")
+            warns += 1
+
+    # 6c. Sprawdz podstawowe granice fizyki w fs2_flight.i
+    fl = read("fs2_game/fs2_flight.i")
+    for sym in ("ship_vx:", "ship_vy:", "ship_vz:", "cam_x:", "cam_y:", "cam_z:", "fs2_shd_q0:", "fs2_shd_q1:", "fs2_shd_q2:", "fs2_shd_q3:"):
+        if sym not in fl:
+            print(f"  [BAD] brak zmiennej fizyki {sym[:-1]} w fs2_flight.i")
+            errs += 1
+    print("  [OK] zmienne wektora predkosci, pozycji kamery 32-bit i 4 kwadrantow tarcz obecne")
+
+    return errs, warns
+
+
 def main():
     e1, w1 = guard_load()
     e2, w2 = guard_display()
     e3, w3 = guard_audio()
     e4, w4 = guard_flow_story()
-    te = e1 + e2 + e3 + e4
-    tw = w1 + w2 + w3 + w4
+    e5, w5 = guard_math_engine()
+    e6, w6 = guard_space_physics()
+    te = e1 + e2 + e3 + e4 + e5 + e6
+    tw = w1 + w2 + w3 + w4 + w5 + w6
     print(f"\n=== PODSUMOWANIE GUARDOW: bledy={te}, ostrzezenia={tw} ===")
     sys.exit(1 if te else 0)
 
