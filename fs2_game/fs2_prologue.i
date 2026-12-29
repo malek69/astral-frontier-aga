@@ -586,6 +586,8 @@ fs2_stage_main_hall:
         clr.w   12(a0)
         clr.w   14(a0)
         move.w  #256,16(a0)
+        moveq   #A3D_VIEW_HUD,d0        ; czysty widescreen Y=56..383 w hangarze FNS Artemis!
+        jsr     a3d_scene_set_viewport
         addq.w  #3,fs2_mh_ang
         move.w  fs2_mh_ang,d2
         bsr.w   ui_set_rot_y
@@ -601,14 +603,27 @@ fs2_stage_main_hall:
         lea     uv_tex_bank,a2
         jsr     draw_mesh_v2
 
-        move.w  #16,d0
-        move.w  #12,d1
-        move.w  #608,d2
-        move.w  #36,d3
-        bsr.w   ui_draw_panel
+        ; Czysta gorna belka hangaru FNS Artemis (Y=0..55, taka sama jak w grze!)
+        movem.l d0-d1/a0,-(sp)
+        lea     chunky_buf,a0
+        move.w  #(56*640/4)-1,d0
+        move.l  #$80808080,d1
+.mh_tb: move.l  d1,(a0)+
+        dbf     d0,.mh_tb
+        lea     chunky_buf+54*640,a0
+        move.w  #159,d0
+        move.l  #$90909090,d1
+.mh_tl1:move.l  d1,(a0)+
+        dbf     d0,.mh_tl1
+        lea     chunky_buf+55*640,a0
+        move.w  #159,d0
+        move.l  #$92929292,d1
+.mh_tl2:move.l  d1,(a0)+
+        dbf     d0,.mh_tl2
+        movem.l (sp)+,d0-d1/a0
 
         lea     fs2_mh_ship_lbl(pc),a2
-        lea     chunky_buf+26*640+28,a3
+        lea     chunky_buf+12*640+18,a3
         jsr     fs2_draw_mini_text
 
         ; Wyswietl tytul aktywnie wczytanej misji z dysku (fs2_disk_mis_buf+4) lub fallback z tablicy
@@ -622,11 +637,24 @@ fs2_stage_main_hall:
 .mh_t_fb:lsl.w   #2,d0
         lea     vp_camp_titles,a0
         move.l  (a0,d0.w),a2
-.mh_t_ok:lea     chunky_buf+26*640+210,a3
+.mh_t_ok:lea     chunky_buf+12*640+210,a3
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_get_pilot_rank_ptr
-        lea     chunky_buf+26*640+468,a3
+        lea     chunky_buf+12*640+468,a3
+        jsr     fs2_draw_mini_text
+
+        lea     fs2_mh_deck_lbl(pc),a2
+        lea     chunky_buf+32*640+18,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_mh_kill_lbl(pc),a2
+        lea     chunky_buf+32*640+468,a3
+        jsr     fs2_draw_mini_text
+        move.w  fs2_total_kills,d0
+        lea     fs2_num_buf,a2
+        jsr     fs2_u16_to_3dec
+        lea     fs2_num_buf,a2
+        lea     chunky_buf+32*640+560,a3
         jsr     fs2_draw_mini_text
 
         move.w  #16,d0
@@ -882,7 +910,9 @@ fs2_stage_cmd_briefing:
         move.w  #196,d3
         bsr.w   ui_draw_panel
 
-        ; Kontekstowy holo-podglad 3D w odprawie Solaris (Viper / Artemis / Deimos / Nephilim)
+        ; Kontekstowy holo-podglad 3D w odprawie Solaris (przyciety dokladnie do okienka Y=70..265!)
+        moveq   #A3D_VIEW_BRIEF,d0
+        jsr     a3d_scene_set_viewport
         addq.w  #4,fs2_mh_ang
         move.w  fs2_mh_ang,d2
         bsr.w   ui_set_rot_y
@@ -1328,6 +1358,8 @@ fs2_mh_ang:      dc.w 0
     section code,code
     even
 fs2_mh_ship_lbl: dc.b "SOLARIS   TASK FORCE 55",0
+fs2_mh_deck_lbl: dc.b "POKLAD FNS ARTEMIS   HANGAR",0
+fs2_mh_kill_lbl: dc.b "ZESTRZELENIA",0
 fs2_in_a1_0:     dc.b "FNS ARTEMIS   PIATA FLOTA FEDERACJI SOLARIS",0
 fs2_in_a1_1:     dc.b "KPT GILES AHAB CAVILL   DOWODCA SKRZYDLA",0
 fs2_in_a1_2:     dc.b "WITAJ NA POKLADZIE PORUCZNIKU ROSS",0
