@@ -65,11 +65,15 @@ fs2_draw_explosion_3d:
 
         cmp.w   #34,d3
         blt.w   .bm_pop
-        cmp.w   #620,d3
+        cmp.w   #606,d3
         bgt.w   .bm_pop
-        cmp.w   #20,d4
+        move.w  a3d_clip_ymin,d0
+        add.w   #16,d0
+        cmp.w   d0,d4
         blt.w   .bm_pop
-        cmp.w   #460,d4
+        move.w  a3d_clip_ymax,d0
+        sub.w   #16,d0
+        cmp.w   d0,d4
         bgt.w   .bm_pop
 
         ; Wektorowy blysk fali uderzeniowej N-gon (Vector Engine bezposrednio na scenie 3D!)

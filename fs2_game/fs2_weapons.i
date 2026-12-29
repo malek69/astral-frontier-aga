@@ -163,7 +163,9 @@ fs2_draw_pbeam_seg:
         bgt.w   .pbs_nx
         cmp.w   a3d_clip_ymin,d3        ; zero wiazek lasera po gornej belce HUD!
         blt.w   .pbs_nx
-        cmp.w   #381,d3
+        move.w  a3d_clip_ymax,d6
+        subq.w  #2,d6
+        cmp.w   d6,d3                   ; zero wiazek lasera po dolnej belce HUD!
         bgt.w   .pbs_nx
         moveq   #0,d6
         move.w  d3,d6
@@ -1110,14 +1112,27 @@ fs2_update_and_draw_bolts:
 .cnt_c: move.w  d3,d0
         add.w   d4,d0                   ; err = dx + (-dy)
 
-        ; Wiazka / pocisk:
-        ;   21(a1) == 0: smukly laser (cyjan 154 / czerwien 188)
-        ;   21(a1) == 1: POTEZNA wiazka plazmowa okretu liniowego (gruba 5px, rdzen 255 + zloto 191/190!)
-        ;   21(a1) == 2 lub 20(a1) == 2: rakieta/torpeda z pomaranczowa smuga (190)
+        ; Wiazka / pocisk: bezpieczne granice Y okna 3D (a3d_clip_ymin+3 .. a3d_clip_ymax-3)
+        movem.l a3-a4,-(sp)
+        moveq   #0,d1
+        move.w  a3d_clip_ymin,d1
+        addq.w  #3,d1
+        mulu.w  #640,d1
+        lea     (a0,d1.l),a3            ; min bezpieczny adres dla -1920(a2)
+        moveq   #0,d1
+        move.w  a3d_clip_ymax,d1
+        subq.w  #3,d1
+        mulu.w  #640,d1
+        lea     (a0,d1.l),a4            ; max bezpieczny adres dla +1920(a2)
+
         cmp.b   #1,21(a1)
         bne.w   .br_nrm
 .br_cap:
-        ; Potezna, swiecaca smuga plazmowa okretu liniowego (7px: bialy rdzen 255 + zolty 25 + aura 190!)
+        ; Potezna, swiecaca smuga plazmowa okretu liniowego (7px) — przycieta do okna 3D!
+        cmpa.l  a3,a2
+        blo.w   .bc_st
+        cmpa.l  a4,a2
+        bhi.w   .bc_st
         move.b  #190,-1920(a2)
         move.b  #25,-1281(a2)
         move.b  #25,-1280(a2)
@@ -1143,7 +1158,7 @@ fs2_update_and_draw_bolts:
         move.b  #25,1280(a2)
         move.b  #25,1281(a2)
         move.b  #190,1920(a2)
-        move.w  d0,d1
+.bc_st: move.w  d0,d1
         add.w   d1,d1
         cmp.w   d4,d1
         blt.s   .bc_y
@@ -1154,10 +1169,15 @@ fs2_update_and_draw_bolts:
         add.w   d3,d0
         adda.w  d6,a2
 .bc_nx: dbf     d7,.br_cap
+        movem.l (sp)+,a3-a4
         move.w  (sp)+,d7
         bra.w   .bl_nx
 .br_nrm:
-.br_lp: move.b  d2,-1(a2)
+.br_lp: cmpa.l  a3,a2
+        blo.s   .br_st
+        cmpa.l  a4,a2
+        bhi.s   .br_st
+        move.b  d2,-1(a2)
         move.b  #255,(a2)
         move.b  d2,1(a2)
         move.b  d2,-640(a2)
@@ -1189,6 +1209,7 @@ fs2_update_and_draw_bolts:
         add.w   d3,d0                   ; err += dx
         adda.w  d6,a2                   ; y += sy
 .br_nx: dbf     d7,.br_lp
+        movem.l (sp)+,a3-a4
         move.w  (sp)+,d7
         bra.w   .bl_nx
 

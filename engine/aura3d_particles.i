@@ -203,9 +203,13 @@ aura3d_update_draw_particles:
         asl.l   #1,d0
         neg.w   d0
         add.w   #240,d0
-        cmp.w   #2,d0
+        move.w  a3d_clip_ymin,d1
+        addq.w  #2,d1
+        cmp.w   d1,d0
         blt.w   .up_nx
-        cmp.w   #477,d0
+        move.w  a3d_clip_ymax,d1
+        subq.w  #2,d1
+        cmp.w   d1,d0
         bgt.w   .up_nx
 
         ; Test Z-Buffera i rysowanie iskry 2x2 px (zero mulu.w #640!)

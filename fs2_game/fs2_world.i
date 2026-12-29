@@ -958,13 +958,17 @@ fs2_draw_target_and_lead:
         bsr.w   fs2_project_pt_3d
         cmp.w   #120,d5
         ble.w   .tl_dn
-        cmp.w   #20,d3
+        cmp.w   #24,d3
         blt.w   .tl_dn
-        cmp.w   #620,d3
+        cmp.w   #615,d3
         bgt.w   .tl_dn
-        cmp.w   #20,d4
+        move.w  a3d_clip_ymin,d0
+        add.w   #16,d0
+        cmp.w   d0,d4
         blt.w   .tl_dn
-        cmp.w   #460,d4
+        move.w  a3d_clip_ymax,d0
+        sub.w   #16,d0
+        cmp.w   d0,d4
         bgt.w   .tl_dn
         ; Wygladzanie EMA (3/4 stare + 1/4 nowe), zeby celownik wyprzedzenia nie skakal!
         tst.b   fs2_lead_init
@@ -991,27 +995,27 @@ fs2_draw_target_and_lead:
         move.w  d0,fs2_lead_sy
         move.w  d0,d4
 .ld_drw:
-        ; Wyrazny, duzy celownik wyprzedzenia (cyjan 154 + bialy srodek 255, +-14 px!)
+        ; Symetryczny, czytelny celownik wyprzedzenia (cyjan 154, ramiona +-6..+-12 px!)
         lea     chunky_buf,a0
         move.w  d4,d0
         muls.w  #640,d0
         add.l   d3,d0
-        ; Poziome ramiona (+-6..+-14 px, grubosc 2 px)
-        moveq   #8,d4
         lea     (a0,d0.l),a1
-.ld_h:  move.b  #154,-14(a1)
-        move.b  #154,-14+640(a1)
-        move.b  #154,14(a1)
-        move.b  #154,14+640(a1)
+        ; Poziome ramiona (lewe: -12..-6, prawe: +6..+12)
+        moveq   #6,d4
+.ld_h:  move.b  #154,-12(a1)
+        move.b  #154,-12+640(a1)
+        move.b  #154,6(a1)
+        move.b  #154,6+640(a1)
         addq.l  #1,a1
         dbf     d4,.ld_h
-        ; Pionowe ramiona (+-6..+-14 px, grubosc 2 px)
-        moveq   #8,d4
+        ; Pionowe ramiona (gorne: -12..-6, dolne: +6..+12)
         lea     (a0,d0.l),a1
-.ld_v:  move.b  #154,-14*640(a1)
-        move.b  #154,-14*640+1(a1)
-        move.b  #154,14*640(a1)
-        move.b  #154,14*640+1(a1)
+        moveq   #6,d4
+.ld_v:  move.b  #154,-12*640(a1)
+        move.b  #154,-12*640+1(a1)
+        move.b  #154,6*640(a1)
+        move.b  #154,6*640+1(a1)
         lea     640(a1),a1
         dbf     d4,.ld_v
         ; Wyrazny bialy krzyzyk w srodku
