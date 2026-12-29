@@ -219,7 +219,7 @@ fs2_draw_cockpit_hud:
         bge.s   .ar_dir
         move.w  #100,d3
 .ar_dir:
-        ; Sprzetowe strzalki kierunkowe AGA SPR3..SPR6 (50 Hz, 0% CPU — ZERO dubla w chunky_buf!)
+        ; Strzalki kierunkowe do celu w (320,236) +-48 px (SPR3..6 + wyrazny zolty wskaznik #25 w oknie 16:9!)
         move.w  d3,d0
         bpl.s   .ar_ax
         neg.w   d0
@@ -227,21 +227,97 @@ fs2_draw_cockpit_hud:
         bpl.s   .ar_ay
         neg.w   d1
 .ar_ay: cmp.w   d1,d0
-        blt.s   .ar_vert
+        blt.w   .ar_vert
         tst.w   d3
         bmi.s   .ar_left
         bset    #1,spr_dir_mask         ; SPR4: PRAWO
-        bra.s   .no_off_ind
+        lea     236*640+368(a5),a0
+        moveq   #11,d0
+.hud_ar_r:
+        move.b  #25,-640(a0)
+        move.b  #25,(a0)
+        move.b  #25,640(a0)
+        addq.l  #1,a0
+        dbf     d0,.hud_ar_r
+        moveq   #7,d1
+        move.l  a0,a1
+        move.l  a0,a2
+.hud_ar_rh:
+        move.b  #25,(a1)
+        move.b  #25,1(a1)
+        move.b  #25,(a2)
+        move.b  #25,1(a2)
+        lea     -641(a1),a1
+        lea     639(a2),a2
+        dbf     d1,.hud_ar_rh
+        bra.w   .no_off_ind
 .ar_left:
         bset    #0,spr_dir_mask         ; SPR3: LEWO
-        bra.s   .no_off_ind
+        lea     236*640+272(a5),a0
+        moveq   #11,d0
+.hud_ar_l:
+        move.b  #25,-640(a0)
+        move.b  #25,(a0)
+        move.b  #25,640(a0)
+        subq.l  #1,a0
+        dbf     d0,.hud_ar_l
+        moveq   #7,d1
+        move.l  a0,a1
+        move.l  a0,a2
+.hud_ar_lh:
+        move.b  #25,(a1)
+        move.b  #25,-1(a1)
+        move.b  #25,(a2)
+        move.b  #25,-1(a2)
+        lea     -639(a1),a1
+        lea     641(a2),a2
+        dbf     d1,.hud_ar_lh
+        bra.w   .no_off_ind
 .ar_vert:
         tst.w   d4
         bgt.s   .ar_dn
         bset    #2,spr_dir_mask         ; SPR5: GORA
+        lea     188*640+320(a5),a0
+        moveq   #11,d0
+.hud_ar_u:
+        move.b  #25,-1(a0)
+        move.b  #25,(a0)
+        move.b  #25,1(a0)
+        lea     -640(a0),a0
+        dbf     d0,.hud_ar_u
+        moveq   #7,d1
+        move.l  a0,a1
+        move.l  a0,a2
+.hud_ar_uh:
+        move.b  #25,(a1)
+        move.b  #25,-640(a1)
+        move.b  #25,(a2)
+        move.b  #25,-640(a2)
+        lea     639(a1),a1
+        lea     641(a2),a2
+        dbf     d1,.hud_ar_uh
         bra.s   .no_off_ind
 .ar_dn:
         bset    #3,spr_dir_mask         ; SPR6: DOL
+        lea     284*640+320(a5),a0
+        moveq   #11,d0
+.hud_ar_d:
+        move.b  #25,-1(a0)
+        move.b  #25,(a0)
+        move.b  #25,1(a0)
+        lea     640(a0),a0
+        dbf     d0,.hud_ar_d
+        moveq   #7,d1
+        move.l  a0,a1
+        move.l  a0,a2
+.hud_ar_dh:
+        move.b  #25,(a1)
+        move.b  #25,640(a1)
+        move.b  #25,(a2)
+        move.b  #25,640(a2)
+        lea     -641(a1),a1
+        lea     -639(a2),a2
+        dbf     d1,.hud_ar_dh
 .no_off_ind:
 
         ; 6. Celownik, HIT MARKER X i LOCK obsluguja SPRZETOWE sprite'y AGA SPR0..SPR2 (50 Hz, 0% CPU!)
@@ -445,6 +521,11 @@ fs2_draw_cockpit_hud:
         move.b  #62,1(a0,d1.l)
         move.b  #62,640(a0,d1.l)
         dbf     d7,.rcp
+        ; Wyrazny punkt gracza w srodku radaru (320, 448)
+        move.b  #255,(a0)
+        move.b  #255,1(a0)
+        move.b  #255,640(a0)
+        move.b  #255,641(a0)
 
         ; 8. Teksty MFD (Lewy panel X=18..166 -> sprawdzaj REALNA druzyne team=29(a4) i HP!)
         tst.w   fs2_tgt_hull
@@ -715,7 +796,8 @@ fs2_draw_cockpit_hud:
         muls.w  4(a2),d4
         add.l   d4,d3
         asr.l   #8,d3
-        asr.w   #6,d3           ; d3 = radar_x
+        asr.w   #8,d3
+        asr.w   #1,d3           ; d3 = radar_x (>> 9 = zasieg calego sektora +-12000!)
         ; Y_cam (gora/dol wzgledem nosa mysliwca)
         move.w  d0,d4
         muls.w  6(a2),d4
@@ -726,7 +808,8 @@ fs2_draw_cockpit_hud:
         muls.w  10(a2),d5
         add.l   d5,d4
         asr.l   #8,d4
-        asr.w   #7,d4           ; d4 = radar_elev (wysokosc nad/pod plaszczyzna)
+        asr.w   #8,d4
+        asr.w   #1,d4           ; d4 = radar_elev (wysokosc nad/pod plaszczyzna)
         ; Z_cam (przod/tyl wzgledem nosa mysliwca)
         muls.w  12(a2),d0
         muls.w  14(a2),d1
@@ -734,7 +817,8 @@ fs2_draw_cockpit_hud:
         muls.w  16(a2),d2
         add.l   d2,d0
         asr.l   #8,d0
-        asr.w   #6,d0           ; d0 = radar_z (+ przod, - tyl)
+        asr.w   #8,d0
+        asr.w   #1,d0           ; d0 = radar_z (+ przod, - tyl, caly sektor!)
 
         ; Klamra do wnetrza mniejszej tarczy radaru (Rx=28, Ry=24)
         cmp.w   #-24,d3

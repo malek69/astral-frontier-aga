@@ -567,8 +567,8 @@ scan_uvz_edge:
 
     cnop    0,4
 .se_step:
-    tst.w   d1
-    bmi.s   .se_adv
+    cmp.w   a3d_clip_ymin,d1        ; nie skanuj v2_edge_buf za gorna belka Y=0..55!
+    blt.s   .se_adv
     move.w  d1,-(sp)
     lsl.w   #5,d1
     lea     (a2,d1.w),a1

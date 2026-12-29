@@ -934,7 +934,7 @@ fs2_draw_target_and_lead:
         adda.w  d0,a3
         move.l  A3D_E_VEL_X(a3),d0
         asr.l   #8,d0
-        asr.l   #7,d0                   ; delikatne, celne wyprzedzenie (~2 klatki)
+        asr.l   #3,d0                   ; realne wyprzedzenie ~8 klatek (skala A3D_E_VEL << 14!)
         move.l  (a4),d1
         sub.l   cam_x,d1
         asr.l   #8,d1
@@ -943,7 +943,7 @@ fs2_draw_target_and_lead:
 
         move.l  A3D_E_VEL_Y(a3),d1
         asr.l   #8,d1
-        asr.l   #7,d1
+        asr.l   #3,d1
         move.l  4(a4),d2
         sub.l   cam_y,d2
         asr.l   #8,d2
@@ -952,7 +952,7 @@ fs2_draw_target_and_lead:
 
         move.l  A3D_E_VEL_Z(a3),d2
         asr.l   #8,d2
-        asr.l   #7,d2
+        asr.l   #3,d2
         move.l  8(a4),d3
         sub.l   cam_z,d3
         asr.l   #8,d3
