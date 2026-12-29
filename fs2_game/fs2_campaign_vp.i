@@ -10,12 +10,12 @@ vp_m0_brief: dc.b "PATROL MGLAWICY DURIUS  PRZECHWYC ZWIADOWCOW WROGA",0
 vp_m0_radio: dc.b "ALPHA ONE  WYKRYTO ZWIAD I STRIKERA  DO ATAKU",0
         even
 vp_m0_ships:
-        dc.w -1700,-120,1800,0,0,850
-        dc.w  1850, 140,1950,0,0,850
-        dc.w     0,-200,2900,0,0,850
-        dc.w -1900, 180,5200,1,1,360
-        dc.w  1950,-160,5600,1,1,360
-        dc.w   150, 280,6500,7,1,420      ; dowodca zwiadu: STRIKER (shp_7.msh)
+        dc.w  -700, -40,1250,0,0,850      ; skrzydlowy Alpha 2 (blisko przed Toba!)
+        dc.w   700,  50,1320,0,0,850      ; skrzydlowy Alpha 3
+        dc.w     0, -90,1650,0,0,850      ; skrzydlowy Alpha 4
+        dc.w  -950,  90,2600,1,1,320      ; Raider 1 (od razu w polu widzenia!)
+        dc.w   980, -80,2750,1,1,320      ; Raider 2
+        dc.w    60, 140,3400,7,1,380      ; dowodca zwiadu: STRIKER (shp_7.msh)
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
@@ -31,14 +31,14 @@ vp_m1_brief: dc.b "ROZBIJ BLOKADE WROGA  OCHRON FNS ARTEMIS",0
 vp_m1_radio: dc.b "ALPHA LEAD  PRZELAMAC LINIE  STRIKERY NA PRZODZIE",0
         even
 vp_m1_ships:
-        dc.w -3200,-260,4600,2,0,1800     ; FNS Artemis w tle
-        dc.w -1800, -80,1850,0,0,880
-        dc.w  1900, 120,1950,0,0,880
-        dc.w   120,-220,2850,0,0,880
-        dc.w -2400, 200,5400,1,1,380
-        dc.w  2350,-180,5750,1,1,380
-        dc.w  -700, 320,6600,7,1,460      ; STRIKER (shp_7.msh)
-        dc.w  1200,-260,7200,1,1,380
+        dc.w -1800,-160,3600,2,0,1800     ; FNS Artemis w tle
+        dc.w  -720, -40,1280,0,0,880      ; skrzydlowy Alpha 2
+        dc.w   740,  60,1360,0,0,880      ; skrzydlowy Alpha 3
+        dc.w    80,-110,1700,0,0,880      ; skrzydlowy Alpha 4
+        dc.w -1050, 110,2700,1,1,340      ; Raider 1
+        dc.w  1050, -90,2850,1,1,340      ; Raider 2
+        dc.w  -350, 160,3500,7,1,420      ; STRIKER (shp_7.msh)
+        dc.w   600,-130,3900,1,1,340      ; Raider 3
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
@@ -218,4 +218,22 @@ vp_camp_titles: dc.l vp_m0_title,vp_m1_title,vp_m2_title,vp_m3_title,vp_m4_title
 vp_camp_briefs: dc.l vp_m0_brief,vp_m1_brief,vp_m2_brief,vp_m3_brief,vp_m4_brief,vp_m5_brief,vp_m6_brief,vp_m7_brief,vp_m8_brief,vp_m9_brief
 vp_camp_radios: dc.l vp_m0_radio,vp_m1_radio,vp_m2_radio,vp_m3_radio,vp_m4_radio,vp_m5_radio,vp_m6_radio,vp_m7_radio,vp_m8_radio,vp_m9_radio
 vp_camp_ships:  dc.l vp_m0_ships,vp_m1_ships,vp_m2_ships,vp_m3_ships,vp_m4_ships,vp_m5_ships,vp_m6_ships,vp_m7_ships,vp_m8_ships,vp_m9_ships
+
+; --- POLIGON TESTOWY: 3D GAUNTLET (uruchamiany klawiszem 2 / Y z hangaru) ---
+; Zwarta arena przed dziobem gracza: eskorta Viper + cele Raider, Nephilim, STRIKER, CRUISER
+vp_polygon_ships:
+        dc.w  -650,  -40,1250,0,0,1200    ; skrzydlowy Viper #1
+        dc.w   650,   40,1300,0,0,1200    ; skrzydlowy Viper #2
+        dc.w  -900,   60,2450,1,1,240     ; cel 1: Mara Raider
+        dc.w   900,  -60,2550,1,1,240     ; cel 2: Mara Raider
+        dc.w  -300,  160,3100,4,1,320     ; cel 3: Bombowiec Nephilim
+        dc.w   380, -140,3350,7,1,380     ; cel 4: STRIKER (shp_7.msh)
+        dc.w     0,  220,4400,6,1,620     ; cel 5: CRUISER (shp_6.msh)
+        dc.w     0,    0,15000,1,1,0
+        dc.w     0,    0,15000,1,1,0
+        dc.w     0,    0,15000,1,1,0
+        dc.w     0,    0,15000,1,1,0
+        dc.w     0,    0,15000,1,1,0
+        dc.w     0,    0,15000,1,1,0
+        dc.w     0,    0,15000,1,1,0
         section code,code

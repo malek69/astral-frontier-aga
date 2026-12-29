@@ -769,7 +769,7 @@ fs2_update_and_draw_world:
         bsr.w   fs2_draw_explosion_3d
         jsr     aura3d_update_draw_particles
         ; vortex on wave arrival only
-        bsr.w   fs2_mission_director
+        ; (fs2_mission_director zastapiony przez solaris_events_step w mainloop!)
         tst.w   tpp_cam_dist            ; przywroc pozycje gracza takze podczas odlotu/powrotu F2!
         beq.s   .no_cc_restore
         move.l  fs2_cc_sx,cam_x
@@ -1043,6 +1043,7 @@ fs2_init_campaign_mission:
         clr.b   fs2_betty_hull_warned
         clr.b   solaris_inited          ; TM-050: przebuduj solaris_objs dla nowej misji!
         clr.b   fs2_sky_cache_ok        ; przelicz mglawice dla nowej misji!
+        jsr     solaris_events_reset    ; wyzeruj fale, liczniki radia i Auto-ETS!
         clr.w   fs2_stage
         move.w  #100,player_shield
         ; TM-047: startowy ciag 55 (plynne wejscie do walki bez mijania formacji)
@@ -1071,6 +1072,11 @@ fs2_init_campaign_mission:
         lea     fs2_ships,a0
         ; ZAWSZE uzywaj prawdziwej, zwalidowanej tablicy statkow vp_camp_ships
         ; (fs2_disk_mis_buf+484 wskazywalo w srodek tekstu odprawy ASCII +324..+963!)
+        ; Jesli aktywny POLIGON (klawisz 2 / Y w hangarze) -> laduj zwarta arene vp_polygon_ships!
+        tst.b   fs2_is_polygon
+        beq.s   .use_fb
+        lea     vp_polygon_ships,a1
+        bra.s   .vp_go
 .use_fb:move.w  fs2_campaign_mission,d0
         and.w   #15,d0
         cmp.w   #9,d0

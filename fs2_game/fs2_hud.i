@@ -46,9 +46,9 @@ fs2_draw_cockpit_hud:
         movem.l (sp)+,d0-d7/a0-a5
 .skip_hud_clr:
 
-        ; Gorny pasek taktyczny HUD (Y=0..47, 30720 B) + podwojna linia ramki Y=46/47
+        ; Waski gorny pasek taktyczny HUD (Y=0..27, 17920 B) + podwojna linia ramki Y=26/27
         movem.l d0-d7/a0-a5,-(sp)
-        lea     chunky_buf+48*640,a0
+        lea     chunky_buf+28*640,a0
         move.l  #$80808080,d0
         move.l  d0,d1
         move.l  d0,d2
@@ -61,17 +61,16 @@ fs2_draw_cockpit_hud:
         move.l  d0,a3
         move.l  d0,a4
         move.l  d0,a5
-        movea.w #31,a1                  ; 32 * 20 * 48 B = 30720 B = 640 * 48!
-.ht_clr:
-        REPT 20
-        movem.l d0-d7/a2-a5,-(a0)
-        ENDR
-        subq.w  #1,a1
-        cmpa.w  #-1,a1
-        bne.s   .ht_clr
-        lea     chunky_buf+46*640,a0
+        move.w  #27,d0
+        lea     chunky_buf,a0
+        move.l  #$80808080,d1
+.ht_row:move.w  #159,d2                 ; 160 * 4 = 640 B (bezpiecznie dokladnie 28 linii = 17920 B!)
+.ht_col:move.l  d1,(a0)+
+        dbf     d2,.ht_col
+        dbf     d0,.ht_row
+        lea     chunky_buf+26*640,a0
         move.l  #$90909090,d0           ; cien nad ramka
-        move.l  #$92929292,d1           ; jasna ramka MFD na Y=47
+        move.l  #$92929292,d1           ; jasna ramka MFD na Y=27
         move.w  #159,d2
 .ht_ln: move.l  d0,(a0)+
         move.l  d1,636(a0)
@@ -368,14 +367,14 @@ fs2_draw_cockpit_hud:
         movem.l (sp)+,d0-d3/a0-a3
 .no_lk_txt:
 
-        ; Dynamiczny pasek gadek skrzydlowych / Betty na gorze ekranu (0% CPU gdy pusty!)
+        ; Dynamiczny pasek gadek skrzydlowych / Betty na waskiej gornej belce Y=0..27
         tst.w   se_msg_timer
         beq.s   .no_rad_txt
         move.l  se_msg_ptr,d0
         beq.s   .no_rad_txt
         movem.l d0-d3/a0-a3,-(sp)
         move.l  d0,a2
-        lea     chunky_buf+30*640+16,a3
+        lea     chunky_buf+8*640+16,a3
         jsr     fs2_draw_mini_text
         movem.l (sp)+,d0-d3/a0-a3
 .no_rad_txt:
@@ -390,7 +389,7 @@ fs2_draw_cockpit_hud:
 .wv_ok: add.b   #'1',d0
         lea     hud_wave_lbl,a2
         move.b  d0,5(a2)
-        lea     chunky_buf+30*640+460,a3
+        lea     chunky_buf+8*640+500,a3
         jsr     fs2_draw_mini_text
         movem.l (sp)+,d0-d3/a0-a3
 

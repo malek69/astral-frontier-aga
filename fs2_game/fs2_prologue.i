@@ -627,14 +627,15 @@ fs2_stage_main_hall:
         bra.w   .mh_lp
 
 .mh_act1:
+        clr.b   fs2_is_polygon
         bsr.w   fs2_cycle_mission
         bsr.w   fs2_wait_release
         bra.w   .mh_lp
 .mh_act2:
-        move.w  #29,fs2_campaign_mission
-        moveq   #29,d0
-        jsr     fs2_load_disk_mission
-        bra.w   .mh_ok
+        move.b  #1,fs2_is_polygon
+        bsr.w   fs2_wait_release
+        moveq   #3,d0                   ; pomin odprawę -> od razu poligon 3D Gauntlet!
+        rts
 .mh_act4:
         ; TM-069: samodzielny, czysty Showcase 3D wszystkich 6 modeli Solaris!
         bsr.w   fs2_wait_release
@@ -644,7 +645,8 @@ fs2_stage_main_hall:
         bsr.w   fs2_wait_release
         moveq   #2,d0
         rts
-.mh_ok: bsr.w   fs2_wait_release
+.mh_ok: clr.b   fs2_is_polygon
+        bsr.w   fs2_wait_release
         moveq   #1,d0
         rts
 
@@ -1109,6 +1111,7 @@ fs2_rk9: dc.b "RANGA: ADMIRAL FLOTY",0
         even
 fs2_campaign_mission: dc.w 0
 fs2_total_kills:      dc.w 0
+fs2_is_polygon:       dc.b 0
 fs2_loadout_pri:      dc.b 0
 fs2_loadout_sec:      dc.b 0
         even

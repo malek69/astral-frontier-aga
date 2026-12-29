@@ -119,8 +119,9 @@ solaris_run_techdemo:
         ; 2. Kinowa kamera LookAt 3D (plaski horyzont Ry=0)
         bsr.w   .td_set_camera
 
-        ; 3. Niebo kosmiczne + z-buffer (window 0..383!) + gwiazdy 3D
+        ; 3. Niebo kosmiczne + z-buffer (window 28..383!) + gwiazdy 3D
         move.b  #1,fs2_hud_split
+        move.w  #28,a3d_clip_ymin       ; taka sama waska gorna belka Y=0..27 jak w grze!
         move.w  #383,a3d_clip_ymax
         jsr     fs2_render_space_skybox
         jsr     clear_zbuffer_hud
@@ -256,26 +257,26 @@ solaris_run_techdemo:
         move.w  hw_vbl_cnt+2,td_fps_last_vbl
         clr.w   td_fps_cnt
 .td_fps_draw:
-        lea     chunky_buf+14*640+524,a3
+        lea     chunky_buf+8*640+16,a3
+        lea     td_hdr(pc),a2
+        jsr     fs2_draw_mini_text
+        lea     chunky_buf+8*640+524,a3
         lea     td_fps_lbl(pc),a2
         jsr     fs2_draw_mini_text
         move.w  td_fps_val,d0
         lea     fs2_num_buf,a2
         jsr     fs2_u16_to_3dec
         lea     fs2_num_buf,a2
-        lea     chunky_buf+14*640+554,a3
+        lea     chunky_buf+8*640+554,a3
         jsr     fs2_draw_mini_text
         lea     chunky_buf+410*640+44,a3
         moveq   #'A',d0
         lea     td_hdr_a(pc),a2
         jsr     fs2_draw_pad_hint
-        lea     chunky_buf+410*640+160,a3
+        lea     chunky_buf+410*640+180,a3
         moveq   #'B',d0
         lea     td_hdr_b(pc),a2
         jsr     fs2_draw_pad_hint
-        lea     chunky_buf+410*640+286,a3
-        lea     td_hdr(pc),a2
-        jsr     fs2_draw_mini_text
         move.w  td_ship_idx,d0
         bne.s   .tn_1
         lea     td_name_0(pc),a2
@@ -296,6 +297,7 @@ solaris_run_techdemo:
         clr.b   fs2_laser_was_held
         clr.b   fs2_sky_cache_ok
         clr.b   fs2_hud_split
+        clr.w   a3d_clip_ymin
         move.w  #479,a3d_clip_ymax
         move.b  #$ff,kbd_latched_raw
         move.b  #$ff,kbd_held_raw
@@ -616,11 +618,22 @@ solaris_run_techdemo:
 
 .draw_letterbox:
         movem.l d0-d1/a0,-(sp)
+        ; Waska gorna belka taktyczna Y=0..27 (taka sama jak w grze!) + ramka Y=26/27
         lea     chunky_buf,a0
-        move.w  #(32*640/4)-1,d0
-        moveq   #0,d1
+        move.w  #(28*640/4)-1,d0
+        move.l  #$80808080,d1
 .lb_t:  move.l  d1,(a0)+
         dbf     d0,.lb_t
+        lea     chunky_buf+26*640,a0
+        move.w  #159,d0
+        move.l  #$90909090,d1
+.lb_tl: move.l  d1,(a0)+
+        dbf     d0,.lb_tl
+        lea     chunky_buf+27*640,a0
+        move.w  #159,d0
+        move.l  #$92929292,d1
+.lb_tl2:move.l  d1,(a0)+
+        dbf     d0,.lb_tl2
         ; Dolny pas rozpiski rozciagniety na pelny rozmiar konsoli HUD-a (Y=384..479 -> zero smieci!)
         lea     chunky_buf+384*640,a0
         move.w  #(96*640/4)-1,d0
