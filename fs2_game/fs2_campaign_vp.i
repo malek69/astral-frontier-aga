@@ -10,13 +10,13 @@ vp_m0_brief: dc.b "PATROL MGLAWICY DURIUS  PRZECHWYC ZWIADOWCOW WROGA",0
 vp_m0_radio: dc.b "ALPHA ONE  WYKRYTO ZWIAD I STRIKERA  DO ATAKU",0
         even
 vp_m0_ships:
-        dc.w  -700, -40,1250,0,0,850      ; skrzydlowy Alpha 2 (blisko przed Toba!)
-        dc.w   700,  50,1320,0,0,850      ; skrzydlowy Alpha 3
-        dc.w     0, -90,1650,0,0,850      ; skrzydlowy Alpha 4
-        dc.w  -950,  90,2600,1,1,320      ; Raider 1 (od razu w polu widzenia!)
-        dc.w   980, -80,2750,1,1,320      ; Raider 2
-        dc.w    60, 140,3400,7,1,380      ; dowodca zwiadu: STRIKER (shp_7.msh)
-        dc.w     0,   0,15000,1,1,0
+        dc.w -1500,-100,1900,0,0,900      ; Alpha 2 (szeroki szyk V)
+        dc.w  1550, 120,2050,0,0,900      ; Alpha 3
+        dc.w  -650, 220,2550,0,0,900      ; Alpha 4
+        dc.w   700,-180,2650,0,0,900      ; Alpha 5
+        dc.w -2100, 180,5800,1,1,360      ; Zwiad Raider 1 (prawdziwy dystans kosmosu!)
+        dc.w  2150,-160,6200,1,1,360      ; Zwiad Raider 2
+        dc.w   180, 280,7200,7,1,420      ; dowodca zwiadu: STRIKER (shp_7.msh)
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
@@ -31,15 +31,15 @@ vp_m1_brief: dc.b "ROZBIJ BLOKADE WROGA  OCHRON FNS ARTEMIS",0
 vp_m1_radio: dc.b "ALPHA LEAD  PRZELAMAC LINIE  STRIKERY NA PRZODZIE",0
         even
 vp_m1_ships:
-        dc.w -1800,-160,3600,2,0,1800     ; FNS Artemis w tle
-        dc.w  -720, -40,1280,0,0,880      ; skrzydlowy Alpha 2
-        dc.w   740,  60,1360,0,0,880      ; skrzydlowy Alpha 3
-        dc.w    80,-110,1700,0,0,880      ; skrzydlowy Alpha 4
-        dc.w -1050, 110,2700,1,1,340      ; Raider 1
-        dc.w  1050, -90,2850,1,1,340      ; Raider 2
-        dc.w  -350, 160,3500,7,1,420      ; STRIKER (shp_7.msh)
-        dc.w   600,-130,3900,1,1,340      ; Raider 3
-        dc.w     0,   0,15000,1,1,0
+        dc.w -3200,-240,4800,2,0,1900     ; FNS Artemis majestatycznie na lewej flance
+        dc.w -1550, -80,1850,0,0,920      ; Alpha 2
+        dc.w  1600, 110,1950,0,0,920      ; Alpha 3
+        dc.w  -680,-190,2450,0,0,920      ; Alpha 4
+        dc.w   720, 190,2550,0,0,920      ; Alpha 5
+        dc.w -2350, 200,5800,1,1,380      ; Raider 1
+        dc.w  2300,-180,6200,1,1,380      ; Raider 2
+        dc.w  -650, 310,7100,7,1,460      ; STRIKER (shp_7.msh)
+        dc.w  1250,-250,7600,1,1,380      ; Raider 3
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0

@@ -17,11 +17,20 @@
 ; ============================================================================
 
 solaris_events_reset:
+        movem.l d0/a0,-(sp)
         clr.w   se_timer
-        clr.w   se_msg_timer
-        clr.l   se_msg_ptr
         clr.b   se_stage
         clr.b   se_wave
+        ; Pokaz od razu fabularny meldunek radiowy dla aktualnej misji Solarisa!
+        move.w  fs2_campaign_mission,d0
+        cmp.w   #9,d0
+        ble.s   .ser_ok
+        moveq   #9,d0
+.ser_ok:lsl.w   #2,d0
+        lea     vp_camp_radios,a0
+        move.l  (a0,d0.w),se_msg_ptr
+        move.w  #180,se_msg_timer
+        movem.l (sp)+,d0/a0
         rts
 
 solaris_events_step:
@@ -83,9 +92,14 @@ solaris_events_step:
         cmp.w   #90,d0
         blt.w   .se_dn
         move.b  #1,se_stage
-        lea     se_txt_w1(pc),a0
-        move.l  a0,se_msg_ptr
-        move.w  #150,se_msg_timer
+        move.w  fs2_campaign_mission,d1
+        cmp.w   #9,d1
+        ble.s   .se_r1
+        moveq   #9,d1
+.se_r1: lsl.w   #2,d1
+        lea     vp_camp_radios,a0
+        move.l  (a0,d1.w),se_msg_ptr
+        move.w  #160,se_msg_timer
         jsr     fs2_play_voice_engage
         bra.w   .se_dn
 
@@ -239,10 +253,10 @@ solaris_events_step:
         dc.w   600, -160, 5400, 180     ; Eskorta Raider
         dc.b 1,1
 
-se_txt_w1:      dc.b "ALPHA ONE  ESKADRA GOTOWA  ATAKOWAC",0
-se_txt_w2:      dc.b "BETTY  WYKRYTO SKOK  BOMBOWCE NEPHILIM",0
-se_txt_w3:      dc.b "ALPHA TWO  CIEZKI OKRET  OSLANIAM CIE",0
-se_txt_vic:     dc.b "FNS ARTEMIS  SEKTOR CZYSTY  SWIETNIE",0
+se_txt_w1:      dc.b "ALPHA ONE  SZYK BOJOWY  RUSZAMY",0
+se_txt_w2:      dc.b "BETTY  SKOK WROGA  NEPHILIM I STRIKER",0
+se_txt_w3:      dc.b "ARTEMIS  QAHTADNAN CRUISER W SEKTORZE",0
+se_txt_vic:     dc.b "FNS ARTEMIS  SEKTOR CZYSTY  WRACAJCIE",0
         even
 
         section fs2_bss,bss_p

@@ -60,6 +60,8 @@ ui_reset_cam:
 
 fs2_stage_intro_video:
         bsr.w   ui_reset_cam
+        clr.w   a3d_clip_ymin           ; pelne 640x480 dla intra (bez ucinania!)
+        move.w  #479,a3d_clip_ymax
         clr.w   vec_cam_z
         clr.b   vec_cockpit_mode
         move.b  #1,vec_hires_mode
@@ -353,49 +355,74 @@ fs2_stage_intro_video:
         jsr     draw_mesh_v2
 
 .iv_ui:
-        move.w  #36,d0                  ; stabilne X,Y panelu (eliminuje miganie/skakanie w Akcie III!)
-        move.w  #336,d1
-        move.w  #568,d2
-        move.w  #100,d3
-        bsr.w   ui_draw_panel
+        ; Prawdziwy kinowy letterbox 2.35:1 (czarne pasy Y=0..43 i Y=396..479, zero niebieskiego pudla!)
+        movem.l d0-d1/a0,-(sp)
+        lea     chunky_buf,a0
+        move.w  #(44*640/4)-1,d0
+        moveq   #0,d1
+.iv_lt: move.l  d1,(a0)+
+        dbf     d0,.iv_lt
+        lea     chunky_buf+43*640,a0
+        move.w  #159,d0
+        move.l  #$92929292,d1
+.iv_tl: move.l  d1,(a0)+
+        dbf     d0,.iv_tl
+        lea     chunky_buf+396*640,a0
+        move.w  #(84*640/4)-1,d0
+        moveq   #0,d1
+.iv_lb: move.l  d1,(a0)+
+        dbf     d0,.iv_lb
+        lea     chunky_buf+396*640,a0
+        move.w  #159,d0
+        move.l  #$92929292,d1
+.iv_bl: move.l  d1,(a0)+
+        dbf     d0,.iv_bl
+        movem.l (sp)+,d0-d1/a0
+
+        lea     fs2_iv_hdr_l(pc),a2
+        lea     chunky_buf+16*640+24,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_iv_hdr_r(pc),a2
+        lea     chunky_buf+16*640+440,a3
+        jsr     fs2_draw_mini_text
 
         move.w  #600,d3
         sub.w   fs2_pr_timer,d3
         cmp.w   #150,d3
         bge.s   .tx_2
         lea     fs2_iv_s1a(pc),a2
-        lea     chunky_buf+350*640+56,a3
+        lea     chunky_buf+410*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s1b(pc),a2
-        lea     chunky_buf+372*640+56,a3
+        lea     chunky_buf+428*640+36,a3
         jsr     fs2_draw_mini_text
         bra.w   .tx_sk
 .tx_2:  cmp.w   #300,d3
         bge.s   .tx_3
         lea     fs2_iv_s2a(pc),a2
-        lea     chunky_buf+350*640+56,a3
+        lea     chunky_buf+410*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s2b(pc),a2
-        lea     chunky_buf+372*640+56,a3
+        lea     chunky_buf+428*640+36,a3
         jsr     fs2_draw_mini_text
         bra.w   .tx_sk
 .tx_3:  cmp.w   #450,d3
         bge.s   .tx_4
         lea     fs2_iv_s3a,a2
-        lea     chunky_buf+350*640+56,a3
+        lea     chunky_buf+410*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s3b,a2
-        lea     chunky_buf+372*640+56,a3
+        lea     chunky_buf+428*640+36,a3
         jsr     fs2_draw_mini_text
         bra.s   .tx_sk
 .tx_4:  lea     fs2_iv_s4a,a2
-        lea     chunky_buf+350*640+56,a3
+        lea     chunky_buf+410*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s4b,a2
-        lea     chunky_buf+372*640+56,a3
+        lea     chunky_buf+428*640+36,a3
         jsr     fs2_draw_mini_text
 
-.tx_sk: lea     chunky_buf+412*640+150,a3
+.tx_sk: lea     chunky_buf+452*640+420,a3
         moveq   #'A',d0
         lea     fs2_pr_skip(pc),a2
         jsr     fs2_draw_pad_hint
@@ -429,6 +456,8 @@ fs2_stage_intro_video:
         bsr.w   fs2_wait_release
         rts
 
+fs2_iv_hdr_l: dc.b "SOLARIS   AKT I   TASK FORCE 55",0
+fs2_iv_hdr_r: dc.b "FNS ARTEMIS   SEKTOR DURIUS",0
 fs2_iv_s1a: dc.b "XXV WIEK  LUDZKOSC WYRUSZYLA W KOSMOS PODZIELONA",0
 fs2_iv_s1b: dc.b "PO WIELKIEJ WOJNIE KOLONIE PRZYSIEGLY  NIGDY WIECEJ",0
 fs2_iv_s2a: dc.b "40 LAT POZNIEJ  TASK FORCE 55 WCHODZI DO UKLADU DURIUS",0
@@ -736,7 +765,7 @@ fs2_stage_cmd_briefing:
         bsr.w   ui_draw_panel
 
         lea     fs2_vn_goal_hdr(pc),a2
-        lea     chunky_buf+314*640+28,a3
+        lea     chunky_buf+312*640+28,a3
         jsr     fs2_draw_mini_text
         lea     fs2_disk_mis_buf+64,a2
         tst.b   (a2)
@@ -748,10 +777,15 @@ fs2_stage_cmd_briefing:
 .cb_gf: lsl.w   #2,d0
         lea     vp_camp_briefs,a0
         move.l  (a0,d0.w),a2
-.cb_g1: lea     chunky_buf+336*640+28,a3
+.cb_g1: lea     chunky_buf+330*640+28,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_vn_waves(pc),a2
-        lea     chunky_buf+356*640+28,a3
+        lea     fs2_disk_mis_buf+128,a2
+        tst.b   (a2)
+        beq.s   .cb_g2s
+        lea     chunky_buf+346*640+28,a3
+        jsr     fs2_draw_mini_text
+.cb_g2s:lea     fs2_vn_waves(pc),a2
+        lea     chunky_buf+362*640+28,a3
         jsr     fs2_draw_mini_text
 
         ; 4. Prawy gorny panel podgladu 3D jednostki (X=434, Y=70, W=190, H=196)
