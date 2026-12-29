@@ -400,10 +400,16 @@ fs2_render_beam_segment:
         bgt.w   .rbs_nx
         move.l  d1,d5
         asr.l   #8,d5                   ; py
-        cmp.w   #20,d5
-        blt.s   .rbs_nx
-        cmp.w   #458,d5
-        bgt.s   .rbs_nx
+        move.w  a3d_clip_ymin,d2
+        addq.w  #2,d2
+        cmp.w   d2,d5
+        blt.w   .rbs_nx
+        move.w  a3d_clip_ymax,d2
+        subq.w  #2,d2
+        cmp.w   d2,d5
+        bgt.w   .rbs_nx
+        move.l  d0,d2
+        asr.l   #8,d2                   ; przywroc px po sprawdzeniu Y!
 
         mulu.w  #640,d5
         add.w   d2,d5

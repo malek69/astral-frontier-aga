@@ -569,9 +569,9 @@ fs2_update_and_draw_world:
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:
-        ; LOD1 dla mysliwcow/bombowcow juz od rz >= 900 (9x mniej wierzcholkow!)
+        ; LOD1 dla mysliwcow/bombowcow od rz >= 2600 (lepsza czytelnosc sylwetek w walce!)
         ; LOD_MID dla duzych okretow (0..6499), LOD1 dopiero od rz >= 6500 (koniec monolitu!)
-        cmp.w   #900,d0
+        cmp.w   #2600,d0
         blt.w   .lod0_go
         cmp.w   #6500,d0
         bge.w   .chk_lod1
@@ -871,9 +871,13 @@ fs2_draw_target_and_lead:
         blt.w   .tl_dn
         cmp.w   #612,d3
         bgt.w   .tl_dn
-        cmp.w   #28,d4
+        move.w  a3d_clip_ymin,d0
+        add.w   #22,d0
+        cmp.w   d0,d4
         blt.w   .tl_dn
-        cmp.w   #452,d4
+        move.w  a3d_clip_ymax,d0
+        sub.w   #22,d0
+        cmp.w   d0,d4
         bgt.w   .tl_dn
         move.b  #1,fs2_tgt_onscreen
         move.w  d3,fs2_pbeam_tx
@@ -1320,9 +1324,13 @@ fs2_draw_subspace_vortex:
         muls.w  d6,d1
         asr.l   #8,d1
         add.w   d4,d1
-        cmp.w   #20,d1
+        move.w  a3d_clip_ymin,d5
+        addq.w  #2,d5
+        cmp.w   d5,d1
         blt.s   .vx_nx
-        cmp.w   #460,d1
+        move.w  a3d_clip_ymax,d5
+        subq.w  #2,d5
+        cmp.w   d5,d1
         bgt.s   .vx_nx
         mulu.w  #640,d1
         add.w   d0,d1
