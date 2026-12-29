@@ -78,18 +78,22 @@ a3d_dlss_update:
         eor.w   #1,a3d_frame_parity
         addq.l  #1,a3d_frame_cnt
 
-        ; Wektory ruchu ekranu z delty obrotu kamery
+        ; Wektory ruchu ekranu + predykcja nastepnej klatki (yaw/pitch)
         move.w  cam_yaw,d0
         move.w  d0,d1
         sub.w   a3d_prev_yaw,d1
         move.w  d1,a3d_mv_x
         move.w  d0,a3d_prev_yaw
+        add.w   d0,d1
+        move.w  d1,a3d_pred_yaw
 
         move.w  cam_pitch,d0
         move.w  d0,d1
         sub.w   a3d_prev_pitch,d1
         move.w  d1,a3d_mv_y
         move.w  d0,a3d_prev_pitch
+        add.w   d0,d1
+        move.w  d1,a3d_pred_pitch
 
         ; Czas ostatniej klatki w tikach 50 Hz VBL
         move.w  hw_vbl_cnt+2,d0
@@ -140,4 +144,6 @@ a3d_prev_yaw:     dc.w 0
 a3d_prev_pitch:   dc.w 0
 a3d_mv_x:         dc.w 0
 a3d_mv_y:         dc.w 0
+a3d_pred_yaw:     dc.w 0
+a3d_pred_pitch:   dc.w 0
         section code,code

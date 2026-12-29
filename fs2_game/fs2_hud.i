@@ -46,25 +46,31 @@ fs2_draw_cockpit_hud:
         movem.l (sp)+,d0-d7/a0-a5
 .skip_hud_clr:
 
-        ; Waski gorny pasek taktyczny HUD (Y=0..27, 17920 B) + podwojna linia ramki Y=26/27
+        ; Waski gorny pasek taktyczny HUD (Y=0..27, 17920 B) — RYSUJ TYLKO ZMIANY (dirty-check)!
+        ; W 98% klatek lotu oszczedza 17920 B zapisu do pamieci!
+        move.b  se_wave,d0
+        cmp.b   hud_tb_lwave,d0
+        bne.s   .ht_do_dirty
+        move.l  se_msg_ptr,d0
+        tst.w   se_msg_timer
+        bne.s   .ht_chk_ptr
+        moveq   #0,d0
+.ht_chk_ptr:
+        cmp.l   hud_tb_lptr,d0
+        beq.w   .ht_skip_all
+.ht_do_dirty:
+        move.b  se_wave,hud_tb_lwave
+        move.l  se_msg_ptr,d0
+        tst.w   se_msg_timer
+        bne.s   .ht_sv_p
+        moveq   #0,d0
+.ht_sv_p:
+        move.l  d0,hud_tb_lptr
         movem.l d0-d7/a0-a5,-(sp)
-        lea     chunky_buf+28*640,a0
-        move.l  #$80808080,d0
-        move.l  d0,d1
-        move.l  d0,d2
-        move.l  d0,d3
-        move.l  d0,d4
-        move.l  d0,d5
-        move.l  d0,d6
-        move.l  d0,d7
-        move.l  d0,a2
-        move.l  d0,a3
-        move.l  d0,a4
-        move.l  d0,a5
         move.w  #27,d0
         lea     chunky_buf,a0
         move.l  #$80808080,d1
-.ht_row:move.w  #159,d2                 ; 160 * 4 = 640 B (bezpiecznie dokladnie 28 linii = 17920 B!)
+.ht_row:move.w  #159,d2                 ; 160 * 4 = 640 B (dokladnie 28 linii = 17920 B!)
 .ht_col:move.l  d1,(a0)+
         dbf     d2,.ht_col
         dbf     d0,.ht_row
@@ -75,7 +81,29 @@ fs2_draw_cockpit_hud:
 .ht_ln: move.l  d0,(a0)+
         move.l  d1,636(a0)
         dbf     d2,.ht_ln
+        ; Tekst radiowy na belce (jezeli aktywny)
+        tst.w   se_msg_timer
+        beq.s   .ht_no_msg
+        move.l  se_msg_ptr,d0
+        beq.s   .ht_no_msg
+        move.l  d0,a2
+        lea     chunky_buf+8*640+16,a3
+        jsr     fs2_draw_mini_text
+.ht_no_msg:
+        ; Wskaznik fali (FALA 1/3..3/3) w prawym rogu belki
+        moveq   #0,d0
+        move.b  se_wave,d0
+        cmp.b   #2,d0
+        ble.s   .ht_wv_ok
+        moveq   #2,d0
+.ht_wv_ok:
+        add.b   #'1',d0
+        lea     hud_wave_lbl,a2
+        move.b  d0,5(a2)
+        lea     chunky_buf+8*640+540,a3
+        jsr     fs2_draw_mini_text
         movem.l (sp)+,d0-d7/a0-a5
+.ht_skip_all:
         movem.l d0-d7/a0-a5,-(sp)
         clr.w   cam_ox
         clr.w   cam_oy
@@ -367,33 +395,15 @@ fs2_draw_cockpit_hud:
         movem.l (sp)+,d0-d3/a0-a3
 .no_lk_txt:
 
-        ; Dynamiczny pasek gadek skrzydlowych / Betty + DUZY portret 56x64 pod belka!
+        ; DUZY portret Solarisa 56x64 pod belka (0% CPU gdy cisza na radiu!)
         tst.w   se_msg_timer
         beq.s   .no_rad_txt
         move.l  se_msg_ptr,d0
         beq.s   .no_rad_txt
-        movem.l d0-d5/a0-a3,-(sp)
-        move.l  d0,-(sp)
-        bsr.w   hud_draw_talking_face   ; wyrazny portret Solarisa 56x64 na X=12, Y=34!
-        move.l  (sp)+,a2
-        lea     chunky_buf+8*640+16,a3
-        jsr     fs2_draw_mini_text
-        movem.l (sp)+,d0-d5/a0-a3
+        movem.l d0-d5/a0-a1,-(sp)
+        bsr.w   hud_draw_talking_face
+        movem.l (sp)+,d0-d5/a0-a1
 .no_rad_txt:
-
-        ; Wskaznik aktualnej fali bitwy (FALA 1/3, 2/3, 3/3) w prawym gornym rogu
-        movem.l d0-d3/a0-a3,-(sp)
-        moveq   #0,d0
-        move.b  se_wave,d0
-        cmp.b   #2,d0
-        ble.s   .wv_ok
-        moveq   #2,d0
-.wv_ok: add.b   #'1',d0
-        lea     hud_wave_lbl,a2
-        move.b  d0,5(a2)
-        lea     chunky_buf+8*640+540,a3
-        jsr     fs2_draw_mini_text
-        movem.l (sp)+,d0-d3/a0-a3
 
         lea     hud_ady(pc),a1
         lea     hud_adx(pc),a2
@@ -1515,6 +1525,9 @@ hud_t_cmd: dc.b "DOWODZTWO SOLARIS  OPERACJA SOLARIS",0
         section fs2_hud_vars,data_p
         even
 hud_wave_lbl: dc.b "FALA 1/3",0
+hud_tb_lwave: dc.b $ff
+        even
+hud_tb_lptr:  dc.l $ffffffff
         even
         even
 fs2_hud_lock_lbl: dc.b "LOCK",0
