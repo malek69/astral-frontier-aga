@@ -455,14 +455,17 @@ fs2_update_and_draw_world:
         ; Kazdy wrogi okret liniowy (team=1, type=2/3/5/6) = CZERWONY fs2_deimos (bank 1)!
         cmp.b   #1,29(a4)
         bne.s   .m_ally
-        cmp.b   #2,d0
-        bge.w   .m_dei
+        ; NAJPIERW konkretne typy #4/#6/#7/#8 (przed ogolnym cmp.b #2; bge .m_dei!)
         cmp.b   #4,d0
         beq.w   .m_nep
         cmp.b   #6,d0
         beq.w   .m_dsk6
         cmp.b   #7,d0
         beq.w   .m_dsk7
+        cmp.b   #8,d0
+        beq.w   .m_dsk8
+        cmp.b   #2,d0
+        bge.w   .m_dei
         lea     fs2_mara_verts,a0
         move.w  #fs2_mara_vert_count,d0
         lea     fs2_mara_mesh,a3
@@ -478,6 +481,8 @@ fs2_update_and_draw_world:
         beq.w   .m_dsk6
         cmp.b   #7,d0
         beq.w   .m_dsk7
+        cmp.b   #8,d0
+        beq.w   .m_dsk8
         lea     fs2_hercules_verts,a0
         move.w  #fs2_hercules_vert_count,d0
         lea     fs2_hercules_mesh,a3
@@ -517,6 +522,15 @@ fs2_update_and_draw_world:
         bra.w   .m_go
 .m_dsk7:lea     fs2_disk_msh7_buf,a0
         cmp.l   #"MSH1",(a0)
+        bne.w   .m_herc
+        move.w  4(a0),d0
+        addq.l  #8,a0
+        move.w  d0,d1
+        mulu.w  #6,d1
+        lea     (a0,d1.l),a3
+        bra.w   .m_go
+.m_dsk8:lea     fs2_disk_msh8_buf,a0    ; Stacja orbitalna ERSKINE ORBITAL (SL3D!)
+        cmp.l   #"SL3D",(a0)
         bne.w   .m_herc
         move.w  4(a0),d0
         addq.l  #8,a0

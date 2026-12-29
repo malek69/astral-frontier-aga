@@ -267,11 +267,16 @@ fs2_load_disk_meshes:
         lea     fs2_disk_msh7_buf,a1
         move.l  #32768,d0
         bsr.w   fs2_load_file_dos
+        lea     fs2_msh8_fn(pc),a0
+        lea     fs2_disk_msh8_buf,a1
+        move.l  #16384,d0
+        bsr.w   fs2_load_file_dos
         movem.l (sp)+,d0/a0-a1
         rts
 
 fs2_msh6_fn:    dc.b "data/shp_6.msh",0
 fs2_msh7_fn:    dc.b "data/shp_7.msh",0
+fs2_msh8_fn:    dc.b "data/intro_station.msh",0
         even
 
         section fs2_boot_data,data_p

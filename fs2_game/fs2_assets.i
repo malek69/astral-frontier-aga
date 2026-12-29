@@ -60,23 +60,7 @@ sin_tab:
     dc.w 181,185,190,194,198,202,206,209,213,216,220,223,226,229,231,234
     dc.w 237,239,241,243,245,247,248,250,251,252,253,254,255,255,256,256
 
-    section ipc_p,data_p
-    even
-fs2_briefing_ipc:
-    dc.l    IPC_MAGIC_ID
-    dc.w    IPC_MODE_COLOR
-    dc.w    3
-    dc.l    fluke_frame_table
-    dc.w    150
-    dc.l    fluke_pal256
-    dc.l    0
-    dc.w    1
-    dc.l    cue_table
-    dc.l    cue_texts
-    dc.l    1200
-    dc.l    0
-    ds.b    24
-    include "cutscene_export.i"
+        ; Martwy blok Fluke (cutscene_export.i, 667 KB zrodla) usuniety — 307 KB mniej w RAM!
 
     section chip_mod,data_c
     even
@@ -93,7 +77,5 @@ ptrail_pool:        ds.b 1024
 fs2_disk_mis_buf:   ds.b 4096
 fs2_disk_msh6_buf:  ds.b 32768
 fs2_disk_msh7_buf:  ds.b 32768
-fs2_hp_station_buf: ds.b 16384
-fs2_hp_artemis_buf: ds.b 20480
-fs2_hp_viper_buf:   ds.b 12288
+fs2_disk_msh8_buf:  ds.b 16384
 fs2_disk_mus_buf:   ds.b 1600000

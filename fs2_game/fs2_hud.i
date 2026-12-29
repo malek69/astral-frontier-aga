@@ -1342,7 +1342,7 @@ hud_arc_offsets:
         dc.b 0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,2
         dc.b 3,3,4,4,5,5,6,6,7,8,9,10,11,12,13,14
         even
-hud_tgt_ptrs: dc.l hud_tgt0,hud_tgt1,hud_tgt2,hud_tgt3,hud_tgt4,hud_tgt5,hud_tgt6,hud_tgt7
+hud_tgt_ptrs: dc.l hud_tgt0,hud_tgt1,hud_tgt2,hud_tgt3,hud_tgt4,hud_tgt5,hud_tgt6,hud_tgt7,hud_tgt8
 hud_tgt0:     dc.b "QAHTADNAN RAIDER",0
 hud_tgt1:     dc.b "QAHTADNAN RAIDER",0
 hud_tgt2:     dc.b "QAHTADNAN DESTROYER",0
@@ -1351,6 +1351,7 @@ hud_tgt4:     dc.b "QAHTADNAN BOMBER",0
 hud_tgt5:     dc.b "QAHTADNAN DESTROYER",0
 hud_tgt6:     dc.b "QAHTADNAN CRUISER",0
 hud_tgt7:     dc.b "QAHTADNAN STRIKER",0
+hud_tgt8:     dc.b "ERSKINE ORBITAL",0
         even
 hud_tgt_ally: dc.b "SOJUSZNIK GTVA",0
 hud_tgt_none: dc.b "BRAK WROGOW",0

@@ -10,18 +10,6 @@ start:
     bsr.w   fs2_load_disk_mission
     bsr.w   fs2_load_disk_meshes
     bsr.w   fs2_select_intro_music
-    lea     fs2_hp_st_fn(pc),a0
-    lea     fs2_hp_station_buf,a1
-    move.l  #16384,d0
-    bsr.w   fs2_load_file_dos
-    lea     fs2_hp_ar_fn(pc),a0
-    lea     fs2_hp_artemis_buf,a1
-    move.l  #16384,d0
-    bsr.w   fs2_load_file_dos
-    lea     fs2_hp_vp_fn(pc),a0
-    lea     fs2_hp_viper_buf,a1
-    move.l  #12288,d0
-    bsr.w   fs2_load_file_dos
     jsr     sys_takeover
     tst.l   d0
     beq.w   exit_program

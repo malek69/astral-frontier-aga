@@ -19,7 +19,7 @@ vp_m0_ships:
         dc.w -2100, 180,5800,1,1,360      ; Zwiad Raider 1 (prawdziwy dystans kosmosu!)
         dc.w  2150,-160,6200,1,1,360      ; Zwiad Raider 2
         dc.w   180, 280,7200,7,1,420      ; dowodca zwiadu: STRIKER (shp_7.msh)
-        dc.w     0,   0,15000,1,1,0
+        dc.w -2600, 320,6400,8,0,3200     ; Stacja orbitalna ERSKINE ORBITAL (SL3D!)
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
         dc.w     0,   0,15000,1,1,0
