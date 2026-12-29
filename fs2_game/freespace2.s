@@ -204,6 +204,7 @@ fs2_update_camera_matrix:
     include "c2p_chunky.i"
     include "aura3d_v2.i"
     include "aura3d_pipeline.i"
+    include "aura3d_lz4.i"
     include "particle_trail.i"
     include "copper_sky.i"
     include "fs2_input.i"
