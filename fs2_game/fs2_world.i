@@ -93,15 +93,15 @@ fs2_render_space_skybox:
         dbf     d2,.nc_x
         lea     1920(a1),a1
         addq.w  #4,d6
-        cmp.w   #384,d6
+        cmp.w   #416,d6
         blt.w   .nc_y
 .nb_copy_cache:
-        ; Szybka liniowa kopia fs2_sky_cache -> chunky_buf TYLKO dla widescreen 3D (y=56..383!)
+        ; Szybka liniowa kopia fs2_sky_cache -> chunky_buf TYLKO dla widescreen 16:9 3D (y=56..415!)
         ; Zero zapisywania za gorna belka Y=0..55 (oszczedza 35840 B/klatke!)
         movem.l d4-d7/a4-a6,-(sp)
         lea     fs2_sky_cache+56*640,a0
         lea     chunky_buf+56*640,a1
-        move.w  #328-1,d4
+        move.w  #360-1,d4
 .cp_sc:
         REPT 13                         ; 13 * 48 = 624 B
         movem.l (a0)+,d0-d3/d5-d7/a2-a6
@@ -171,9 +171,9 @@ fs2_render_space_skybox:
         dbf     d2,.nb_x
         lea     4480(a1),a1             ; przeskocz juz wypelnione linie y+1..y+7 (2x mniej odczytow!)
         addq.w  #8,d6
-        tst.b   fs2_hud_split           ; w trybie lotu mglawica tylko do y=383 (oszczedza 20%!)
+        tst.b   fs2_hud_split           ; w trybie lotu mglawica tylko do y=415 (oszczedza dolna belke!)
         beq.s   .nb_full
-        cmp.w   #384,d6
+        cmp.w   #416,d6
         blt.w   .nb_y
         bra.s   .sb_end
 .nb_full:
@@ -207,7 +207,7 @@ fs2_sky_cache_ok: ds.b 1
         even
         section fastram_bss,bss_p
         cnop    0,16
-fs2_sky_cache:  ds.b 640*384
+fs2_sky_cache:  ds.b 640*416
         section code,code
 
 fs2_update_and_draw_world:

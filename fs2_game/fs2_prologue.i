@@ -307,7 +307,7 @@ fs2_stage_intro_video:
         jsr     draw_mesh_v2
 
 .iv_ui:
-        ; Czysty kinowy widescreen (gorny pas Y=0..55, dolny pas Y=384..479, okno 3D Y=56..383!)
+        ; Czysty kinowy widescreen 16:9 (gorny pas Y=0..55, dolny pas Y=416..479, okno 3D Y=56..415!)
         movem.l d0-d1/a0,-(sp)
         lea     chunky_buf,a0
         move.w  #(56*640/4)-1,d0
@@ -319,12 +319,12 @@ fs2_stage_intro_video:
         move.l  #$92929292,d1
 .iv_tl: move.l  d1,(a0)+
         dbf     d0,.iv_tl
-        lea     chunky_buf+384*640,a0
-        move.w  #(96*640/4)-1,d0
+        lea     chunky_buf+416*640,a0
+        move.w  #(64*640/4)-1,d0
         moveq   #0,d1
 .iv_lb: move.l  d1,(a0)+
         dbf     d0,.iv_lb
-        lea     chunky_buf+384*640,a0
+        lea     chunky_buf+416*640,a0
         move.w  #159,d0
         move.l  #$92929292,d1
 .iv_bl: move.l  d1,(a0)+

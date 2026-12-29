@@ -646,14 +646,14 @@ solaris_run_techdemo:
         move.l  #$92929292,d1
 .lb_tl2:move.l  d1,(a0)+
         dbf     d0,.lb_tl2
-        ; Dolny pas rozpiski rozciagniety na pelny rozmiar konsoli HUD-a (Y=384..479 -> zero smieci!)
-        lea     chunky_buf+384*640,a0
-        move.w  #(96*640/4)-1,d0
+        ; Dolny pas rozpiski dopasowany do konsoli HUD-a (Y=416..479 -> 16:9 widescreen!)
+        lea     chunky_buf+416*640,a0
+        move.w  #(64*640/4)-1,d0
         move.l  #$80808080,d1
 .lb_b:  move.l  d1,(a0)+
         dbf     d0,.lb_b
-        ; Podwojna pozioma linia ramki na Y=384
-        lea     chunky_buf+384*640,a0
+        ; Podwojna pozioma linia ramki na Y=416
+        lea     chunky_buf+416*640,a0
         move.w  #159,d0
         move.l  #$92929292,d1
 .lb_ln: move.l  d1,(a0)+

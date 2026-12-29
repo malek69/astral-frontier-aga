@@ -152,7 +152,7 @@ a3d_scene_local_to_world:
 
 A3D_VIEW_FULL       equ 0               ; pelne okno 640x480 (Y = 0..479)
 A3D_VIEW_LETTERBOX  equ 1               ; kino 2.35:1 (Y = 44..395)
-A3D_VIEW_HUD        equ 2               ; widescreen lot / techdemo (Y = 56..383)
+A3D_VIEW_HUD        equ 2               ; widescreen 16:9 lot / techdemo (Y = 56..415)
 A3D_VIEW_BRIEF      equ 3               ; podglad 3D w odprawie (Y = 70..265)
 
 ; ----------------------------------------------------------------------------
@@ -172,7 +172,7 @@ a3d_scene_set_viewport:
         move.w  #479,a3d_clip_ymax
         rts
 .sv_hud:move.w  #56,a3d_clip_ymin
-        move.w  #383,a3d_clip_ymax
+        move.w  #415,a3d_clip_ymax
         rts
 .sv_lb: move.w  #44,a3d_clip_ymin
         move.w  #395,a3d_clip_ymax

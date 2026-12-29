@@ -133,7 +133,7 @@ c2p_160x128_to_aga:
         move.b  #1,swap_ready
         rts
 
-; Podzielony C2P dla trybu gry z odcietym HUD-em (y=0..383 co klatke, y=384..479 co 2 pary klatek)
+; Podzielony C2P dla trybu gry z odcietym HUD-em (y=0..415 co klatke, y=416..479 co 2 pary klatek)
 c2p_hud_split_to_aga:
         movem.l d0-d7/a0-a6,-(sp)
         lea     chunky_buf,a0
@@ -142,10 +142,10 @@ c2p_hud_split_to_aga:
         move.l  draw_bpl3,a3
         move.l  draw_bpl4,a4
         move.l  a1,d0
-        add.l   #30720,d0               ; domyslnie: tylko y=0..383 (80 * 384 = 30720 B)
+        add.l   #33280,d0               ; domyslnie: tylko y=0..415 (80 * 416 = 33280 B)
         tst.b   c2p_hud_now             ; wyliczone na poczatku fs2_draw_cockpit_hud!
         beq.s   .c2p_sp_go
-        add.l   #7680,d0                ; + y=384..479 (80 * 96 = 7680 B -> razem 38400 B)
+        add.l   #5120,d0                ; + y=416..479 (80 * 64 = 5120 B -> razem 38400 B)
 .c2p_sp_go:
         move.l  d0,c2p_end
         move.b  #1,swap_ready
