@@ -257,9 +257,20 @@ solaris_run_techdemo:
         move.w  hw_vbl_cnt+2,td_fps_last_vbl
         clr.w   td_fps_cnt
 .td_fps_draw:
+        tst.w   se_msg_timer
+        beq.s   .td_no_fc
+        move.l  se_msg_ptr,d0
+        beq.s   .td_no_fc
+        jsr     hud_draw_talking_face
+        move.l  se_msg_ptr,a2
+        lea     chunky_buf+8*640+34,a3
+        jsr     fs2_draw_mini_text
+        bra.s   .td_fps_go
+.td_no_fc:
         lea     chunky_buf+8*640+16,a3
         lea     td_hdr(pc),a2
         jsr     fs2_draw_mini_text
+.td_fps_go:
         lea     chunky_buf+8*640+524,a3
         lea     td_fps_lbl(pc),a2
         jsr     fs2_draw_mini_text

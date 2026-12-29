@@ -21,6 +21,7 @@ solaris_events_reset:
         clr.w   se_timer
         clr.b   se_stage
         clr.b   se_wave
+        move.b  #1,se_speaker           ; FNS Artemis / Dowodztwo
         ; Pokaz od razu fabularny meldunek radiowy dla aktualnej misji Solarisa!
         move.w  fs2_campaign_mission,d0
         cmp.w   #9,d0
@@ -92,6 +93,7 @@ solaris_events_step:
         cmp.w   #90,d0
         blt.w   .se_dn
         move.b  #1,se_stage
+        clr.b   se_speaker              ; Alpha One / skrzydlowy
         move.w  fs2_campaign_mission,d1
         cmp.w   #9,d1
         ble.s   .se_r1
@@ -111,6 +113,7 @@ solaris_events_step:
         ble.s   .se_do_w2
         cmp.w   #280,d0                 ; srodkowy meldunek skrzydlowego w trakcie Fali 1
         bne.s   .se_w2_t
+        clr.b   se_speaker              ; Alpha Two
         lea     se_txt_m1(pc),a0
         move.l  a0,se_msg_ptr
         move.w  #150,se_msg_timer
@@ -120,6 +123,7 @@ solaris_events_step:
 .se_do_w2:
         move.b  #2,se_stage
         move.b  #1,se_wave
+        move.b  #2,se_speaker           ; Betty (alarm!)
         lea     se_txt_w2(pc),a0
         move.l  a0,se_msg_ptr
         move.w  #180,se_msg_timer
@@ -136,6 +140,7 @@ solaris_events_step:
         ble.s   .se_do_w3
         cmp.w   #980,d0                 ; meldunek FNS Artemis w trakcie Fali 2
         bne.s   .se_w3_t
+        move.b  #1,se_speaker           ; FNS Artemis
         lea     se_txt_m2(pc),a0
         move.l  a0,se_msg_ptr
         move.w  #150,se_msg_timer
@@ -145,6 +150,7 @@ solaris_events_step:
 .se_do_w3:
         move.b  #3,se_stage
         move.b  #2,se_wave
+        move.b  #2,se_speaker           ; alarm / Cruiser w sektorze
         lea     se_txt_w3(pc),a0
         move.l  a0,se_msg_ptr
         move.w  #180,se_msg_timer
@@ -160,6 +166,7 @@ solaris_events_step:
         tst.w   d2
         bne.s   .se_s3_m
         move.b  #4,se_stage
+        move.b  #1,se_speaker           ; FNS Artemis
         lea     se_txt_vic(pc),a0
         move.l  a0,se_msg_ptr
         move.w  #200,se_msg_timer
@@ -288,5 +295,6 @@ se_msg_timer:   ds.w 1
 se_msg_ptr:     ds.l 1
 se_stage:       ds.b 1
 se_wave:        ds.b 1
+se_speaker:     ds.b 1
         even
         section code,code

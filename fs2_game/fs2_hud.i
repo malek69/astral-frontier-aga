@@ -367,16 +367,18 @@ fs2_draw_cockpit_hud:
         movem.l (sp)+,d0-d3/a0-a3
 .no_lk_txt:
 
-        ; Dynamiczny pasek gadek skrzydlowych / Betty na waskiej gornej belce Y=0..27
+        ; Dynamiczny pasek gadek skrzydlowych / Betty z animowana twarza (Y=0..27)
         tst.w   se_msg_timer
         beq.s   .no_rad_txt
         move.l  se_msg_ptr,d0
         beq.s   .no_rad_txt
-        movem.l d0-d3/a0-a3,-(sp)
-        move.l  d0,a2
-        lea     chunky_buf+8*640+16,a3
+        movem.l d0-d5/a0-a3,-(sp)
+        move.l  d0,-(sp)
+        bsr.w   hud_draw_talking_face   ; kodowany portret 24x24 na X=4, Y=2!
+        move.l  (sp)+,a2
+        lea     chunky_buf+8*640+34,a3
         jsr     fs2_draw_mini_text
-        movem.l (sp)+,d0-d3/a0-a3
+        movem.l (sp)+,d0-d5/a0-a3
 .no_rad_txt:
 
         ; Wskaznik aktualnej fali bitwy (FALA 1/3, 2/3, 3/3) w prawym gornym rogu
@@ -1073,6 +1075,114 @@ hud_mfd_box:
         movem.l (sp)+,d0-d5/a0-a1
         rts
 
+
+; ============================================================================
+; hud_draw_talking_face: kodowany portret 24x24 w lewym rogu gornej belki (X=4, Y=2)
+;   0% CPU gdy cisza na radiu! Animacja ust z hw_vbl_cnt (mowa na zywo).
+;   se_speaker: 0 = Alpha (cyjan/ziel.), 1 = Artemis (niebieski), 2 = Betty (czerw.)
+; ============================================================================
+hud_draw_talking_face:
+        movem.l d0-d5/a0-a1,-(sp)
+        lea     chunky_buf+2*640+4,a0
+        ; 1. Tlo portretu (24x24) + ramka #146
+        moveq   #23,d1
+.hf_bg: move.l  a0,a1
+        moveq   #23,d0
+        move.b  #132,d2
+        tst.w   d1
+        beq.s   .hf_bd
+        cmp.w   #23,d1
+        bne.s   .hf_bx
+.hf_bd: move.b  #146,d2
+.hf_bx: move.b  d2,(a1)+
+        dbf     d0,.hf_bx
+        move.b  #146,(a0)
+        move.b  #146,23(a0)
+        lea     640(a0),a0
+        dbf     d1,.hf_bg
+
+        ; 2. Wybor koloru wizjera/helmu wedlug nadawcy (se_speaker)
+        move.b  #154,d3                 ; Alpha: cyjan
+        move.b  #55,d4                  ; Alpha: zielony helm
+        move.b  se_speaker,d0
+        beq.s   .hf_col_ok
+        cmp.b   #1,d0
+        bne.s   .hf_sp2
+        move.b  #158,d3                 ; Artemis: jasny niebieski wizjer
+        move.b  #111,d4                 ; Artemis: granatowy helm oficera
+        bra.s   .hf_col_ok
+.hf_sp2:move.b  #190,d3                 ; Betty: zloto-pomaranczowy alarm
+        move.b  #184,d4                 ; Betty: czerwony modul AI
+.hf_col_ok:
+
+        ; 3. Kopula helmu / glowa (Y=5..14, X=7..16)
+        lea     chunky_buf+5*640+11,a0
+        moveq   #9,d1
+.hf_hl: moveq   #9,d0
+        move.l  a0,a1
+.hf_hx: move.b  d4,(a1)+
+        dbf     d0,.hf_hx
+        lea     640(a0),a0
+        dbf     d1,.hf_hl
+
+        ; 4. Wizjer / oczy (Y=8..10, X=8..15)
+        lea     chunky_buf+8*640+12,a0
+        moveq   #2,d1
+.hf_vz: moveq   #7,d0
+        move.l  a0,a1
+.hf_vx: move.b  d3,(a1)+
+        dbf     d0,.hf_vx
+        lea     640(a0),a0
+        dbf     d1,.hf_vz
+
+        ; 5. Ramiona / skafander (Y=18..23, X=6..17)
+        lea     chunky_buf+18*640+10,a0
+        moveq   #5,d1
+.hf_sh: moveq   #11,d0
+        move.l  a0,a1
+.hf_sx: move.b  d4,(a1)+
+        dbf     d0,.hf_sx
+        lea     640(a0),a0
+        dbf     d1,.hf_sh
+
+        ; 6. Animowane usta / modulator glosu (hw_vbl_cnt bit 2..3 -> 3 stany!)
+        move.w  hw_vbl_cnt+2,d0
+        lsr.w   #2,d0
+        and.w   #3,d0
+        lea     chunky_buf+14*640+13,a0
+        move.b  #255,d5
+        cmp.w   #0,d0
+        beq.s   .hf_m0
+        cmp.w   #2,d0
+        beq.s   .hf_m2
+        ; Usta otwarte (glos): 6x2 px
+        moveq   #5,d1
+.hf_m1: move.b  d5,(a0,d1.w)
+        move.b  d3,640(a0,d1.w)
+        dbf     d1,.hf_m1
+        bra.s   .hf_tx
+.hf_m0: ; Usta zamkniete: cienka kreska 6x1
+        moveq   #5,d1
+.hf_m0l:move.b  d3,(a0,d1.w)
+        dbf     d1,.hf_m0l
+        bra.s   .hf_tx
+.hf_m2: ; Szerokie otwarcie (mocny akcent): 6x3
+        moveq   #5,d1
+.hf_m2l:move.b  d3,-640(a0,d1.w)
+        move.b  d5,(a0,d1.w)
+        move.b  d3,640(a0,d1.w)
+        dbf     d1,.hf_m2l
+
+.hf_tx: ; 7. Migajaca dioda transmisji radia (X=22..23, Y=4..5)
+        btst    #2,hw_vbl_cnt+3
+        beq.s   .hf_dn
+        lea     chunky_buf+4*640+24,a0
+        move.b  #190,(a0)
+        move.b  #190,1(a0)
+        move.b  #190,640(a0)
+        move.b  #190,641(a0)
+.hf_dn: movem.l (sp)+,d0-d5/a0-a1
+        rts
 
 fs2_draw_mini_text:
         movem.l d0-d4/a0-a3,-(sp)
