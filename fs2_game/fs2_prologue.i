@@ -865,17 +865,30 @@ fs2_stage_cmd_briefing:
         move.w  #106,d3
         bsr.w   ui_draw_panel
 
+        move.b  fs2_loadout_pri,d0
+        and.w   #3,d0
+        cmp.w   #1,d0
+        beq.s   .cb_p1
+        cmp.w   #2,d0
+        beq.s   .cb_p2
+        cmp.w   #3,d0
+        beq.s   .cb_p3
         lea     fs2_mb_eqp_p0(pc),a2
-        tst.b   fs2_loadout_pri
-        beq.s   .cb_p
-        lea     fs2_mb_eqp_p1(pc),a2
-.cb_p:  lea     chunky_buf+290*640+444,a3
+        lea     fs2_mb_eqp_pd0(pc),a4
+        bra.s   .cb_p_dr
+.cb_p1: lea     fs2_mb_eqp_p1(pc),a2
+        lea     fs2_mb_eqp_pd1(pc),a4
+        bra.s   .cb_p_dr
+.cb_p2: lea     fs2_mb_eqp_p2(pc),a2
+        lea     fs2_mb_eqp_pd2(pc),a4
+        bra.s   .cb_p_dr
+.cb_p3: lea     fs2_mb_eqp_p3(pc),a2
+        lea     fs2_mb_eqp_pd3(pc),a4
+.cb_p_dr:
+        lea     chunky_buf+290*640+444,a3
         jsr     fs2_draw_mini_text
-        lea     fs2_mb_eqp_pd0(pc),a2
-        tst.b   fs2_loadout_pri
-        beq.s   .cb_pd
-        lea     fs2_mb_eqp_pd1(pc),a2
-.cb_pd: lea     chunky_buf+308*640+444,a3
+        move.l  a4,a2
+        lea     chunky_buf+308*640+444,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mb_eqp_s0(pc),a2
@@ -919,9 +932,10 @@ fs2_stage_cmd_briefing:
 
         ; Obsluga pada THEA1200 na odprawie VN (uzbrojenie + start misji)
         move.l  cd32_pad_pressed,d0
-        btst    #CD32B_GREEN,d0         ; X -> zmien bron glowna
+        btst    #CD32B_GREEN,d0         ; X -> zmien bron glowna (0..3)
         beq.s   .cb_p_y
-        eor.b   #1,fs2_loadout_pri
+        addq.b  #1,fs2_loadout_pri
+        and.b   #3,fs2_loadout_pri
         bra.w   .cb_lp
 .cb_p_y:btst    #CD32B_YELLOW,d0        ; Y -> zmien bron dodatkowa
         beq.s   .cb_p_a
@@ -939,7 +953,8 @@ fs2_stage_cmd_briefing:
 .cb_kgo:move.b  #$ff,kbd_latched_raw
         cmp.b   #$01,d0
         bne.s   .cb_k2
-        eor.b   #1,fs2_loadout_pri
+        addq.b  #1,fs2_loadout_pri
+        and.b   #3,fs2_loadout_pri
         bsr.w   fs2_wait_release
         bra.w   .cb_lp
 .cb_k2: cmp.b   #$02,d0
@@ -1261,8 +1276,12 @@ fs2_hz_arch:     dc.b "KLAWISZ 3     POWTORZ PRZELOT NAD FNS ARTEMIS",0
 fs2_cb_hdr:      dc.b "FLEET COMMUNIQUE   FNS ARTEMIS   KPT CAVILL",0
 fs2_mb_eqp_p0:   dc.b "1: DZIALKA  MAXIM",0
 fs2_mb_eqp_p1:   dc.b "1: DZIALKA  PROM / VULCAN",0
+fs2_mb_eqp_p2:   dc.b "1: DZIALKA  PLASMA LANCE",0
+fs2_mb_eqp_p3:   dc.b "1: DZIALKA  DISRUPTOR",0
 fs2_mb_eqp_pd0:  dc.b "   DMG 12  SZYBKIE  CYJAN",0
 fs2_mb_eqp_pd1:  dc.b "   DMG 24  CIEZKIE  ZLOTO",0
+fs2_mb_eqp_pd2:  dc.b "   DMG 30  BIALO-NIEBIESKI",0
+fs2_mb_eqp_pd3:  dc.b "   DMG 20  ZIELONY  SHAKE",0
 fs2_mb_eqp_s0:   dc.b "2: RAKIETY  RAPIER",0
 fs2_mb_eqp_s1:   dc.b "2: RAKIETY  PHALANX TORP",0
 fs2_mb_eqp_sd0:  dc.b "   SZYBKA  MYSLIWCE",0

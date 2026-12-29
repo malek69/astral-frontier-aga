@@ -17,7 +17,7 @@ dock_progress:      dc.w 0
 terraform_pct:      dc.w 0
 colony_credits:     dc.l 0
         even
-flare_enabled:      dc.b 0
+flare_enabled:      dc.b 1
 grid_enabled:       dc.b 0
 mirror_enabled:     dc.b 0
 shadows_enabled:    dc.b 0

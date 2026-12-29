@@ -174,27 +174,39 @@ fs2_draw_pbeam_seg:
         ext.l   d2
         add.l   d2,d6
         lea     (a0,d6.l),a1
-        ; Wizualna roznica broni glownej:
+        ; Wizualna roznica 4 broni glownych:
         ;   0 = MAXIM (smukla cyjanowa wiazka #154)
         ;   1 = PROM / VULCAN (ciezka pomaranczowo-zlota wiazka #190)
-        tst.w   fs2_wpn_primary
-        bne.s   .pbs_heavy
-        move.b  #154,-640(a1)
+        ;   2 = PLASMA LANCE (jasna niebiesko-biala wiazka #111)
+        ;   3 = SOLAR DISRUPTOR (szmaragdowo-zielona wiazka #55)
+        move.w  fs2_wpn_primary,d6
+        beq.s   .pbs_w0
+        cmp.w   #1,d6
+        beq.s   .pbs_w1
+        cmp.w   #2,d6
+        beq.s   .pbs_w2
+        move.b  #55,d6                  ; 3 = SOLAR DISRUPTOR
+        bra.s   .pbs_heavy
+.pbs_w2:move.b  #111,d6                 ; 2 = PLASMA LANCE
+        bra.s   .pbs_heavy
+.pbs_w1:move.b  #190,d6                 ; 1 = PROM / VULCAN
+        bra.s   .pbs_heavy
+.pbs_w0:move.b  #154,-640(a1)
         move.b  #154,-1(a1)
         move.b  #255,(a1)
         move.b  #154,1(a1)
         move.b  #154,640(a1)
         bra.s   .pbs_nx
 .pbs_heavy:
-        move.b  #190,-641(a1)
-        move.b  #190,-640(a1)
-        move.b  #190,-639(a1)
-        move.b  #190,-1(a1)
+        move.b  d6,-641(a1)
+        move.b  d6,-640(a1)
+        move.b  d6,-639(a1)
+        move.b  d6,-1(a1)
         move.b  #255,(a1)
         move.b  #255,1(a1)
-        move.b  #190,639(a1)
-        move.b  #190,640(a1)
-        move.b  #190,641(a1)
+        move.b  d6,639(a1)
+        move.b  d6,640(a1)
+        move.b  d6,641(a1)
 .pbs_nx:
         add.l   d4,d0
         add.l   d5,d1
@@ -233,18 +245,37 @@ fs2_spawn_player_bolts:
         lea     fs2_ships,a2
         adda.w  d0,a2
         tst.w   24(a2)
-        ble.s   .pb_miss
+        ble.w   .pb_miss
         cmp.b   #1,29(a2)               ; tylko wróg (team == 1)
-        bne.s   .pb_miss
-        ; Natychmiastowe DMG + iskry + hit marker SPR1 (wg wybranej broni!)
-        moveq   #12,d1                  ; MAXIM: 12 DMG
-        moveq   #3,d7                   ; 3 iskry trafienia
-        tst.w   fs2_wpn_primary
+        bne.w   .pb_miss
+        ; Natychmiastowe DMG + iskry + blysk + wstrzas (wg 4 broni glownych!)
+        moveq   #12,d1                  ; 0 = MAXIM: 12 DMG
+        moveq   #3,d7                   ; 3 iskry
+        move.b  #154,d6                 ; cyjan
+        move.w  fs2_wpn_primary,d0
         beq.s   .pb_apply_dmg
-        moveq   #24,d1                  ; PROM / VULCAN: 24 DMG (2x!)
-        moveq   #6,d7                   ; mocniejszy rozblysk trafienia
+        cmp.w   #1,d0
+        beq.s   .pb_d1
+        cmp.w   #2,d0
+        beq.s   .pb_d2
+        moveq   #20,d1                  ; 3 = SOLAR DISRUPTOR: 20 DMG
+        moveq   #7,d7
+        move.b  #55,d6                  ; zielony
+        move.w  #1,a3d_flash_boost
+        move.w  #2,screen_shake_cnt
+        bra.s   .pb_apply_dmg
+.pb_d2: moveq   #30,d1                  ; 2 = PLASMA LANCE: 30 DMG
+        moveq   #8,d7
+        move.b  #111,d6                 ; niebieski
+        move.w  #2,a3d_flash_boost
+        move.w  #3,screen_shake_cnt
+        bra.s   .pb_apply_dmg
+.pb_d1: moveq   #24,d1                  ; 1 = PROM / VULCAN: 24 DMG
+        moveq   #6,d7
+        move.b  #190,d6                 ; zloty
         move.w  #1,a3d_flash_boost
 .pb_apply_dmg:
+        move.w  d6,-(sp)
         sub.w   d1,24(a2)
         bgt.s   .pb_hit
         clr.w   24(a2)
@@ -254,12 +285,15 @@ fs2_spawn_player_bolts:
         move.l  4(a2),fs2_boom_y
         move.l  8(a2),fs2_boom_z
         move.w  #18,fs2_boom_timer
+        move.w  #4,a3d_flash_boost
+        move.w  #6,screen_shake_cnt
 .pb_hit:
+        move.w  (sp)+,d6
         move.b  #8,spr_hit_timer
+        move.w  #6,hit_marker_timer
         move.l  (a2),d0
         move.l  4(a2),d1
         move.l  8(a2),d2
-        move.b  #191,d6
         jsr     aura3d_spawn_particles
         bra.w   .sb_dn
 
