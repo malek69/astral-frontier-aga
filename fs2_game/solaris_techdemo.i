@@ -119,10 +119,10 @@ solaris_run_techdemo:
         ; 2. Kinowa kamera LookAt 3D (plaski horyzont Ry=0)
         bsr.w   .td_set_camera
 
-        ; 3. Niebo kosmiczne + z-buffer (window 28..383!) + gwiazdy 3D
+        ; 3. Niebo kosmiczne + z-buffer (A3D_VIEW_HUD: 28..383!) + gwiazdy 3D
         move.b  #1,fs2_hud_split
-        move.w  #28,a3d_clip_ymin       ; taka sama waska gorna belka Y=0..27 jak w grze!
-        move.w  #383,a3d_clip_ymax
+        moveq   #A3D_VIEW_HUD,d0
+        jsr     a3d_scene_set_viewport
         jsr     fs2_render_space_skybox
         jsr     clear_zbuffer_hud
         lea     fs2_starfield_3d,a0
@@ -308,8 +308,8 @@ solaris_run_techdemo:
         clr.b   fs2_laser_was_held
         clr.b   fs2_sky_cache_ok
         clr.b   fs2_hud_split
-        clr.w   a3d_clip_ymin
-        move.w  #479,a3d_clip_ymax
+        moveq   #A3D_VIEW_FULL,d0
+        jsr     a3d_scene_set_viewport
         move.b  #$ff,kbd_latched_raw
         move.b  #$ff,kbd_held_raw
         clr.w   td_fps_cnt

@@ -16,8 +16,8 @@ solaris_play_vec_cutscene:
         move.w  d1,sv_frames_left
         move.l  a1,sv_line1_ptr
         move.l  a2,sv_line2_ptr
-        clr.w   a3d_clip_ymin
-        move.w  #479,a3d_clip_ymax
+        moveq   #A3D_VIEW_LETTERBOX,d0
+        jsr     a3d_scene_set_viewport
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
 
@@ -301,9 +301,9 @@ sv_fill_tri:
         rts
 
 .sp_drw:
-        cmp.w   #44,d1                  ; kinowe okno 2.35:1 (Y = 44..395)
+        cmp.w   a3d_clip_ymin,d1        ; zunifikowany viewport dla 3D i wektorow N-gon!
         blt.s   .sp_r
-        cmp.w   #395,d1
+        cmp.w   a3d_clip_ymax,d1
         bgt.s   .sp_r
         move.l  d4,d3
         swap    d3

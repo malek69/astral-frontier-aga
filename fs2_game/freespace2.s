@@ -44,8 +44,8 @@ start:
     jsr     fs2_run_full_prologue
     jsr     fs2_init_campaign_mission
     move.b  #1,fs2_hud_split
-    move.w  #28,a3d_clip_ymin       ; waski gorny pasek taktyczny HUD Y=0..27!
-    move.w  #383,a3d_clip_ymax      ; rasteryzer nie traci cykli na pasie HUD Y=384..479!
+    moveq   #A3D_VIEW_HUD,d0
+    jsr     a3d_scene_set_viewport  ; wspolny viewport Y=28..383 dla wszystkich warstw!
     move.b  #3,c2p_hud_cnt          ; pierwsze 2 klatki odswieza oba bufory pasa HUD-a
     clr.w   user_yaw
     clr.w   user_pitch

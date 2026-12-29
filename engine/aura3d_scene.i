@@ -150,8 +150,40 @@ a3d_scene_local_to_world:
         movem.l (sp)+,d3-d6/a1
         rts
 
+A3D_VIEW_FULL       equ 0               ; pelne okno 640x480 (Y = 0..479)
+A3D_VIEW_LETTERBOX  equ 1               ; kino 2.35:1 (Y = 44..395)
+A3D_VIEW_HUD        equ 2               ; lot / techdemo (Y = 28..383)
+A3D_VIEW_BRIEF      equ 3               ; podglad 3D w odprawie (Y = 70..265)
+
+; ----------------------------------------------------------------------------
+; a3d_scene_set_viewport: jedno miejsce zarzadzania oknem sceny dla WSZYSTKICH
+;   warstw (3D, Z-Buffer, tlo, gwiazdy, lasery, czasteczki i wektory N-gon!)
+; Wejscie: d0.w = A3D_VIEW_*
+; ----------------------------------------------------------------------------
+a3d_scene_set_viewport:
+        move.w  d0,a3d_view_mode
+        cmp.w   #A3D_VIEW_HUD,d0
+        beq.s   .sv_hud
+        cmp.w   #A3D_VIEW_LETTERBOX,d0
+        beq.s   .sv_lb
+        cmp.w   #A3D_VIEW_BRIEF,d0
+        beq.s   .sv_br
+        clr.w   a3d_clip_ymin
+        move.w  #479,a3d_clip_ymax
+        rts
+.sv_hud:move.w  #28,a3d_clip_ymin
+        move.w  #383,a3d_clip_ymax
+        rts
+.sv_lb: move.w  #44,a3d_clip_ymin
+        move.w  #395,a3d_clip_ymax
+        rts
+.sv_br: move.w  #70,a3d_clip_ymin
+        move.w  #265,a3d_clip_ymax
+        rts
+
         section aura_bss,data_p
         even
 a3d_ents:       ds.b A3D_MAX_ENTS*A3D_ENT_SIZE
 a3d_ent_count:  ds.w 1
+a3d_view_mode:  ds.w 1
         section code,code

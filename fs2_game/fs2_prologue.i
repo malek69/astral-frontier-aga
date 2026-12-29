@@ -67,8 +67,8 @@ fs2_stage_intro_video:
         jsr     solaris_play_vec_cutscene
 
         bsr.w   ui_reset_cam
-        clr.w   a3d_clip_ymin           ; pelne 640x480 dla intra (bez ucinania!)
-        move.w  #479,a3d_clip_ymax
+        moveq   #A3D_VIEW_LETTERBOX,d0
+        jsr     a3d_scene_set_viewport
         clr.w   vec_cam_z
         clr.b   vec_cockpit_mode
         move.b  #1,vec_hires_mode
@@ -995,8 +995,8 @@ fs2_stage_cmd_briefing:
 ; ============================================================================
 fs2_play_subspace_cutscene:
         movem.l d0-d7/a0-a5,-(sp)
-        clr.w   a3d_clip_ymin
-        move.w  #479,a3d_clip_ymax
+        moveq   #A3D_VIEW_LETTERBOX,d0
+        jsr     a3d_scene_set_viewport
         bsr.w   ui_reset_cam
         jsr     fs2_play_betty_subspace
         move.w  #90,fs2_pr_timer
@@ -1116,8 +1116,8 @@ fs2_play_subspace_cutscene:
 .ssc_end:
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
-        move.w  #28,a3d_clip_ymin       ; przywroc pas HUD przed wejsciem do misji!
-        move.w  #383,a3d_clip_ymax
+        moveq   #A3D_VIEW_HUD,d0
+        jsr     a3d_scene_set_viewport  ; przywroc pas HUD przed wejsciem do misji!
         move.w  #4,a3d_flash_boost      ; blysk wyjscia z nadprzestrzeni!
         movem.l (sp)+,d0-d7/a0-a5
         rts
