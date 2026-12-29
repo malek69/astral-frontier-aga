@@ -60,7 +60,7 @@ ui_reset_cam:
 
 fs2_stage_intro_video:
         bsr.w   ui_reset_cam
-        moveq   #A3D_VIEW_HUD,d0        ; czysty widescreen Y=56..383 jak w grze!
+        moveq   #A3D_VIEW_HUD,d0        ; czysty widescreen 16:9 Y=56..415 jak w grze!
         jsr     a3d_scene_set_viewport
         clr.w   vec_cam_z
         clr.b   vec_cockpit_mode
@@ -343,38 +343,38 @@ fs2_stage_intro_video:
         cmp.w   #150,d3
         bge.s   .tx_2
         lea     fs2_iv_s1a(pc),a2
-        lea     chunky_buf+404*640+36,a3
+        lea     chunky_buf+426*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s1b(pc),a2
-        lea     chunky_buf+422*640+36,a3
+        lea     chunky_buf+442*640+36,a3
         jsr     fs2_draw_mini_text
         bra.w   .tx_sk
 .tx_2:  cmp.w   #300,d3
         bge.s   .tx_3
         lea     fs2_iv_s2a(pc),a2
-        lea     chunky_buf+404*640+36,a3
+        lea     chunky_buf+426*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s2b(pc),a2
-        lea     chunky_buf+422*640+36,a3
+        lea     chunky_buf+442*640+36,a3
         jsr     fs2_draw_mini_text
         bra.w   .tx_sk
 .tx_3:  cmp.w   #450,d3
         bge.s   .tx_4
         lea     fs2_iv_s3a,a2
-        lea     chunky_buf+404*640+36,a3
+        lea     chunky_buf+426*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s3b,a2
-        lea     chunky_buf+422*640+36,a3
+        lea     chunky_buf+442*640+36,a3
         jsr     fs2_draw_mini_text
         bra.s   .tx_sk
 .tx_4:  lea     fs2_iv_s4a,a2
-        lea     chunky_buf+404*640+36,a3
+        lea     chunky_buf+426*640+36,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_s4b,a2
-        lea     chunky_buf+422*640+36,a3
+        lea     chunky_buf+442*640+36,a3
         jsr     fs2_draw_mini_text
 
-.tx_sk: lea     chunky_buf+450*640+420,a3
+.tx_sk: lea     chunky_buf+456*640+420,a3
         moveq   #'A',d0
         lea     fs2_pr_skip(pc),a2
         jsr     fs2_draw_pad_hint
@@ -524,7 +524,7 @@ fs2_stage_main_hall:
         clr.w   12(a0)
         clr.w   14(a0)
         move.w  #256,16(a0)
-        moveq   #A3D_VIEW_HUD,d0        ; czysty widescreen Y=56..383 w hangarze FNS Artemis!
+        moveq   #A3D_VIEW_HUD,d0        ; czysty widescreen 16:9 Y=56..415 w hangarze FNS Artemis!
         jsr     a3d_scene_set_viewport
         addq.w  #3,fs2_mh_ang
         move.w  fs2_mh_ang,d2
