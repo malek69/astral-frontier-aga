@@ -66,7 +66,7 @@
 | `engine/particle_trail.i` | [8](code://engine/particle_trail.i:8) | **PTRAIL_MASK** | `(PTRAIL_MAX-1)` |  |
 | `engine/particle_trail.i` | [9](code://engine/particle_trail.i:9) | **PTRAIL_LIFE** | `32` | czas zycia pojedynczej czasteczki |
 | `engine/paula_hal.i` | [5](code://engine/paula_hal.i:5) | **P14_BUF_SMP** | `16384` | bufor dla efektow SFX / glosow (585 ms) |
-| `engine/paula_hal.i` | [6](code://engine/paula_hal.i:6) | **P14_MUS_BLK** | `32768` | 32768 bajtow = 1.16 s na polbufor (odporne na spadki FPS w intro 3D) |
+| `engine/paula_hal.i` | [12](code://engine/paula_hal.i:12) | **P14_MUS_BLK** | `4096` | `4 096` próbek @ `28 150 Hz` (`~145 ms`, niska latencja miksera `14-bit` Paula) |
 | `engine/sys_amiga/main.s` | [21](code://engine/sys_amiga/main.s:21) | **BPL_SIZE** | `40*256` |  |
 | `engine/sys_amiga/net_obj_mesh.i` | [3](code://engine/sys_amiga/net_obj_mesh.i:3) | **netobj3d_vert_count** | `507` |  |
 | `engine/sys_amiga/shuttle_mesh.i` | [3](code://engine/sys_amiga/shuttle_mesh.i:3) | **shuttle3d_vert_count** | `282` |  |

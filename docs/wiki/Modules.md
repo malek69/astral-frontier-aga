@@ -44,7 +44,7 @@
 | `engine/particle_trail.i` | 253 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/paula14_dsp.i` | 5 | Modularny podsystem audio Paula 28 kHz (HAL + mikser) |
 | `engine/paula_hal.i` | 85 | Warstwa sprzętowa HAL układu audio Paula (DMA Chip RAM, 32 KB półbufor) |
-| `engine/paula_mixer.i` | 256 | Mikser 28 150 Hz łączący muzykę signed 8-bit PCM i efekty SFX/Betty |
+| `engine/paula_mixer.i` | 246 | Programowy mikser `14-bit` Paula `28 150 Hz` (`AUD0+3` L / `AUD1+2` P, muzyka + 2× SFX `16-bit` + Betty `16 kHz → 28 150 Hz`) |
 | `engine/planar_shadow.i` | 515 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/pt_player.i` | 220 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/realtime_3d.i` | 120 | Moduł pomocniczy lub narzędzie konwersji danych |
