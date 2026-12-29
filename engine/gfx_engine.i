@@ -241,6 +241,17 @@ sys_restore:
 ; ----------------------------------------------------------------------------
 wait_vbl:
         movem.l d0-d1/a0-a2/a6,-(sp)
+        move.w  #$0020,$dff096
+        ; Sprzetowe oczekiwanie na nowy VBL w VPOSR (dziala dla 312 i 524 linii)
+.w_v0:  move.l  $dff004,d0
+        and.l   #$0001ff00,d0
+        cmp.l   #$00002000,d0
+        blo.s   .w_v0
+.w_v1:  move.l  $dff004,d0
+        and.l   #$0001ff00,d0
+        cmp.l   #$00002000,d0
+        bhs.s   .w_v1
+        ; Atomowa podmiana bitplanow dokladnie na poczatku VBL (zero tearingu!)
         tst.b   swap_ready
         beq.s   .wv_t
         clr.b   swap_ready
@@ -260,16 +271,6 @@ wait_vbl:
         lea     bm_bpl0,a0
         bsr.w   bm_set_draw_planes
 .wv_t:
-        move.w  #$0020,$dff096
-        ; Sprzetowe oczekiwanie na nowy VBL w VPOSR (dziala dla 312 i 524 linii)
-.w_v0:  move.l  $dff004,d0
-        and.l   #$0001ff00,d0
-        cmp.l   #$00002000,d0
-        blo.s   .w_v0
-.w_v1:  move.l  $dff004,d0
-        and.l   #$0001ff00,d0
-        cmp.l   #$00002000,d0
-        bhs.s   .w_v1
         addq.l  #1,vbl_tick
         jsr     vbl_poll_kbd_lmb        ; bezpiecznie poza IRQ!
         jsr     paula14_mix_frame
