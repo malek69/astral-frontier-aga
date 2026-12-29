@@ -120,7 +120,7 @@ solaris_run_techdemo:
         ; 2. Kinowa kamera LookAt 3D (plaski horyzont Ry=0)
         bsr.w   .td_set_camera
 
-        ; 3. Niebo kosmiczne + z-buffer (A3D_VIEW_HUD: 28..383!) + gwiazdy 3D
+        ; 3. Niebo kosmiczne + z-buffer (A3D_VIEW_HUD: 56..415!) + gwiazdy 3D
         move.b  #1,fs2_hud_split
         moveq   #A3D_VIEW_HUD,d0
         jsr     a3d_scene_set_viewport
@@ -450,6 +450,26 @@ solaris_run_techdemo:
         rts
 
 .c_apply:
+        ; Klamra kamery techdemo do granic sektora (X/Z: +-12000, Y: +-6000)
+        cmp.w   #12000,d1
+        ble.s   .tc_x1
+        move.w  #12000,d1
+.tc_x1: cmp.w   #-12000,d1
+        bge.s   .tc_x2
+        move.w  #-12000,d1
+.tc_x2: cmp.w   #6000,d3
+        ble.s   .tc_y1
+        move.w  #6000,d3
+.tc_y1: cmp.w   #-6000,d3
+        bge.s   .tc_y2
+        move.w  #-6000,d3
+.tc_y2: cmp.w   #12000,d2
+        ble.s   .tc_z1
+        move.w  #12000,d2
+.tc_z1: cmp.w   #-12000,d2
+        bge.s   .tc_z2
+        move.w  #-12000,d2
+.tc_z2:
         move.w  d1,d0
         ext.l   d0
         asl.l   #8,d0
