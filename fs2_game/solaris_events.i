@@ -20,6 +20,7 @@ solaris_events_reset:
         movem.l d0/a0,-(sp)
         clr.w   se_timer
         clr.w   se_stage_timer
+        clr.w   se_alert_cd
         clr.b   se_stage
         clr.b   se_wave
         move.b  #$ff,hud_tb_lwave       ; wymus swieze narysowanie gornej belki w obu buforach!
@@ -50,10 +51,13 @@ solaris_events_reset:
 solaris_events_step:
         movem.l d0-d3/d7/a0-a1,-(sp)
 
-        ; 1. Odliczanie aktywnego komunikatu radiowego na HUD-zie
+        ; 1. Odliczanie aktywnego komunikatu radiowego na HUD-zie i cooldownu alertu
         tst.w   se_msg_timer
-        beq.s   .ae_chk
+        beq.s   .ae_cd
         subq.w  #1,se_msg_timer
+.ae_cd: tst.w   se_alert_cd
+        beq.s   .ae_chk
+        subq.w  #1,se_alert_cd
 .ae_chk:
         ; 2. Auto-ETS: inteligentne przelaczanie energii dla pada THEA1200
         tst.b   fire_held
@@ -121,6 +125,16 @@ solaris_events_step:
         addq.w  #1,se_timer
         tst.b   fs2_is_polygon
         bne.w   .se_dn
+        ; Zywy sektor: co 64 kl., gdy radio jest ciche i minal cooldown -> sprawdz zagrozenie FNS Artemis!
+        tst.w   se_msg_timer
+        bne.s   .se_skip_ctx
+        tst.w   se_alert_cd
+        bne.s   .se_skip_ctx
+        move.w  se_timer,d0
+        and.w   #63,d0
+        bne.s   .se_skip_ctx
+        bsr.w   se_check_sector_threats
+.se_skip_ctx:
         addq.w  #1,se_stage_timer
         move.w  se_stage_timer,d0
         cmp.b   #0,se_stage
@@ -252,27 +266,48 @@ solaris_events_step:
         moveq   #0,d3                   ; liczba odrodzonych wrogow (max 4)
 .ssw_lp:
         cmp.w   #4,d3
-        bge.s   .ssw_sync
+        bge.w   .ssw_sync
         tst.w   24(a0)
-        bgt.s   .ssw_nx                 ; slot nadal zywy -> zostaw!
+        bgt.w   .ssw_nx                 ; slot nadal zywy -> zostaw!
         ; Tylko sloty wroga lub wolne (nie nadpisuj sojuszniczego okretu liniowego)
         cmp.b   #1,29(a0)
-        bne.s   .ssw_nx
-        move.w  (a1)+,d0                ; x
+        bne.w   .ssw_nx
+        move.w  (a1)+,d0                ; x (wzgledem pozycji gracza, z klamra do sektora!)
         ext.l   d0
         asl.l   #8,d0
         asl.l   #6,d0
-        move.l  d0,(a0)
+        add.l   cam_x,d0
+        cmp.l   #10000<<14,d0
+        ble.s   .sw_xh
+        move.l  #10000<<14,d0
+.sw_xh: cmp.l   #-10000<<14,d0
+        bge.s   .sw_xl
+        move.l  #-10000<<14,d0
+.sw_xl: move.l  d0,(a0)
         move.w  (a1)+,d0                ; y
         ext.l   d0
         asl.l   #8,d0
         asl.l   #6,d0
-        move.l  d0,4(a0)
+        add.l   cam_y,d0
+        cmp.l   #4000<<14,d0
+        ble.s   .sw_yh
+        move.l  #4000<<14,d0
+.sw_yh: cmp.l   #-4000<<14,d0
+        bge.s   .sw_yl
+        move.l  #-4000<<14,d0
+.sw_yl: move.l  d0,4(a0)
         move.w  (a1)+,d0                ; z
         ext.l   d0
         asl.l   #8,d0
         asl.l   #6,d0
-        move.l  d0,8(a0)
+        add.l   cam_z,d0
+        cmp.l   #10000<<14,d0
+        ble.s   .sw_zh
+        move.l  #10000<<14,d0
+.sw_zh: cmp.l   #-10000<<14,d0
+        bge.s   .sw_zl
+        move.l  #-10000<<14,d0
+.sw_zl: move.l  d0,8(a0)
         clr.w   12(a0)
         clr.w   14(a0)
         clr.w   16(a0)
@@ -325,12 +360,102 @@ se_txt_m3:      dc.b "DOWODZTWO  DOBIC KRAZOWNIK QAHTADNAN",0
 se_txt_vic:     dc.b "FNS ARTEMIS  SEKTOR CZYSTY  WRACAJCIE",0
 se_txt_cover:   dc.b "ALPHA TWO  OSLANIAM CIE  TARCZE NISKO",0
 se_txt_poly:    dc.b "POLIGON BOJOWY  TEST UZBROJENIA I TARCZ",0
+se_txt_cap_al:  dc.b "ARTEMIS  WROG PRZY BURCIE  OSLANIAC OKRET",0
+se_txt_far:     dc.b "ALPHA TWO  ODLEGLE SYGNATURY  ZWIEKSZ CIAG",0
         even
+
+; ----------------------------------------------------------------------------
+; se_check_sector_threats: dynamiczne meldunki narratora o stanie sektora
+;   - jesli zywy wrog < 3500 jedn. od FNS Artemis (team=0, type=2/3) -> alarm!
+;   - inaczej jesli najblizszy wrog > 8500 jedn. od gracza -> wskazowka dystansu
+; ----------------------------------------------------------------------------
+se_check_sector_threats:
+        movem.l d0-d3/a0-a2,-(sp)
+        ; Znajdz sojuszniczy okret liniowy (team==0, type==2 lub 3)
+        lea     fs2_ships,a0
+        moveq   #FS2_MAX_SHIPS-1,d1
+        suba.l  a2,a2
+.sct_cap:
+        tst.w   24(a0)
+        ble.s   .sct_cn
+        tst.b   29(a0)
+        bne.s   .sct_cn
+        cmp.b   #2,28(a0)
+        blt.s   .sct_cn
+        move.l  a0,a2
+        bra.s   .sct_ene
+.sct_cn:lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d1,.sct_cap
+.sct_ene:
+        ; Przejdz po wrogach (team==1, hull>0) i sprawdz odleglosc do Artemis i gracza
+        lea     fs2_ships,a0
+        moveq   #FS2_MAX_SHIPS-1,d1
+        move.w  #32767,d3               ; min dystans do gracza (Manhattan >> 14)
+.sct_lp:tst.w   24(a0)
+        ble.w   .sct_nx
+        cmp.b   #1,29(a0)
+        bne.w   .sct_nx
+        ; 1) Dystans do FNS Artemis (jesli zyje)
+        move.l  a2,d0
+        beq.s   .sct_pl
+        move.l  (a0),d0
+        sub.l   (a2),d0
+        bpl.s   .s1x
+        neg.l   d0
+.s1x:   move.l  8(a0),d2
+        sub.l   8(a2),d2
+        bpl.s   .s1z
+        neg.l   d2
+.s1z:   add.l   d2,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        cmp.l   #3500,d0
+        bge.s   .sct_pl
+        move.b  #1,se_speaker           ; FNS Artemis
+        lea     se_txt_cap_al(pc),a1
+        move.l  a1,se_msg_ptr
+        move.w  #150,se_msg_timer
+        move.w  #600,se_alert_cd
+        bra.s   .sct_dn
+.sct_pl:
+        ; 2) Najblizszy wrog do gracza (Manhattan)
+        move.l  (a0),d0
+        sub.l   cam_x,d0
+        bpl.s   .s2x
+        neg.l   d0
+.s2x:   move.l  8(a0),d2
+        sub.l   cam_z,d2
+        bpl.s   .s2z
+        neg.l   d2
+.s2z:   add.l   d2,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        cmp.l   #32767,d0
+        ble.s   .s2c
+        move.w  #32767,d0
+.s2c:   cmp.w   d3,d0
+        bge.s   .sct_nx
+        move.w  d0,d3
+.sct_nx:lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d1,.sct_lp
+
+        cmp.w   #32767,d3
+        beq.s   .sct_dn
+        cmp.w   #8500,d3
+        ble.s   .sct_dn
+        clr.b   se_speaker              ; Alpha Two
+        lea     se_txt_far(pc),a1
+        move.l  a1,se_msg_ptr
+        move.w  #130,se_msg_timer
+        move.w  #500,se_alert_cd
+.sct_dn:movem.l (sp)+,d0-d3/a0-a2
+        rts
 
         section fs2_bss,bss_p
         even
 se_timer:       ds.w 1
 se_stage_timer: ds.w 1
+se_alert_cd:    ds.w 1
 se_msg_timer:   ds.w 1
 se_msg_ptr:     ds.l 1
 se_stage:       ds.b 1

@@ -145,7 +145,26 @@ solaris_sync_to_legacy:
         ble.w   .stl_dead
         ; Utrzymuj aktualne HP rowniez w a3d_ents
         move.w  d0,A3D_E_HULL(a0)
-        ; Twarda granica sektora dla WSZYSTKICH statkow AI (zero uciekania poza mape!)
+        ; Miekkie zawracanie AI w strone centrum bitwy (|X/Z| > 9500, |Y| > 4500)
+        ; oraz twarda granica sektora (X/Z: +-12000, Y: +-6000)
+        move.l  #9500<<14,d0
+        cmp.l   A3D_E_POS_X(a0),d0
+        bge.s   .sx_s1
+        sub.l   #4<<14,A3D_E_VEL_X(a0)
+.sx_s1: move.l  #-9500<<14,d0
+        cmp.l   A3D_E_POS_X(a0),d0
+        ble.s   .sx_s2
+        add.l   #4<<14,A3D_E_VEL_X(a0)
+.sx_s2: move.l  #9500<<14,d0
+        cmp.l   A3D_E_POS_Z(a0),d0
+        bge.s   .sz_s1
+        sub.l   #4<<14,A3D_E_VEL_Z(a0)
+.sz_s1: move.l  #-9500<<14,d0
+        cmp.l   A3D_E_POS_Z(a0),d0
+        ble.s   .sz_s2
+        add.l   #4<<14,A3D_E_VEL_Z(a0)
+.sz_s2:
+        ; Twardy bezpiecznik granicy sektora
         cmp.l   A3D_E_POS_X(a0),d1
         bge.s   .sx_hi
         move.l  d1,A3D_E_POS_X(a0)
