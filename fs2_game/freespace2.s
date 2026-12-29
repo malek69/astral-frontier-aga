@@ -71,14 +71,8 @@ mainloop:
     st      fire_held
 .no_lmb:
 
-    jsr     fs2_flight_update_360
-    nop ; 6DoF matrix in fs2_flight_update_360
-    jsr     fs2_render_space_skybox
-    jsr     fs2_update_and_draw_world
-    jsr     solaris_events_step     ; jeden rezyser fal, radia, Betty i Auto-ETS!
-    ;jsr     vec3d_update_particles
-    jsr     fs2_draw_cockpit_hud
-    jsr     fs2_audio_tick
+    lea     fs2_flight_pipeline,a0
+    jsr     a3d_pipeline_run        ; modularna budowa sceny ("robaczki" warstw!)
     bsr.w   fs2_check_victory
     bsr.w   fs2_check_defeat
 
@@ -221,6 +215,7 @@ fs2_update_camera_matrix:
     include "engine3d_core.i"
     include "c2p_chunky.i"
     include "aura3d_v2.i"
+    include "aura3d_pipeline.i"
     include "particle_trail.i"
     include "copper_sky.i"
     include "fs2_input.i"
@@ -246,5 +241,20 @@ fs2_update_camera_matrix:
 
     section fs2_bpl_data,data_p
     even
+; Modularna tabela warstw sceny lotu (A3D_PASS: func.l, mask.w, param.w)
+fs2_flight_pipeline:
+    dc.l fs2_flight_update_360
+    dc.w A3D_PM_VIEW,0
+    dc.l fs2_render_space_skybox
+    dc.w A3D_PM_SKY,0
+    dc.l fs2_update_and_draw_world
+    dc.w A3D_PM_WORLD3D,0
+    dc.l solaris_events_step
+    dc.w A3D_PM_FX,0
+    dc.l fs2_draw_cockpit_hud
+    dc.w A3D_PM_HUD,0
+    dc.l fs2_audio_tick
+    dc.w A3D_PM_ALL,0
+    dc.l 0
 draw_bpl1:      dc.l 0
     include "fs2_assets.i"
