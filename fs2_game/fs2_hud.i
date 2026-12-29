@@ -783,7 +783,21 @@ fs2_draw_cockpit_hud:
 .wc_ok: move.b  #62,d3
         bsr.w   .hbar
 
-        ; 10. Telemetria SPD / ETS przeniesiona czysto na Y=38 (bez OCZY W CIEMNOSCI na Y=14!)
+        ; 10. Wyczysc pas pod SPD / ETS (Y=37..48, X=428..635 -> ZERO nakladajacych sie cyfr!)
+        move.l  a5,a0
+        adda.l  #37*640+428,a0
+        move.l  #$80808080,d1
+        moveq   #11,d2                  ; 12 linii
+.ht_spd_cl:
+        move.l  a0,a1
+        moveq   #51,d3                  ; 52 * 4 = 208 B
+.ht_spd_cx:
+        move.l  d1,(a1)+
+        dbf     d3,.ht_spd_cx
+        lea     640(a0),a0
+        dbf     d2,.ht_spd_cl
+
+        ; Telemetria SPD / ETS przeniesiona czysto na Y=38
         moveq   #0,d0
         move.b  ship_throttle,d0
         lea     fs2_num_buf,a2
