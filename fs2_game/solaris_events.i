@@ -1,47 +1,191 @@
         section code,code
 ; ============================================================================
-; solaris_events.i - Lekki interpreter zdarzen i komunikatow #Events (TM-093)
-;   Wyzwalane czasowo lub po zestrzeleniu statkow w kampanii M0..M9:
-;     - timer 180 kl.: komunikat radiowy otwierajacy misje
-;     - timer 600 kl.: ostrzezenie taktyczne / alarm Betty
-;     - timer 1200 kl.: potwierdzenie dyrektywy
+; solaris_events.i - Rezyser fabularnych faz bitwy, fal posilkow i Auto-ETS
+;
+;   Faza 0 -> 1 (90 kl.):   komunikat otwierajacy misje (voice_engage)
+;   Faza 1 -> 2 (FALA 2):   gdy zyje <= 2 wrogow lub se_timer >= 700 ->
+;                           skok posilkow wroga z nadprzestrzeni (bombowce
+;                           Nephilim + mysliwce Raider) + alarm + blysk!
+;   Faza 2 -> 3 (FALA 3):   gdy zyje <= 2 wrogow lub se_timer >= 1400 ->
+;                           druga fala posilkow + komunikat Betty!
+;   Faza 3 -> 4 (FINALE):   gdy wszyscy wrogowie padna -> komunikat zwyciestwa.
+;
+;   Auto-ETS (wygodna gra na samym padzie THEA1200):
+;     - strzelasz          -> priorytet BRON  (ets_gun = 2)
+;     - tarcze < 60%       -> priorytet TARCZ (ets_shd = 2)
+;     - pelne tarcze/lot   -> priorytet SILNIK(ets_eng = 2)
 ; ============================================================================
 
 solaris_events_reset:
         clr.w   se_timer
         clr.b   se_stage
+        clr.b   se_wave
         rts
 
 solaris_events_step:
-        movem.l d0,-(sp)
+        movem.l d0-d3/d7/a0-a1,-(sp)
+
+        ; 1. Auto-ETS: inteligentne przelaczanie energii dla pada THEA1200
+        tst.b   fire_held
+        beq.s   .ae_no_fire
+        move.b  #2,ets_gun
+        move.b  #1,ets_shd
+        move.b  #1,ets_eng
+        bra.s   .ae_done
+.ae_no_fire:
+        cmp.w   #60,player_shield
+        bge.s   .ae_cruise
+        move.b  #1,ets_gun
+        move.b  #2,ets_shd
+        move.b  #1,ets_eng
+        bra.s   .ae_done
+.ae_cruise:
+        move.b  #1,ets_gun
+        move.b  #1,ets_shd
+        move.b  #2,ets_eng
+.ae_done:
+
+        ; 2. Licznik czasu i policzenie zywych wrogow (team == 1)
         addq.w  #1,se_timer
         move.w  se_timer,d0
         cmp.b   #0,se_stage
         bne.s   .se_s1
-        cmp.w   #180,d0
-        blt.s   .se_dn
+        cmp.w   #90,d0
+        blt.w   .se_dn
         move.b  #1,se_stage
         jsr     fs2_play_voice_engage
-        bra.s   .se_dn
-.se_s1: cmp.b   #1,se_stage
+        bra.w   .se_dn
+
+.se_s1:
+        cmp.b   #1,se_stage
         bne.s   .se_s2
-        cmp.w   #600,d0
-        blt.s   .se_dn
+        bsr.w   .se_count_enemies       ; d2 = liczba zywych wrogow
+        cmp.w   #2,d2
+        ble.s   .se_do_w2
+        cmp.w   #700,d0
+        blt.w   .se_dn
+.se_do_w2:
         move.b  #2,se_stage
-        jsr     fs2_play_betty_comms
-        bra.s   .se_dn
-.se_s2: cmp.b   #2,se_stage
-        bne.s   .se_dn
-        cmp.w   #1200,d0
-        blt.s   .se_dn
+        move.b  #1,se_wave
+        bsr.w   .se_spawn_wave          ; Fala 2: bombowce Nephilim + Raider
+        jsr     fs2_play_voice_alert
+        move.w  #3,a3d_flash_boost      ; blysk skoku z nadprzestrzeni!
+        bra.w   .se_dn
+
+.se_s2:
+        cmp.b   #2,se_stage
+        bne.s   .se_s3
+        bsr.w   .se_count_enemies
+        cmp.w   #2,d2
+        ble.s   .se_do_w3
+        cmp.w   #1400,d0
+        blt.w   .se_dn
+.se_do_w3:
         move.b  #3,se_stage
+        move.b  #2,se_wave
+        bsr.w   .se_spawn_wave          ; Fala 3: finalne posilki wroga
+        jsr     fs2_play_betty_comms
+        move.w  #4,a3d_flash_boost
+        bra.w   .se_dn
+
+.se_s3:
+        cmp.b   #3,se_stage
+        bne.w   .se_dn
+        bsr.w   .se_count_enemies
+        tst.w   d2
+        bne.w   .se_dn
+        move.b  #4,se_stage
         jsr     fs2_play_voice_victory
-.se_dn: movem.l (sp)+,d0
+
+.se_dn: movem.l (sp)+,d0-d3/d7/a0-a1
         rts
+
+; ----------------------------------------------------------------------------
+; .se_count_enemies -> d2.w = liczba zywych wrogow (team == 1)
+; ----------------------------------------------------------------------------
+.se_count_enemies:
+        lea     fs2_ships,a0
+        moveq   #FS2_MAX_SHIPS-1,d1
+        moveq   #0,d2
+.sce_lp:
+        tst.w   24(a0)
+        ble.s   .sce_nx
+        cmp.b   #1,29(a0)
+        bne.s   .sce_nx
+        addq.w  #1,d2
+.sce_nx:
+        lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d1,.sce_lp
+        rts
+
+; ----------------------------------------------------------------------------
+; .se_spawn_wave: respawnuje do 4 wrogow w martwych slotach (bombowiec + mysliwce)
+;   Pozycje rozrzucone przed flota w Z = 4400..5600 (<< 14)
+; ----------------------------------------------------------------------------
+.se_spawn_wave:
+        lea     fs2_ships,a0
+        lea     .se_wave_tbl(pc),a1
+        moveq   #FS2_MAX_SHIPS-1,d1
+        moveq   #0,d3                   ; liczba odrodzonych wrogow (max 4)
+.ssw_lp:
+        cmp.w   #4,d3
+        bge.s   .ssw_sync
+        tst.w   24(a0)
+        bgt.s   .ssw_nx                 ; slot nadal zywy -> zostaw!
+        ; Tylko sloty wroga lub wolne (nie nadpisuj sojuszniczego okretu liniowego)
+        cmp.b   #1,29(a0)
+        bne.s   .ssw_nx
+        move.w  (a1)+,d0                ; x
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.l  d0,(a0)
+        move.w  (a1)+,d0                ; y
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.l  d0,4(a0)
+        move.w  (a1)+,d0                ; z
+        ext.l   d0
+        asl.l   #8,d0
+        asl.l   #6,d0
+        move.l  d0,8(a0)
+        clr.w   12(a0)
+        clr.w   14(a0)
+        clr.w   16(a0)
+        move.w  #128,18(a0)             ; yaw skierowany w strone floty
+        clr.w   20(a0)
+        clr.w   22(a0)
+        move.w  (a1)+,24(a0)            ; hull
+        move.b  (a1)+,28(a0)            ; type (1=Raider, 4=Nephilim)
+        move.b  (a1)+,29(a0)            ; team (1=wrog)
+        clr.b   30(a0)
+        move.b  d3,31(a0)
+        addq.w  #1,d3
+.ssw_nx:
+        lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d1,.ssw_lp
+.ssw_sync:
+        tst.w   d3
+        beq.s   .ssw_r
+        jsr     solaris_sync_from_legacy
+.ssw_r: rts
+
+; 4 posilki wroga na fale: [x.w, y.w, z.w, hull.w, type.b, team.b]
+.se_wave_tbl:
+        dc.w -1800,  260, 4600, 220     ; Bombowiec Nephilim #1
+        dc.b 4,1
+        dc.w  1800,  180, 4800, 220     ; Bombowiec Nephilim #2
+        dc.b 4,1
+        dc.w  -900, -140, 5200, 180     ; Eskorta Raider #1
+        dc.b 1,1
+        dc.w   900,  340, 5400, 180     ; Eskorta Raider #2
+        dc.b 1,1
 
         section fs2_bss,bss_p
         even
 se_timer:       ds.w 1
 se_stage:       ds.b 1
+se_wave:        ds.b 1
         even
         section code,code
