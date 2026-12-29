@@ -569,37 +569,57 @@ fs2_flight_update_360:
         add.l   d0,cam_z
 
         ; Twarde granice przestrzeni kosmicznej (nie da sie wyleciec z mapy ani przepelnic <<14!)
+        moveq   #0,d2
         move.l  #12000<<14,d0
         move.l  #-12000<<14,d1
         cmp.l   cam_x,d0
         bge.s   .cx_hi
         move.l  d0,cam_x
         clr.l   ship_vx
+        moveq   #1,d2
 .cx_hi: cmp.l   cam_x,d1
         ble.s   .cx_lo
         move.l  d1,cam_x
         clr.l   ship_vx
+        moveq   #1,d2
 .cx_lo: cmp.l   cam_z,d0
         bge.s   .cz_hi
         move.l  d0,cam_z
         clr.l   ship_vz
+        moveq   #1,d2
 .cz_hi: cmp.l   cam_z,d1
         ble.s   .cz_lo
         move.l  d1,cam_z
         clr.l   ship_vz
+        moveq   #1,d2
 .cz_lo: move.l  #6000<<14,d0
         move.l  #-6000<<14,d1
         cmp.l   cam_y,d0
         bge.s   .cy_hi
         move.l  d0,cam_y
         clr.l   ship_vy
+        moveq   #1,d2
 .cy_hi: cmp.l   cam_y,d1
-        ble.s   .fl_dn
+        ble.s   .chk_bnd_msg
         move.l  d1,cam_y
         clr.l   ship_vy
+        moveq   #1,d2
+.chk_bnd_msg:
+        tst.b   d2
+        beq.s   .fl_dn
+        cmp.w   #40,se_msg_timer
+        bge.s   .fl_dn
+        move.b  #1,se_speaker           ; FNS Artemis
+        lea     fl_txt_turnback(pc),a0
+        move.l  a0,se_msg_ptr
+        move.w  #90,se_msg_timer
+        move.b  #40,spr_alert_timer
 
 .fl_dn: movem.l (sp)+,d0-d7/a0-a2
         rts
+
+fl_txt_turnback: dc.b "ARTEMIS  ZAWROC NA POLE WALKI",0
+        even
 
 fs2_orthonormalize_cam:
         movem.l d0-d6/a0-a1,-(sp)

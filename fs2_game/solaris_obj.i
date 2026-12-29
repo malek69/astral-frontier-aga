@@ -131,18 +131,48 @@ solaris_sync_from_legacy:
 ; solaris_sync_to_legacy: dwustronna spojnosc HP (zero statkow-widm!)
 ; ----------------------------------------------------------------------------
 solaris_sync_to_legacy:
-        movem.l d0/d7/a0-a1,-(sp)
+        movem.l d0-d2/d7/a0-a1,-(sp)
         lea     a3d_ents,a0
         lea     fs2_ships,a1
+        move.l  #12000<<14,d1           ; granica X/Z taka sama jak dla gracza
+        move.l  #-12000<<14,d2
         moveq   #SLRS_MAX_OBJS-1,d7
 .stl_lp:
         ; Najpierw sprawdz HP w fs2_ships (tam trafia bron gracza!)
         move.w  24(a1),d0
-        ble.s   .stl_dead
+        ble.w   .stl_dead
         tst.w   A3D_E_HULL(a0)
-        ble.s   .stl_dead
+        ble.w   .stl_dead
         ; Utrzymuj aktualne HP rowniez w a3d_ents
         move.w  d0,A3D_E_HULL(a0)
+        ; Twarda granica sektora dla WSZYSTKICH statkow AI (zero uciekania poza mape!)
+        cmp.l   A3D_E_POS_X(a0),d1
+        bge.s   .sx_hi
+        move.l  d1,A3D_E_POS_X(a0)
+        clr.l   A3D_E_VEL_X(a0)
+.sx_hi: cmp.l   A3D_E_POS_X(a0),d2
+        ble.s   .sx_lo
+        move.l  d2,A3D_E_POS_X(a0)
+        clr.l   A3D_E_VEL_X(a0)
+.sx_lo: cmp.l   A3D_E_POS_Z(a0),d1
+        bge.s   .sz_hi
+        move.l  d1,A3D_E_POS_Z(a0)
+        clr.l   A3D_E_VEL_Z(a0)
+.sz_hi: cmp.l   A3D_E_POS_Z(a0),d2
+        ble.s   .sz_lo
+        move.l  d2,A3D_E_POS_Z(a0)
+        clr.l   A3D_E_VEL_Z(a0)
+.sz_lo: move.l  #6000<<14,d0
+        cmp.l   A3D_E_POS_Y(a0),d0
+        bge.s   .sy_hi
+        move.l  d0,A3D_E_POS_Y(a0)
+        clr.l   A3D_E_VEL_Y(a0)
+.sy_hi: move.l  #-6000<<14,d0
+        cmp.l   A3D_E_POS_Y(a0),d0
+        ble.s   .sy_lo
+        move.l  d0,A3D_E_POS_Y(a0)
+        clr.l   A3D_E_VEL_Y(a0)
+.sy_lo:
         move.l  A3D_E_POS_X(a0),(a1)
         move.l  A3D_E_POS_Y(a0),4(a1)
         move.l  A3D_E_POS_Z(a0),8(a1)
@@ -166,7 +196,7 @@ solaris_sync_to_legacy:
         lea     A3D_ENT_SIZE(a0),a0
         lea     FS2_SHIP_SIZE(a1),a1
         dbf     d7,.stl_lp
-        movem.l (sp)+,d0/d7/a0-a1
+        movem.l (sp)+,d0-d2/d7/a0-a1
         rts
 
         section fs2_bss,bss_p
