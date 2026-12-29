@@ -18,7 +18,7 @@
 | `engine/engine_ipc.i` | [8](code://engine/engine_ipc.i:8) | **IPC_ABI_VER** | `$0002` | Wersja 2.0 (640x480 + wyrownanie 4B) |
 | `engine/engine_ipc.i` | [10](code://engine/engine_ipc.i:10) | **IPC_MODE_HI** | `0` | Planarny + 64-bitowy Blitter AA / Hi-Res |
 | `engine/engine_ipc.i` | [11](code://engine/engine_ipc.i:11) | **IPC_MODE_COLOR** | `1` | Wielokolorowy Eon C2P + Dynamiczny Copper |
-| `engine/engine_ipc.i` | [12](code://engine/engine_ipc.i:12) | **IPC_MODE_640X480** | `2` | Zunifikowany tryb 640x480 Non-Interlaced 256c |
+| `engine/engine_ipc.i` | [12](code://engine/engine_ipc.i:12) | **IPC_MODE_640X480** | `2` | Zunifikowany tryb `640×480` PAL HIRES LACE (`256` kol. AGA) |
 | `engine/engine_ipc.i` | [14](code://engine/engine_ipc.i:14) | **IPC_F_STANDALONE** | `0` | Pelne przejecie sprzetu przez silnik |
 | `engine/engine_ipc.i` | [15](code://engine/engine_ipc.i:15) | **IPC_F_EMBEDDED** | `1` | Wspoldzieli bufory Chip/Fast RAM i VBL |
 | `engine/engine_ipc.i` | [16](code://engine/engine_ipc.i:16) | **IPC_F_KEEP_AUDIO** | `2` | Nie resetuje DMA audio / kontynuuje .MOD |

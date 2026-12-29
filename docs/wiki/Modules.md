@@ -31,7 +31,7 @@
 | `engine/exec/types.i` | 68 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/fast_clear.i` | 81 | 14-rejestrowe czyszczenie buforow chunky_buf i zbuf_3d (56 B/instr movem.l) |
 | `engine/flight_ctrl.i` | 84 | Moduł pomocniczy lub narzędzie konwersji danych |
-| `engine/gfx_engine.i` | 685 | Bare-metal HAL AGA 640x480 @ 31.4 kHz Non-Interlace (bm_copper, 256 kol. BPLCON3, VPOSR VBL) |
+| `engine/gfx_engine.i` | 685 | Bare-metal HAL AGA `640×480` PAL HIRES LACE (`BEAMCON0=$0020`, `bm_copper`, 256 kol. `BPLCON3`, atomowy `wait_vbl`) |
 | `engine/graphics/modeid.i` | 0 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/ground_grid.i` | 280 | Moduł pomocniczy lub narzędzie konwersji danych |
 | `engine/hp_meshes.i` | 1088 | Moduł pomocniczy lub narzędzie konwersji danych |
