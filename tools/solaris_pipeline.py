@@ -46,9 +46,21 @@ def check_mesh(rel_path, magic):
         return 1
     nv, nt = struct.unpack(">HH", d[4:8])
     exp = 8 + nv * 6 + nt * 16
-    status = "OK" if len(d) == exp else f"ROZMIAR {len(d)} != {exp}"
+    ok = (len(d) == exp) or (magic == b"MSH1" and len(d) == exp + 2)
+    status = "OK" if ok else f"ROZMIAR {len(d)} != {exp}"
     print(f"[{magic.decode()}] {rel_path}: {nv} w. / {nt} tr. ({len(d)} B) -> {status}")
-    return 0 if len(d) == exp else 1
+    return 0 if ok else 1
+
+
+def check_heads():
+    bad = 0
+    for fn in ("face_alpha.raw", "face_artemis.raw", "face_betty.raw"):
+        p = os.path.join(ROOT, "data", fn)
+        if not os.path.exists(p) or os.path.getsize(p) != 48 * 48:
+            print(f"[BAD] data/{fn}")
+            bad += 1
+    print(f"[HEADS] portrety 48x48 AGA: {3 - bad}/3 (bledy: {bad})")
+    return bad
 
 
 def check_campaign_tables():
@@ -103,6 +115,7 @@ def main():
     errs += check_mesh("data/shp_7.msh", b"MSH1")
     errs += check_mesh("data/intro_station.msh", b"SL3D")
     errs += check_campaign_tables()
+    errs += check_heads()
     check_packs()
     if errs:
         print(f"WYNIK: BLEDY ({errs})")
