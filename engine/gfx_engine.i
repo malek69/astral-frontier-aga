@@ -510,7 +510,10 @@ bm_update_sprites:
         btst    #3,hw_vbl_cnt+3
         beq.s   .us_s7
         move.l  #bm_spr7_alert,d0
-.us_s7: swap    d0
+        move.w  #$0400,$dff180          ; Copper/HW COLOR00 puls alarmu 50 Hz (0% CPU!)
+        bra.s   .us_s7c
+.us_s7: move.w  #$0000,$dff180          ; czysta czern kosmosu
+.us_s7c:swap    d0
         move.w  d0,2(a1)
         swap    d0
         move.w  d0,6(a1)
