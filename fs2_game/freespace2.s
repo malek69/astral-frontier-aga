@@ -243,6 +243,8 @@ fs2_update_camera_matrix:
     even
 ; Modularna tabela warstw sceny lotu (A3D_PASS: func.l, mask.w, param.w)
 fs2_flight_pipeline:
+    dc.l a3d_dlss_update
+    dc.w A3D_PM_ALL,0
     dc.l fs2_flight_update_360
     dc.w A3D_PM_VIEW,0
     dc.l fs2_render_space_skybox
