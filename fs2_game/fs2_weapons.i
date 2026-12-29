@@ -158,13 +158,13 @@ fs2_draw_pbeam_seg:
         move.l  d1,d3
         asr.l   #8,d3                   ; sy
         cmp.w   #2,d2
-        blt.s   .pbs_nx
+        blt.w   .pbs_nx
         cmp.w   #637,d2
-        bgt.s   .pbs_nx
+        bgt.w   .pbs_nx
         cmp.w   #2,d3
-        blt.s   .pbs_nx
+        blt.w   .pbs_nx
         cmp.w   #381,d3
-        bgt.s   .pbs_nx
+        bgt.w   .pbs_nx
         moveq   #0,d6
         move.w  d3,d6
         lsl.l   #7,d6
@@ -174,12 +174,27 @@ fs2_draw_pbeam_seg:
         ext.l   d2
         add.l   d2,d6
         lea     (a0,d6.l),a1
-        ; Smukla wiazka mysliwca: 1 px bialy rdzen + delikatna cyjanowa obwodka (154)
+        ; Wizualna roznica broni glownej:
+        ;   0 = MAXIM (smukla cyjanowa wiazka #154)
+        ;   1 = PROM / VULCAN (ciezka pomaranczowo-zlota wiazka #190)
+        tst.w   fs2_wpn_primary
+        bne.s   .pbs_heavy
         move.b  #154,-640(a1)
         move.b  #154,-1(a1)
         move.b  #255,(a1)
         move.b  #154,1(a1)
         move.b  #154,640(a1)
+        bra.s   .pbs_nx
+.pbs_heavy:
+        move.b  #190,-641(a1)
+        move.b  #190,-640(a1)
+        move.b  #190,-639(a1)
+        move.b  #190,-1(a1)
+        move.b  #255,(a1)
+        move.b  #255,1(a1)
+        move.b  #190,639(a1)
+        move.b  #190,640(a1)
+        move.b  #190,641(a1)
 .pbs_nx:
         add.l   d4,d0
         add.l   d5,d1
@@ -221,8 +236,16 @@ fs2_spawn_player_bolts:
         ble.s   .pb_miss
         cmp.b   #1,29(a2)               ; tylko wróg (team == 1)
         bne.s   .pb_miss
-        ; Natychmiastowe DMG + iskry + hit marker SPR1
-        sub.w   #12,24(a2)
+        ; Natychmiastowe DMG + iskry + hit marker SPR1 (wg wybranej broni!)
+        moveq   #12,d1                  ; MAXIM: 12 DMG
+        moveq   #3,d7                   ; 3 iskry trafienia
+        tst.w   fs2_wpn_primary
+        beq.s   .pb_apply_dmg
+        moveq   #24,d1                  ; PROM / VULCAN: 24 DMG (2x!)
+        moveq   #6,d7                   ; mocniejszy rozblysk trafienia
+        move.w  #1,a3d_flash_boost
+.pb_apply_dmg:
+        sub.w   d1,24(a2)
         bgt.s   .pb_hit
         clr.w   24(a2)
         addq.w  #1,fs2_kills
@@ -236,7 +259,6 @@ fs2_spawn_player_bolts:
         move.l  (a2),d0
         move.l  4(a2),d1
         move.l  8(a2),d2
-        moveq   #3,d7
         move.b  #191,d6
         jsr     aura3d_spawn_particles
         bra.w   .sb_dn

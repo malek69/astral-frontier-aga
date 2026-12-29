@@ -859,6 +859,12 @@ fs2_stage_cmd_briefing:
         bgt.w   .cb_lp
 
 .cb_ok: bsr.w   fs2_wait_release
+        moveq   #0,d0
+        move.b  fs2_loadout_pri,d0
+        move.w  d0,fs2_wpn_primary      ; przekaz wybor broni glownej do misji!
+        moveq   #0,d0
+        move.b  fs2_loadout_sec,d0
+        move.w  d0,fs2_wpn_secondary    ; przekaz wybor rakiet do misji!
         jsr     fs2_select_battle_music
         rts
 
@@ -1010,9 +1016,9 @@ fs2_hz_tdemo: dc.b "KLAWISZ 4         TECH DEMO SILNIKA  OPENSPACE AGA",0
 fs2_hz_arch:     dc.b "KLAWISZ 3     POWTORZ PRZELOT NAD FNS ARTEMIS",0
 fs2_cb_hdr:      dc.b "FLEET COMMUNIQUE   FNS ARTEMIS   KPT CAVILL",0
 fs2_mb_eqp_p0:   dc.b "1: DZIALKA  MAXIM",0
-fs2_mb_eqp_p1:   dc.b "KLAWISZ 1   DZIALKA   VULCAN GATTLER",0
+fs2_mb_eqp_p1:   dc.b "1: DZIALKA  PROM / VULCAN",0
 fs2_mb_eqp_s0:   dc.b "2: RAKIETY  RAPIER",0
-fs2_mb_eqp_s1:   dc.b "KLAWISZ 2   RAKIETY   PHALANX TORP",0
+fs2_mb_eqp_s1:   dc.b "2: RAKIETY  PHALANX TORP",0
 fs2_mb_go:       dc.b "SPACJA  LPM   START MISJI BOJOWEJ",0
         even
 
