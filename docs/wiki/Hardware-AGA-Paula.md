@@ -4,8 +4,8 @@
 
 # Układy AGA i Mikser Audio Paula
 
-## Grafika Bare-Metal AGA (`640×480 @ 31.4 kHz` Non-Interlace, 256 kolorów)
-- **8 bitplanów (`BPLCON0 = $8211`, `BEAMCON0 = $0b88`, `HTOTAL = $0071`, `VTOTAL = $020c` = 524 linie):** obraz `640×480` progressive (`~60 Hz`, 31.4 kHz) sterowany własną copperlistą **`bm_copper`** w `chip_gfx,bss_c` — działa bezpośrednio z Kickstart 3.1 bez `DEVS:Monitors/Multiscan` i bez `Intuition`.
+## Grafika Bare-Metal AGA (`640×480 PAL HIRES LACE`, 256 kolorów)
+- **8 bitplanów (`BPLCON0 = $8215`, `BEAMCON0 = $0020`, `BPL1MOD = BPL2MOD = $0050`):** obraz `640×480` PAL HIRES LACE (`50 Hz` pól / `25 Hz` ramek, `LOF` przełączane w VBL IRQ) sterowany własną copperlistą **`bm_copper`** w `chip_gfx,bss_c` — działa bezpośrednio z Kickstart 3.1 / THEA1200 bez `DEVS:Monitors/*` i bez `Intuition`. *(Wcześniejsza próba `31.5 kHz` non-interlace `BEAMCON0=$1b88` dawała czarny ekran bez `Multiscan` — patrz `TIMEMACHINE.md` TM-013/014).*
 - **64-bitowy transfer DMA (`FMODE = $0003`):** czterokrotne przyspieszenie odczytu bitplanów przez układ Lisa.
 - **Banki kolorów `BPLCON3`:** 256 kolorów 24-bit ładowanych przez `load_aga_256_palette` bezpośrednio do 8 banków × 32 rejestry (`LOCT=0` górne nibble i `LOCT=1` dolne nibble) w `bm_copper`.
 - **Podwójne buforowanie w Chip RAM:** `bm_bpl0` (`307 200` B) oraz `bm_bpl1` (`307 200` B), przełączane sprzętowo w `wait_vbl` (oczekiwanie na `VPOSR`, bez `WaitTOF()`).
