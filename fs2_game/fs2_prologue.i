@@ -174,70 +174,8 @@ fs2_stage_intro_video:
         cmp.w   #300,d3
         bge.w   .iv_sc3
 
-        ; --- AKT II (t=150..299): Inwazja Qahtadnan (Deimos yaw=142 -> dziobem w strone kamery!) ---
-        move.w  user_yaw,-(sp)
-        move.w  user_pitch,-(sp)
-        clr.w   user_yaw
-        clr.w   user_pitch
-        move.w  #14,d0
-        moveq   #5,d1
-        moveq   #0,d2
-        jsr     build_rot_matrix_3d
-        move.w  (sp)+,user_pitch
-        move.w  (sp)+,user_yaw
-
-        move.w  #600,d3
-        sub.w   fs2_pr_timer,d3
-        sub.w   #150,d3
-        move.w  #260,d4
-        sub.w   d3,d4                   ; X: +260 -> +111 (zgodnie z yaw=142)
-        move.w  #75,d5
-        move.w  #3150,d6
-        move.w  d3,d0
-        muls.w  #5,d0
-        sub.w   d0,d6                   ; Z: 3150 -> 2405 (zbliza sie dziobem do przodu!)
-        lea     fs2_deimos_verts,a0
-        lea     fs2_proj_verts,a1
-        move.w  #fs2_deimos_vert_count,d7
-        jsr     transform_and_project_verts
-        lea     fs2_deimos_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
-
-        ; Mysliwiec Mara Raider: przelatuje z lewej na prawa strone dziobem do przodu (yaw=96 -> +X, -Z)
-        move.w  user_yaw,-(sp)
-        move.w  user_pitch,-(sp)
-        clr.w   user_yaw
-        clr.w   user_pitch
-        move.w  #224,d0
-        moveq   #-6,d1
-        moveq   #18,d2
-        jsr     build_rot_matrix_3d
-        move.w  (sp)+,user_pitch
-        move.w  (sp)+,user_yaw
-
-        move.w  #600,d3
-        sub.w   fs2_pr_timer,d3
-        sub.w   #150,d3
-        move.w  #-380,d4
-        move.w  d3,d0
-        muls.w  #4,d0
-        add.w   d0,d4                   ; X: -380 -> +216 (w prawo!)
-        move.w  #-35,d5
-        move.w  #1750,d6
-        move.w  d3,d0
-        muls.w  #4,d0
-        sub.w   d0,d6                   ; Z: 1750 -> 1154 (w przod!)
-        lea     fs2_mara_verts,a0
-        lea     fs2_proj_verts,a1
-        move.w  #fs2_mara_vert_count,d7
-        jsr     transform_and_project_verts
-        lea     fs2_mara_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
-        bsr.w   fs2_draw_solaris_starmap ; oryginalna mapa ukladow z m1_vn.txt!
+        ; --- AKT II (t=150..299): Czysta mapa gwiezdna Solarisa z m1_vn.txt (bez statkow zaslaniajacych!) ---
+        bsr.w   fs2_draw_solaris_starmap
         bra.w   .iv_ui
 
 .iv_sc3:
@@ -1161,34 +1099,7 @@ fs2_play_subspace_cutscene:
         movem.l (sp)+,d5/d7/a2
         dbf     d7,.ssc_ray
 
-        ; Przelot FNS Artemis w glebi tunelu
-        jsr     clear_zbuffer_v2
-        move.w  #180,d0
-        moveq   #4,d1
-        moveq   #0,d2
-        jsr     build_rot_matrix_3d
-        move.w  #90,d3
-        sub.w   fs2_pr_timer,d3
-        move.w  #-180,d4
-        add.w   d3,d4
-        move.w  #20,d5
-        move.w  #4200,d6
-        move.w  d3,d0
-        muls.w  #24,d0
-        sub.w   d0,d6                   ; zblizenie 4200 -> 2064!
-        cmp.w   #1200,d6
-        bge.s   .ssc_z
-        move.w  #1200,d6
-.ssc_z: lea     fs2_capital_verts,a0
-        lea     fs2_proj_verts,a1
-        move.w  #fs2_capital_vert_count,d7
-        jsr     transform_and_project_verts
-        lea     fs2_capital_mesh,a0
-        lea     fs2_proj_verts,a1
-        lea     uv_tex_bank,a2
-        jsr     draw_mesh_v2
-
-        ; Kinowy napis na dole tunelu
+        ; Czysty tunel nadprzestrzenny (bez wielkiego statku na srodku!)
         lea     chunky_buf+412*640+196,a3
         lea     fs2_ssc_txt(pc),a2
         jsr     fs2_draw_mini_text

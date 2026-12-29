@@ -783,28 +783,23 @@ fs2_draw_cockpit_hud:
 .wc_ok: move.b  #62,d3
         bsr.w   .hbar
 
-        ; 10. Gorny pasek telemetrii + sygnatury radaru
-        lea     fs2_disk_mis_buf+4,a2
-        move.l  a5,a3
-        adda.l  #14*640+24,a3
-        bsr.w   fs2_draw_mini_text
-
+        ; 10. Telemetria SPD / ETS przeniesiona czysto na Y=38 (bez OCZY W CIEMNOSCI na Y=14!)
         moveq   #0,d0
         move.b  ship_throttle,d0
         lea     fs2_num_buf,a2
         bsr.w   fs2_u16_to_3dec
         lea     hud_t_spd(pc),a2
         move.l  a5,a3
-        adda.l  #14*640+468,a3
+        adda.l  #38*640+430,a3
         bsr.w   fs2_draw_mini_text
         lea     fs2_num_buf,a2
         move.l  a5,a3
-        adda.l  #14*640+556,a3
+        adda.l  #38*640+470,a3
         bsr.w   fs2_draw_mini_text
 
         lea     hud_t_ets(pc),a2
         move.l  a5,a3
-        adda.l  #25*640+468,a3
+        adda.l  #38*640+520,a3
         bsr.w   fs2_draw_mini_text
         lea     fs2_ets_buf(pc),a2
         move.b  ets_gun,d0
@@ -817,7 +812,7 @@ fs2_draw_cockpit_hud:
         add.b   #'0',d0
         move.b  d0,10(a2)
         move.l  a5,a3
-        adda.l  #25*640+498,a3
+        adda.l  #38*640+550,a3
         bsr.w   fs2_draw_mini_text
 
         ; --- PRAWDZIWY RADAR 3D FREESPACE (obrot cam_m00 + wysokosc Y) ---

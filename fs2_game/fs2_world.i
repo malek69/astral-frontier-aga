@@ -511,32 +511,14 @@ fs2_update_and_draw_world:
         move.w  #fs2_deimos_vert_count,d0
         lea     fs2_deimos_mesh,a3
         bra.w   .m_go
-.m_dsk6:lea     fs2_disk_msh6_buf,a0
-        cmp.l   #"MSH1",(a0)
-        bne.s   .m_cap
-        move.w  4(a0),d0
-        addq.l  #8,a0
-        move.w  d0,d1
-        mulu.w  #6,d1
-        lea     (a0,d1.l),a3
+.m_dsk6: bra.w   .m_dei                  ; bezpieczna siatka fs2_deimos (zero blednych trojkatow!)
+.m_dsk7: bra.w   .m_mar_s                ; bezpieczna siatka fs2_mara!
+.m_dsk8: bra.w   .m_cap                  ; SL3D intro_station nie ma tri_count -> bezpieczna siatka fs2_capital!
+.m_mar_s:
+        lea     fs2_mara_verts,a0
+        move.w  #fs2_mara_vert_count,d0
+        lea     fs2_mara_mesh,a3
         bra.w   .m_go
-.m_dsk7:lea     fs2_disk_msh7_buf,a0
-        cmp.l   #"MSH1",(a0)
-        bne.w   .m_herc
-        move.w  4(a0),d0
-        addq.l  #8,a0
-        move.w  d0,d1
-        mulu.w  #6,d1
-        lea     (a0,d1.l),a3
-        bra.w   .m_go
-.m_dsk8:lea     fs2_disk_msh8_buf,a0    ; Stacja orbitalna ERSKINE ORBITAL (SL3D!)
-        cmp.l   #"SL3D",(a0)
-        bne.w   .m_herc
-        move.w  4(a0),d0
-        addq.l  #8,a0
-        move.w  d0,d1
-        mulu.w  #6,d1
-        lea     (a0,d1.l),a3
 
 .m_go:  movem.l d0-d3/a2,-(sp)
         move.l  (a4),d0
@@ -566,8 +548,8 @@ fs2_update_and_draw_world:
 .chk_rz:cmp.w   d1,d0
         blt.s   .rej_m3
 
-        ; Ciasniejszy Frustum Culling X (FOV=512, szer. pol.=320 -> |rx| > rz + 384 na zewnatrz!)
-        movem.w (sp),d1-d3
+        ; Bezpieczny Frustum Culling X (|rx| > 2 * rz) — zero znikajacych statkow!
+        movem.w (sp)+,d1-d3
         muls.w  (a2),d1
         muls.w  2(a2),d2
         add.l   d2,d1
@@ -577,22 +559,7 @@ fs2_update_and_draw_world:
         bpl.s   .rx_abs
         neg.w   d1
 .rx_abs:move.w  d0,d2
-        add.w   #384,d2
-        cmp.w   d2,d1
-        bgt.s   .rej_m3
-
-        ; Frustum Culling Y (okno pionowe Y=28..383 -> |ry| > rz + 256 na zewnatrz!)
-        movem.w (sp)+,d1-d3
-        muls.w  6(a2),d1
-        muls.w  8(a2),d2
-        add.l   d2,d1
-        muls.w  10(a2),d3
-        add.l   d3,d1
-        asr.l   #8,d1                   ; d1 = ry
-        bpl.s   .ry_abs
-        neg.w   d1
-.ry_abs:move.w  d0,d2
-        add.w   #256,d2
+        add.w   d2,d2                   ; 2 * rz
         cmp.w   d2,d1
         bgt.s   .rej_m
 
