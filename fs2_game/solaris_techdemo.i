@@ -41,6 +41,7 @@ solaris_run_techdemo:
 
 .td_lp:
         jsr     wait_vbl
+        jsr     a3d_dlss_update         ; Amiga FSR: adaptacyjne 2x2 + wektory ruchu + EVEN/ODD!
         jsr     input_update_controls
         jsr     thea1200_read_peripherals
         jsr     fs2_audio_tick
