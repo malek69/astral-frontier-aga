@@ -537,33 +537,23 @@ fs2_update_and_draw_world:
         sub.l   cam_z,d2
         asr.l   #8,d2
         asr.l   #6,d2
+        movem.w d0-d2,-(sp)             ; zachowaj dx, dy, dz (zero ponownego odczytu pamieci!)
         lea     cam_m00,a2
         muls.w  12(a2),d0
         muls.w  14(a2),d1
         add.l   d1,d0
         muls.w  16(a2),d2
         add.l   d2,d0
-        asr.l   #8,d0
+        asr.l   #8,d0                   ; d0 = rz
         move.w  #460,d1
         cmp.b   #2,28(a4)
         blt.s   .chk_rz
         move.w  #1250,d1                ; duze okrety liniowe (Fenris/Lucifer) przycinane przy 1250
 .chk_rz:cmp.w   d1,d0
-        blt.s   .rej_m
+        blt.s   .rej_m3
 
-        ; Sprawdz stozek widzenia (Frustum Culling X): odrzuc bryly daleko z boku, ktorych wierzcholki przepełniaja divs.w!
-        move.l  (a4),d1
-        sub.l   cam_x,d1
-        asr.l   #8,d1
-        asr.l   #6,d1
-        move.l  4(a4),d2
-        sub.l   cam_y,d2
-        asr.l   #8,d2
-        asr.l   #6,d2
-        move.l  8(a4),d3
-        sub.l   cam_z,d3
-        asr.l   #8,d3
-        asr.l   #6,d3
+        ; Ciasniejszy Frustum Culling X (FOV=512, szer. pol.=320 -> |rx| > rz + 384 na zewnatrz!)
+        movem.w (sp),d1-d3
         muls.w  (a2),d1
         muls.w  2(a2),d2
         add.l   d2,d1
@@ -573,12 +563,28 @@ fs2_update_and_draw_world:
         bpl.s   .rx_abs
         neg.w   d1
 .rx_abs:move.w  d0,d2
-        add.w   d2,d2                   ; 2 * rz
+        add.w   #384,d2
+        cmp.w   d2,d1
+        bgt.s   .rej_m3
+
+        ; Frustum Culling Y (okno pionowe Y=28..383 -> |ry| > rz + 256 na zewnatrz!)
+        movem.w (sp)+,d1-d3
+        muls.w  6(a2),d1
+        muls.w  8(a2),d2
+        add.l   d2,d1
+        muls.w  10(a2),d3
+        add.l   d3,d1
+        asr.l   #8,d1                   ; d1 = ry
+        bpl.s   .ry_abs
+        neg.w   d1
+.ry_abs:move.w  d0,d2
+        add.w   #256,d2
         cmp.w   d2,d1
         bgt.s   .rej_m
 
         movem.l (sp)+,d0-d3/a2
         bra.s   .do_prj
+.rej_m3:addq.l  #6,sp
 .rej_m: movem.l (sp)+,d0-d3/a2
         bra.w   .sh_nx
 .do_prj:

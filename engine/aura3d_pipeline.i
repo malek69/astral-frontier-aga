@@ -66,7 +66,7 @@ a3d_pipeline_run:
         rts
 
 ; ----------------------------------------------------------------------------
-; a3d_dlss_update: "DLSS na Amige" — adaptacyjna jakosc 2x2 + wektory ruchu
+; a3d_dlss_update: "Amiga FSR" — adaptacyjna jakosc 2x2 + wektory ruchu kamery
 ;   * Mierzy czas klatki (hw_vbl_cnt 50 Hz):
 ;       dt >= 4 VBL (<=12.5 FPS) -> przybliz a3d_2x2_dist (wiecej 2x2, wyzszy FPS!)
 ;       dt <= 2 VBL (>=25 FPS)   -> oddal a3d_2x2_dist (wiecej 1x1, ostrzejszy obraz!)
