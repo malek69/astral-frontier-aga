@@ -38,7 +38,41 @@ sys_takeover:
         moveq   #15,d0                  ; SETCHIPREV_AA
         jsr     -888(a6)
 
-        ; 2. Czysto odlacz systemowy widok i przejmij Blitter
+        ; 1b. Otworz systemowy ekran MULTISCAN:Productivity 640x480 NON-INTERLACED (ZERO LACE!)
+        ;     Dziala gdy zaladowany jest Devs:Monitors/Multiscan (z HDF/ZIP).
+        move.l  4.w,a6
+        lea     int_name(pc),a1
+        moveq   #39,d0
+        jsr     -552(a6)                ; OpenLibrary("intuition.library", 39)
+        move.l  d0,int_base
+        beq.s   .no_ms
+        move.l  d0,a6
+        sub.l   a0,a0                   ; NewScreen = NULL
+        lea     os_scr_tags(pc),a1
+        jsr     -612(a6)                ; OpenScreenTagList(NULL, tags)
+        move.l  d0,scr_ptr
+        beq.s   .no_ms
+        ; Przekieruj draw_bpl1..8 na bitplany ekranu MULTISCAN 640x480 progressive!
+        move.l  d0,a0
+        move.l  88(a0),a0               ; sc_RastPort + rp_BitMap ($54 + $04 = $58)
+        lea     8(a0),a0                ; bm_Planes[0..7]
+        lea     draw_bpl1,a1
+        moveq   #7,d1
+.ms_pl: move.l  (a0)+,(a1)+
+        dbf     d1,.ms_pl
+        ; Uruchom VBL music server (bez dotykania bm_copper!)
+        move.l  4.w,a6
+        moveq   #5,d0
+        lea     vbl_int_node,a1
+        jsr     -168(a6)                ; AddIntServer()
+        move.b  #1,vbl_srv_on
+        movem.l (sp)+,d1-d7/a0-a6
+        moveq   #1,d0
+        rts
+.no_ms:
+        move.l  gfx_base,a6
+
+        ; 2. Fallback bare-metal: odlacz systemowy widok i przejmij Blitter
         sub.l   a1,a1
         jsr     -222(a6)                ; LoadView(NULL)
         jsr     -270(a6)                ; WaitTOF()
@@ -218,6 +252,30 @@ sys_restore:
         jsr     -138(a6)                ; Permit()
         move.w  #$8020,$dff096          ; przywroc sprite DMA
 
+        tst.l   scr_ptr
+        beq.s   .rst_bm
+        move.l  int_base,d0
+        beq.s   .rst_int
+        move.l  d0,a6
+        move.l  scr_ptr,a0
+        jsr     -66(a6)                 ; CloseScreen()
+        clr.l   scr_ptr
+.rst_int:
+        move.l  int_base,d0
+        beq.s   .rst_gfx_only
+        move.l  d0,a1
+        move.l  4.w,a6
+        jsr     -414(a6)                ; CloseLibrary(intuition.library)
+        clr.l   int_base
+.rst_gfx_only:
+        move.l  gfx_base,d0
+        beq.w   .done_rst
+        move.l  d0,a1
+        move.l  4.w,a6
+        jsr     -414(a6)                ; CloseLibrary(graphics.library)
+        clr.l   gfx_base
+        bra.w   .done_rst
+.rst_bm:
         move.l  gfx_base,d0
         beq.s   .no_gf
         move.l  d0,a6
@@ -242,6 +300,14 @@ sys_restore:
 ; ----------------------------------------------------------------------------
 wait_vbl:
         movem.l d0-d1/a0-a2/a6,-(sp)
+        tst.l   scr_ptr
+        beq.s   .wv_bm
+        ; Systemowy MULTISCAN 640x480 NON-INTERLACED: czysty WaitTOF()!
+        move.l  gfx_base,a6
+        jsr     -270(a6)                ; WaitTOF()
+        clr.b   swap_ready
+        bra.w   .wv_t
+.wv_bm:
         ; Sprzetowe oczekiwanie na nowy VBL w VPOSR (dziala dla 312 i 524 linii)
 .w_v0:  move.l  $dff004,d0
         and.l   #$0001ff00,d0
@@ -295,7 +361,32 @@ swap_buffers:
 ; Wejscie: a0 = wskaznik na 256*3 bajtow (R,G,B)
 ; ----------------------------------------------------------------------------
 load_aga_256_palette:
-        movem.l d0-d6/a0-a2,-(sp)
+        movem.l d0-d6/a0-a2/a6,-(sp)
+        tst.l   scr_ptr
+        beq.s   .pal_bm
+        ; Systemowy MULTISCAN 640x480: LoadRGB32(&scr->ViewPort, rgb32_dyn_buf)!
+        lea     rgb32_dyn_buf,a1
+        move.l  #$01000000,(a1)+        ; 256 kolorow, start od indeksu 0
+        move.w  #(256*3)-1,d0
+.lr_cp: moveq   #0,d1
+        move.b  (a0)+,d1
+        lsl.l   #8,d1
+        move.b  -1(a0),d1
+        lsl.l   #8,d1
+        move.b  -1(a0),d1
+        lsl.l   #8,d1
+        move.b  -1(a0),d1               ; $XX -> $XXXXXXXX
+        move.l  d1,(a1)+
+        dbf     d0,.lr_cp
+        clr.l   (a1)                    ; terminator 0
+        move.l  scr_ptr,a0
+        lea     44(a0),a0               ; &scr->ViewPort ($2c)
+        lea     rgb32_dyn_buf,a1
+        move.l  gfx_base,a6
+        jsr     -882(a6)                ; LoadRGB32()
+        movem.l (sp)+,d0-d6/a0-a2/a6
+        rts
+.pal_bm:
         move.l  bm_cop_pal_ptr,d0
         beq.s   .pal_dn
         move.l  d0,a1
@@ -337,7 +428,7 @@ load_aga_256_palette:
         dbf     d0,.lp_cl
         dbf     d6,.lp_bk
 .pal_dn:
-        movem.l (sp)+,d0-d6/a0-a2
+        movem.l (sp)+,d0-d6/a0-a2/a6
         rts
 
         section gfx_vars,data_p
@@ -370,7 +461,20 @@ cur_sb_idx:      dc.w 0
 scr_disp_id:     dc.l $00039024
         section code,code
 gfx_name:        dc.b "graphics.library",0
+int_name:        dc.b "intuition.library",0
         even
+os_scr_tags:
+        dc.l    $80000021,0             ; SA_Left = 0
+        dc.l    $80000022,0             ; SA_Top = 0
+        dc.l    $80000023,640           ; SA_Width = 640
+        dc.l    $80000024,480           ; SA_Height = 480
+        dc.l    $80000025,8             ; SA_Depth = 8 (256 kolorow AGA)
+        dc.l    $8000002a,0             ; SA_ShowTitle = FALSE
+        dc.l    $8000002d,$000f         ; SA_Type = CUSTOMSCREEN
+        dc.l    $80000032,$00039024     ; SA_DisplayID = MULTISCAN:Productivity (NON-INTERLACED!)
+        dc.l    $80000038,1             ; SA_Quiet = TRUE
+        dc.l    $8000003f,1             ; SA_Exclusive = TRUE
+        dc.l    0,0                     ; TAG_DONE
         section gfx_vars,data_p
         cnop    0,4
 vbl_int_node:
@@ -389,6 +493,8 @@ vbl_srv_name:
 vbl_music_server:
         movem.l d0-d7/a0-a6,-(sp)
         addq.l  #1,hw_vbl_cnt           ; prawdziwy sprzetowy zegar 50 Hz PAL (niezalezny od wait_vbl!)
+        tst.l   scr_ptr
+        bne.s   .vms_no_bpl             ; w trybie MULTISCAN OS nie dotykamy bm_copper!
         bsr.w   bm_update_sprites       ; odswiez wszystkie 8 sprzetowych sprite'ow AGA (SPR0..SPR7) w 50 Hz!
         ; Aktualizacja pol interlace (LOF bit 15 VPOSR) niezaleznie od FPS
         move.l  bm_disp_ptr,d0

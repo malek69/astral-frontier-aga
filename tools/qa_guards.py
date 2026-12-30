@@ -481,18 +481,15 @@ def guard_space_physics():
 
 
 def guard_gfx_anchor():
-    print("\n=== [7] GUARD KOTWICY TRYBU GRAFICZNEGO (640x480 AGA 256 kol. 50 Hz) ===")
+    print("\n=== [7] GUARD KOTWICY TRYBU GRAFICZNEGO (640x480 AGA MULTISCAN NON-INTERLACED) ===")
     errs = warns = 0
     gx = read("engine/gfx_engine.i")
     anchors = [
-        ("#$01008215", "BPLCON0 (8 bpl, COLOR, HIRES, LACE, ECSENA)"),
-        ("#$01fc0003", "FMODE (64-bit fetch AGA)"),
-        ("#$008e2c81", "DIWSTRT (640 px, VSTRT=$2c)"),
-        ("#$00901cc1", "DIWSTOP (480 linii, VSTOP=$11c)"),
-        ("#$00920038", "DDFSTRT (FMODE=3, 640 px)"),
-        ("#$009400c0", "DDFSTOP (80 B / linia)"),
-        ("#$01080050", "BPL1MOD=80"),
-        ("#$010a0050", "BPL2MOD=80"),
+        ("$00039024", "SA_DisplayID = MULTISCAN:Productivity (640x480 NON-INTERLACED)"),
+        ("OpenScreenTagList", "OpenScreenTagList (systemowe timingi VGA/MULTISCAN)"),
+        ("LoadRGB32", "LoadRGB32 (256 kolorow 24-bit AGA)"),
+        ("WaitTOF", "WaitTOF (synchronizacja VBL w trybie NON-INTERLACED)"),
+        ("bm_copper", "fallback bare-metal bm_copper obecny"),
     ]
     for pat, label in anchors:
         if pat not in gx:
@@ -500,6 +497,12 @@ def guard_gfx_anchor():
             errs += 1
         else:
             print(f"  [OK] {label}")
+    mon = os.path.join(ROOT, "data", "monitors", "Multiscan")
+    if not os.path.exists(mon) or os.path.getsize(mon) == 0:
+        print("  [BAD] brak data/monitors/Multiscan")
+        errs += 1
+    else:
+        print(f"  [OK] data/monitors/Multiscan ({os.path.getsize(mon)} B)")
     return errs, warns
 
 

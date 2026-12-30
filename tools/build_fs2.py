@@ -205,11 +205,28 @@ def build_fs2(root, profile="thea1200", lang="pl"):
             shutil.copytree(d_src, os.path.join(pkg, "data"), dirs_exist_ok=True)
 
 
+    mon_src = os.path.join(root, "data", "monitors")
+    if os.path.isdir(mon_src):
+        mon_dst = os.path.join(stage, "Devs", "Monitors")
+        os.makedirs(mon_dst, exist_ok=True)
+        for fn in ("Multiscan", "Multiscan.info", "VGAOnly"):
+            fp = os.path.join(mon_src, fn)
+            if os.path.exists(fp):
+                shutil.copy2(fp, os.path.join(mon_dst, fn))
+
+    startup_txt = (
+        "stack 65536\n"
+        "If Exists Devs:Monitors/Multiscan\n"
+        "  Run >NIL: Devs:Monitors/Multiscan\n"
+        "EndIf\n"
+        f"cd {pkg_name}\n"
+        "AstralFrontier\n"
+    )
     sfx = lang.upper()
     zip_path = os.path.join(rd, f"AstralFrontier_Solaris_AGA_{sfx}_FSUAE.zip")
     if os.path.exists(zip_path): os.remove(zip_path)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("S/startup-sequence", f"stack 65536\ncd {pkg_name}\nAstralFrontier\n")
+        zf.writestr("S/startup-sequence", startup_txt)
         for r_dir, dirs, files in os.walk(stage):
             dirs.sort()
             for fn in sorted(files):
@@ -235,7 +252,14 @@ def write_bootable_hdf(hdf_path, stage_dir, pkg_name):
 
     startup_tmp = os.path.join(stage_dir, "_startup_tmp")
     with open(startup_tmp, "w", newline="\n") as f:
-        f.write(f"stack 65536\ncd {pkg_name}\nAstralFrontier\n")
+        f.write(
+            "stack 65536\n"
+            "If Exists Devs:Monitors/Multiscan\n"
+            "  Run >NIL: Devs:Monitors/Multiscan\n"
+            "EndIf\n"
+            f"cd {pkg_name}\n"
+            "AstralFrontier\n"
+        )
 
     try:
         cmds = [

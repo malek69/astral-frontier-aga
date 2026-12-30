@@ -2,6 +2,27 @@
 
 > [English (EN)](CHANGELOG_EN.md) | [README (PL)](README.md) | [Wiki](docs/wiki/Home.md)
 
+## [v2.1.1] — 2026-12-30 (Prawdziwe `640×480` AGA `MULTISCAN:Productivity` NON-INTERLACED, Zero `LACE`, Czyste Gadające Głowy `LZ4`, 7/7 Guardów)
+
+### Najważniejsze zmiany
+- **Prawdziwy tryb `640×480` AGA `MULTISCAN:Productivity` NON-INTERLACED (`engine/gfx_engine.i`, `tools/build_fs2.py`, `data/monitors/`):**
+  - dołączone oryginalne sterowniki monitora `Devs/Monitors/Multiscan`, `Multiscan.info` i `VGAOnly` do obrazów HDF oraz ZIP (`Run >NIL: Devs:Monitors/Multiscan` w `S/startup-sequence`, bez `C:Wait`);
+  - systemowe otwarcie ekranu **`OpenScreenTagList($00039024)`** (`640×480`, 8 bitplanów, 256 kolorów AGA, **`SA_Quiet=1`**, **`SA_Exclusive=1`**, **zero `LACE`**, `BEAMCON0 = $1b88`, `NTSC mode dblscan 57.23 Hz / 29.07 kHz`);
+  - ładowanie palety 24-bit przez **`LoadRGB32`** i synchronizacja **`WaitTOF()`** (zachowany bezpieczny fallback do `bm_copper` gdy brak `Multiscan`).
+- **Naprawy migotania, artefaktów i logiki (`engine/aura3d_mesh.i`, `engine/gfx_engine.i`, `fs2_game/fs2_hud.i`, `fs2_game/fs2_prologue.i`):**
+  - usunięty krytyczny **16-bitowy overflow `d0 * 640`** w `aura3d_draw_starfield` (`Y = 56..415` zapisywało gwiazdki przed `chunky_buf` i na górnej belce) → pełne 32-bitowe `mulu.w #640,d0`;
+  - atomowy zapis `BPLxPTH/L` w `wait_vbl` (blokada IRQ `INTENA`), usunięte bezpośrednie nadpisywanie `$dff180` (`COLOR00`) i gaszenie `SPRTEN` (`$0020`), złagodzone drganie `BPLCON1`;
+  - naprawiony bug logiczny **`c2p_hud_now`** (`slo` zamiast `shs` + `eor.b #1`);
+  - poprawne nagłówki **`AKT I`..`AKT IV`**, równe linie `2 px` w intro, szybszy `clear_zbuffer_hud` w intro, poprawiony dolny panel hangaru `FNS Artemis` i margines `(A) POMIN INTRO` (`Y = 444`) pod `MULTISCAN`.
+- **Gadające głowy `48×48` AGA + `LZ4` (`tools/import_fs2_heads.py`, `tools/pack_heads_lz4.py`):**
+  - naprawiony dekoder `delta-RLE` FS2 `.ANI` ver 2 (pojedynczy bajt `254` / `0xFE` = `SKIP 1 px`, offset klatki `0` = `797`) — usunięte wszystkie niebieskie/zielone artefakty z klatek `f1`/`f2`;
+  - bezstratny pakiet **`data/faces_pack.lz4`**: `20 736 B → 11 525 B` (**`55.6%`**, oszczędność `9 211 B`).
+- **Audio, `UMF_WORM` i narzędzia (`engine/paula_mixer.i`, `engine/paula_hal.i`, `tools/qa_guards.py`, `run_fs2.sh`):**
+  - opcjonalne tłumienie SFX 3D od dystansu (`p14_trigger_sfx_dist`, domyślnie `-6 dB` — 100% kompatybilne z mikserem `14-bit` z `v2.1.0`) + czysty reset w `paula14_init`;
+  - proceduralne robaczki **`UMF_WORM`** w tunelu skoku (`fs2_ssc_worms`);
+  - nowy **`[7] GUARD KOTWICY TRYBU GRAFICZNEGO`** w `tools/qa_guards.py` (`7/7` guardów: `0` błędów, `0` ostrzeżeń);
+  - naprawiony `run_fs2.sh` (świeży `*_FSUAE.zip`, pełny JIT) i wyczyszczone przestarzałe wpisy z plików `.uae` pod Amiberry 8.6.1 oraz `/run/media/malek69/AGS/AstralFrontier_Solaris_AGA_PL.cfg`.
+
 ## [v2.1.0] — 2026-12-29 (Prawdziwy Mikser `14-bit` Paula `28 150 Hz`, Atomowy `wait_vbl`, `-136,7 KB` Chip RAM)
 
 ### Zweryfikowane na fizycznym THEA1200

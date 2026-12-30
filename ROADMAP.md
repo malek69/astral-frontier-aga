@@ -1,13 +1,14 @@
-# ROADMAP: Astral Frontier: Solaris AGA (`v2.0.9`)
+# ROADMAP: Astral Frontier: Solaris AGA (`v2.1.1`)
 
 > [English (EN)](ROADMAP_EN.md) | [README (PL)](README.md) | [Changelog (PL)](CHANGELOG.md) | [Wiki](docs/wiki/Home.md)
 
-## Architektura Docelowa (`v2.0.9`)
+## Architektura Docelowa (`v2.1.1`)
 - **Platforma:** **THEA1200**, **Amiga 1200 / 4000 (`MC68020+`)**, **Emu68 / PiStorm32** oraz **Amiberry / WinUAE / FS-UAE**.
-- **Tryb wideo:** natywne **`640×480` AGA, 256 kolorów, Non-Interlaced, `50 Hz` PAL** (zero obniżania rozdzielczości).
-- **Dystrybucja:** 4 czyste paczki w GitHub Releases — `PL`/`EN` × `THEA1200.zip` (`.hdf` + `.cfg`) oraz `FSUAE_WinUAE.zip`.
+- **Tryb wideo:** prawdziwe **`640×480` AGA `MULTISCAN:Productivity`, 256 kolorów, NON-INTERLACED (zero `LACE`)** poprzez `Devs:Monitors/Multiscan` + `OpenScreenTagList($00039024)` + `LoadRGB32`.
+- **Dystrybucja:** czyste paczki `PL`/`EN` (bootowalny HDF `9 MB` z `Devs/Monitors/Multiscan` oraz `*_FSUAE.zip`).
 
-## Etapy Realizacji (Stan faktyczny `v2.0.9`)
+## Etapy Realizacji (Stan faktyczny `v2.1.1`)
+- [x] **Etap 6 — `640×480` NON-INTERLACED + Jakość (`v2.1.1`):** `Devs/Monitors/Multiscan` w HDF/ZIP, `OpenScreenTagList($00039024)` + `LoadRGB32` (zero `LACE`), naprawiony dekoder `delta-RLE` głów + `LZ4` (`55.6%`), naprawa 16-bit overflow gwiazd i `c2p_hud_now`, tłumienie SFX 3D (`p14_trigger_sfx_dist`), robaczki `UMF_WORM` w tunelu skoku, `7/7` guardów w `qa_guards.py` (w tym kotwica trybu graficznego `[7]`).
 - [x] **Etap 1 — Fundament Bare-Metal (`freespace2.s`, `engine/gfx_engine.i`, `engine/copper_sky.i`):** własna copperlista `bm_copper` `640×480` AGA 256 kolorów (24-bit `BPLCON3`), 8 sprzętowych sprite'ów `SPR0`–`SPR7` (`50 Hz`) i bootowalny dysk RDB `.hdf` (`9 MB`).
 - [x] **Etap 2 — Podsystem Audio Paula (`engine/paula_hal.i`, `engine/paula_mixer.i`):** bezprzerwaniowe DMA `AUD0–AUD3`, muzyka stereo `28 kHz`, dwuczęściowy laser (*piuuu* + ciągłe buczenie cewek) na `AUD2` (`64`), głosy `16 kHz` na `AUD3` (`32`) z auto-duckingiem muzyki.
 - [x] **Etap 3 — Konwersja C2P, HUD `Y = 384` i Bufory (`engine/c2p_chunky.i`, `engine/fast_clear.i`, `fs2_game/fs2_hud.i`):** 1-przebiegowy 32-bitowy C2P Miki Kalmsa, **odcięta konsola HUD na `Y = 384` z ikoną taktyczną 2D (`48×32 px`)**, `clear_zbuffer_hud` (`-122 880 B`/klatkę), krótszy skybox mgławicy (`-20%`) i `c2p_hud_split_to_aga`.

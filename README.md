@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.1.0"></p>
+<p align="center"><img src="docs/banner_v2.png" alt="Astral Frontier: Solaris AGA v2.1.1"></p>
 
 <p align="center">
-  <strong>Astral Frontier: Solaris AGA v2.1.0</strong><br>
-  <a href="https://github.com/malek69/astral-frontier-aga/releases/tag/v2.1.0"><strong>Pobierz v2.1.0 (THEA1200 / FS-UAE / WinUAE)</strong></a> &bull;
+  <strong>Astral Frontier: Solaris AGA v2.1.1</strong><br>
+  <a href="https://github.com/malek69/astral-frontier-aga/releases/tag/v2.1.1"><strong>Pobierz v2.1.1 (THEA1200 / FS-UAE / WinUAE)</strong></a> &bull;
   <a href="README_EN.md">English</a> &bull;
   <a href="CHANGELOG.md">Changelog</a> &bull;
   <a href="docs/wiki/Home.md">Wiki</a> &bull;
@@ -12,7 +12,7 @@
 
 ## O projekcie
 
-**Astral Frontier: Solaris AGA** to natywny port kosmicznej gry akcji **Solaris** (*FreeSpace 2 Open*, *0rph3u5* / *Hard Light Productions*) napisany w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) na silniku **[Aura3D AGA Engine v2.1.0](https://github.com/malek69/aura3d-aga-engine)** — bez C++/SDL — w trybie **`640×480 PAL HIRES LACE` (`256` kolorów AGA, `50 Hz`, `BEAMCON0 = $0020`, `LOF` w VBL)**.
+**Astral Frontier: Solaris AGA** to natywny port kosmicznej gry akcji **Solaris** (*FreeSpace 2 Open*, *0rph3u5* / *Hard Light Productions*) napisany w **czystym asemblerze Motorola M68k** (`vasmm68k_mot`) na silniku **[Aura3D AGA Engine v2.1.0](https://github.com/malek69/aura3d-aga-engine)** — bez C++/SDL — w prawdziwym trybie **`640×480` AGA `MULTISCAN:Productivity` NON-INTERLACED (`256` kolorów AGA, zero `LACE`, `Devs:Monitors/Multiscan` + `OpenScreenTagList($00039024)` + `LoadRGB32`, `BEAMCON0 = $1b88`)**.
 
 Wcielasz się w pilota myśliwca **Viper Defender** na pokładzie **FNS Artemis** (*Task Force 55*), walcząc z siłami *Qahtadnan Union* w kampanii **29 misji** z pełnymi odprawami VN, hangarem 3D i trybem **Techdemo AI vs AI**.
 

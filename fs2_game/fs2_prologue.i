@@ -388,7 +388,7 @@ fs2_stage_intro_video:
         lea     chunky_buf+442*640+36,a3
         jsr     fs2_draw_mini_text
 
-.tx_sk: lea     chunky_buf+456*640+420,a3
+.tx_sk: lea     chunky_buf+444*640+420,a3
         moveq   #'A',d0
         lea     fs2_pr_skip(pc),a2
         jsr     fs2_draw_pad_hint
