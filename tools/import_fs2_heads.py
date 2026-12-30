@@ -46,8 +46,8 @@ def decode_ani_frames(data, indices=(0, 4, 8)):
     total = w * h
     n = len(data)
 
-    # Klatka 0 (po 784B palety + naglowek keyframe: szukamy 796/790)
-    pos = 796
+    # Klatka 0 (naglowek keyframe: 784B + 12B meta + 1B flaga = 797!)
+    pos = 797
     buf = bytearray()
     i = pos
     while len(buf) < total and i < n:
@@ -94,7 +94,9 @@ def decode_ani_frames(data, indices=(0, 4, 8)):
                     buf[pix:end] = [val] * (end - pix)
                     pix = end
             else:
-                buf[pix] = b
+                # W FS2 .ANI ver 2 pojedynczy bajt 254 (0xFE) to takze SKIP 1 piksela!
+                if b != 254:
+                    buf[pix] = b
                 pix += 1
         if fi in want:
             out[fi] = bytes(buf)
