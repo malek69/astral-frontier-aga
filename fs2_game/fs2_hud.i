@@ -1365,7 +1365,7 @@ td_d5:  dc.b "SEKTOR ZABEZPIECZONY  [F10 = PRZEJMIJ STERY]",0
 
 hud_t_dst:  dc.b "DYSTANS",0
 hud_t_kls:    dc.b "ZESTRZELENIA",0
-hud_t_spd:    dc.b "CIAG SILNIKA",0
+hud_t_spd:    dc.b "CIAG",0
 hud_t_ets:    dc.b "ETS",0
 fs2_ets_buf:  dc.b "B 1 T 1 S 1",0
 hud_t_sub: dc.b "SYS: KADLUB GLOWNY",0

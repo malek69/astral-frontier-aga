@@ -1110,6 +1110,7 @@ fs2_project_pt_3d:
 
 fs2_init_campaign_mission:
         movem.l d0-d1/a0,-(sp)
+        jsr     clear_chunky            ; czysty start obu buforow (zero kropek z tunelu na belce!)
         clr.w   fs2_kills
         clr.w   fs2_boom_timer
         clr.b   fs2_betty_hull_warned
