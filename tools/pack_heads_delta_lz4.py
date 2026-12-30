@@ -28,25 +28,51 @@ from import_fs2_heads import (
 from pack_heads_lz4 import lz4_compress_block, lz4_decompress_block
 
 
+ALL_HEADS = [
+    ("Head-BSHa.ani", "bsh"),
+    ("Head-CM1a.ani", "cm1"),
+    ("Head-CM2a.ani", "cm2"),
+    ("head-cm3a.ani", "cm3"),
+    ("head-cm4a.ani", "cm4"),
+    ("head-cm5a.ani", "cm5"),
+    ("Head-TP1a.ani", "tp1"),
+    ("Head-TP2a.ani", "tp2"),
+    ("Head-TP3a.ani", "tp3"),
+    ("Head-TP4a.ani", "tp4"),
+    ("head-TP5a.ani", "tp5"),
+    ("head-TP6a.ani", "tp6"),
+    ("head-TP7a.ani", "tp7"),
+    ("head-TP8a.ani", "tp8"),
+    ("Head-VCa.ani", "vc1"),
+    ("Head-VC2a.ani", "vc2"),
+    ("Head-VP1a.ani", "vp1"),
+    ("Head-VP2a.ani", "vp2"),
+]
+
+
 def main():
     if not os.path.exists(VP_PATH):
         raise SystemExit(f"Brak pliku VP: {VP_PATH}")
     dst_pal = load_aga_pal(PAL_PATH)
     out = bytearray(b"HDC1")
-    out += struct.pack(">H", len(TARGETS))
+    out += struct.pack(">H", len(ALL_HEADS))
 
     total_raw = 0
     total_comp = 0
     total_frames = 0
 
-    for ani_name, out_name in TARGETS:
+    for ani_name, out_name in ALL_HEADS:
         raw_ani = read_vp_file(VP_PATH, ani_name)
         if not raw_ani:
             print(f"[BRAK] {ani_name}")
             continue
         nframes = struct.unpack_from("<H", raw_ani, 4)[0]
         indices = tuple(range(min(15, nframes)))
-        w, h, src_pal, key_rgb, frames = decode_ani_frames(raw_ani, indices)
+        try:
+            w, h, src_pal, key_rgb, frames = decode_ani_frames(raw_ani, indices)
+        except Exception as exc:
+            print(f"[POMINIETO] {ani_name}: {exc}")
+            continue
 
         out += struct.pack(">BBH", 48, 48, len(frames))
         prev = None
