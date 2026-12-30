@@ -480,6 +480,29 @@ def guard_space_physics():
     return errs, warns
 
 
+def guard_gfx_anchor():
+    print("\n=== [7] GUARD KOTWICY TRYBU GRAFICZNEGO (640x480 AGA 256 kol. 50 Hz) ===")
+    errs = warns = 0
+    gx = read("engine/gfx_engine.i")
+    anchors = [
+        ("#$01008215", "BPLCON0 (8 bpl, COLOR, HIRES, LACE, ECSENA)"),
+        ("#$01fc0003", "FMODE (64-bit fetch AGA)"),
+        ("#$008e2c81", "DIWSTRT (640 px, VSTRT=$2c)"),
+        ("#$00901cc1", "DIWSTOP (480 linii, VSTOP=$11c)"),
+        ("#$00920038", "DDFSTRT (FMODE=3, 640 px)"),
+        ("#$009400c0", "DDFSTOP (80 B / linia)"),
+        ("#$01080050", "BPL1MOD=80"),
+        ("#$010a0050", "BPL2MOD=80"),
+    ]
+    for pat, label in anchors:
+        if pat not in gx:
+            print(f"  [BAD] naruszona kotwica {label}: brak {pat} w engine/gfx_engine.i")
+            errs += 1
+        else:
+            print(f"  [OK] {label}")
+    return errs, warns
+
+
 def main():
     e1, w1 = guard_load()
     e2, w2 = guard_display()
@@ -487,8 +510,9 @@ def main():
     e4, w4 = guard_flow_story()
     e5, w5 = guard_math_engine()
     e6, w6 = guard_space_physics()
-    te = e1 + e2 + e3 + e4 + e5 + e6
-    tw = w1 + w2 + w3 + w4 + w5 + w6
+    e7, w7 = guard_gfx_anchor()
+    te = e1 + e2 + e3 + e4 + e5 + e6 + e7
+    tw = w1 + w2 + w3 + w4 + w5 + w6 + w7
     print(f"\n=== PODSUMOWANIE GUARDOW: bledy={te}, ostrzezenia={tw} ===")
     sys.exit(1 if te else 0)
 
