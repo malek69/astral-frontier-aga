@@ -60,8 +60,11 @@ sys_takeover:
         moveq   #7,d1
 .ms_pl: move.l  (a0)+,(a1)+
         dbf     d1,.ms_pl
-        ; Uruchom VBL music server (bez dotykania bm_copper!)
+        ; Wylacz systemowy kursor sprite Intuition (koniec z 2 myszkami!) i oddaj 100% CPU grze!
+        move.w  #$0020,$dff096          ; wylacz DMA sprite OS (zero 2. myszki!)
+        move.w  #$0008,$dff09a          ; wylacz PORTS IRQ Intuition
         move.l  4.w,a6
+        jsr     -132(a6)                ; Forbid() — AmigaDOS nie kradnie CPU!
         moveq   #5,d0
         lea     vbl_int_node,a1
         jsr     -168(a6)                ; AddIntServer()
@@ -302,9 +305,16 @@ wait_vbl:
         movem.l d0-d1/a0-a2/a6,-(sp)
         tst.l   scr_ptr
         beq.s   .wv_bm
-        ; Systemowy MULTISCAN 640x480 NON-INTERLACED: czysty WaitTOF()!
-        move.l  gfx_base,a6
-        jsr     -270(a6)                ; WaitTOF()
+        ; Systemowy MULTISCAN 640x480 NON-INTERLACED: szybkie sprzetowe VPOSR zamiast ciezkiego WaitTOF!
+        ; (WaitTOF() na MULTISCAN usypial task przez Intuition i lagowal gre!)
+.wv_ms0:move.l  $dff004,d0
+        and.l   #$0001ff00,d0
+        cmp.l   #$00001800,d0
+        blo.s   .wv_ms0
+.wv_ms1:move.l  $dff004,d0
+        and.l   #$0001ff00,d0
+        cmp.l   #$00001800,d0
+        bhs.s   .wv_ms1
         clr.b   swap_ready
         bra.w   .wv_t
 .wv_bm:

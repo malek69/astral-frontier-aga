@@ -987,7 +987,9 @@ fs2_draw_win_bars:
         move.w  a3d_clip_ymin,d3
         subq.w  #1,d3
         mulu.w  #640,d3
-        add.w   a3d_clip_xmin,d3
+        moveq   #0,d0
+        move.w  a3d_clip_xmin,d0
+        add.l   d0,d3
         lea     chunky_buf,a0
         add.l   d3,a0
         move.w  d2,d0
@@ -996,7 +998,9 @@ fs2_draw_win_bars:
         move.w  a3d_clip_ymax,d3
         addq.w  #1,d3
         mulu.w  #640,d3
-        add.w   a3d_clip_xmin,d3
+        moveq   #0,d0
+        move.w  a3d_clip_xmin,d0
+        add.l   d0,d3
         lea     chunky_buf,a0
         add.l   d3,a0
         move.w  d2,d0
