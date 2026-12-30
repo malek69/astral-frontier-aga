@@ -4,6 +4,15 @@
 
 ## [v2.1.1] — 2026-12-30 (Prawdziwe `640×480` AGA `MULTISCAN:Productivity` NON-INTERLACED, Zero `LACE`, Czyste Gadające Głowy `LZ4`, 7/7 Guardów)
 
+### Uzupełnienie zawartości Solarisa, streamer i dokumentacja (po tagu `v2.1.1`)
+- **Dynamiczny dysk HDF `33 MB` (`tools/build_fs2.py`):** skalowanie `max(32 MB, rozmiar_data + 16 MB)` + `1 MB` RDB.
+- **Oryginalne audio Solarisa `ADP1` (`IMA ADPCM 4:1`):** `data/solaris_sfx.adp` (`32` klipy, `2,07 MB → 507 KB`) i `data/solaris_voice.adp` (`24` klipy, `2,90 MB → 710 KB`) przez `tools/pack_solaris_audio.py`.
+- **`18` unikalnych głów × `15` klatek (`270` klatek `HDC1`):** `data/faces_delta.lz4` (`622 080 B → 294 999 B`, **`47.4%`**, roundtrip OK).
+- **`10/10` nowych oryginalnych modeli 3D Solarisa (`MSH1`, `bad_idx = 0`):** `gate`, `astation`, `rocksta`, `arsenal`, `bcarrier`, `bship`, `bcruiser3/4/6`, `advfght` (`123 130 B`) przez `tools/export_solaris_msh_pack.py`.
+- **Lekkie dekodery i streamer M68k (100% JIT-clean):** `engine/aura3d_lz4.i`, `engine/aura3d_adpcm.i`, `engine/solaris_stream.i`.
+- **Wielowarstwowy Akt III + hangar + pomoc + mapa:** `3` wiązki laserowe z wieżyczek, `2×` gęstsze iskry 3D, `UMF_WORM`, subtelny `BPLCON1` shake; obniżona górna belka hangaru (`Y=20/38`), ekran pomocy **`H`**, podgląd mapy Solarisa **`M`**, legenda klawiszologii w techdemie.
+- **Audyt funkcji i Wiki:** `195` unikalnych etykiet globalnych (`0` duplikatów), dodane [docs/CODECS_AND_COMPOSITING.md](docs/CODECS_AND_COMPOSITING.md) i [docs/wiki/Home.md](docs/wiki/Home.md).
+
 ### Najważniejsze zmiany
 - **Prawdziwy tryb `640×480` AGA `MULTISCAN:Productivity` NON-INTERLACED (`engine/gfx_engine.i`, `tools/build_fs2.py`, `data/monitors/`):**
   - dołączone oryginalne sterowniki monitora `Devs/Monitors/Multiscan`, `Multiscan.info` i `VGAOnly` do obrazów HDF oraz ZIP (`Run >NIL: Devs:Monitors/Multiscan` w `S/startup-sequence`, bez `C:Wait`);
