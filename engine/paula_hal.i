@@ -33,6 +33,9 @@ paula14_init:
         clr.l   p14_sfx0_rem
         clr.l   p14_sfx1_ptr
         clr.l   p14_sfx1_rem
+        clr.b   p14_sfx0_shift
+        clr.b   p14_sfx1_shift
+        clr.b   p14_next_shift
         clr.l   p14_vox_base
         clr.l   p14_vox_len
         clr.l   p14_vox_phase

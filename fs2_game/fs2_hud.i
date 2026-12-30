@@ -7,8 +7,7 @@ fs2_draw_cockpit_hud:
         and.b   #3,d0
         move.b  d0,c2p_hud_cnt
         cmp.b   #2,d0
-        shs     c2p_hud_now
-        eor.b   #1,c2p_hud_now          ; 1 = w tej klatce rysujemy i wysylamy pas Y=416..479
+        slo     c2p_hud_now             ; $FF gdy d0 < 2 (rysuj i wyslij pas Y=416..479), $00 gdy >= 2
         tst.b   c2p_hud_now
         beq.w   .skip_hud_clr
         movem.l d0-d7/a0-a5,-(sp)
