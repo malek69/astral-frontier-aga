@@ -128,3 +128,38 @@ flowchart LR
   3. Ulepszenie oprawy 2D/UI (większy, czytelniejszy font `8×8`/`8×16`, bogatsze panele hangaru i odprawy).
   4. Rozszerzanie kampanii poza obecne `29` dopieszczonych misji (do pełnych **`57`** misji Solarisa).
 
+---
+
+## 8. Pełna oś czasu wydań (z tagów Gita — łącznie **`977` commitów**)
+
+> Źródła szczegółowe: [TIMEMACHINE.md](TIMEMACHINE.md) | [CHANGELOG.md](../CHANGELOG.md) | [CHANGELOG_ENGINE.md](../CHANGELOG_ENGINE.md) | [ROADMAP.md](../ROADMAP.md)
+
+### `aura3d-aga-engine` (`433` commity, `25` tagów)
+
+| Data | Tag | Kluczowy krok |
+|---|---|---|
+| `2026-11-22` | `demo-v1.0` / `engine-v1.0` | Pierwsze publiczne wydanie silnika i dema (`320×256` PAL) |
+| `2026-11-23` | `v1.0` → `v1.14.1` | Vertex morphing 3D, 32-bit C2P, `movem.l` clear, 2048 recip LUT, Phong `[P]`, HUD PL/EN |
+| `2026-11-24` | `v1.14.3` → `v1.14.4.2` | Pełne PAL `320×256`, superskalarny C2P `060`, cienie/odbicia Z-buffer, `96` gwiazd |
+| `2026-11-25`–`28` | `v1.14.5` → `v1.15.1` | Fokus na THEA1200 / `68040+` oraz kompatybilność legacy `020` |
+| `2026-12-01` | `v1.16.1` | Z-near guard, aktualizacja dokumentacji i binariów |
+| `2026-12-10` | `v2.0.0` | Przejście na **`640×480` AGA HAL/IPC** i 4-aktowy showcase |
+| `2026-12-26`–`28` | `v2.0.6` → `v2.0.9-battle` | `SPR0..SPR7`, `a3d_atan2_256`, `AUD2`, AI i niezależne **`Aura3D Battle Demo`** |
+| `2026-12-29` | `v2.1.0` | Prawdziwy **14-bitowy mikser Pauli @ `28 150 Hz`** i atomowy `wait_vbl` |
+| `2026-12-30` | `0900a87` / `02c55db` | Synchronizacja `aura3d_lz4.i`, `aura3d_adpcm.i`, `solaris_stream.i`, naprawa `32-bit` gwiazd, `Multiscan`, `demo_v1` `jsr pt_init` |
+
+### `freespace2-thea1200` (`544` commity, `13` tagów)
+
+| Data | Tag | Kluczowy krok |
+|---|---|---|
+| `2026-12-01` | `d9b1e54` | Start projektu (`FreeSpace 2 AGA THEA1200`: misja eskortowa, radar 3D, auto-lock, audio Paula) |
+| `2026-12-02` | `v1.0.0` | Wydanie `v1.0.0: Astral Frontier AGA (CleanRoom)` |
+| `2026-12-06` | `v1.0-lite` | Zunifikowane sceny 3D hali/odprawy i obrót `360°` (zamrożona linia) |
+| `2026-12-13` | `v2.0.1` → `v2.0.2` | *Solaris Edition*: stożki silników 3D, tekstury UV `128×128`, wiązki laserowe 3D, HUD MFD |
+| `2026-12-14` | `v2.0.3` | Uniwersalny builder modów FS2, Solaris 3D Workbench, tłumaczenia PL, import audio Paula |
+| `2026-12-15` | `backup-before-techdemo` | AI FSM dogfightu, 6DoF `360°`, kamera pościgowa `F2` |
+| `2026-12-26` | `v2.0.5` → `v2.0.7` | Integracja `Aura3D v2.0.7`, Wiki (`1046` procedur), `MODDING.md` |
+| `2026-12-27`–`28` | `v2.0.8` → `v2.0.9` | Skok FPS na THEA1200 (`5–8 → 12–16 FPS`), pełne `LODM` 3 myśliwców, bloki `2×2` |
+| `2026-12-29` | `v2.1.0` | Prawdziwy **14-bitowy mikser Pauli** (`-136,7 KB` Chip RAM), atomowy `wait_vbl` |
+| `2026-12-30` | **`v2.1.1`** + `5608693` | **`640×480` AGA `MULTISCAN:Productivity` NON-INTERLACED**, dynamiczny **`33 MB` HDF**, `HDC1` (`270` kl.), `ADP1` (`56` klipów Solarisa `4:1`), `CDL1`, `10` modeli `MSH1`, `solaris_stream.i`, `7/7` guardów, audyt `195` etykiet / `0` duplikatów |
+
