@@ -336,7 +336,11 @@ solaris_run_techdemo:
         jsr     fs2_draw_mini_text
 
         tst.w   se_msg_timer
-        bne.s   .td_c2p_full
+        beq.s   .td_c2p_chk
+        move.w  td_timer,d0
+        and.w   #7,d0                   ; twarz pilota odswiezaj co 8 klatek (nie pelne 480 co klatke!)
+        beq.s   .td_c2p_full
+.td_c2p_chk:
         tst.b   td_hud_dirty
         beq.s   .td_c2p_win
         subq.b  #1,td_hud_dirty

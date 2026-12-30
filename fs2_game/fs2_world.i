@@ -34,13 +34,13 @@ fs2_render_space_skybox:
         sub.w   fs2_sky_lyaw,d0
         bpl.s   .sc_y1
         neg.w   d0
-.sc_y1: cmp.w   #2,d0
+.sc_y1: cmp.w   #12,d0
         bge.s   .nb_rebuild
         move.w  cam_pitch,d0
         sub.w   fs2_sky_lpitch,d0
         bpl.s   .sc_p1
         neg.w   d0
-.sc_p1: cmp.w   #2,d0
+.sc_p1: cmp.w   #12,d0
         blt.w   .nb_copy_cache
 .nb_rebuild:
         move.w  cam_yaw,fs2_sky_lyaw
