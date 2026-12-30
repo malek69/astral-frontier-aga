@@ -1375,7 +1375,7 @@ hud_t_cmd: dc.b "DOWODZTWO SOLARIS  OPERACJA SOLARIS",0
         even
         section fs2_hud_vars,data_p
         even
-hud_wave_lbl: dc.b "FALA 1/3",0
+hud_wave_lbl: dc.b "FALA 1-3",0
 hud_tb_lwave: dc.b $ff
 hud_tb_lspk:  dc.b $ff
 hud_tb_cnt:   dc.b 2
