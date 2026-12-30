@@ -578,7 +578,7 @@ fs2_stage_main_hall:
         movem.l (sp)+,d0-d1/a0
 
         lea     fs2_mh_ship_lbl(pc),a2
-        lea     chunky_buf+12*640+18,a3
+        lea     chunky_buf+20*640+18,a3
         jsr     fs2_draw_mini_text
 
         ; Wyswietl tytul aktywnie wczytanej misji z dysku (fs2_disk_mis_buf+4) lub fallback z tablicy
@@ -592,24 +592,24 @@ fs2_stage_main_hall:
 .mh_t_fb:lsl.w   #2,d0
         lea     vp_camp_titles,a0
         move.l  (a0,d0.w),a2
-.mh_t_ok:lea     chunky_buf+12*640+210,a3
+.mh_t_ok:lea     chunky_buf+20*640+210,a3
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_get_pilot_rank_ptr
-        lea     chunky_buf+12*640+468,a3
+        lea     chunky_buf+20*640+468,a3
         jsr     fs2_draw_mini_text
 
         lea     fs2_mh_deck_lbl(pc),a2
-        lea     chunky_buf+32*640+18,a3
+        lea     chunky_buf+38*640+18,a3
         jsr     fs2_draw_mini_text
         lea     fs2_mh_kill_lbl(pc),a2
-        lea     chunky_buf+32*640+468,a3
+        lea     chunky_buf+38*640+468,a3
         jsr     fs2_draw_mini_text
         move.w  fs2_total_kills,d0
         lea     fs2_num_buf,a2
         jsr     fs2_u16_to_3dec
         lea     fs2_num_buf,a2
-        lea     chunky_buf+32*640+560,a3
+        lea     chunky_buf+38*640+560,a3
         jsr     fs2_draw_mini_text
 
         move.w  #16,d0
@@ -671,7 +671,7 @@ fs2_stage_main_hall:
         lea     fs2_mh_pad_go(pc),a2
         jsr     fs2_draw_pad_hint
         lea     fs2_mh_help_hint(pc),a2
-        lea     chunky_buf+449*640+396,a3
+        lea     chunky_buf+449*640+340,a3
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_draw_mouse_cursor
@@ -724,6 +724,8 @@ fs2_stage_main_hall:
         beq.w   .mh_act4
         cmp.b   #$25,d0                 ; klawisz H -> pomoc / klawiszologia
         beq.w   .mh_help
+        cmp.b   #$37,d0                 ; klawisz M -> mapa gwiezdna Solarisa
+        beq.w   .mh_map
         cmp.b   #$40,d0
         beq.s   .mh_ok
         cmp.b   #$44,d0
@@ -748,6 +750,10 @@ fs2_stage_main_hall:
 .mh_help:
         bsr.w   fs2_wait_release
         bsr.w   fs2_stage_help_screen
+        bra.w   .mh_lp
+.mh_map:
+        bsr.w   fs2_wait_release
+        bsr.w   fs2_stage_map_screen
         bra.w   .mh_lp
 .mh_act3:
         bsr.w   fs2_wait_release
@@ -827,7 +833,7 @@ fs2_stage_help_screen:
         movem.l (sp)+,d0-d3/a0-a3
         rts
 
-fs2_mh_help_hint: dc.b "H   POMOC  KLAWISZOLOGIA",0
+fs2_mh_help_hint: dc.b "H  POMOC   M  MAPA SEKTORA",0
 fs2_hlp_t0: dc.b "POMOC I KLAWISZOLOGIA   SOLARIS AGA",0
 fs2_hlp_t1: dc.b "STRZALKI / MYSZ / PAD    STEROWANIE STATKIEM",0
 fs2_hlp_t2: dc.b "SPACJA / LPM / A         OGIEN  LASERY GLOWNE",0
@@ -839,7 +845,43 @@ fs2_hlp_t7: dc.b "PLUS / MINUS             ROZMIAR OKNA 3D (2D 16:9)",0
 fs2_hlp_t8: dc.b "1 2 3 4 (HANGAR)         MISJA  POLIGON  INTRO  DEMO",0
 fs2_hlp_t9: dc.b "ESC / B (TECHDEMO)       POWROT DO HANGARU ARTEMIS",0
 fs2_hlp_end: dc.b "DOWOLNY KLAWISZ  LPM  PAD   POWROT",0
+fs2_map_hdr: dc.b "MAPA GWIEZDNA SOLARIS   9 UKLADOW",0
         even
+
+; ============================================================================
+; fs2_stage_map_screen: interaktywny podglad mapy Solarisa (klawisz M z hangaru)
+; ============================================================================
+fs2_stage_map_screen:
+        movem.l d0-d3/a0-a3,-(sp)
+        move.b  #$ff,kbd_latched_raw
+        clr.b   lmb_latched
+.mp_lp:
+        jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     fs2_render_space_skybox
+        bsr.w   fs2_draw_solaris_starmap
+        lea     fs2_map_hdr(pc),a2
+        lea     chunky_buf+22*640+156,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_end(pc),a2
+        lea     chunky_buf+444*640+148,a3
+        jsr     fs2_draw_mini_text
+        jsr     c2p_160x128_to_aga
+        tst.b   lmb_latched
+        bne.s   .mp_dn
+        btst    #6,CIAAPRA
+        beq.s   .mp_dn
+        move.l  cd32_pad_pressed,d0
+        bne.s   .mp_dn
+        cmp.b   #$ff,kbd_latched_raw
+        beq.w   .mp_lp
+.mp_dn:
+        clr.b   lmb_latched
+        move.b  #$ff,kbd_latched_raw
+        bsr.w   fs2_wait_release
+        movem.l (sp)+,d0-d3/a0-a3
+        rts
 
         section fs2_bss,bss_p
         even

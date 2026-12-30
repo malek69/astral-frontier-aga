@@ -247,8 +247,10 @@ def write_bootable_hdf(hdf_path, stage_dir, pkg_name):
                 total_bytes += os.path.getsize(os.path.join(r_dir, fn))
     part_hdf = hdf_path[:-4] + "_part.hdf"
     if os.path.exists(part_hdf): os.remove(part_hdf)
+    part_mb = max(32, (total_bytes // (1024 * 1024)) + 16)
+    rdb_mb = part_mb + 1
     with open(part_hdf, "wb") as f:
-        f.truncate(8 * 1024 * 1024)
+        f.truncate(part_mb * 1024 * 1024)
 
     startup_tmp = os.path.join(stage_dir, "_startup_tmp")
     with open(startup_tmp, "w", newline="\n") as f:
@@ -282,7 +284,7 @@ def write_bootable_hdf(hdf_path, stage_dir, pkg_name):
                 cmds.extend(["+", "write", fp, amiga_fp])
 
         subprocess.run(cmds, check=True, stdout=subprocess.DEVNULL)
-        subprocess.run(["rdbtool", hdf_path, "create", "size=9Mi", "+", "init", "+", "addimg", part_hdf, "bootable=True", "max_transfer=0x1fe00"], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["rdbtool", hdf_path, "create", f"size={rdb_mb}Mi", "+", "init", "+", "addimg", part_hdf, "bootable=True", "max_transfer=0x1fe00"], check=True, stdout=subprocess.DEVNULL)
     finally:
         if os.path.exists(part_hdf): os.remove(part_hdf)
         if os.path.exists(startup_tmp):
