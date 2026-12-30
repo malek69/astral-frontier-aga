@@ -247,7 +247,7 @@ fs2_stage_intro_video:
 
         ; Iskry czasteczkowe 3D na tarczach fregaty podczas ostrzalu!
         move.w  vbl_tick+2,d0
-        and.w   #7,d0
+        and.w   #3,d0
         bne.s   .iv_no_sp
         movem.l d3-d7/a0-a3,-(sp)
         moveq   #0,d0
@@ -259,7 +259,8 @@ fs2_stage_intro_video:
         movem.l (sp)+,d3-d7/a0-a3
 .iv_no_sp:
         jsr     aura3d_update_draw_particles
-        ; Filmowa wiazka laserowa 3D w Akcie III (zywiołowa bitwa Solarisa!)
+        ; Wielowarstwowa bitwa Solarisa w Akcie III:
+        ;   3 wiazki laserowe z wiezyczek + robaczki UMF_WORM + Copper BPLCON1 shake!
         move.w  vbl_tick+2,d0
         and.w   #15,d0
         cmp.w   #6,d0
@@ -269,7 +270,20 @@ fs2_stage_intro_video:
         move.w  #195,d1
         move.w  #430,d2
         move.w  #240,d3
-        jsr     fs2_draw_pbeam_seg
+        jsr     fs2_draw_pbeam_seg      ; wiazka glowna (dziob -> srodek)
+        move.w  #140,d0
+        move.w  #140,d1
+        move.w  #510,d2
+        move.w  #205,d3
+        jsr     fs2_draw_pbeam_seg      ; wiezyczka gorna
+        move.w  #210,d0
+        move.w  #285,d1
+        move.w  #470,d2
+        move.w  #215,d3
+        jsr     fs2_draw_pbeam_seg      ; wiezyczka dolna
+        lea     fs2_act3_worms(pc),a0
+        jsr     a3d_worm_list_run       ; proceduralne wyladowania UMF_WORM na tarczach!
+        move.b  #3,spr_shake_timer      ; lekki Copper BPLCON1 shake (0% CPU!)
         movem.l (sp)+,d3-d7/a0-a3
 .iv_no_bm:
         bra.w   .iv_ui
@@ -1287,6 +1301,12 @@ fs2_ssc_worms:
         dc.w 158,320,240, 10,-5,18,2
         dc.w 154,320,240,-10, 5,18,2
         dc.w 154,320,240, 10, 5,18,2
+        dc.w -1
+; Robaczki UMF_WORM dla Aktu III intra (wyladowania plazmy na tarczach fregaty!)
+fs2_act3_worms:
+        dc.w 190,430,240, -6,-3,10,2
+        dc.w 158,430,240,  5,-4, 9,2
+        dc.w 154,470,215, -5, 3, 9,2
         dc.w -1
 
     section fs2_pr_data,data_p
