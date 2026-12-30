@@ -264,7 +264,7 @@ fs2_update_and_draw_world:
         bne.s   .chk_tk
         move.b  #$ff,kbd_held_raw
         bsr.w   fs2_target_nearest_enemy
-        bra.s   .no_tgt
+        bra.w   .no_tgt
 
         ; Klawisz T ($14) = przelaczanie wylacznie miedzy zywymi WROGAMI (FACTION == 1)
 .chk_tk:cmp.b   #$14,kbd_held_raw
@@ -286,6 +286,7 @@ fs2_update_and_draw_world:
         bra.s   .no_tgt
 
         ; Jesli aktualny cel nie zyje LUB nie jest wrogiem (team != 1), namierz najblizszego wroga!
+        ; Dodatkowo co 64 kl. (gdy nie strzelasz) automatycznie przelap najblizszego wroga!
 .chk_valid_t:
         move.w  #FS2_MAX_SHIPS-1,d0
         sub.w   fs2_locked_idx,d0
@@ -294,7 +295,12 @@ fs2_update_and_draw_world:
         tst.w   24(a0,d0.w)
         ble.s   .cv_re
         cmp.b   #1,29(a0,d0.w)
-        beq.s   .no_tgt
+        bne.s   .cv_re
+        tst.b   fire_held
+        bne.s   .no_tgt
+        move.w  hw_vbl_cnt+2,d0
+        and.w   #63,d0
+        bne.s   .no_tgt
 .cv_re: bsr.w   fs2_target_nearest_enemy
 .no_tgt:
 
@@ -777,7 +783,7 @@ fs2_update_and_draw_world:
 .dz_p:  add.l   d1,d0
         asr.l   #8,d0
         asr.l   #6,d0
-        lsr.w   #2,d0
+        lsr.w   #3,d0                   ; skala dystansu 0..999 m (zamiast ciaglego 999!)
         cmp.w   #999,d0
         ble.s   .dz_ok
         move.w  #999,d0
@@ -937,6 +943,10 @@ fs2_draw_target_and_lead:
         sub.l   cam_z,d2
         asr.l   #8,d2
         asr.l   #6,d2
+        ; Zgodnosc 1:1 z transform_and_project_verts (uwzglednij offset kamery cam_ox/oy/oz!)
+        sub.w   cam_ox,d0
+        sub.w   cam_oy,d1
+        sub.w   cam_oz,d2
         bsr.w   fs2_project_pt_3d
         cmp.w   #80,d5
         ble.w   .tl_dn
