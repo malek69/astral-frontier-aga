@@ -1,5 +1,5 @@
 ; Astral Frontier: Solaris AGA (PL) - Profil Emu68 / PiStorm32 / AGAStorm / Turbo PC
-; 640x480 256 kolorow Non-Interlaced @ 50 Hz PAL (czysty M68020 integer, zero FPU/040)
+; 640x480 256 kolorow AGA @ 50 Hz PAL (czysty M68020 integer, zero FPU/040)
 use_gui=no
 chipset=aga
 chipmem_size=4

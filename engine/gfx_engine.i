@@ -57,7 +57,7 @@ sys_takeover:
         subq.l  #1,d0
         bpl.s   .clr_bm
 
-        ; 5. Zbuduj bare-metal copperliste AGA 640x480 @ 31.5 kHz Non-Interlace
+        ; 5. Zbuduj bare-metal copperliste AGA 640x480 PAL HIRES LACE (256 kolorow, 50 Hz)
         bsr.w   bm_build_copper
 
         ; 6. Ustaw podwojne buforowanie: startuj na bm_bpl0 (brak czarnego bufora na 1. klatce!)
@@ -98,7 +98,7 @@ sys_takeover:
         rts
 
 ; ----------------------------------------------------------------------------
-; bm_build_copper - Buduje wlasna copperliste AGA 640x480 31.4 kHz progressive
+; bm_build_copper - Buduje wlasna copperliste AGA 640x480 PAL HIRES LACE (256 kol.)
 ; ----------------------------------------------------------------------------
 bm_build_copper:
         movem.l d0-d4/a0,-(sp)
