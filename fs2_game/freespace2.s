@@ -207,6 +207,7 @@ fs2_update_camera_matrix:
     include "aura3d_lz4.i"
     include "aura3d_worm.i"
     include "aura3d_adpcm.i"
+    include "solaris_stream.i"
     include "particle_trail.i"
     include "copper_sky.i"
     include "fs2_input.i"
