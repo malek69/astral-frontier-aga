@@ -152,7 +152,7 @@ solaris_events_step:
 
 .se_s1:
         cmp.b   #1,se_stage
-        bne.s   .se_s2
+        bne.w   .se_s2
         bsr.w   .se_count_enemies       ; d2 = liczba zywych wrogow
         cmp.w   #2,d2
         ble.s   .se_do_w2
@@ -176,12 +176,13 @@ solaris_events_step:
         bsr.w   .se_spawn_wave          ; Fala 2: bombowce Nephilim + Raider
         jsr     fs2_play_betty_subspace ; komunikat Betty o skoku z nadprzestrzeni!
         move.b  #150,spr_alert_timer    ; SPR7: sprzetowy pulsacyjny ALERT (3 s @ 50 Hz)!
+        move.b  #12,spr_shake_timer     ; Copper BPLCON1 shake przy skoku Fali 2 (0% CPU!)
         move.w  #3,a3d_flash_boost      ; blysk skoku z nadprzestrzeni!
         bra.w   .se_dn
 
 .se_s2:
         cmp.b   #2,se_stage
-        bne.s   .se_s3
+        bne.w   .se_s3
         bsr.w   .se_count_enemies
         cmp.w   #2,d2
         ble.s   .se_do_w3
@@ -205,6 +206,7 @@ solaris_events_step:
         bsr.w   .se_spawn_wave          ; Fala 3: finalne posilki wroga
         jsr     fs2_play_betty_comms
         move.b  #150,spr_alert_timer    ; SPR7: sprzetowy ALERT Fali 3 (3 s @ 50 Hz)!
+        move.b  #16,spr_shake_timer     ; Copper BPLCON1 shake przy skoku Fali 3 (0% CPU!)
         move.w  #4,a3d_flash_boost
         bra.w   .se_dn
 

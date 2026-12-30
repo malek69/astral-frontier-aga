@@ -1120,6 +1120,7 @@ fs2_play_subspace_cutscene:
         moveq   #A3D_VIEW_HUD,d0
         jsr     a3d_scene_set_viewport  ; przywroc pas HUD przed wejsciem do misji!
         move.w  #4,a3d_flash_boost      ; blysk wyjscia z nadprzestrzeni!
+        move.b  #14,spr_shake_timer     ; Copper BPLCON1 shake przy wyjsciu z tunelu!
         movem.l (sp)+,d0-d7/a0-a5
         rts
 

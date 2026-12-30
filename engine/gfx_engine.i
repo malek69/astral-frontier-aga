@@ -104,6 +104,7 @@ bm_build_copper:
         movem.l d0-d4/a0,-(sp)
         lea     bm_copper,a0
         move.l  #$01008215,(a0)+        ; BPLCON0: 8 bitplanow, COLOR, HIRES, LACE, ECSENA=1
+        move.l  a0,bm_cop_bplcon1_ptr   ; zapisz adres BPLCON1 pod sprzetowy Copper shake!
         move.l  #$01020000,(a0)+        ; BPLCON1
         move.l  #$01040024,(a0)+        ; BPLCON2
         move.l  #$01060000,(a0)+        ; BPLCON3: bank 0, LOCT=0
@@ -346,12 +347,14 @@ sb_buf1:         dc.l 0
 bm_disp_ptr:     dc.l 0
 bm_cop_bpl_ptr:  dc.l 0
 bm_cop_spr_ptr:  dc.l 0
+bm_cop_bplcon1_ptr: dc.l 0
 spr_hud_active:  dc.b 0
 spr_hud_timeout: dc.b 0
 spr_hit_timer:   dc.b 0
 spr_lock_flag:   dc.b 0
 spr_dir_mask:    dc.b 0
 spr_alert_timer: dc.b 0
+spr_shake_timer: dc.b 0
         even
 bm_cop_pal_ptr:  dc.l 0
 cur_sb_idx:      dc.w 0
@@ -517,6 +520,23 @@ bm_update_sprites:
         move.w  d0,2(a1)
         swap    d0
         move.w  d0,6(a1)
+
+        ; Sprzetowy Copper BPLCON1 horizontal shake (50 Hz, 0% CPU, bez dotykania chunky_buf!)
+        move.l  bm_cop_bplcon1_ptr,d0
+        beq.s   .us_dn
+        move.l  d0,a1
+        move.b  spr_shake_timer,d1
+        beq.s   .shk_off
+        subq.b  #1,d1
+        move.b  d1,spr_shake_timer
+        move.w  #$0022,d0
+        btst    #0,hw_vbl_cnt+3
+        beq.s   .shk_wr
+        move.w  #$0044,d0
+        bra.s   .shk_wr
+.shk_off:
+        moveq   #0,d0
+.shk_wr:move.w  d0,2(a1)
 .us_dn: rts
 
         cnop    0,4
