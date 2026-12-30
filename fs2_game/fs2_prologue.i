@@ -1092,6 +1092,10 @@ fs2_play_subspace_cutscene:
         movem.l (sp)+,d5/d7/a2
         dbf     d7,.ssc_ray
 
+        ; Proceduralne robaczki UMF_WORM (Vector Engine!) — wyladowania plazmy w tunelu skoku
+        lea     fs2_ssc_worms(pc),a0
+        jsr     a3d_worm_list_run
+
         ; Czysty tunel nadprzestrzenny (bez wielkiego statku na srodku!)
         lea     chunky_buf+412*640+196,a3
         lea     fs2_ssc_txt(pc),a2
@@ -1126,6 +1130,13 @@ fs2_play_subspace_cutscene:
 
 fs2_ssc_txt:    dc.b "SKOK NADPRZESTRZENNY   SEKTOR DURIUS",0
         even
+; Robaczki UMF_WORM wzdluz 4 promieni tunelu skoku
+fs2_ssc_worms:
+        dc.w 158,320,240,-10,-5,18,2
+        dc.w 158,320,240, 10,-5,18,2
+        dc.w 154,320,240,-10, 5,18,2
+        dc.w 154,320,240, 10, 5,18,2
+        dc.w -1
 
     section fs2_pr_data,data_p
     even

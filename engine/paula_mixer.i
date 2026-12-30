@@ -43,21 +43,29 @@ p14_fill_mus_blk:
         move.l  p14_mus_base,a1
 .no_mus:
 
-        ; --- 2. SFX slot 0 (16-bit signed BE @ 28150 Hz) ---
+        ; --- 2. SFX slot 0 (16-bit signed BE @ 28150 Hz + tlumienie dystansu 3D) ---
         tst.l   p14_sfx0_rem
         beq.s   .no_s0
         move.w  (a4)+,d1
-        asr.w   #1,d1                   ; czysty headroom (-6 dB)
+        moveq   #0,d2
+        move.b  p14_sfx0_shift,d2
+        bne.s   .s0_sh
+        moveq   #1,d2                   ; domyslnie -6 dB headroom
+.s0_sh: asr.w   d2,d1
         ext.l   d1
         add.l   d1,d0
         subq.l  #1,p14_sfx0_rem
 .no_s0:
 
-        ; --- 3. SFX slot 1 (16-bit signed BE @ 28150 Hz) ---
+        ; --- 3. SFX slot 1 (16-bit signed BE @ 28150 Hz + tlumienie dystansu 3D) ---
         tst.l   p14_sfx1_rem
         beq.s   .no_s1
         move.w  (a5)+,d1
-        asr.w   #1,d1
+        moveq   #0,d2
+        move.b  p14_sfx1_shift,d2
+        bne.s   .s1_sh
+        moveq   #1,d2
+.s1_sh: asr.w   d2,d1
         ext.l   d1
         add.l   d1,d0
         subq.l  #1,p14_sfx1_rem
@@ -112,6 +120,22 @@ p14_fill_mus_blk:
         rts
 
 ; ----------------------------------------------------------------------------
+; p14_trigger_sfx_dist: wywoluje SFX z tlumieniem glosnosci wg dystansu 3D
+;   a0 = zrodlo PCM, d0.l = liczba probek, d1.w = priorytet, d2.w = dystans
+; ----------------------------------------------------------------------------
+p14_trigger_sfx_dist:
+        move.b  #1,p14_next_shift       ; blisko (< 2500) = -6 dB
+        cmp.w   #2500,d2
+        blt.s   .tsd_go
+        move.b  #2,p14_next_shift       ; srednio (2500..5999) = -12 dB
+        cmp.w   #6000,d2
+        blt.s   .tsd_go
+        move.b  #3,p14_next_shift       ; daleko (>= 6000) = -18 dB
+.tsd_go:bsr.s   p14_trigger_sfx
+        move.b  #1,p14_next_shift
+        rts
+
+; ----------------------------------------------------------------------------
 ; p14_trigger_sfx:
 ;   a0   = zrodlo 16-bit signed PCM BE (w Fast/ROM RAM, bez kopiowania!)
 ;   d0.l = liczba probek
@@ -136,10 +160,12 @@ p14_trigger_sfx:
 .use_s0:
         move.l  a0,p14_sfx0_ptr
         move.l  d0,p14_sfx0_rem
+        move.b  p14_next_shift,p14_sfx0_shift
         bra.s   .s_tmr
 .use_s1:
         move.l  a0,p14_sfx1_ptr
         move.l  d0,p14_sfx1_rem
+        move.b  p14_next_shift,p14_sfx1_shift
 .s_tmr:
         ; Czas trwania w klatkach 50 Hz: (samples * 50) / 28150 + 3
         move.l  d0,d3
@@ -242,6 +268,10 @@ p14_sfx0_ptr:    ds.l 1
 p14_sfx0_rem:    ds.l 1
 p14_sfx1_ptr:    ds.l 1
 p14_sfx1_rem:    ds.l 1
+p14_sfx0_shift:  ds.b 1
+p14_sfx1_shift:  ds.b 1
+p14_next_shift:  ds.b 1
+        even
 p14_vox_base:    ds.l 1
 p14_vox_len:     ds.l 1
 p14_vox_phase:   ds.l 1
