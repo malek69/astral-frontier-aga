@@ -596,25 +596,25 @@ fs2_stage_main_hall:
         jsr     fs2_draw_mini_text
 
         move.w  #16,d0
-        move.w  #372,d1
+        move.w  #368,d1
         move.w  #608,d2
-        move.w  #94,d3
+        move.w  #104,d3
         bsr.w   ui_draw_panel
 
         ; Podswietl aktywny wiersz pod kursorem myszy (Mainhall FS2 Open)
         move.w  mouse_y,d0
-        cmp.w   #376,d0
+        cmp.w   #374,d0
         blt.s   .mh_txt
-        cmp.w   #458,d0
+        cmp.w   #466,d0
         bgt.s   .mh_txt
-        sub.w   #378,d0
+        sub.w   #376,d0
         lsr.w   #4,d0
-        cmp.w   #4,d0
+        cmp.w   #5,d0
         ble.s   .mh_hl_ok
-        moveq   #4,d0
+        moveq   #5,d0
 .mh_hl_ok:
         lsl.w   #4,d0
-        add.w   #380,d0
+        add.w   #376,d0
         mulu.w  #640,d0
         lea     chunky_buf+24,a0
         adda.l  d0,a0
@@ -626,30 +626,30 @@ fs2_stage_main_hall:
         dbf     d1,.mh_hl_y
 
 .mh_txt:lea     fs2_hz_deck(pc),a2
-        lea     chunky_buf+382*640+36,a3
+        lea     chunky_buf+376*640+52,a3
         jsr     fs2_draw_mini_text
-        lea     chunky_buf+398*640+18,a3
+        lea     chunky_buf+392*640+28,a3
         moveq   #'X',d0
         jsr     fs2_draw_pad_badge
         lea     fs2_hz_camp(pc),a2
-        lea     chunky_buf+398*640+36,a3
+        lea     chunky_buf+392*640+52,a3
         jsr     fs2_draw_mini_text
-        lea     chunky_buf+414*640+18,a3
+        lea     chunky_buf+408*640+28,a3
         moveq   #'Y',d0
         jsr     fs2_draw_pad_badge
         lea     fs2_hz_test(pc),a2
-        lea     chunky_buf+414*640+36,a3
+        lea     chunky_buf+408*640+52,a3
         jsr     fs2_draw_mini_text
         lea     fs2_hz_arch(pc),a2
-        lea     chunky_buf+430*640+36,a3
+        lea     chunky_buf+424*640+52,a3
         jsr     fs2_draw_mini_text
-        lea     chunky_buf+446*640+18,a3
+        lea     chunky_buf+440*640+28,a3
         moveq   #'B',d0
         jsr     fs2_draw_pad_badge
         lea     fs2_hz_tdemo(pc),a2
-        lea     chunky_buf+446*640+36,a3
+        lea     chunky_buf+440*640+52,a3
         jsr     fs2_draw_mini_text
-        lea     chunky_buf+462*640+18,a3
+        lea     chunky_buf+456*640+28,a3
         moveq   #'A',d0
         lea     fs2_mh_pad_go(pc),a2
         jsr     fs2_draw_pad_hint
@@ -1034,7 +1034,7 @@ fs2_play_subspace_cutscene:
         jsr     a3d_scene_set_viewport
         bsr.w   ui_reset_cam
         jsr     fs2_play_betty_subspace
-        move.w  #90,fs2_pr_timer
+        move.w  #45,fs2_pr_timer            ; szybki dynamiczny skok (~0.9 s @ 50 Hz)
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
 .ssc_lp:
@@ -1043,21 +1043,14 @@ fs2_play_subspace_cutscene:
         jsr     thea1200_read_peripherals
         jsr     fs2_audio_tick
 
-        ; Ciemne tlo tunelu nadprzestrzennego (0..479 -> 0)
-        lea     chunky_buf,a0
-        move.w  #(480*640/16)-1,d0
-        move.l  #$00000000,d1
-.ssc_bg:move.l  d1,(a0)+
-        move.l  d1,(a0)+
-        move.l  d1,(a0)+
-        move.l  d1,(a0)+
-        dbf     d0,.ssc_bg
+        ; Szybkie czyszczenie tla tunelu nadprzestrzennego (12-rejestrowe movem.l!)
+        jsr     clear_chunky
 
-        ; Kodowany efekt tunelu: 16 pedzacych linii swiatla z centrum (320, 240)
-        move.w  #90,d5
-        sub.w   fs2_pr_timer,d5         ; t = 0..89
+        ; Kodowany efekt tunelu: 12 pedzacych linii swiatla z centrum (320, 240)
+        move.w  #45,d5
+        sub.w   fs2_pr_timer,d5         ; t = 0..44
         lea     sin_tab_1024,a2
-        moveq   #15,d7
+        moveq   #11,d7
 .ssc_ray:
         move.w  d7,d0
         lsl.w   #6,d0                   ; kat = i * 64 (0..960)
