@@ -121,8 +121,9 @@ def guard_display():
     print("\n=== [2] GUARD WYSWIETLANIA (16:9 WIDESCREEN + SPRITES) ===")
 
     checks = [
-        ("engine/aura3d_scene.i", r"move\.w\s+#56,a3d_clip_ymin", "a3d_clip_ymin = 56"),
-        ("engine/aura3d_scene.i", r"move\.w\s+#415,a3d_clip_ymax", "a3d_clip_ymax = 415"),
+        ("engine/aura3d_scene.i", r"moveq\s+#56,d1", "a3d_clip_ymin bazowo 56 (+ a3d_win_scale)"),
+        ("engine/aura3d_scene.i", r"move\.w\s+#415,d1", "a3d_clip_ymax bazowo 415 (- a3d_win_scale)"),
+        ("engine/aura3d_scene.i", r"a3d_win_scale:", "zmienna rozmiaru okna 3D Doom/Wolf (+/-)"),
         ("engine/fast_clear.i", r"zbuf_3d\+416\*1280", "clear_zbuffer_hud koniec Y=416"),
         ("engine/fast_clear.i", r"move\.w\s+#360-1,a1", "clear_zbuffer_hud 360 linii"),
         ("engine/c2p_chunky.i", r"add\.l\s+#33280,d0", "c2p split Y=0..415 (33280 B)"),

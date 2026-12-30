@@ -219,9 +219,35 @@ fs2_update_and_draw_world:
         bra.s   .chk_fire_key
 .chk_msl_key:
         cmp.b   #$37,d0                 ; M = wystrzel rakiete
-        bne.s   .chk_fire_key
+        bne.s   .chk_win_minus
         move.b  #$ff,kbd_held_raw
         bsr.w   fs2_spawn_missile
+        bra.s   .chk_fire_key
+.chk_win_minus:
+        cmp.b   #$0b,d0                 ; '-' glowna klawiatura (jak Doom/Wolfenstein)
+        beq.s   .do_win_minus
+        cmp.b   #$4a,d0                 ; '-' numpad
+        bne.s   .chk_win_plus
+.do_win_minus:
+        move.b  #$ff,kbd_held_raw
+        cmp.w   #3,a3d_win_scale
+        bge.s   .chk_fire_key
+        addq.w  #1,a3d_win_scale
+        moveq   #A3D_VIEW_HUD,d0
+        jsr     a3d_scene_set_viewport
+        bra.s   .chk_fire_key
+.chk_win_plus:
+        cmp.b   #$0c,d0                 ; '+'/'=' glowna klawiatura
+        beq.s   .do_win_plus
+        cmp.b   #$5e,d0                 ; '+' numpad
+        bne.s   .chk_fire_key
+.do_win_plus:
+        move.b  #$ff,kbd_held_raw
+        tst.w   a3d_win_scale
+        ble.s   .chk_fire_key
+        subq.w  #1,a3d_win_scale
+        moveq   #A3D_VIEW_HUD,d0
+        jsr     a3d_scene_set_viewport
 .chk_fire_key:
         movem.l d0-d7/a0-a5,-(sp)
         tst.b   fs2_hud_split
@@ -765,6 +791,47 @@ fs2_update_and_draw_world:
         bsr.w   fs2_draw_hitscan_beams
         bsr.w   fs2_draw_explosion_3d
         jsr     aura3d_update_draw_particles
+        ; Pasy kadrujace w stylu Doom / Wolfenstein gdy a3d_win_scale > 0
+        tst.w   a3d_win_scale
+        beq.s   .no_win_bars
+        movem.l d0-d2/a0,-(sp)
+        moveq   #0,d1
+        ; Gorny pas: Y=56 .. a3d_clip_ymin-1
+        move.w  a3d_clip_ymin,d0
+        sub.w   #56,d0
+        ble.s   .wb_bot
+        lea     chunky_buf+56*640,a0
+        mulu.w  #160,d0
+        subq.l  #1,d0
+.wb_t:  move.l  d1,(a0)+
+        dbf     d0,.wb_t
+        move.w  #159,d0
+        move.l  #$92929292,d2
+        lea     -640(a0),a0
+.wb_tl: move.l  d2,(a0)+
+        dbf     d0,.wb_tl
+.wb_bot:
+        ; Dolny pas: a3d_clip_ymax+1 .. 415
+        move.w  #415,d0
+        sub.w   a3d_clip_ymax,d0
+        ble.s   .wb_dn
+        move.w  a3d_clip_ymax,d2
+        addq.w  #1,d2
+        mulu.w  #640,d2
+        lea     chunky_buf,a0
+        add.l   d2,a0
+        move.l  a0,-(sp)
+        mulu.w  #160,d0
+        subq.l  #1,d0
+.wb_b:  move.l  d1,(a0)+
+        dbf     d0,.wb_b
+        move.l  (sp)+,a0
+        move.w  #159,d0
+        move.l  #$92929292,d2
+.wb_bl: move.l  d2,(a0)+
+        dbf     d0,.wb_bl
+.wb_dn: movem.l (sp)+,d0-d2/a0
+.no_win_bars:
         ; vortex on wave arrival only
         ; (fs2_mission_director zastapiony przez solaris_events_step w mainloop!)
         tst.w   tpp_cam_dist            ; przywroc pozycje gracza takze podczas odlotu/powrotu F2!
