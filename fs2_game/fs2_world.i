@@ -212,6 +212,9 @@ fs2_sky_lyaw:   ds.w 1
 fs2_sky_lpitch: ds.w 1
 fs2_sky_cache_ok: ds.b 1
         even
+fs2_draw_pos:   ds.w 1
+fs2_draw_order: ds.l FS2_MAX_SHIPS
+        even
         section fastram_bss,bss_p
         cnop    0,16
 fs2_sky_cache:  ds.b 640*416
@@ -460,10 +463,21 @@ fs2_update_and_draw_world:
         jsr     aura3d_draw_starfield
 
         clr.b   fs2_tgt_onscreen        ; reset przed petla (naprawia znikajace strzalki celu!)
-        lea     fs2_ships,a4
-        moveq   #FS2_MAX_SHIPS-1,d7
+        ; Sortowanie statkow FRONT-TO-BACK po dystansie rz (maksymalny early-out Z-bufora!)
+        bsr.w   fs2_sort_ships_f2b
+        clr.w   fs2_draw_pos
 
-.sh_lp: tst.w   24(a4)
+.sh_lp: move.w  fs2_draw_pos,d0
+        cmp.w   #FS2_MAX_SHIPS,d0
+        bge.w   .sh_done
+        lea     fs2_draw_order,a0
+        move.w  2(a0,d0.w*4),d7         ; d7 = oryginalny indeks slotu (13..0)
+        moveq   #FS2_MAX_SHIPS-1,d0
+        sub.w   d7,d0
+        lsl.w   #5,d0
+        lea     fs2_ships,a4
+        adda.w  d0,a4
+        tst.w   24(a4)
         ble.w   .sh_nx
 
 .mv_ship:
@@ -821,8 +835,9 @@ fs2_update_and_draw_world:
 .dz_ok: move.w  d0,fs2_tgt_dist
         bsr.w   fs2_draw_target_and_lead
 
-.sh_nx: lea     FS2_SHIP_SIZE(a4),a4
-        dbf     d7,.sh_lp
+.sh_nx: addq.w  #1,fs2_draw_pos
+        bra.w   .sh_lp
+.sh_done:
 
         bsr.w   fs2_update_and_draw_bolts
         bsr.w   fs2_draw_hitscan_beams
@@ -838,6 +853,77 @@ fs2_update_and_draw_world:
         move.l  fs2_cc_sz,cam_z
 .no_cc_restore:
         movem.l (sp)+,d0-d7/a0-a5
+        rts
+
+; ----------------------------------------------------------------------------
+; fs2_sort_ships_f2b: szybki insertion sort 14 statkow FRONT-TO-BACK (rosnaco po rz)
+;   Najblizsze statki rysuja sie pierwsze -> Z-bufor odrzuca zasloniete piksele!
+; ----------------------------------------------------------------------------
+fs2_sort_ships_f2b:
+        movem.l d0-d7/a0-a2,-(sp)
+        lea     fs2_ships,a0
+        lea     fs2_draw_order,a1
+        lea     cam_m00,a2
+        moveq   #FS2_MAX_SHIPS-1,d7
+.sf_bld:
+        tst.w   24(a0)
+        ble.s   .sf_dead
+        move.l  (a0),d0
+        sub.l   cam_x,d0
+        asr.l   #8,d0
+        asr.l   #6,d0
+        move.l  4(a0),d1
+        sub.l   cam_y,d1
+        asr.l   #8,d1
+        asr.l   #6,d1
+        move.l  8(a0),d2
+        sub.l   cam_z,d2
+        asr.l   #8,d2
+        asr.l   #6,d2
+        muls.w  12(a2),d0
+        muls.w  14(a2),d1
+        add.l   d1,d0
+        muls.w  16(a2),d2
+        add.l   d2,d0
+        asr.l   #8,d0                   ; d0 = rz
+        cmp.l   #32766,d0
+        ble.s   .sf_rzh
+        move.w  #32766,d0
+        bra.s   .sf_put
+.sf_rzh:cmp.l   #-32766,d0
+        bge.s   .sf_put
+        move.w  #-32766,d0
+        bra.s   .sf_put
+.sf_dead:
+        move.w  #32767,d0               ; martwe na sam koniec
+.sf_put:
+        move.w  d0,(a1)+                ; klucz = rz
+        move.w  d7,(a1)+                ; wartosc = oryginalny indeks (13..0)
+        lea     FS2_SHIP_SIZE(a0),a0
+        dbf     d7,.sf_bld
+
+        ; Insertion sort 14 wpisow (d0 = i = 1..13)
+        lea     fs2_draw_order,a1
+        moveq   #1,d0
+.sf_i:  move.l  (a1,d0.w*4),d3          ; (rz << 16 | idx)
+        move.l  d3,d5
+        swap    d5                      ; d5.w = cur_rz
+        move.w  d0,d1
+.sf_j:  tst.w   d1
+        ble.s   .sf_ins
+        move.l  -4(a1,d1.w*4),d6
+        move.l  d6,d7
+        swap    d7                      ; d7.w = prev_rz
+        cmp.w   d5,d7
+        ble.s   .sf_ins
+        move.l  d6,(a1,d1.w*4)
+        subq.w  #1,d1
+        bra.s   .sf_j
+.sf_ins:move.l  d3,(a1,d1.w*4)
+        addq.w  #1,d0
+        cmp.w   #FS2_MAX_SHIPS,d0
+        blt.s   .sf_i
+        movem.l (sp)+,d0-d7/a0-a2
         rts
 
 ; ----------------------------------------------------------------------------
