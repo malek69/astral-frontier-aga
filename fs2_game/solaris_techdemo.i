@@ -318,7 +318,10 @@ solaris_run_techdemo:
         lea     td_name_0(pc),a2
         bra.s   .tn_go
 .tn_1:  lea     td_name_1(pc),a2
-.tn_go: lea     chunky_buf+440*640+44,a3
+.tn_go: lea     chunky_buf+432*640+44,a3
+        jsr     fs2_draw_mini_text
+        lea     td_keys_lbl(pc),a2
+        lea     chunky_buf+450*640+44,a3
         jsr     fs2_draw_mini_text
 
         jsr     c2p_160x128_to_aga
@@ -746,6 +749,7 @@ td_hdr_b:   dc.b "WYJSCIE",0
 td_hdr:     dc.b "AURA3D SHOWCASE   14 BYTOW   BEAMS 3D",0
 td_name_0:  dc.b "KAMERA OBSERWACYJNA   ARTEMIS   COMMONWEALTH   QAHTADNAN",0
 td_name_1:  dc.b "KAMERA FOLLOW ENTITY   VIPER DEFENDER W CENTRUM OGNIA",0
+td_keys_lbl: dc.b "KLAWISZE:  LPM/A KAMERA   +/- OKNO 3D   B/ESC WYJSCIE",0
         even
 
         section fs2_bss,bss_p

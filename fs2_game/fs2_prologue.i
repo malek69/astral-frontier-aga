@@ -670,6 +670,9 @@ fs2_stage_main_hall:
         moveq   #'A',d0
         lea     fs2_mh_pad_go(pc),a2
         jsr     fs2_draw_pad_hint
+        lea     fs2_mh_help_hint(pc),a2
+        lea     chunky_buf+449*640+396,a3
+        jsr     fs2_draw_mini_text
 
         bsr.w   fs2_draw_mouse_cursor
         jsr     c2p_160x128_to_aga
@@ -719,6 +722,8 @@ fs2_stage_main_hall:
         beq.w   .mh_act3
         cmp.b   #$04,d0
         beq.w   .mh_act4
+        cmp.b   #$25,d0                 ; klawisz H -> pomoc / klawiszologia
+        beq.w   .mh_help
         cmp.b   #$40,d0
         beq.s   .mh_ok
         cmp.b   #$44,d0
@@ -740,6 +745,10 @@ fs2_stage_main_hall:
         bsr.w   fs2_wait_release
         jsr     solaris_run_techdemo
         bra.w   .mh_lp
+.mh_help:
+        bsr.w   fs2_wait_release
+        bsr.w   fs2_stage_help_screen
+        bra.w   .mh_lp
 .mh_act3:
         bsr.w   fs2_wait_release
         moveq   #2,d0
@@ -748,6 +757,89 @@ fs2_stage_main_hall:
         bsr.w   fs2_wait_release
         moveq   #1,d0
         rts
+
+; ============================================================================
+; fs2_stage_help_screen: ekran pomocy i klawiszologii (klawisz H z hangaru)
+; ============================================================================
+fs2_stage_help_screen:
+        movem.l d0-d3/a0-a3,-(sp)
+        move.b  #$ff,kbd_latched_raw
+        clr.b   lmb_latched
+.hlp_lp:
+        jsr     wait_vbl
+        jsr     input_update_controls
+        jsr     thea1200_read_peripherals
+        jsr     clear_chunky
+
+        move.w  #24,d0
+        move.w  #44,d1
+        move.w  #592,d2
+        move.w  #392,d3
+        bsr.w   ui_draw_panel
+
+        lea     fs2_hlp_t0(pc),a2
+        lea     chunky_buf+68*640+156,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_t1(pc),a2
+        lea     chunky_buf+108*640+60,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_t2(pc),a2
+        lea     chunky_buf+136*640+60,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_t3(pc),a2
+        lea     chunky_buf+164*640+60,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_t4(pc),a2
+        lea     chunky_buf+192*640+60,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_t5(pc),a2
+        lea     chunky_buf+220*640+60,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_t6(pc),a2
+        lea     chunky_buf+248*640+60,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_t7(pc),a2
+        lea     chunky_buf+276*640+60,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_t8(pc),a2
+        lea     chunky_buf+304*640+60,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_t9(pc),a2
+        lea     chunky_buf+332*640+60,a3
+        jsr     fs2_draw_mini_text
+        lea     fs2_hlp_end(pc),a2
+        lea     chunky_buf+392*640+148,a3
+        jsr     fs2_draw_mini_text
+
+        jsr     c2p_160x128_to_aga
+        tst.b   lmb_latched
+        bne.s   .hlp_dn
+        btst    #6,CIAAPRA
+        beq.s   .hlp_dn
+        move.l  cd32_pad_pressed,d0
+        bne.s   .hlp_dn
+        cmp.b   #$ff,kbd_latched_raw
+        beq.w   .hlp_lp
+.hlp_dn:
+        clr.b   lmb_latched
+        move.b  #$ff,kbd_latched_raw
+        bsr.w   fs2_wait_release
+        movem.l (sp)+,d0-d3/a0-a3
+        rts
+
+fs2_mh_help_hint: dc.b "H   POMOC  KLAWISZOLOGIA",0
+fs2_hlp_t0: dc.b "POMOC I KLAWISZOLOGIA   SOLARIS AGA",0
+fs2_hlp_t1: dc.b "STRZALKI / MYSZ / PAD    STEROWANIE STATKIEM",0
+fs2_hlp_t2: dc.b "SPACJA / LPM / A         OGIEN  LASERY GLOWNE",0
+fs2_hlp_t3: dc.b "M / PPM / B              RAKIETA MX-50",0
+fs2_hlp_t4: dc.b "T / TAB / Y              NAST. CEL  AUTO-RETARGET",0
+fs2_hlp_t5: dc.b "W / S  LUB  Q / A        CIAG SILNIKA",0
+fs2_hlp_t6: dc.b "F2                       KAMERA FPP / TPP",0
+fs2_hlp_t7: dc.b "PLUS / MINUS             ROZMIAR OKNA 3D (2D 16:9)",0
+fs2_hlp_t8: dc.b "1 2 3 4 (HANGAR)         MISJA  POLIGON  INTRO  DEMO",0
+fs2_hlp_t9: dc.b "ESC / B (TECHDEMO)       POWROT DO HANGARU ARTEMIS",0
+fs2_hlp_end: dc.b "DOWOLNY KLAWISZ  LPM  PAD   POWROT",0
+        even
 
         section fs2_bss,bss_p
         even
