@@ -134,8 +134,8 @@ solaris_sync_to_legacy:
         movem.l d0-d2/d7/a0-a1,-(sp)
         lea     a3d_ents,a0
         lea     fs2_ships,a1
-        move.l  #12000<<14,d1           ; granica X/Z taka sama jak dla gracza
-        move.l  #-12000<<14,d2
+        move.l  #24000<<14,d1           ; granica X/Z taka sama jak dla gracza
+        move.l  #-24000<<14,d2
         moveq   #SLRS_MAX_OBJS-1,d7
 .stl_lp:
         ; Najpierw sprawdz HP w fs2_ships (tam trafia bron gracza!)
@@ -145,21 +145,21 @@ solaris_sync_to_legacy:
         ble.w   .stl_dead
         ; Utrzymuj aktualne HP rowniez w a3d_ents
         move.w  d0,A3D_E_HULL(a0)
-        ; Miekkie zawracanie AI w strone centrum bitwy (|X/Z| > 9500, |Y| > 4500)
-        ; oraz twarda granica sektora (X/Z: +-12000, Y: +-6000)
-        move.l  #9500<<14,d0
+        ; Miekkie zawracanie AI w strone centrum bitwy (|X/Z| > 18000, |Y| > 8000)
+        ; oraz twarda granica sektora (X/Z: +-24000, Y: +-10000)
+        move.l  #18000<<14,d0
         cmp.l   A3D_E_POS_X(a0),d0
         bge.s   .sx_s1
         sub.l   #4<<14,A3D_E_VEL_X(a0)
-.sx_s1: move.l  #-9500<<14,d0
+.sx_s1: move.l  #-18000<<14,d0
         cmp.l   A3D_E_POS_X(a0),d0
         ble.s   .sx_s2
         add.l   #4<<14,A3D_E_VEL_X(a0)
-.sx_s2: move.l  #9500<<14,d0
+.sx_s2: move.l  #18000<<14,d0
         cmp.l   A3D_E_POS_Z(a0),d0
         bge.s   .sz_s1
         sub.l   #4<<14,A3D_E_VEL_Z(a0)
-.sz_s1: move.l  #-9500<<14,d0
+.sz_s1: move.l  #-18000<<14,d0
         cmp.l   A3D_E_POS_Z(a0),d0
         ble.s   .sz_s2
         add.l   #4<<14,A3D_E_VEL_Z(a0)
@@ -181,12 +181,12 @@ solaris_sync_to_legacy:
         ble.s   .sz_lo
         move.l  d2,A3D_E_POS_Z(a0)
         clr.l   A3D_E_VEL_Z(a0)
-.sz_lo: move.l  #6000<<14,d0
+.sz_lo: move.l  #10000<<14,d0
         cmp.l   A3D_E_POS_Y(a0),d0
         bge.s   .sy_hi
         move.l  d0,A3D_E_POS_Y(a0)
         clr.l   A3D_E_VEL_Y(a0)
-.sy_hi: move.l  #-6000<<14,d0
+.sy_hi: move.l  #-10000<<14,d0
         cmp.l   A3D_E_POS_Y(a0),d0
         ble.s   .sy_lo
         move.l  d0,A3D_E_POS_Y(a0)

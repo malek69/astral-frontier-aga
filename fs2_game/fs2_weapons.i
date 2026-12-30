@@ -161,11 +161,13 @@ fs2_draw_pbeam_seg:
         blt.w   .pbs_nx
         cmp.w   #637,d2
         bgt.w   .pbs_nx
-        cmp.w   a3d_clip_ymin,d3        ; zero wiazek lasera po gornej belce HUD!
+        move.w  a3d_clip_ymin,d6
+        addq.w  #1,d6
+        cmp.w   d6,d3                   ; zero pikseli -640(a1) na gornej belce HUD!
         blt.w   .pbs_nx
         move.w  a3d_clip_ymax,d6
-        subq.w  #2,d6
-        cmp.w   d6,d3                   ; zero wiazek lasera po dolnej belce HUD!
+        subq.w  #1,d6
+        cmp.w   d6,d3                   ; zero pikseli +640(a1) na dolnej belce HUD!
         bgt.w   .pbs_nx
         moveq   #0,d6
         move.w  d3,d6

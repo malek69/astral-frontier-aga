@@ -59,8 +59,30 @@ solaris_run_techdemo:
         btst    #CD32B_REVERSE,d0
         bne.w   .td_exit
 
-        ; Reczne przelaczanie kamery: SPACJA / LPM / A na padzie
+        ; Reczne przelaczanie kamery: SPACJA / LPM / A na padzie | +/- rozmiar okna 3D
         addq.w  #1,td_timer
+        cmp.b   #$0b,kbd_latched_raw    ; '-' zmniejsz okno 3D
+        beq.s   .td_win_m
+        cmp.b   #$4a,kbd_latched_raw
+        beq.s   .td_win_m
+        cmp.b   #$0c,kbd_latched_raw    ; '+'/'=' powieksz okno 3D
+        beq.s   .td_win_p
+        cmp.b   #$5e,kbd_latched_raw
+        beq.s   .td_win_p
+        bra.s   .td_cam_chk
+.td_win_m:
+        move.b  #$ff,kbd_latched_raw
+        cmp.w   #3,a3d_win_scale
+        bge.s   .td_sim
+        addq.w  #1,a3d_win_scale
+        bra.s   .td_sim
+.td_win_p:
+        move.b  #$ff,kbd_latched_raw
+        tst.w   a3d_win_scale
+        ble.s   .td_sim
+        subq.w  #1,a3d_win_scale
+        bra.s   .td_sim
+.td_cam_chk:
         tst.b   lmb_latched
         bne.s   .td_sw_cam
         btst    #CD32B_RED,d0

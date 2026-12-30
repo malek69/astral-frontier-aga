@@ -568,10 +568,10 @@ fs2_flight_update_360:
         move.l  d0,ship_vz
         add.l   d0,cam_z
 
-        ; Twarde granice przestrzeni kosmicznej (nie da sie wyleciec z mapy ani przepelnic <<14!)
+        ; Twarde granice duzego sektora kosmicznego (X/Z: +-24000, Y: +-10000)
         moveq   #0,d2
-        move.l  #12000<<14,d0
-        move.l  #-12000<<14,d1
+        move.l  #24000<<14,d0
+        move.l  #-24000<<14,d1
         cmp.l   cam_x,d0
         bge.s   .cx_hi
         move.l  d0,cam_x
@@ -592,8 +592,8 @@ fs2_flight_update_360:
         move.l  d1,cam_z
         clr.l   ship_vz
         moveq   #1,d2
-.cz_lo: move.l  #6000<<14,d0
-        move.l  #-6000<<14,d1
+.cz_lo: move.l  #10000<<14,d0
+        move.l  #-10000<<14,d1
         cmp.l   cam_y,d0
         bge.s   .cy_hi
         move.l  d0,cam_y
