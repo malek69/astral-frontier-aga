@@ -407,7 +407,27 @@ fs2_stage_intro_video:
         lea     fs2_pr_skip(pc),a2
         jsr     fs2_draw_pad_hint
 
-        jsr     c2p_160x128_to_aga
+        move.w  #600,d0
+        sub.w   fs2_pr_timer,d0
+        cmp.w   #2,d0
+        blt.s   .iv_c2p_full
+        cmp.w   #150,d0
+        beq.s   .iv_c2p_full
+        cmp.w   #151,d0
+        beq.s   .iv_c2p_full
+        cmp.w   #300,d0
+        beq.s   .iv_c2p_full
+        cmp.w   #301,d0
+        beq.s   .iv_c2p_full
+        cmp.w   #450,d0
+        beq.s   .iv_c2p_full
+        cmp.w   #451,d0
+        beq.s   .iv_c2p_full
+        jsr     c2p_win_range_to_aga    ; w intro tylko okno 3D Y=55..416 (-25% Chip RAM!)
+        bra.s   .iv_c2p_dn
+.iv_c2p_full:
+        jsr     c2p_160x128_to_aga      ; odswiez napisy/belki na starcie kazdego aktu
+.iv_c2p_dn:
         tst.b   lmb_latched
         bne.s   .iv_end
         btst    #6,CIAAPRA

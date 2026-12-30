@@ -9,7 +9,7 @@
 P14_SFX_SMP     equ 22050           ; zachowane dla zgodnosci
 P14_VOX_SMP     equ 65536           ; zachowane dla zgodnosci
 P14_BUF_SMP     equ P14_SFX_SMP     ; zgodnosc wsteczna
-P14_MUS_BLK     equ 4096            ; 4096 probek @ 28150 Hz = 145 ms (niska latencja!)
+P14_MUS_BLK     equ 8192            ; 8192 probek @ 28150 Hz = 290 ms (zero rwania muzyki!)
 P14_VOX_STEP    equ 37249           ; (16000 << 16) / 28150 (resampling 16.16)
 
 paula14_init:

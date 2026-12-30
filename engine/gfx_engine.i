@@ -506,9 +506,9 @@ vbl_srv_name:
         even
 vbl_music_server:
         movem.l d0-d7/a0-a6,-(sp)
-        addq.l  #1,hw_vbl_cnt           ; prawdziwy sprzetowy zegar 50 Hz PAL (niezalezny od wait_vbl!)
+        addq.l  #1,hw_vbl_cnt           ; prawdziwy sprzetowy zegar VBL (niezalezny od wait_vbl!)
         tst.l   scr_ptr
-        bne.s   .vms_no_bpl             ; w trybie MULTISCAN OS nie dotykamy bm_copper!
+        bne.s   .vms_done               ; w MULTISCAN paula14_mix_frame leci poza IRQ (w wait_vbl)!
         bsr.w   bm_update_sprites       ; odswiez wszystkie 8 sprzetowych sprite'ow AGA (SPR0..SPR7) w 50 Hz!
         ; Aktualizacja pol interlace (LOF bit 15 VPOSR) niezaleznie od FPS
         move.l  bm_disp_ptr,d0
@@ -521,6 +521,7 @@ vbl_music_server:
         bsr.w   bm_set_cop_planes
 .vms_no_bpl:
         bsr.w   pt_music
+.vms_done:
         movem.l (sp)+,d0-d7/a0-a6
         moveq   #0,d0
         rts
