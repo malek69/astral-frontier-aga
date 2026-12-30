@@ -242,7 +242,6 @@ sys_restore:
 ; ----------------------------------------------------------------------------
 wait_vbl:
         movem.l d0-d1/a0-a2/a6,-(sp)
-        move.w  #$0020,$dff096
         ; Sprzetowe oczekiwanie na nowy VBL w VPOSR (dziala dla 312 i 524 linii)
 .w_v0:  move.l  $dff004,d0
         and.l   #$0001ff00,d0
@@ -252,25 +251,35 @@ wait_vbl:
         and.l   #$0001ff00,d0
         cmp.l   #$00002000,d0
         bhs.s   .w_v1
-        ; Atomowa podmiana bitplanow dokladnie na poczatku VBL (zero tearingu!)
+        ; Atomowa podmiana bitplanow (INTENA off na czas zapisu BPLxPTH/L!)
+        ; Zero wyscigu z vbl_music_server, zero rozdwojonych bitplanow i blyskow!
         tst.b   swap_ready
-        beq.s   .wv_t
+        beq.w   .wv_t
         clr.b   swap_ready
+        move.w  #$4000,$dff09a          ; chwilowo wstrzymaj IRQ (atomowy zapis!)
         eor.w   #1,cur_sb_idx
         tst.w   cur_sb_idx
         bne.s   .show_b1
-        move.l  #bm_bpl0,bm_disp_ptr
         lea     bm_bpl0,a0
-        bsr.w   bm_set_cop_planes
+        move.l  a0,bm_disp_ptr
+        btst    #7,$dff004              ; uwzglednij aktualne pole LOF (interlace!)
+        bne.s   .wv_e0
+        lea     80(a0),a0
+.wv_e0: bsr.w   bm_set_cop_planes
         lea     bm_bpl1,a0
         bsr.w   bm_set_draw_planes
+        move.w  #$c000,$dff09a          ; wznow IRQ
         bra.s   .wv_t
 .show_b1:
-        move.l  #bm_bpl1,bm_disp_ptr
         lea     bm_bpl1,a0
-        bsr.w   bm_set_cop_planes
+        move.l  a0,bm_disp_ptr
+        btst    #7,$dff004              ; uwzglednij aktualne pole LOF (interlace!)
+        bne.s   .wv_e1
+        lea     80(a0),a0
+.wv_e1: bsr.w   bm_set_cop_planes
         lea     bm_bpl0,a0
         bsr.w   bm_set_draw_planes
+        move.w  #$c000,$dff09a          ; wznow IRQ
 .wv_t:
         addq.l  #1,vbl_tick
         jsr     vbl_poll_kbd_lmb        ; bezpiecznie poza IRQ!
