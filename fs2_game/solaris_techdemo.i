@@ -259,6 +259,7 @@ solaris_run_techdemo:
 .tfp_r: rts
 .no_beam:
         jsr     aura3d_update_draw_particles
+        jsr     fs2_draw_win_bars       ; pelna 2D ramka Doom/Wolfenstein (+/-)
 
         ; 6. Eleganckie kinowe pasy letterbox + podpis + realny licznik FPS (50 Hz VBL)
         bsr.w   .draw_letterbox

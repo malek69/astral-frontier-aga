@@ -35,40 +35,71 @@ def read_vp_file(vp_path, target):
     return None
 
 
-def decode_ani_frame0(data):
-    """Dekoduje klatke 0 z FS2 .ANI (RLE z bajtem escape @ offset 15)."""
+def decode_ani_frames(data, indices=(0, 4, 8)):
+    """Dekoduje wybrane klatki z FS2 .ANI ver 2 (RLE + delta skip val=254)."""
     w = struct.unpack_from("<H", data, 9)[0]
     h = struct.unpack_from("<H", data, 11)[0]
+    nframes = struct.unpack_from("<H", data, 4)[0]
     rle_esc = data[15]
     pal = [(data[16 + i * 3], data[17 + i * 3], data[18 + i * 3]) for i in range(256)]
     key_r, key_g, key_b = data[6], data[7], data[8]
+    total = w * h
+    n = len(data)
 
-    # Wyszukaj poczatek danych klatki 0 (po palecie 768 B @ 16..783)
-    # Naglowek klatki 0: u16 keyframe_flag + u32 ... (rozne warianty -> skanujemy od 784)
-    pos = 784
-    # Pomin opcjonalny naglowek keyframe (2..6 bajtow) szukajac 0x0001 / 0x01
-    for probe in (790, 786, 788, 784, 785, 792):
-        # Proba dekodowania RLE dokladnie w*h bajtow
-        out = bytearray()
-        i = probe
-        total = w * h
-        n = len(data)
-        while len(out) < total and i < n:
-            b = data[i]
-            i += 1
+    # Klatka 0 (po 784B palety + naglowek keyframe: szukamy 796/790)
+    pos = 796
+    buf = bytearray()
+    i = pos
+    while len(buf) < total and i < n:
+        b = data[i]
+        i += 1
+        if b == rle_esc:
+            if i + 1 >= n:
+                break
+            cnt = data[i]
+            val = data[i + 1]
+            i += 2
+            buf.extend([val] * (cnt + 1))
+        else:
+            buf.append(b)
+    if len(buf) < total:
+        raise RuntimeError(f"Nie udalo sie zdekodowac klatki 0 ({w}x{h})")
+    buf = bytearray(buf[:total])
+    pos = i
+    want = set(indices)
+    out = {}
+    if 0 in want:
+        out[0] = bytes(buf)
+
+    # Kolejne klatki delta RLE (0x00 bajt flagi + RLE z skip=0xfe)
+    for fi in range(1, min(nframes, max(indices) + 1)):
+        if pos >= n:
+            break
+        if data[pos] == 0:
+            pos += 1
+        pix = 0
+        while pix < total and pos < n:
+            b = data[pos]
+            pos += 1
             if b == rle_esc:
-                if i + 1 >= n:
+                if pos + 1 >= n:
                     break
-                cnt = data[i]
-                val = data[i + 1]
-                i += 2
-                # W FS2 ANI: count == 0 oznacza koniec/1 bajt, normalnie count+1? Sprawdzimy
-                out.extend([val] * (cnt + 1))
+                cnt = data[pos] + 1
+                val = data[pos + 1]
+                pos += 2
+                if val == 254:  # skip
+                    pix += cnt
+                else:
+                    end = min(total, pix + cnt)
+                    buf[pix:end] = [val] * (end - pix)
+                    pix = end
             else:
-                out.append(b)
-        if len(out) >= total:
-            return w, h, pal, (key_r, key_g, key_b), bytes(out[:total])
-    raise RuntimeError(f"Nie udalo sie zdekodowac klatki 0 ({w}x{h})")
+                buf[pix] = b
+                pix += 1
+        if fi in want:
+            out[fi] = bytes(buf)
+
+    return w, h, pal, (key_r, key_g, key_b), [out.get(k, out[0]) for k in indices]
 
 
 def load_aga_pal(path):
@@ -115,17 +146,24 @@ def main():
         raise SystemExit(f"Brak pliku: {VP_PATH}")
     dst_pal = load_aga_pal(PAL_PATH)
     os.makedirs(OUT_DIR, exist_ok=True)
+    game_data = os.path.join(ROOT, "fs2_game", "data")
+    os.makedirs(game_data, exist_ok=True)
     for ani_name, out_name in TARGETS:
         raw = read_vp_file(VP_PATH, ani_name)
         if not raw:
             print(f"[BRAK] {ani_name}")
             continue
-        w, h, src_pal, key_rgb, pixels = decode_ani_frame0(raw)
-        img48 = convert_to_48x48(w, h, src_pal, key_rgb, pixels, dst_pal)
-        out_path = os.path.join(OUT_DIR, out_name)
-        open(out_path, "wb").write(img48)
-        uniq = len(set(img48))
-        print(f"[OK] {ani_name} ({w}x{h}) -> data/{out_name} (48x48, {len(img48)} B, unikalne kolory={uniq})")
+        w, h, src_pal, key_rgb, frames = decode_ani_frames(raw, (0, 4, 8))
+        base = out_name[:-4]
+        suffixes = ("", "_f1", "_f2")
+        for sfx, fr in zip(suffixes, frames):
+            img48 = convert_to_48x48(w, h, src_pal, key_rgb, fr, dst_pal)
+            fn = f"{base}{sfx}.raw"
+            open(os.path.join(OUT_DIR, fn), "wb").write(img48)
+            open(os.path.join(game_data, fn), "wb").write(img48)
+        d01 = sum(a != b for a, b in zip(frames[0], frames[1]))
+        d02 = sum(a != b for a, b in zip(frames[0], frames[2]))
+        print(f"[OK] {ani_name} ({w}x{h}) -> 3 klatki {base}{{,_f1,_f2}}.raw (delta f1={d01} px, f2={d02} px)")
 
 
 if __name__ == "__main__":

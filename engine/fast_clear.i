@@ -53,23 +53,32 @@ clear_zbuffer_v2:
     movem.l (sp)+,d0-d7/a0-a5
     rts
 
-; Szybkie czyszczenie Z-bufora tylko dla widescreen 16:9 3D (y=56..415 -> 360 linii!)
+; Szybkie czyszczenie Z-bufora TYLKO dla aktywnego okna 3D (a3d_clip_ymin..a3d_clip_ymax!)
+; Przy mniejszym oknie (- / + jak Doom/Wolf) czysci nawet 2x mniej pamieci!
 clear_zbuffer_hud:
     movem.l d0-d7/a0-a5,-(sp)
-    lea     zbuf_3d+416*1280,a0     ; koniec okna 3D (y=415)
+    move.w  a3d_clip_ymin,d1
+    move.w  a3d_clip_ymax,d2
+    sub.w   d1,d2                   ; liczba linii - 1
+    bmi.w   .czh_dn
+    move.w  a3d_clip_ymax,d0
+    addq.w  #1,d0
+    mulu.w  #1280,d0
+    lea     zbuf_3d,a0
+    add.l   d0,a0                   ; koniec aktywnego okna 3D
     move.l  #$7fff7fff,d0
     move.l  d0,d1
-    move.l  d0,d2
     move.l  d0,d3
     move.l  d0,d4
     move.l  d0,d5
     move.l  d0,d6
     move.l  d0,d7
+    move.w  d2,a1                   ; liczba linii - 1
+    move.l  d0,d2
     move.l  d0,a2
     move.l  d0,a3
     move.l  d0,a4
     move.l  d0,a5
-    move.w  #360-1,a1               ; 360 linii (y=56..415)
 .czh_lp:
     REPT 26                         ; 26 * 48 = 1248 B
     movem.l d0-d7/a2-a5,-(a0)
@@ -78,5 +87,6 @@ clear_zbuffer_hud:
     subq.w  #1,a1
     cmpa.w  #-1,a1
     bne.s   .czh_lp
+.czh_dn:
     movem.l (sp)+,d0-d7/a0-a5
     rts

@@ -96,12 +96,18 @@ fs2_render_space_skybox:
         cmp.w   #416,d6
         blt.w   .nc_y
 .nb_copy_cache:
-        ; Szybka liniowa kopia fs2_sky_cache -> chunky_buf TYLKO dla widescreen 16:9 3D (y=56..415!)
-        ; Zero zapisywania za gorna belka Y=0..55 (oszczedza 35840 B/klatke!)
+        ; Szybka liniowa kopia fs2_sky_cache -> chunky_buf TYLKO dla aktywnego okna 3D!
+        ; Przy mniejszym oknie (- / + jak Doom/Wolf) kopiuje nawet ~2x mniej bajtow!
         movem.l d4-d7/a4-a6,-(sp)
-        lea     fs2_sky_cache+56*640,a0
-        lea     chunky_buf+56*640,a1
-        move.w  #360-1,d4
+        move.w  a3d_clip_ymin,d0
+        move.w  a3d_clip_ymax,d4
+        sub.w   d0,d4                   ; liczba linii - 1
+        bmi.w   .cp_sc_dn
+        mulu.w  #640,d0
+        lea     fs2_sky_cache,a0
+        add.l   d0,a0
+        lea     chunky_buf,a1
+        add.l   d0,a1
 .cp_sc:
         REPT 13                         ; 13 * 48 = 624 B
         movem.l (a0)+,d0-d3/d5-d7/a2-a6
@@ -112,6 +118,7 @@ fs2_render_space_skybox:
         movem.l d0-d3,(a1)
         lea     16(a1),a1
         dbf     d4,.cp_sc
+.cp_sc_dn:
         movem.l (sp)+,d4-d7/a4-a6
         bra.w   .sb_end
 
@@ -544,9 +551,33 @@ fs2_update_and_draw_world:
         move.w  #fs2_deimos_vert_count,d0
         lea     fs2_deimos_mesh,a3
         bra.w   .m_go
-.m_dsk6: bra.w   .m_dei                  ; bezpieczna siatka fs2_deimos (zero blednych trojkatow!)
-.m_dsk7: bra.w   .m_mar_s                ; bezpieczna siatka fs2_mara!
-.m_dsk8: bra.w   .m_cap                  ; SL3D intro_station nie ma tri_count -> bezpieczna siatka fs2_capital!
+.m_dsk6: lea     fs2_disk_msh6_buf,a0
+        cmp.l   #"MSH1",(a0)
+        bne.w   .m_dei                  ; fallback gdyby brak pliku na dysku
+        move.w  4(a0),d0                ; nv
+        move.w  d0,d1
+        mulu.w  #6,d1
+        lea     8(a0),a0                ; wierzcholki
+        lea     (a0,d1.l),a3            ; tablica trojkatow (z tri_count.w na poczatku!)
+        bra.w   .m_go
+.m_dsk7: lea     fs2_disk_msh7_buf,a0
+        cmp.l   #"MSH1",(a0)
+        bne.w   .m_mar_s
+        move.w  4(a0),d0                ; nv
+        move.w  d0,d1
+        mulu.w  #6,d1
+        lea     8(a0),a0
+        lea     (a0,d1.l),a3
+        bra.w   .m_go
+.m_dsk8: lea     fs2_disk_msh8_buf,a0
+        cmp.l   #"MSH1",(a0)
+        bne.w   .m_cap
+        move.w  4(a0),d0                ; nv
+        move.w  d0,d1
+        mulu.w  #6,d1
+        lea     8(a0),a0
+        lea     (a0,d1.l),a3
+        bra.w   .m_go
 .m_mar_s:
         lea     fs2_mara_verts,a0
         move.w  #fs2_mara_vert_count,d0
@@ -797,9 +828,24 @@ fs2_update_and_draw_world:
         bsr.w   fs2_draw_hitscan_beams
         bsr.w   fs2_draw_explosion_3d
         jsr     aura3d_update_draw_particles
-        ; Pelna 2D ramka kadrujaca w stylu Doom / Wolfenstein (X + Y, proporcja 16:9!)
+        bsr.w   fs2_draw_win_bars
+        ; vortex on wave arrival only
+        ; (fs2_mission_director zastapiony przez solaris_events_step w mainloop!)
+        tst.w   tpp_cam_dist            ; przywroc pozycje gracza takze podczas odlotu/powrotu F2!
+        beq.s   .no_cc_restore
+        move.l  fs2_cc_sx,cam_x
+        move.l  fs2_cc_sy,cam_y
+        move.l  fs2_cc_sz,cam_z
+.no_cc_restore:
+        movem.l (sp)+,d0-d7/a0-a5
+        rts
+
+; ----------------------------------------------------------------------------
+; fs2_draw_win_bars: pelna 2D ramka Doom/Wolfenstein (X+Y, 16:9) dla gry i techdema
+; ----------------------------------------------------------------------------
+fs2_draw_win_bars:
         tst.w   a3d_win_scale
-        beq.w   .no_win_bars
+        beq.w   .wb_ret
         movem.l d0-d4/a0-a1,-(sp)
         moveq   #0,d1
         ; Gorny pas: Y=56 .. a3d_clip_ymin-1
@@ -826,34 +872,30 @@ fs2_update_and_draw_world:
 .wb_b:  move.l  d1,(a0)+
         dbf     d0,.wb_b
 .wb_sides:
-        ; Lewy i prawy czarny pas (X=0..xmin-1 oraz X=xmax+1..639) + pionowa ramka #146
         move.w  a3d_clip_xmin,d2
-        lsr.w   #2,d2                   ; liczba longow (12, 24 lub 36)
+        lsr.w   #2,d2
         ble.w   .wb_dn
         subq.w  #1,d2
         move.w  a3d_clip_ymin,d3
         move.w  a3d_clip_ymax,d4
-        sub.w   d3,d4                   ; wysokosc - 1
+        sub.w   d3,d4
         mulu.w  #640,d3
         lea     chunky_buf,a0
         add.l   d3,a0
-        move.w  a3d_clip_xmin,d3
-        add.w   d3,d3                   ; d3 = offset prawego brzegu od konca? Liczymy bezposrednio:
         move.w  a3d_clip_xmax,d3
         addq.w  #1,d3
 .wb_sy: move.l  a0,a1
         move.w  d2,d0
 .wb_sl: move.l  d1,(a1)+
         dbf     d0,.wb_sl
-        move.b  #146,-1(a1)             ; lewa pionowa linia ramki
+        move.b  #146,-1(a1)
         lea     (a0,d3.w),a1
         move.w  d2,d0
 .wb_sr: move.l  d1,(a1)+
         dbf     d0,.wb_sr
-        move.b  #146,(a0,d3.w)          ; prawa pionowa linia ramki
+        move.b  #146,(a0,d3.w)
         lea     640(a0),a0
         dbf     d4,.wb_sy
-        ; Poziome linie ramki nad i pod oknem 3D (tylko od xmin do xmax!)
         move.w  a3d_clip_xmax,d2
         sub.w   a3d_clip_xmin,d2
         move.w  a3d_clip_ymin,d3
@@ -875,17 +917,7 @@ fs2_update_and_draw_world:
 .wb_hb: move.b  #146,(a0)+
         dbf     d0,.wb_hb
 .wb_dn: movem.l (sp)+,d0-d4/a0-a1
-.no_win_bars:
-        ; vortex on wave arrival only
-        ; (fs2_mission_director zastapiony przez solaris_events_step w mainloop!)
-        tst.w   tpp_cam_dist            ; przywroc pozycje gracza takze podczas odlotu/powrotu F2!
-        beq.s   .no_cc_restore
-        move.l  fs2_cc_sx,cam_x
-        move.l  fs2_cc_sy,cam_y
-        move.l  fs2_cc_sz,cam_z
-.no_cc_restore:
-        movem.l (sp)+,d0-d7/a0-a5
-        rts
+.wb_ret:rts
 
 
 ; ============================================================================

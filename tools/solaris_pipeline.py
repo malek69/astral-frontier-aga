@@ -113,7 +113,7 @@ def main():
     errs += check_missions()
     errs += check_mesh("data/shp_6.msh", b"MSH1")
     errs += check_mesh("data/shp_7.msh", b"MSH1")
-    errs += check_mesh("data/intro_station.msh", b"SL3D")
+    errs += check_mesh("data/intro_station.msh", b"MSH1")
     errs += check_campaign_tables()
     errs += check_heads()
     check_packs()

@@ -74,7 +74,7 @@ def guard_load():
     for label, rel, magic, bufsym in (
         ("shp_6", "data/shp_6.msh", b"MSH1", "fs2_disk_msh6_buf"),
         ("shp_7", "data/shp_7.msh", b"MSH1", "fs2_disk_msh7_buf"),
-        ("intro_station", "data/intro_station.msh", b"SL3D", "fs2_disk_msh8_buf"),
+        ("intro_station", "data/intro_station.msh", b"MSH1", "fs2_disk_msh8_buf"),
     ):
         p = os.path.join(ROOT, rel)
         if not os.path.exists(p):
@@ -124,12 +124,12 @@ def guard_display():
         ("engine/aura3d_scene.i", r"moveq\s+#56,d1", "a3d_clip_ymin bazowo 56 (+ a3d_win_scale)"),
         ("engine/aura3d_scene.i", r"move\.w\s+#415,d1", "a3d_clip_ymax bazowo 415 (- a3d_win_scale)"),
         ("engine/aura3d_scene.i", r"a3d_win_scale:", "zmienna rozmiaru okna 3D Doom/Wolf (+/-)"),
-        ("engine/fast_clear.i", r"zbuf_3d\+416\*1280", "clear_zbuffer_hud koniec Y=416"),
-        ("engine/fast_clear.i", r"move\.w\s+#360-1,a1", "clear_zbuffer_hud 360 linii"),
+        ("engine/fast_clear.i", r"move\.w\s+a3d_clip_ymin,d1", "clear_zbuffer_hud dynamiczne okno a3d_clip_ymin..ymax"),
+        ("engine/fast_clear.i", r"move\.w\s+a3d_clip_ymax,d0", "clear_zbuffer_hud dynamiczny koniec okna"),
         ("engine/c2p_chunky.i", r"add\.l\s+#33280,d0", "c2p split Y=0..415 (33280 B)"),
         ("engine/c2p_chunky.i", r"add\.l\s+#5120,d0", "c2p split Y=416..479 (5120 B)"),
         ("fs2_game/fs2_world.i", r"fs2_sky_cache:\s*ds\.b\s+640\*416", "fs2_sky_cache 640x416"),
-        ("fs2_game/fs2_world.i", r"move\.w\s+#360-1,d4", "kopia sky_cache 360 linii"),
+        ("fs2_game/fs2_world.i", r"sub\.w\s+d0,d4", "kopia sky_cache dynamiczna do okna 3D"),
         ("fs2_game/fs2_hud.i", r"chunky_buf\+416\*640,a0", "dolna linia ramki HUD Y=416"),
         ("fs2_game/fs2_hud.i", r"hud_tb_lspk", "Dirty-Check gornej belki sprawdza mowce"),
         ("fs2_game/fs2_hud.i", r"hud_tb_lwave", "Dirty-Check gornej belki sprawdza fale"),

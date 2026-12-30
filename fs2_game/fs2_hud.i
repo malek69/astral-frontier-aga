@@ -1005,6 +1005,14 @@ hud_mfd_box:
 ; ============================================================================
 hud_draw_talking_face:
         movem.l d0-d3/a0-a2,-(sp)
+        ; Animacja 3 klatek mowy (0 -> 1 -> 2 -> 1) w rytmie hw_vbl_cnt (50 Hz)!
+        move.w  hw_vbl_cnt+2,d1
+        lsr.w   #3,d1
+        and.w   #3,d1
+        cmp.w   #3,d1
+        bne.s   .hf_fok
+        moveq   #1,d1
+.hf_fok:mulu.w  #48*48,d1               ; offset klatki (0, 2304 lub 4608 B)
         lea     fs2_face_alpha,a2
         move.b  se_speaker,d0
         beq.s   .hf_src_ok
@@ -1014,6 +1022,7 @@ hud_draw_talking_face:
         bra.s   .hf_src_ok
 .hf_sp2:lea     fs2_face_betty,a2
 .hf_src_ok:
+        add.l   d1,a2
         lea     chunky_buf+4*640+8,a0
         moveq   #47,d1
 .hf_ry: move.l  a0,a1
@@ -1052,8 +1061,14 @@ hud_draw_talking_face:
         section rom_p,data_p
         even
 fs2_face_alpha:   incbin "data/face_alpha.raw"
+                  incbin "data/face_alpha_f1.raw"
+                  incbin "data/face_alpha_f2.raw"
 fs2_face_artemis: incbin "data/face_artemis.raw"
+                  incbin "data/face_artemis_f1.raw"
+                  incbin "data/face_artemis_f2.raw"
 fs2_face_betty:   incbin "data/face_betty.raw"
+                  incbin "data/face_betty_f1.raw"
+                  incbin "data/face_betty_f2.raw"
         section code,code
 
 fs2_draw_mini_text:
