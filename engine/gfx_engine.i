@@ -305,16 +305,19 @@ wait_vbl:
         movem.l d0-d1/a0-a2/a6,-(sp)
         tst.l   scr_ptr
         beq.s   .wv_bm
-        ; Systemowy MULTISCAN 640x480 NON-INTERLACED: szybkie sprzetowe VPOSR zamiast ciezkiego WaitTOF!
-        ; (WaitTOF() na MULTISCAN usypial task przez Intuition i lagowal gre!)
-.wv_ms0:move.l  $dff004,d0
-        and.l   #$0001ff00,d0
-        cmp.l   #$00001800,d0
-        blo.s   .wv_ms0
-.wv_ms1:move.l  $dff004,d0
-        and.l   #$0001ff00,d0
-        cmp.l   #$00001800,d0
-        bhs.s   .wv_ms1
+        ; Systemowy MULTISCAN 640x480 NON-INTERLACED: lekkie czekanie na VERTB (hw_vbl_cnt)!
+        ; Bez ciezkiego WaitTOF() i bez 100%-CPU busy-waitu na VPOSR ($dff004)!
+        ; Jesli render trwal >= 1 VBL -> 0 ms czekania (maksymalny FPS!).
+        move.l  hw_vbl_cnt,d0
+        cmp.l   last_vbl_seen,d0
+        bne.s   .wv_ms_ok
+        tst.b   vbl_srv_on
+        beq.s   .wv_ms_ok
+.wv_ms: move.l  hw_vbl_cnt,d0
+        cmp.l   last_vbl_seen,d0
+        beq.s   .wv_ms
+.wv_ms_ok:
+        move.l  d0,last_vbl_seen
         clr.b   swap_ready
         bra.w   .wv_t
 .wv_bm:
@@ -445,6 +448,7 @@ load_aga_256_palette:
         cnop    0,4
 vbl_tick:        dc.l 0
 hw_vbl_cnt:      dc.l 0
+last_vbl_seen:   dc.l 0
 vbr_base:        dc.l 0
 swap_ready:      dc.b 0
 hal_is_embedded: dc.b 0

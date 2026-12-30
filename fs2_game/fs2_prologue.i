@@ -538,7 +538,7 @@ fs2_stage_main_hall:
         bra.w   .mh_lp
 .mh_no_auto:
         jsr     fs2_render_space_skybox
-        jsr     clear_zbuffer_v2
+        jsr     clear_zbuffer_hud
 
         move.b  #1,cam_3d_active
         clr.w   cam_ox
