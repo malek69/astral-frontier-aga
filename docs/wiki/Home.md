@@ -5,6 +5,7 @@
 - [Dokumentacja API (M68k)](API-Reference.md)
 - [Stałe i adresy sprzętowe AGA](Constants.md)
 - [Kodeki, Kompozytor Warstw i Audyt Funkcji (`HDC1`, `ADP1`, `CDL1`, `UMF_WORM`, `MSH1`)](../CODECS_AND_COMPOSITING.md)
+- [Kronika Projektów (`Vector Engine → Aura3D AGA → Astral Frontier: Solaris AGA`)](../PROJECT_CHRONICLE.md)
 - [README projektu](../../README.md) | [Changelog](../../CHANGELOG.md) | [Roadmap](../../ROADMAP.md) | [Modding](../../MODDING.md)
 - [Historia techniczna (TIMEMACHINE)](../TIMEMACHINE.md)
 - [Repozytorium silnika Aura3D AGA](https://github.com/malek69/aura3d-aga-engine)
