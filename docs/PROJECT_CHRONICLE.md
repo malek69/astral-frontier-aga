@@ -87,3 +87,44 @@ flowchart LR
 4. **Dysk HDF nie jest wąskim gardłem** — `33+ MB` pozwala trzymać pełne, oryginalne zasoby **Solarisa** z `packs/`, skompresowane na PC (`4:1` audio `ADPCM`, `~2:1` głowy/cutscenki `delta + LZ4`) i dekodowane lekko w M68k.
 5. **Jeden wspólny `chunky_buf` + `zbuf_3d` daje pełną modułowość** — pozwala dowolnie mieszać 3D, cutscenki, cząsteczki, robaczki `UMF_WORM`, gadające głowy i sprzętowe sprite'y AGA w jednej klatce.
 6. **Jasny podział:** *OpenFreeSpace / FSO* = mechaniki silnika, **Solaris** = zawartość gry z `packs/`.
+
+---
+
+## 5. Funkcje testowane, ale niewprowadzone (i dlaczego)
+
+| Testowana rzecz | Dlaczego nie została wprowadzona |
+|---|---|
+| Ręczne programowanie `BEAMCON0` / `HTOTAL` / `VTOTAL` bez `Multiscan` | W Amiberry 8.6.1 kończyło się `No signal: No VSYNC` lub `Buffer 0 size (680*1)`. Zastąpione systemowym `Devs/Monitors/Multiscan` + `OpenScreenTagList($00039024)`. |
+| Jednostronny backface culling | Siatki statków z konwersji `POF` bywają non-manifold — culling wycinałby widoczne trójkąty kadłuba. |
+| `640×240` progressive zamiast `640×480` | Naruszałoby sztywną kotwicę projektu **`640×480` AGA**. |
+| `data/fs2_sfx_pack.adp` (z `sparky_fs2.vp`) | Zastąpione oryginalnymi zasobami modu **Solaris** z `packs/slrs-audio/` (`solaris_sfx.adp`, `solaris_voice.adp`). |
+| Pakowanie wszystkich `57` misji naraz | Priorytetem jest najpierw dopieszczenie jakości i zawartości obecnych **`29` misji** („pełne mięsa”), dopiero potem dokładanie kolejnych. |
+
+---
+
+## 6. Jak rosły silniki i co na co wpływało
+
+- **Grafika i pamięć:** `8 bitplanów` w `640×480` + `Z-buffer` + tekstury szybko zjadają Chip RAM i czas CPU. Dlatego:
+  - przeniesiono audio do **14-bitowego miksera Pauli** (`v2.1.0`, **`-136,7 KB` Chip RAM**),
+  - wprowadzono **`clear_zbuffer_hud`**, **`fs2_sky_cache`**, **`c2p_hud_split_to_aga`** oraz **sortowanie `front-to-back`** (`fs2_sort_ships_f2b`),
+  - zamieniono `LACE` na **`640×480` `MULTISCAN` NON-INTERLACED** (`v2.1.1`) — wymagało to poprawienia marginesów górnej belki hangaru (`Y=20/38`) i `(A) POMIN INTRO` (`Y=444`).
+- **Strumieniowanie i kodeki:** początkowy limit dysku **`9 MB` HDF** blokował rozwój zawartości. Przejście na **dynamiczny HDF `33 MB`** oraz napisanie lekkich dekoderów M68k (`aura3d_lz4.i`, `aura3d_adpcm.i`, `solaris_stream.i`) pozwoliło dorzucić `56` klipów audio Solarisa (`4:1`), `270` klatek głów `HDC1` (`47.4%`), `intro_cut.cdl` i `10` nowych modeli `MSH1`.
+- **Narzędzia i zależności zewnętrzne:**
+  - *Assembler / linker / dyski:* `vasmm68k_mot`, `vlink`, `xdftool`, `rdbtool`.
+  - *Konwertery i QA (PC):* `Python 3`, `Pillow`, `numpy`, `ffmpeg`, `qa_guards.py` (`7/7`), `code_police.py`, `solaris_pipeline.py`.
+  - *Testy i referencje:* `Amiberry 8.6.1` (flatpak), `FS-UAE 3.2.35`, `spectacle`, `AMiNIMiga-v212FH` (`Multiscan`), `packs/` (oryginalny mod **Solaris**), *Amiga HRM*, *AmigaOS 3.1 RKM*, Linux `drivers/video/fbdev/amifb.c`.
+
+---
+
+## 7. Na jakim etapie jesteśmy teraz i plany na przyszłość
+
+- **Etap obecny (`v2.1.1+`, `678e3bd` / `aura3d 02c55db`):**
+  - Stabilna baza **`640×480` AGA `MULTISCAN` NON-INTERLACED** (zero `LACE`) na USB (`33 MB` HDF + `9 MB` `Aura3D_Battle_AGA_THEA1200.hdf`).
+  - Pełny zestaw lekkich dekoderów M68k (`LZ4`, `XOR delta`, `IMA ADPCM 4:1`, `UMF_WORM`, `solaris_stream.i`) oraz pierwsza pełna paczka oryginalnych danych Solarisa z `packs/`.
+  - `7/7` guardów `qa_guards.py`, `0/0` `code_police.py`, `195` unikalnych etykiet / `0` duplikatów.
+- **Co robimy dalej (kolejne etapy):**
+  1. Podpięcie **`solaris_adp1_play_clip`** i **`solaris_hdc1_decode_frame`** bezpośrednio pod odtwarzanie w trakcie misji, odpraw i w Akcie I–IV intra.
+  2. Podmiana kolejnych modeli 3D `MSH1` z **`370` oryginalnych `.pof` Solarisa** i wstawek **`CDL1`** między misjami.
+  3. Ulepszenie oprawy 2D/UI (większy, czytelniejszy font `8×8`/`8×16`, bogatsze panele hangaru i odprawy).
+  4. Rozszerzanie kampanii poza obecne `29` dopieszczonych misji (do pełnych **`57`** misji Solarisa).
+
