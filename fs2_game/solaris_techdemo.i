@@ -33,6 +33,7 @@ solaris_run_techdemo:
         move.b  #$ff,kbd_held_raw
         clr.w   td_fps_cnt
         clr.w   td_fps_val
+        move.b  #2,td_hud_dirty         ; odswiez belki HUD w obu buforach na starcie
         move.w  hw_vbl_cnt+2,td_fps_last_vbl
 
         bsr.w   .td_spawn_battle
@@ -75,12 +76,14 @@ solaris_run_techdemo:
         cmp.w   #3,a3d_win_scale
         bge.s   .td_sim
         addq.w  #1,a3d_win_scale
+        move.b  #2,td_hud_dirty
         bra.s   .td_sim
 .td_win_p:
         move.b  #$ff,kbd_latched_raw
         tst.w   a3d_win_scale
         ble.s   .td_sim
         subq.w  #1,a3d_win_scale
+        move.b  #2,td_hud_dirty
         bra.s   .td_sim
 .td_cam_chk:
         tst.b   lmb_latched
@@ -96,6 +99,7 @@ solaris_run_techdemo:
         clr.b   lmb_latched
         move.b  #$ff,kbd_latched_raw
         eor.w   #1,td_ship_idx
+        move.b  #2,td_hud_dirty
         jsr     fs2_play_radio_sfx
 
 .td_sim:
@@ -148,7 +152,13 @@ solaris_run_techdemo:
         moveq   #A3D_VIEW_HUD,d0
         jsr     a3d_scene_set_viewport
         jsr     fs2_render_space_skybox
+        tst.w   a3d_win_scale
+        beq.s   .td_cz_full
+        bsr.w   .td_clear_zbuf_range
+        bra.s   .td_cz_dn
+.td_cz_full:
         jsr     clear_zbuffer_hud
+.td_cz_dn:
         lea     fs2_starfield_3d,a0
         move.w  #64,d7
         jsr     aura3d_draw_starfield
@@ -281,6 +291,7 @@ solaris_run_techdemo:
 .td_fps_rst:
         move.w  hw_vbl_cnt+2,td_fps_last_vbl
         clr.w   td_fps_cnt
+        move.b  #2,td_hud_dirty         ; odswiez licznik FPS na belce w obu buforach
 .td_fps_draw:
         tst.w   se_msg_timer
         beq.s   .td_no_fc
@@ -324,7 +335,16 @@ solaris_run_techdemo:
         lea     chunky_buf+450*640+44,a3
         jsr     fs2_draw_mini_text
 
+        tst.w   se_msg_timer
+        bne.s   .td_c2p_full
+        tst.b   td_hud_dirty
+        beq.s   .td_c2p_win
+        subq.b  #1,td_hud_dirty
+.td_c2p_full:
         jsr     c2p_160x128_to_aga
+        bra.w   .td_lp
+.td_c2p_win:
+        jsr     c2p_win_range_to_aga    ; tylko aktywne okno 3D (+/- realnie przyspiesza!)
         bra.w   .td_lp
 
 .td_exit:
@@ -342,6 +362,7 @@ solaris_run_techdemo:
         move.b  #$ff,kbd_held_raw
         clr.w   td_fps_cnt
         clr.w   td_fps_val
+        move.b  #2,td_hud_dirty         ; odswiez belki HUD w obu buforach na starcie
         move.w  hw_vbl_cnt+2,td_fps_last_vbl
         movem.l (sp)+,d0-d7/a0-a5
         rts
@@ -350,6 +371,44 @@ solaris_run_techdemo:
 ; .td_spawn_battle: ustawia 14 zywych statkow do wielkiej bitwy 3D
 ;   [x.w, y.w, z.w, yaw.w, hull.w, type.b, team.b] = 12 B na wpis
 ; ----------------------------------------------------------------------------
+; Dynamiczne czyszczenie Z-buffera tylko dla a3d_clip_ymin..a3d_clip_ymax (+/- FPS!)
+.td_clear_zbuf_range:
+        movem.l d0-d7/a0-a5,-(sp)
+        move.w  a3d_clip_ymax,d2
+        move.w  a3d_clip_ymin,d1
+        sub.w   d1,d2
+        addq.w  #1,d2
+        ble.w   .tcz_ret
+        move.w  d1,d3
+        add.w   d2,d3
+        mulu.w  #1280,d3
+        lea     zbuf_3d,a0
+        add.l   d3,a0
+        move.w  d2,-(sp)
+        move.l  #$7fff7fff,d0
+        move.l  d0,d1
+        move.l  d0,d2
+        move.l  d0,d3
+        move.l  d0,d4
+        move.l  d0,d5
+        move.l  d0,d6
+        move.l  d0,d7
+        move.l  d0,a2
+        move.l  d0,a3
+        move.l  d0,a4
+        move.l  d0,a5
+.tcz_lp:
+        REPT 26
+        movem.l d0-d7/a2-a5,-(a0)       ; 26 * 48 = 1248 B
+        ENDR
+        movem.l d0-d7,-(a0)             ; + 32 B = 1280 B / linia
+        subq.w  #1,(sp)
+        bne.s   .tcz_lp
+        addq.l  #2,sp
+.tcz_ret:
+        movem.l (sp)+,d0-d7/a0-a5
+        rts
+
 .td_spawn_battle:
         movem.l d0-d7/a0-a2,-(sp)
         ; Wyczysc wszystkie stare pociski i wiazki hitscan z misji!
@@ -757,6 +816,8 @@ td_keys_lbl: dc.b "KLAWISZE:  LPM/A KAMERA   +/- OKNO 3D   B/ESC WYJSCIE",0
 td_fps_cnt:       ds.w 1
 td_fps_val:       ds.w 1
 td_fps_last_vbl:  ds.w 1
+td_hud_dirty:     ds.b 1
+        even
 td_beam_pkt:      ds.l 6
 td_ship_idx:      ds.w 1
 td_timer:         ds.w 1

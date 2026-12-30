@@ -151,6 +151,42 @@ c2p_hud_split_to_aga:
         move.b  #1,swap_ready
         bra.w   c2p_common_body
 
+; Dynamiczny C2P ograniczony do aktywnego okna 3D (a3d_clip_ymin-1 .. a3d_clip_ymax+1)
+; Dzieki temu zmniejszenie okna (+/-) realnie przyspiesza i podnosi FPS!
+c2p_win_range_to_aga:
+        movem.l d0-d7/a0-a6,-(sp)
+        move.w  a3d_clip_ymin,d1
+        subq.w  #1,d1
+        bpl.s   .c2w_y0
+        moveq   #0,d1
+.c2w_y0:move.w  a3d_clip_ymax,d2
+        addq.w  #1,d2
+        cmp.w   #479,d2
+        ble.s   .c2w_y1
+        move.w  #479,d2
+.c2w_y1:sub.w   d1,d2
+        addq.w  #1,d2                   ; liczba linii do konwersji
+        move.w  d1,d0
+        mulu.w  #640,d0
+        lea     chunky_buf,a0
+        add.l   d0,a0
+        move.w  d1,d0
+        mulu.w  #80,d0
+        move.l  draw_bpl1,a1
+        move.l  draw_bpl2,a2
+        move.l  draw_bpl3,a3
+        move.l  draw_bpl4,a4
+        add.l   d0,a1
+        add.l   d0,a2
+        add.l   d0,a3
+        add.l   d0,a4
+        mulu.w  #80,d2
+        move.l  a1,d0
+        add.l   d2,d0
+        move.l  d0,c2p_end
+        move.b  #1,swap_ready
+        bra.w   c2p_common_body
+
         section aura_bss,bss_p
         even
 c2p_end:ds.l    1

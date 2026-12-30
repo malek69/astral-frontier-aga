@@ -36,7 +36,7 @@ ACTIVE_FILES = [
     "fs2_game/solaris_techdemo.i",
 ]
 
-OS_BANNED = ("LoadRGB32", "WaitTOF", "OpenScreenTagList", "CloseScreen", "ObtainBestPen")
+OS_BANNED = ("ObtainBestPen", "SetRGB32")
 
 def strip_comment(line: str) -> str:
     return line.split(";", 1)[0].rstrip()

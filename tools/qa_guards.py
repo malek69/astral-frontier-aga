@@ -488,7 +488,7 @@ def guard_gfx_anchor():
         ("$00039024", "SA_DisplayID = MULTISCAN:Productivity (640x480 NON-INTERLACED)"),
         ("OpenScreenTagList", "OpenScreenTagList (systemowe timingi VGA/MULTISCAN)"),
         ("LoadRGB32", "LoadRGB32 (256 kolorow 24-bit AGA)"),
-        ("WaitTOF", "WaitTOF (synchronizacja VBL w trybie NON-INTERLACED)"),
+        ("last_vbl_seen", "nieblokujacy wait_vbl na hw_vbl_cnt (zero busy-wait VPOSR)"),
         ("bm_copper", "fallback bare-metal bm_copper obecny"),
     ]
     for pat, label in anchors:
@@ -506,6 +506,58 @@ def guard_gfx_anchor():
     return errs, warns
 
 
+def guard_perf_safety():
+    print("\n=== [8] GUARD WYDAJNOSCI I BEZPIECZENSTWA M68K ===")
+    errs = warns = 0
+    # 1. Zakaz 16-bitowego add.w a3d_clip_xmin po mulu.w #640
+    for sub in ("engine", "fs2_game"):
+        d = os.path.join(ROOT, sub)
+        for fn in sorted(os.listdir(d)):
+            if not fn.endswith((".i", ".s")):
+                continue
+            txt = read(f"{sub}/{fn}")
+            lines = txt.splitlines()
+            for i, line in enumerate(lines):
+                if "add.w" in line and "a3d_clip_xmin" in line:
+                    ctx = "\n".join(lines[max(0, i - 3):i + 1])
+                    if "mulu.w" in ctx and "640" in ctx:
+                        print(f"  [BAD] 16-bit przepelnienie add.w a3d_clip_xmin po mulu.w #640 w {sub}/{fn}:{i+1}")
+                        errs += 1
+    if errs == 0:
+        print("  [OK] zero 16-bit przepelnien add.w a3d_clip_xmin po mulu.w #640")
+
+    # 2. Brak busy-waitu VPOSR ($dff004) w galezi MULTISCAN wait_vbl (bez komentarzy)
+    gx = read("engine/gfx_engine.i")
+    m = re.search(r"wait_vbl:(.*?)\.wv_bm:", gx, re.S)
+    code_only = "\n".join(ln.split(";", 1)[0] for ln in (m.group(1).splitlines() if m else []))
+    if not m or "$dff004" in code_only:
+        print("  [BAD] wait_vbl MULTISCAN nadal robi busy-wait na $dff004!")
+        errs += 1
+    else:
+        print("  [OK] wait_vbl MULTISCAN bez busy-waitu $dff004")
+
+    # 3. Symetria Forbid()/Permit() i SPRTEN ($0020/$8020)
+    for lo, hi, lbl in [
+        ("-132(a6)", "-138(a6)", "Forbid()/Permit()"),
+        ("#$0020,$dff096", "#$8020,$dff096", "SPRTEN off/on ($0020/$8020)"),
+        ("#$0008,$dff09a", "#$c008,$dff09a", "PORTS IRQ off/on ($0008/$c008)"),
+    ]:
+        if (lo in gx) != (hi in gx):
+            print(f"  [BAD] brak symetrii {lbl} w engine/gfx_engine.i")
+            errs += 1
+        else:
+            print(f"  [OK] symetria {lbl}")
+
+    # 4. Techdemo uzywa dynamicznego c2p_win_range_to_aga
+    td = read("fs2_game/solaris_techdemo.i")
+    if "c2p_win_range_to_aga" not in td:
+        print("  [BAD] solaris_techdemo.i nie uzywa dynamicznego c2p_win_range_to_aga")
+        errs += 1
+    else:
+        print("  [OK] solaris_techdemo.i uzywa dynamicznego c2p_win_range_to_aga")
+    return errs, warns
+
+
 def main():
     e1, w1 = guard_load()
     e2, w2 = guard_display()
@@ -514,8 +566,9 @@ def main():
     e5, w5 = guard_math_engine()
     e6, w6 = guard_space_physics()
     e7, w7 = guard_gfx_anchor()
-    te = e1 + e2 + e3 + e4 + e5 + e6 + e7
-    tw = w1 + w2 + w3 + w4 + w5 + w6 + w7
+    e8, w8 = guard_perf_safety()
+    te = e1 + e2 + e3 + e4 + e5 + e6 + e7 + e8
+    tw = w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8
     print(f"\n=== PODSUMOWANIE GUARDOW: bledy={te}, ostrzezenia={tw} ===")
     sys.exit(1 if te else 0)
 
