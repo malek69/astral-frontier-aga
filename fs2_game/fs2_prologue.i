@@ -80,7 +80,7 @@ fs2_stage_intro_video:
         ; ====================================================================
         ; KINEMATOGRAFICZNE INTRO 3D (600 klatek = 12s, 4 akty, lot dziobem do przodu)
         ; ====================================================================
-        jsr     clear_zbuffer_v2
+        jsr     clear_zbuffer_hud
         lea     fs2_starfield_3d,a0
         move.w  #64,d7
         jsr     aura3d_draw_starfield
@@ -314,8 +314,8 @@ fs2_stage_intro_video:
         moveq   #0,d1
 .iv_lt: move.l  d1,(a0)+
         dbf     d0,.iv_lt
-        lea     chunky_buf+55*640,a0
-        move.w  #159,d0
+        lea     chunky_buf+54*640,a0
+        move.w  #319,d0
         move.l  #$92929292,d1
 .iv_tl: move.l  d1,(a0)+
         dbf     d0,.iv_tl
@@ -325,14 +325,28 @@ fs2_stage_intro_video:
 .iv_lb: move.l  d1,(a0)+
         dbf     d0,.iv_lb
         lea     chunky_buf+416*640,a0
-        move.w  #159,d0
+        move.w  #319,d0
         move.l  #$92929292,d1
 .iv_bl: move.l  d1,(a0)+
         dbf     d0,.iv_bl
         movem.l (sp)+,d0-d1/a0
 
+        move.w  #600,d3
+        sub.w   fs2_pr_timer,d3
+        cmp.w   #150,d3
+        bge.s   .hd_2
         lea     fs2_iv_hdr_l(pc),a2
-        lea     chunky_buf+22*640+24,a3
+        bra.s   .hd_dr
+.hd_2:  cmp.w   #300,d3
+        bge.s   .hd_3
+        lea     fs2_iv_hdr_l2(pc),a2
+        bra.s   .hd_dr
+.hd_3:  cmp.w   #450,d3
+        bge.s   .hd_4
+        lea     fs2_iv_hdr_l3(pc),a2
+        bra.s   .hd_dr
+.hd_4:  lea     fs2_iv_hdr_l4(pc),a2
+.hd_dr: lea     chunky_buf+22*640+24,a3
         jsr     fs2_draw_mini_text
         lea     fs2_iv_hdr_r(pc),a2
         lea     chunky_buf+22*640+440,a3
@@ -408,8 +422,11 @@ fs2_stage_intro_video:
         bsr.w   fs2_wait_release
         rts
 
-fs2_iv_hdr_l: dc.b "SOLARIS   AKT I   TASK FORCE 55",0
-fs2_iv_hdr_r: dc.b "FNS ARTEMIS   MORIK - DURIUS",0
+fs2_iv_hdr_l:  dc.b "SOLARIS   AKT I   TASK FORCE 55",0
+fs2_iv_hdr_l2: dc.b "SOLARIS   AKT II  MAPA SEKTORA",0
+fs2_iv_hdr_l3: dc.b "SOLARIS   AKT III SEKTOR ALBION",0
+fs2_iv_hdr_l4: dc.b "SOLARIS   AKT IV  ESKADRA ALPHA",0
+fs2_iv_hdr_r:  dc.b "FNS ARTEMIS   MORIK - DURIUS",0
 fs2_iv_s1a: dc.b "KPT GILES AHAB CAVILL  WITAJ NA POKLADZIE FNS ARTEMIS",0
 fs2_iv_s1b: dc.b "HYBRYDA KRAZOWNIKA I LOTNISKOWCA PIATEJ FLOTY",0
 fs2_iv_s2a: dc.b "KPT MARIS RAMLY  NADESZLY ROZKAZY OD ADM. MATELJANA",0
@@ -596,25 +613,25 @@ fs2_stage_main_hall:
         jsr     fs2_draw_mini_text
 
         move.w  #16,d0
-        move.w  #368,d1
+        move.w  #366,d1
         move.w  #608,d2
-        move.w  #104,d3
+        move.w  #106,d3
         bsr.w   ui_draw_panel
 
         ; Podswietl aktywny wiersz pod kursorem myszy (Mainhall FS2 Open)
         move.w  mouse_y,d0
-        cmp.w   #374,d0
+        cmp.w   #372,d0
         blt.s   .mh_txt
-        cmp.w   #466,d0
+        cmp.w   #464,d0
         bgt.s   .mh_txt
-        sub.w   #376,d0
+        sub.w   #374,d0
         lsr.w   #4,d0
         cmp.w   #5,d0
         ble.s   .mh_hl_ok
         moveq   #5,d0
 .mh_hl_ok:
-        lsl.w   #4,d0
-        add.w   #376,d0
+        mulu.w  #15,d0
+        add.w   #374,d0
         mulu.w  #640,d0
         lea     chunky_buf+24,a0
         adda.l  d0,a0
@@ -626,30 +643,30 @@ fs2_stage_main_hall:
         dbf     d1,.mh_hl_y
 
 .mh_txt:lea     fs2_hz_deck(pc),a2
-        lea     chunky_buf+376*640+52,a3
+        lea     chunky_buf+374*640+52,a3
         jsr     fs2_draw_mini_text
-        lea     chunky_buf+392*640+28,a3
+        lea     chunky_buf+389*640+28,a3
         moveq   #'X',d0
         jsr     fs2_draw_pad_badge
         lea     fs2_hz_camp(pc),a2
-        lea     chunky_buf+392*640+52,a3
+        lea     chunky_buf+389*640+52,a3
         jsr     fs2_draw_mini_text
-        lea     chunky_buf+408*640+28,a3
+        lea     chunky_buf+404*640+28,a3
         moveq   #'Y',d0
         jsr     fs2_draw_pad_badge
         lea     fs2_hz_test(pc),a2
-        lea     chunky_buf+408*640+52,a3
+        lea     chunky_buf+404*640+52,a3
         jsr     fs2_draw_mini_text
         lea     fs2_hz_arch(pc),a2
-        lea     chunky_buf+424*640+52,a3
+        lea     chunky_buf+419*640+52,a3
         jsr     fs2_draw_mini_text
-        lea     chunky_buf+440*640+28,a3
+        lea     chunky_buf+434*640+28,a3
         moveq   #'B',d0
         jsr     fs2_draw_pad_badge
         lea     fs2_hz_tdemo(pc),a2
-        lea     chunky_buf+440*640+52,a3
+        lea     chunky_buf+434*640+52,a3
         jsr     fs2_draw_mini_text
-        lea     chunky_buf+456*640+28,a3
+        lea     chunky_buf+449*640+28,a3
         moveq   #'A',d0
         lea     fs2_mh_pad_go(pc),a2
         jsr     fs2_draw_pad_hint
