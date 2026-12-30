@@ -513,15 +513,12 @@ bm_update_sprites:
         btst    #3,hw_vbl_cnt+3
         beq.s   .us_s7
         move.l  #bm_spr7_alert,d0
-        move.w  #$0400,$dff180          ; Copper/HW COLOR00 puls alarmu 50 Hz (0% CPU!)
-        bra.s   .us_s7c
-.us_s7: move.w  #$0000,$dff180          ; czysta czern kosmosu
-.us_s7c:swap    d0
+.us_s7: swap    d0
         move.w  d0,2(a1)
         swap    d0
         move.w  d0,6(a1)
 
-        ; Sprzetowy Copper BPLCON1 horizontal shake (50 Hz, 0% CPU, bez dotykania chunky_buf!)
+        ; Sprzetowy Copper BPLCON1 horizontal shake (delikatne 1 px bez artefaktow na krawedzi!)
         move.l  bm_cop_bplcon1_ptr,d0
         beq.s   .us_dn
         move.l  d0,a1
@@ -529,10 +526,10 @@ bm_update_sprites:
         beq.s   .shk_off
         subq.b  #1,d1
         move.b  d1,spr_shake_timer
-        move.w  #$0022,d0
+        move.w  #$0000,d0
         btst    #0,hw_vbl_cnt+3
         beq.s   .shk_wr
-        move.w  #$0044,d0
+        move.w  #$0011,d0
         bra.s   .shk_wr
 .shk_off:
         moveq   #0,d0

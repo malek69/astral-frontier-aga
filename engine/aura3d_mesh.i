@@ -260,12 +260,9 @@ aura3d_draw_starfield:
         cmp.w   a3d_clip_ymax,d0        ; zero gwiazd za dolnym HUD!
         bgt.s   .sf_nx
 
-        ; d0 * 640 bez mulu.w: (d0 << 7) + (d0 << 9)
-        lsl.w   #7,d0
-        move.w  d0,d1
-        lsl.w   #2,d0
-        add.w   d1,d0
-        ext.l   d0
+        ; d0 * 640 w pelnych 32 bitach (bez overflow 16-bitowego dla Y=56..415!)
+        mulu.w  #640,d0
+        ext.l   d3
         add.l   d3,d0
         move.l  d0,d1
         add.l   d1,d1
@@ -273,6 +270,8 @@ aura3d_draw_starfield:
         cmp.w   (a3,d1.l),d2
         bge.s   .sf_nx
         move.b  #127,(a2,d0.l)
+        cmp.w   #638,d3
+        bgt.s   .sf_nx
         move.b  #127,1(a2,d0.l)
 .sf_nx: dbf     d7,.sf_lp
 .sf_done:
