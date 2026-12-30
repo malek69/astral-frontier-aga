@@ -168,12 +168,20 @@ a3d_scene_set_viewport:
         beq.s   .sv_lb
         cmp.w   #A3D_VIEW_BRIEF,d0
         beq.s   .sv_br
+        clr.w   a3d_clip_xmin
+        move.w  #639,a3d_clip_xmax
         clr.w   a3d_clip_ymin
         move.w  #479,a3d_clip_ymax
         rts
 .sv_hud:move.w  a3d_win_scale,d0
         and.w   #3,d0
-        mulu.w  #28,d0                  ; 0=56..415, 1=84..387, 2=112..359, 3=140..331
+        move.w  d0,d1
+        mulu.w  #48,d1                  ; X: 0, 48, 96, 144 (szer: 640, 544, 448, 352)
+        move.w  d1,a3d_clip_xmin
+        move.w  #639,d2
+        sub.w   d1,d2
+        move.w  d2,a3d_clip_xmax
+        mulu.w  #28,d0                  ; Y: 0=56..415, 1=84..387, 2=112..359, 3=140..331
         moveq   #56,d1
         add.w   d0,d1
         move.w  d1,a3d_clip_ymin
@@ -181,10 +189,14 @@ a3d_scene_set_viewport:
         sub.w   d0,d1
         move.w  d1,a3d_clip_ymax
         rts
-.sv_lb: move.w  #44,a3d_clip_ymin
+.sv_lb: clr.w   a3d_clip_xmin
+        move.w  #639,a3d_clip_xmax
+        move.w  #44,a3d_clip_ymin
         move.w  #395,a3d_clip_ymax
         rts
-.sv_br: move.w  #70,a3d_clip_ymin
+.sv_br: clr.w   a3d_clip_xmin
+        move.w  #639,a3d_clip_xmax
+        move.w  #70,a3d_clip_ymin
         move.w  #265,a3d_clip_ymax
         rts
 
@@ -194,4 +206,6 @@ a3d_ents:       ds.b A3D_MAX_ENTS*A3D_ENT_SIZE
 a3d_ent_count:  ds.w 1
 a3d_view_mode:  ds.w 1
 a3d_win_scale:  ds.w 1                  ; 0..3: Doom/Wolfenstein rozmiar okna 3D (+/-)
+a3d_clip_xmin:  ds.w 1
+a3d_clip_xmax:  ds.w 1
         section code,code

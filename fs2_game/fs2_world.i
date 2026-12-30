@@ -797,10 +797,10 @@ fs2_update_and_draw_world:
         bsr.w   fs2_draw_hitscan_beams
         bsr.w   fs2_draw_explosion_3d
         jsr     aura3d_update_draw_particles
-        ; Pasy kadrujace w stylu Doom / Wolfenstein gdy a3d_win_scale > 0
+        ; Pelna 2D ramka kadrujaca w stylu Doom / Wolfenstein (X + Y, proporcja 16:9!)
         tst.w   a3d_win_scale
-        beq.s   .no_win_bars
-        movem.l d0-d2/a0,-(sp)
+        beq.w   .no_win_bars
+        movem.l d0-d4/a0-a1,-(sp)
         moveq   #0,d1
         ; Gorny pas: Y=56 .. a3d_clip_ymin-1
         move.w  a3d_clip_ymin,d0
@@ -811,32 +811,70 @@ fs2_update_and_draw_world:
         subq.l  #1,d0
 .wb_t:  move.l  d1,(a0)+
         dbf     d0,.wb_t
-        move.w  #159,d0
-        move.l  #$92929292,d2
-        lea     -640(a0),a0
-.wb_tl: move.l  d2,(a0)+
-        dbf     d0,.wb_tl
 .wb_bot:
         ; Dolny pas: a3d_clip_ymax+1 .. 415
         move.w  #415,d0
         sub.w   a3d_clip_ymax,d0
-        ble.s   .wb_dn
+        ble.s   .wb_sides
         move.w  a3d_clip_ymax,d2
         addq.w  #1,d2
         mulu.w  #640,d2
         lea     chunky_buf,a0
         add.l   d2,a0
-        move.l  a0,-(sp)
         mulu.w  #160,d0
         subq.l  #1,d0
 .wb_b:  move.l  d1,(a0)+
         dbf     d0,.wb_b
-        move.l  (sp)+,a0
-        move.w  #159,d0
-        move.l  #$92929292,d2
-.wb_bl: move.l  d2,(a0)+
-        dbf     d0,.wb_bl
-.wb_dn: movem.l (sp)+,d0-d2/a0
+.wb_sides:
+        ; Lewy i prawy czarny pas (X=0..xmin-1 oraz X=xmax+1..639) + pionowa ramka #146
+        move.w  a3d_clip_xmin,d2
+        lsr.w   #2,d2                   ; liczba longow (12, 24 lub 36)
+        ble.w   .wb_dn
+        subq.w  #1,d2
+        move.w  a3d_clip_ymin,d3
+        move.w  a3d_clip_ymax,d4
+        sub.w   d3,d4                   ; wysokosc - 1
+        mulu.w  #640,d3
+        lea     chunky_buf,a0
+        add.l   d3,a0
+        move.w  a3d_clip_xmin,d3
+        add.w   d3,d3                   ; d3 = offset prawego brzegu od konca? Liczymy bezposrednio:
+        move.w  a3d_clip_xmax,d3
+        addq.w  #1,d3
+.wb_sy: move.l  a0,a1
+        move.w  d2,d0
+.wb_sl: move.l  d1,(a1)+
+        dbf     d0,.wb_sl
+        move.b  #146,-1(a1)             ; lewa pionowa linia ramki
+        lea     (a0,d3.w),a1
+        move.w  d2,d0
+.wb_sr: move.l  d1,(a1)+
+        dbf     d0,.wb_sr
+        move.b  #146,(a0,d3.w)          ; prawa pionowa linia ramki
+        lea     640(a0),a0
+        dbf     d4,.wb_sy
+        ; Poziome linie ramki nad i pod oknem 3D (tylko od xmin do xmax!)
+        move.w  a3d_clip_xmax,d2
+        sub.w   a3d_clip_xmin,d2
+        move.w  a3d_clip_ymin,d3
+        subq.w  #1,d3
+        mulu.w  #640,d3
+        add.w   a3d_clip_xmin,d3
+        lea     chunky_buf,a0
+        add.l   d3,a0
+        move.w  d2,d0
+.wb_ht: move.b  #146,(a0)+
+        dbf     d0,.wb_ht
+        move.w  a3d_clip_ymax,d3
+        addq.w  #1,d3
+        mulu.w  #640,d3
+        add.w   a3d_clip_xmin,d3
+        lea     chunky_buf,a0
+        add.l   d3,a0
+        move.w  d2,d0
+.wb_hb: move.b  #146,(a0)+
+        dbf     d0,.wb_hb
+.wb_dn: movem.l (sp)+,d0-d4/a0-a1
 .no_win_bars:
         ; vortex on wave arrival only
         ; (fs2_mission_director zastapiony przez solaris_events_step w mainloop!)
