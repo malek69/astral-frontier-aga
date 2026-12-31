@@ -134,7 +134,13 @@ c2p_160x128_to_aga:
         rts
 
 ; Podzielony C2P dla trybu gry z odcietym HUD-em (y=0..415 co klatke, y=416..479 co 2 pary klatek)
+; Gdy a3d_win_scale > 0 i c2p_hud_now == 0 -> przekieruj do dynamicznego c2p_win_range_to_aga!
 c2p_hud_split_to_aga:
+        tst.b   c2p_hud_now             ; wyliczone na poczatku fs2_draw_cockpit_hud!
+        bne.s   .c2p_sp_full
+        tst.w   a3d_win_scale
+        bne.s   c2p_win_range_to_aga
+.c2p_sp_full:
         movem.l d0-d7/a0-a6,-(sp)
         lea     chunky_buf,a0
         move.l  draw_bpl1,a1
@@ -143,7 +149,7 @@ c2p_hud_split_to_aga:
         move.l  draw_bpl4,a4
         move.l  a1,d0
         add.l   #33280,d0               ; domyslnie: tylko y=0..415 (80 * 416 = 33280 B)
-        tst.b   c2p_hud_now             ; wyliczone na poczatku fs2_draw_cockpit_hud!
+        tst.b   c2p_hud_now
         beq.s   .c2p_sp_go
         add.l   #5120,d0                ; + y=416..479 (80 * 64 = 5120 B -> razem 38400 B)
 .c2p_sp_go:
@@ -164,8 +170,16 @@ c2p_win_range_to_aga:
         cmp.w   #479,d2
         ble.s   .c2w_y1
         move.w  #479,d2
-.c2w_y1:sub.w   d1,d2
+.c2w_y1:bra.s   c2p_band_body
+
+; Dirty-band C2P: przerabia tylko poziomy pas linii d1.w .. d2.w (wlacznie)
+; Inspiracja amiga-50fps: zero mielenia statycznych belek HUD w Chip RAM!
+c2p_band_to_aga:
+        movem.l d0-d7/a0-a6,-(sp)
+c2p_band_body:
+        sub.w   d1,d2
         addq.w  #1,d2                   ; liczba linii do konwersji
+        ble.s   .c2b_ret
         move.w  d1,d0
         mulu.w  #640,d0
         lea     chunky_buf,a0
@@ -186,6 +200,9 @@ c2p_win_range_to_aga:
         move.l  d0,c2p_end
         move.b  #1,swap_ready
         bra.w   c2p_common_body
+.c2b_ret:
+        movem.l (sp)+,d0-d7/a0-a6
+        rts
 
         section aura_bss,bss_p
         even

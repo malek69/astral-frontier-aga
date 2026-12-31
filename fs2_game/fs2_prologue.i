@@ -709,7 +709,21 @@ fs2_stage_main_hall:
         jsr     fs2_draw_mini_text
 
         bsr.w   fs2_draw_mouse_cursor
+        ; Dirty-band C2P w hangarze (inspiracja amiga-50fps):
+        ; - pelne 480 linii na starcie i co 4 klatki (kursor/podswietlenie menu)
+        ; - w pozostalych klatkach tylko pas 3D Y=56..365 (-35% zapisow do Chip RAM!)
+        move.w  mh_idle_cnt,d0
+        cmp.w   #2,d0
+        ble.s   .mh_c2p_full
+        and.w   #3,d0
+        beq.s   .mh_c2p_full
+        moveq   #56,d1
+        move.w  #365,d2
+        jsr     c2p_band_to_aga
+        bra.s   .mh_c2p_dn
+.mh_c2p_full:
         jsr     c2p_160x128_to_aga
+.mh_c2p_dn:
 
         ; Obsluga pada THEA1200 w Mainhall (wybor misji i start bez myszy!)
         move.l  cd32_pad_pressed,d0
